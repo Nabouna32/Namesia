@@ -37,6 +37,8 @@ gap: 8px;
 }
 
 .compareOption {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
   min-height: 62px;
@@ -51,8 +53,12 @@ padding: 8px 12px;
   transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard), border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
-.compareOption:active:not(:has(input:disabled)) {
-  background: color-mix(in srgb, var(--md-sys-color-primary) var(--md-sys-state-pressed-state-layer-opacity), var(--md-sys-color-surface-container-low));
+.compareOption > :global(.m3-ripple-layer) {
+  z-index: 0;
+}
+
+.compareOption > * {
+  z-index: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -77,9 +83,6 @@ padding: 8px 12px;
   color: var(--md-sys-color-on-primary);
 }
 
-.compareOption:has(input:checked):active {
-  background: color-mix(in srgb, var(--md-sys-color-on-primary-container) var(--md-sys-state-pressed-state-layer-opacity), var(--md-sys-color-primary-container));
-}
 
 .compareOption:has(input:disabled) {
   cursor: not-allowed;
