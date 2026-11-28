@@ -1,7 +1,7 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 1.1
+- **Version :** 1.2
 - **Mis à jour le :** 2026-11-28 20:56:00 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
@@ -75,7 +75,7 @@ Chaque composant doit être vérifié sur les dimensions pertinentes suivantes. 
 9. **Preuves** — tests ciblés, capture de chaque état pertinent, comparaison visuelle de Preview et résultat CI sur le SHA exact.
 10. **Écarts Web** — différence par rapport à AndroidX, raison technique, alternative examinée, compromis et validation de l'équivalent.
 
-La fiche reproductible est [COMPONENT-AUDIT-TEMPLATE.md](COMPONENT-AUDIT-TEMPLATE.md).
+La fiche reproductible est [COMPONENT-AUDIT-TEMPLATE.md](COMPONENT-AUDIT-TEMPLATE.md). Lorsqu'un audit détaillé commence, créer `docs/design/material3/<id>.md` depuis ce modèle, puis renseigner son chemin dans le champ `auditDocument` du registre JSON. Un composant sans fiche détaillée reste au mieux partiel ; le statut conforme exige cette fiche et ses preuves.
 
 ## 5. Sources et épinglage
 
