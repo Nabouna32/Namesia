@@ -138,7 +138,7 @@ test("SearchBar applique le champ replié AndroidX et reste accessible dans les 
   assert.match(comparator, /<SearchBar/);
   assert.match(favorites, /<SearchBar/);
   assert.doesNotMatch(globalStyles, /\.search-field\s*\{/);
-  assert.doesNotMatch(globalStyles, /\.compare-search input\s*\{/);
+  assert.doesNotMatch(comparatorStyles, /\.compareSearch input\s*\{/);
 });
 
 const comparisonSelection = await readFile(new URL("../components/features/comparison/ComparisonSelection.tsx", import.meta.url), "utf8");
@@ -404,7 +404,7 @@ test("les options de comparaison ont des états tactiles Material sans survol co
   assert.match(comparatorStyles, /\.compareOption:active:not\(:has\(input:disabled\)\)/);
   assert.match(comparatorStyles, /\.compareOption:has\(input:checked\):active/);
   assert.match(comparatorStyles, /\.compareOption:has\(input:checked\)\s*\{[^}]*primary-container/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOption-initial\s*\{[^}]*on-primary/s);
+  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOptionInitial\s*\{[^}]*on-primary/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
   assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
@@ -618,7 +618,7 @@ test("le comparateur hiérarchise la sélection avant les précautions éditoria
   const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
   assert.match(page, /Comparez jusqu’à trois prénoms à partir des informations publiées dans leurs fiches\./);
   assert.doesNotMatch(page, /Les contenus sont générés par IA/);
-  assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
+  assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.compareSelector\}/);
   assert.match(comparator, /Les fiches sont générées par IA et peuvent comporter des erreurs/);
   assert.ok(comparator.indexOf("styles.compareSelector") < comparator.indexOf("Les fiches sont générées par IA"));
   assert.doesNotMatch(comparatorStyles, /\.compareSelector\s*\{[^}]*border:/s);
