@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-28 22:13:30 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-28 22:18:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -77,7 +77,7 @@ L'exception est isolée dans l'issue [#422 — Arbitrer l'emphase éditoriale de
 
 ## Correction des tokens de tracking nul
 
-La première Preview du lot Card a révélé que les tokens de tracking nul étaient déclarés sans unité (`0`). Cette valeur n'est pas une longueur CSS valide pour `letter-spacing` : Chromium calculait `normal`, au lieu de `0px`, malgré les assertions statiques sur la valeur du token. Les six rôles concernés sont déclarés `0px` dans la source et les tests statiques attendent cette unité. Toutefois, la Preview suivante calcule encore `normal` sur Headline Large : le changement source ne suffit donc pas à garantir la valeur compilée. Le scénario Playwright vérifie maintenant séparément la valeur du token runtime et celle de la propriété calculée afin de localiser la perte de l'unité dans la chaîne CSS. Le statut reste partiel tant que les deux valeurs ne sont pas `0px`.
+La première Preview du lot Card a révélé que les tokens de tracking nul étaient déclarés sans unité (`0`). Cette valeur n'est pas une longueur CSS valide pour `letter-spacing` : Chromium calculait `normal`, au lieu de `0px`, malgré les assertions statiques sur la valeur du token. Les six rôles concernés sont déclarés `0px` dans la source et les tests statiques attendent cette unité. La Preview [#46190629724](https://github.com/Nabouna32/Namesia/actions/runs/46190629724) confirme que le token Headline Large vaut bien `0px` après compilation. Chromium renvoie cependant `normal` pour `getComputedStyle().letterSpacing` lorsque la longueur calculée est zéro : c'est la sérialisation historique explicitement conservée par CSS Text 3 ([référence normative](https://drafts.csswg.org/css-text-3/#letter-spacing-property)), pas une perte du token ni un défaut visuel. Le test Playwright vérifie désormais le token runtime `0px` et attend `normal` pour la valeur CSSOM résolue ; le contrat statique vérifie que la règle du titre consomme bien le token. Le tracking nul est donc conforme sur ce point ; la fidélité visuelle des quinze rôles, des métriques et des retours à la ligne reste à inspecter.
 
 ## Écarts et limites connus
 

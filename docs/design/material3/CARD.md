@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-28 22:13:30 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-28 22:18:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -103,15 +103,16 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 - `tests/design-source-pins.test.mjs`
 - `tests/e2e/material3-interactions.spec.mjs` — ripple, focus clavier de l'ElevatedCard et survol de l'OutlinedCard sans élévation.
 - Sur le HEAD `c548f4e16ae2457217bdd34fb0d0fc27de95ccf6`, CI [#46189337267](https://github.com/Nabouna32/Namesia/actions/runs/46189337267) et sécurité [#46189337269](https://github.com/Nabouna32/Namesia/actions/runs/46189337269) réussies ; la Preview [#46189337331](https://github.com/Nabouna32/Namesia/actions/runs/46189337331) avait révélé deux défauts Playwright.
-- Correctifs sur le HEAD `ff2b8ee2954f04d0515a54c19b9512694040f8fe` : CI [#46190288002](https://github.com/Nabouna32/Namesia/actions/runs/46190288002) et sécurité [#46190288000](https://github.com/Nabouna32/Namesia/actions/runs/46190288000) réussies. La Preview [#46190288074](https://github.com/Nabouna32/Namesia/actions/runs/46190288074) passe 7 scénarios sur 8 : le scénario Outlined est corrigé et réussi ; le contrôle typographique échoue encore car Chromium calcule `normal` pour Headline Large malgré le token source `0px`.
-- Artefact diagnostique [#15281720307](https://github.com/Nabouna32/Namesia/actions/runs/46190288074/artifacts/15281720307) : 179 fichiers. Les captures n'ont pas encore fait l'objet d'une inspection visuelle manuelle.
-- Diagnostic ajouté dans le scénario typographique : comparer séparément le token CSS runtime et la valeur calculée, afin de déterminer si l'unité est perdue lors de la compilation ou lors de l'application de la règle.
+- Sur le HEAD `ff2b8ee2954f04d0515a54c19b9512694040f8fe`, CI [#46190288002](https://github.com/Nabouna32/Namesia/actions/runs/46190288002) et sécurité [#46190288000](https://github.com/Nabouna32/Namesia/actions/runs/46190288000) réussies ; Preview [#46190288074](https://github.com/Nabouna32/Namesia/actions/runs/46190288074) : 7 scénarios sur 8, dont le contrôle Outlined corrigé.
+- Sur le HEAD `9c534bdec90a6a50b38a73dd4656186730d8c0f8`, CI [#46190629654](https://github.com/Nabouna32/Namesia/actions/runs/46190629654) et sécurité [#46190629782](https://github.com/Nabouna32/Namesia/actions/runs/46190629782) réussies. Preview [#46190629724](https://github.com/Nabouna32/Namesia/actions/runs/46190629724) : 7 scénarios sur 8 ; le test Outlined et les autres parcours passent. L'unique échec est une assertion trop stricte : le token runtime vaut `0px`, mais CSS Text 3 impose historiquement à `getComputedStyle().letterSpacing` de sérialiser un zéro sous `normal`. Ce n'est pas un défaut du composant Card.
+- Correctif de test dans la présente mise à jour : le scénario exige le token runtime `0px` et attend la valeur CSSOM `normal`, conformément à [CSS Text 3](https://drafts.csswg.org/css-text-3/#letter-spacing-property). Le contrat statique continue de vérifier que la règle du titre consomme bien le token.
+- Artefact diagnostique [#15281332168](https://github.com/Nabouna32/Namesia/actions/runs/46190629724/artifacts/15281332168) : 179 fichiers. Les captures n'ont pas encore fait l'objet d'une inspection visuelle manuelle.
 
-Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. L'artefact précédent contient également les captures multi-pages, thèmes et viewports. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite des contrôles automatisés ne remplacent pas cette revue.
+Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. Les artefacts comprennent aussi les captures multi-pages, thèmes et viewports. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite des contrôles automatisés ne remplacent pas cette revue.
 
 ## 5. Vérifications restantes
 
-1. Confirmer la correction runtime du tracking Headline Large et conserver les scénarios Card focus/hover verts.
+1. Confirmer le scénario typographique corrigé et conserver les scénarios Card focus/hover verts ; inspecter les captures.
 2. Inspecter les captures `elevated-card-focus-visible.png` et `outlined-card-hover.png`, ainsi que les compositions de cartes qui contiennent des éléments débordants.
 3. Mesurer les cibles des cartes navigables les plus compactes et décider si une adaptation 48 px est nécessaire sans agrandir abusivement les surfaces.
 4. Comparer les trois variantes en clair/sombre, au repos, au survol et au focus, sur compact, medium et expanded.

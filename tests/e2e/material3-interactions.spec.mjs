@@ -162,8 +162,9 @@ test("les titres de page et la hiérarchie Tendances rendent les rôles M3 atten
   }));
   expect(trackingState.token, "Le token Headline Large doit survivre à la compilation CSS avec son unité.")
     .toBe("0px");
-  expect(trackingState.computed, `Le rendu Headline Large doit appliquer le token 0px (token compilé : ${trackingState.token}).`)
-    .toBe("0px");
+  // CSS Text 3 conserve la sérialisation historique "normal" pour un letter-spacing nul.
+  expect(trackingState.computed, "Le tracking nul doit être résolu à zéro (CSSOM : normal).")
+    .toBe("normal");
 
   const sectionTitle = page.getByRole("heading", { level: 2, name: "Prénoms féminins" });
   await expect(sectionTitle).toHaveCSS("font-size", "22px");

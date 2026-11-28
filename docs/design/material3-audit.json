@@ -35,7 +35,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "La source et les contrats déclarent 0px pour six rôles, mais Chromium calcule encore normal pour Headline Large ; vérifier la valeur du token runtime et la règle compilée avant de poursuivre l'inspection visuelle des quinze rôles.",
+      "nextAudit": "Le token runtime Headline Large vaut 0px ; getComputedStyle renvoie normal par sérialisation CSSOM normative pour zéro. Contrat statique et Playwright distinguent ces deux valeurs ; poursuivre l'inspection visuelle des quinze rôles, retours à la ligne et densités.",
       "auditDocument": "docs/design/material3/TYPOGRAPHY.md"
     },
     {
@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Le test Outlined hover passe sur le HEAD ff2b8ee ; confirmer les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple, puis enregistrer les preuves et le SHA.",
+      "nextAudit": "Les tests de survol Outlined, focus et ripple passent sur le HEAD 9c534bd ; inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple, puis enregistrer les preuves et le SHA.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -521,5 +521,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T22:13:30+01:00"
+  "updatedAt": "2026-11-28T22:18:00+01:00"
 }
