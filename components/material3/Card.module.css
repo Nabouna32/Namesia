@@ -23,6 +23,10 @@
   background: var(--md-sys-color-surface);
 }
 
+.interactive:focus-visible {
+  outline: none;
+}
+
 .interactive {
   position: relative;
   isolation: isolate;
