@@ -1,8 +1,8 @@
 # ADR-0037 — Architecture directe des composants Material 3
 
 - **Statut :** active
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 06:24:20 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-28 17:54:00 (Europe/Paris)
 - **Décision prise le :** 2026-11-24 (heure non consignée)
 - **Référence Android :** Compose Material 3 1.5.0 stable, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Référence Web évaluée :** Material Web 2.5.0, publié le 14 juillet 2026 au commit `b4de401eb665ec63474f39319a4ba8f2145974cc` ; état du dépôt revérifié le 24 novembre 2026 au commit `d4f63c567f73b16717f4c04b57fa6390d0b2312d`
@@ -30,13 +30,14 @@ Le critère littéral « aucun composant maison » est techniquement incompatibl
 3. Le comparateur compose `Checkbox`, port Web d'AndroidX : un input natif contrôlé conserve la sémantique et le clavier, tandis que l'indicateur, la cible et les états M3 restent centralisés.
 4. Les sélecteurs de formulaire conservent le `select` HTML natif : AndroidX Compose Material 3 n'a pas de composant nommé Select et le menu du navigateur apporte clavier et accessibilité natifs. Aucun faux menu ni fallback visuel n'est ajouté.
 5. Les éléments de texte restent les éléments HTML sémantiques ; les tokens typographiques M3 sont appliqués directement. Aucun wrapper `Typography` sans contrat supplémentaire n'est introduit.
-6. Les liens d'action utilisent la sémantique `a`/Next Link ; Button accepte `href` comme adaptation Web et rend un vrai lien, sans remplacer sa sémantique par un bouton.
+6. Les liens d'action utilisent la sémantique `a`/Next Link ; `Button` accepte `href` comme adaptation Web et rend une vraie ancre. `Card` utilise également `href` pour une surface navigable ; son `as` reste réservé aux éléments HTML statiques. Les liens intégrés à une phrase reprennent le style AndroidX `Text.kt` (`primary` souligné). Aucun LinkChip générique n'est inventé : `FilterChip` et `InputChip` restent réservés aux sélections et actions compactes. Le ripple est un helper de comportement interne partagé, pas un wrapper ou une primitive de présentation.
 7. Les composants M3 non utilisés ne sont pas implémentés par anticipation. Aucun faux composant, alias de compatibilité, export historique, wrapper purement nominal ou fallback de présentation n'est ajouté.
 8. Aucun alias de compatibilité ou ancienne primitive Namesia n'est conservé après migration ; les différences inévitables entre Android et Web sont limitées aux frontières réelles du navigateur (sémantique HTML, focus, navigation, clavier, cibles tactiles) et documentées précisément.
 
 ## Conséquences
 
 - Le vocabulaire du code suit directement AndroidX et devient vérifiable par recherche.
+- Les liens conservent la sémantique native Web ; leurs styles et interactions restent rattachés au contrat AndroidX plutôt qu'à des capsules génériques.
 - La frontière entre composants M3 et logique métier est explicite.
 - Les CSS Modules de présentation sont regroupés avec leurs composants ; les styles métier restent dans leurs features ; les tokens typographiques, de forme, de mouvement et d'état sont centralisés dans `styles/material3/tokens.css`.
 - La parité pixel n'est pas présumée : chaque adaptation Web est confrontée aux sources AndroidX et aux limites réelles du navigateur.
