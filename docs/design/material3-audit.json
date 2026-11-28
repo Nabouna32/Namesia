@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 23:16:00 Europe/Paris",
+  "recordedAt": "2026-11-28 23:24:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -342,8 +342,8 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer tailles et variantes officielles, couleurs héritées, disabled, nom accessible, focus et ripple.",
+      "auditStatus": "partiel",
+      "nextAudit": "Contrat standard AndroidX relevé : cible 48×48 dp, surface 40×40 dp, icône 24×24 dp, forme CornerFull, couleur héritée et contenu disabled 38 %. La capture pressed icon-button-effacer-recherche-ripple-pressed.png (artefact 15282889543) est inspectée. Un test Playwright mesure la cible, la surface inset 4 px et l'icône ; attendre CI/Preview. Compléter focus, hover, disabled, clair/sombre et la matrice responsive.",
       "auditDocument": "docs/design/material3/ICON-BUTTON.md"
     },
     {
@@ -523,5 +523,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T23:16:00+01:00"
+  "updatedAt": "2026-11-28T23:24:00+01:00"
 }
