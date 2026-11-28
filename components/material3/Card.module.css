@@ -35,7 +35,6 @@
 }
 
 .interactive > :not(:global(.m3-ripple-layer)) {
-  position: relative;
   z-index: 1;
 }
 
