@@ -50,5 +50,4 @@
   .chip:hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); }
 }
 .chip:focus-visible::after { opacity: var(--md-sys-state-focus-state-layer-opacity); }
-.chip:active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
 @media (prefers-reduced-motion: reduce) { .chip::after { transition: none; } }
