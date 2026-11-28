@@ -1,8 +1,8 @@
 # Audit Material 3 — FilterChip
 
-- **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `filter-chip`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -76,3 +76,10 @@ Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajou
 Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
 
 **Action suivante :** Auditer sélection, coche, tailles, contour, cible 48 dp, state layer, focus, clavier et ripple.
+
+
+## Constat transversal — focus Material 3
+
+Le composant expose déjà sa couche de focus dans `FilterChip.module.css` via `::before`. La règle globale ajoutait un contour de navigateur de 3 px ; `.chip:focus-visible` neutralise désormais ce contour sans retirer la couche M3. Un test Playwright vérifie l'absence d'outline sur un FilterChip réel. Les autres états, couleurs et dimensions restent à auditer.
+
+Le statut reste `partiel` : cette correction ne vaut pas audit complet du composant.
