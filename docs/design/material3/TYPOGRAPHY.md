@@ -74,7 +74,7 @@ La règle globale `h1 em, h2 em` colore les éléments `em` en `primary`, leur a
 
 L'exception est isolée dans l'issue [#422 — Arbitrer l'emphase éditoriale des titres face à Material 3](https://github.com/Nabouna32/Namesia/issues/422). Recommandation : revenir à la typographie M3 stricte, tout en laissant éventuellement la couleur `primary` comme accent. Aucun changement de cette emphase n'est appliqué avant l'arbitrage humain.
 
-## ## Écarts et limites connus
+## Écarts et limites connus
 
 - La CI vérifie les valeurs déclarées, pas la métrique réelle des glyphes dans chaque moteur de navigateur.
 - Les différences de hinting, rasterisation, fallback de police, chargement réseau et métriques de plateforme peuvent subsister.
