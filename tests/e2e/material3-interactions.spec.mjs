@@ -63,18 +63,19 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   await expect(layer, "Ripple présent sur la FilterChip").toBeVisible();
   const wave = layer.locator("[data-released]");
   const fill = wave.locator("span").first().locator("span").first();
-  await expect(wave).toHaveAttribute("data-phase", "expanding");
+  await expect(wave).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
   await expect.poll(
-    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity)),
+    { timeout: 100 }
   ).toBeGreaterThan(0.01);
+
+  await page.mouse.up();
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({
       path: testInfo.outputPath("filter-chip-ripple-early-release.png")
     });
   }
-
-  await page.mouse.up();
   await expect(wave).toHaveAttribute("data-released", "true");
   await expect(wave, "Le ripple doit terminer son expansion puis disparaître après un relâchement précoce")
     .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
@@ -147,7 +148,7 @@ test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, t
 
 test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau alternatif", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/comparer", { waitUntil: "networkidle", timeout: 30_000 });
 
   const checkbox = page.getByRole("checkbox").first();
