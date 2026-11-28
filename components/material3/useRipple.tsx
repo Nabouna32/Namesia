@@ -150,10 +150,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
         style={style}
         onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
       >
-        <span
-          className={styles.circle}
-          onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
-        />
+        <span className={styles.circle} />
       </span>
     );
   });
