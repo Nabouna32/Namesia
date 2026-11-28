@@ -125,10 +125,10 @@ test("les animations globales utilisent les tokens de mouvement", () => {
   assert.match(tokensCss, /--md-sys-motion-duration-medium1:/);
   assert.match(tokensCss, /--md-sys-motion-duration-medium4:/);
   assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:/);
-  assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:\\s*8%/);
-  assert.match(tokensCss, /--md-sys-state-focus-state-layer-opacity:\\s*10%/);
-  assert.match(tokensCss, /--md-sys-state-pressed-state-layer-opacity:\\s*10%/);
-  assert.match(tokensCss, /--md-sys-state-dragged-state-layer-opacity:\\s*16%/);
+  assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:\s*8%/);
+  assert.match(tokensCss, /--md-sys-state-focus-state-layer-opacity:\s*10%/);
+  assert.match(tokensCss, /--md-sys-state-pressed-state-layer-opacity:\s*10%/);
+  assert.match(tokensCss, /--md-sys-state-dragged-state-layer-opacity:\s*16%/);
   assert.doesNotMatch(allCss, /--md-sys-motion-(?:standard|emphasized|duration-short|duration-medium|duration-long)\b/);
   assert.doesNotMatch(allCss, /--md-sys-elevation-(?:sm|md)\b/);
   assert.doesNotMatch(allCss, /#[0-9a-f]{3,8}\b/i);
@@ -287,7 +287,7 @@ test("les textes utilisent les interlignes de leur rôle Material 3", () => {
   assert.match(featuredCss, /\.letter\s*\{[^}]*line-height:\s*var\(--md-sys-typescale-headline-small-line-height\)/s);
   assert.match(globalCss, /\.profile-monogram\s*\{[^}]*line-height:\s*0\.95;/s);
   for (const role of ["body-large", "body-medium", "body-small", "headline-large"]) {
-    assert.match(allCss, new RegExp("line-height:\\s*var\\(--md-sys-typescale-" + role + "-line-height\\)"));
+    assert.match(allCss, new RegExp("line-height:\s*var\\(--md-sys-typescale-" + role + "-line-height\\)"));
   }
 });
 
