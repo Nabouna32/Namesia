@@ -1,7 +1,7 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.44
+- **Version :** 3.45
 - **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
@@ -83,3 +83,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 
 - Audit IconButton amorcé dans `docs/design/material3/ICON-BUTTON.md` à partir des sources AndroidX épinglées : surface standard 40 × 40 dp dans une cible 48 × 48 dp, icône 24 dp, forme CornerFull, couleur héritée et disabled à 38 %. La capture pressée du bouton d'effacement est inspectée. Un contrôle Playwright vérifie maintenant la géométrie réelle ; validation CI/Preview à obtenir.
+
+
+- La revue responsive ajoute des captures viewport au premier écran et en bas de page pour l'accueil et la fiche à 320 px, en plus de 390 px. Le contrôle de cible tactile Card couvre désormais 320 et 390 px sur catalogue, tendances et suggestions. Ces scénarios attendent la validation CI/Preview du nouveau SHA.
