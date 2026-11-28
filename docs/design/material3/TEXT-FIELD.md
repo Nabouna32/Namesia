@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
-- **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -76,3 +76,10 @@ Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajou
 Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
 
 **Action suivante :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
+
+
+## Constat transversal — focus Material 3
+
+Le champ matérialise déjà le focus par la bordure du conteneur et la couleur du label. La règle globale `input:focus-visible` était plus spécifique que `.control { outline: 0 }` et pouvait donc réintroduire un contour externe. `.container .control:focus-visible` neutralise maintenant ce contour sans toucher à la bordure M3. Le contrat statique vérifie cette règle ; un contrôle visuel réel du formulaire reste à faire.
+
+Le statut reste `partiel` : cette correction ne vaut pas audit complet du composant.
