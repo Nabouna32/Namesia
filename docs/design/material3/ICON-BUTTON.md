@@ -1,8 +1,8 @@
 # Audit Material 3 — IconButton
 
-- **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 23:24:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `icon-button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -11,69 +11,67 @@
 
 ## 1. Sources de référence
 
-### AndroidX
+- [`IconButton.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt) — anatomie, cible interactive, clipping, rôle et indication.
+- [`IconButtonDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt) — dimensions du conteneur standard et forme par défaut.
+- [`IconButtonTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/IconButtonTokens.kt) — rôles de couleur et opacité désactivée.
+- [`SmallIconButtonTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SmallIconButtonTokens.kt) — dimensions, forme, taille d'icône et espacements.
 
-- [`IconButton.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt) — source épinglée à la révision AndroidX du registre.
-- [`IconButtonDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt) — source épinglée à la révision AndroidX du registre.
-- [`IconButtonTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/IconButtonTokens.kt) — source épinglée à la révision AndroidX du registre.
-- [`SmallIconButtonTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SmallIconButtonTokens.kt) — source épinglée à la révision AndroidX du registre.
+## 2. Contrat AndroidX relevé
 
+L'overload standard `IconButton(onClick, ...)` délègue à `IconButtonImpl` avec `IconButtonDefaults.standardShape` et `IconButtonDefaults.smallContainerSize()`.
 
+| Propriété | Contrat AndroidX 1.5.0 |
+|---|---|
+| Surface standard | 40 × 40 dp |
+| Cible interactive minimale | 48 × 48 dp via `minimumInteractiveComponentSize()` |
+| Icône usuelle | 24 × 24 dp |
+| Espacement horizontal | 8 dp de chaque côté de l'icône |
+| Forme standard | `CornerFull` |
+| Clipping | La surface est clippée à sa forme avant le fond et le clic |
+| Conteneur par défaut | Transparent |
+| Couleur de contenu par défaut | `LocalContentColor.current` |
+| Contenu désactivé | `LocalContentColor` à 38 % |
+| Indication | Ripple Material 3, avec la forme de la surface comme forme de focus |
 
-Les liens AndroidX pointent vers le commit exact du registre. Toute mise à jour de version doit faire l'objet d'une comparaison de sources et d'une mise à jour atomique du registre, des contrôles et de cette fiche.
+Nuance d'API : les overloads expressifs acceptent des formes morphologiques selon l'interaction. L'overload standard audité ici conserve la forme standard ronde ; il ne faut pas lui appliquer automatiquement la forme pressée des variantes expressives.
 
-## 2. Implémentation Namesia
+Les tokens standard donnent `onSurfaceVariant` pour les couleurs repos/survol/focus/pression et `onSurface` pour la couleur désactivée. Toutefois, `iconButtonColors()` applique par défaut `LocalContentColor.current` au contenu ; les rôles tokenisés `onSurfaceVariant` sont utilisés par les couleurs vibrantes. Le port Namesia hérite lui aussi de la couleur du contexte via `color: inherit`, ce qui correspond à l'API standard et non à une omission de couleur.
 
-- `components/material3/IconButton.tsx`
-- `components/material3/IconButton.module.css`
+## 3. Implémentation Namesia observée
 
-## 3. Contrôles existants
+- `components/material3/IconButton.tsx` rend un vrai élément HTML `button`, avec `type="button"`, `aria-label`, `disabled` et callback d'action.
+- `components/material3/IconButton.module.css` réserve 48 × 48 px ; les pseudo-éléments de surface sont inset de 4 px, soit une surface visuelle de 40 × 40 px.
+- L'icône SVG est dimensionnée à 24 × 24 px.
+- `useRipple` est borné et reçoit des insets de 4 px : le point d'origine et le rayon sont calculés dans la surface visuelle de 40 px, pas sur la cible de 48 px.
+- Le focus et le survol utilisent une couche d'opacité séparée ; la pression utilise le ripple, sans couche pressée concurrente.
+- L'état désactivé réduit la couleur héritée à 38 % et le bouton natif empêche l'activation.
 
-- `tests/ui-components.test.mjs`
-- `tests/design-source-pins.test.mjs`
-- `tests/e2e/material3-interactions.spec.mjs`
+## 4. Comparaison et écarts
 
-Les contrôles listés sont des points de départ, pas une preuve de conformité complète.
+| Point | AndroidX | Namesia | État |
+|---|---|---|---|
+| Sémantique | Action avec rôle Button | Élément `button` natif et nom accessible | Correspondance |
+| Cible | 48 × 48 dp | 48 × 48 px | Correspondance déclarée, test navigateur ajouté |
+| Surface | 40 × 40 dp | Pseudo-éléments inset 4 px dans 48 px | Correspondance déclarée |
+| Icône | 24 × 24 dp usuelle | SVG 24 × 24 px | Correspondance déclarée |
+| Forme | CornerFull | Token `corner-full` | À comparer visuellement |
+| Couleur | Héritée par `LocalContentColor` pour l'API standard | `currentColor` hérité | Correspondance d'API |
+| Désactivé | Contenu 38 %, non interactif | Couleur 38 %, bouton natif disabled | Contrat CSS, capture réelle à produire |
+| Hover/focus | Couches d'état et indication ripple | Pseudo-élément d'opacité et focus natif | Partiel |
+| Pression | Ripple borné dans la surface clippée | Ripple borné, insets 4 px | Capture pressée inspectée ; timings/trajectoire non comparés |
+| Variantes expressives | Plusieurs tailles et formes morphologiques | Non exposées | Hors périmètre actuel ; aucun usage produit identifié |
 
-## 4. Périmètre de l'audit
+Le composant Namesia ne propose pas les variantes Filled, Tonal, Outlined ou toggle d'AndroidX. L'usage actuel est une action simple d'effacement de recherche ; l'ajout d'une API plus large n'est pas justifié sans besoin réel.
 
-**Prochaine vérification requise :** Auditer tailles et variantes officielles, couleurs héritées, disabled, nom accessible, focus et ripple.
+## 5. Contrôles et preuves
 
-À renseigner pendant l'audit :
-- API publique et anatomie exacte du composant ;
-- variantes et paramètres réellement exposés ;
-- géométrie, dimensions, espacements, formes, contours et élévation ;
-- rôles de couleur et typographie, thèmes clair et sombre ;
-- états repos, survol, focus clavier, pression/ripple, sélection, désactivé et chargement lorsqu'ils s'appliquent ;
-- sémantique HTML, navigation clavier, nom accessible et cible tactile ;
-- responsive à 320, 390, 600, 840 et 1280 px ;
-- réduction des animations et comportements propres aux navigateurs.
+- `tests/ui-components.test.mjs` — structure et styles du composant.
+- `tests/design-source-pins.test.mjs` — sources AndroidX épinglées.
+- `tests/e2e/material3-interactions.spec.mjs` — pression réelle sur le bouton d'effacement ; mesure 48 × 48 px, surface inset 4 px et icône 24 × 24 px ajoutée dans cette PR.
+- Capture `icon-button-effacer-recherche-ripple-pressed.png`, artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) : cible mobile 390 × 844 px ; état pressé inspecté visuellement.
 
-Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas déduire une valeur depuis une capture lorsqu'une source de token existe.
+Le nouveau contrôle Playwright attend encore une validation CI/Preview sur le SHA qui l'intègre. Les captures focus, hover et disabled restent à produire et inspecter, en clair et sombre.
 
-## 5. Comparaison et écarts
+## 6. Conclusion
 
-| Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
-|---|---|---|---|---|
-| Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
-| États et ripple | À relever | À relever | À auditer | |
-| Sémantique et accessibilité | À relever | À relever | À auditer | |
-| Responsive et thèmes | À relever | À relever | À auditer | |
-
-## 6. Preuves visuelles et validation
-
-Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
-
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** non renseigné
-- **Run Preview :** non renseigné
-- **Captures inspectées :** aucune pour cette fiche
-
-## 7. Conclusion et suivi
-
-Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
-
-**Action suivante :** Auditer tailles et variantes officielles, couleurs héritées, disabled, nom accessible, focus et ripple.
+Le statut reste `partiel` : anatomie, dimensions et sémantique standard sont sourcées ; l'état pressé est visuellement inspecté. Il manque la comparaison complète des états, thèmes, viewports et variantes effectivement utilisées.
