@@ -1,8 +1,8 @@
 # Audit Material 3 — Button
 
 - **Statut :** partiel
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-28 21:48:35 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -123,3 +123,10 @@ Le statut reste `partiel` : la géométrie, les espacements avec icône et plusi
 
 La capture `text-button-retour-catalogue-ripple-pressed.png` de l'artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) a été inspectée en pleine résolution : la surface pressée et l'indication sont visibles ; le libellé et le chevron restent alignés. Les timings, la courbe et le clipping exacts restent à confronter à la source AndroidX.
 
+
+
+### Focus clavier — suppression du contour générique
+
+La règle globale de focus du site ajoutait un contour Chromium de 3 px en plus de la couche de focus Material 3 du bouton. Le composant conserve maintenant uniquement sa couche d'opacité tokenisée via `::after` et supprime le contour générique dans `Button.module.css`. Le contour global reste actif pour les éléments sans indication M3 propre.
+
+Le scénario Playwright vérifie l'absence de contour et l'opacité de focus du TextButton de retour ; la validation CI/Preview du nouveau SHA est attendue.
