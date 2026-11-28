@@ -335,7 +335,7 @@ test("la navigation applique des couches d'état Material, pas des surfaces opaq
   assert.match(navigationStyles, /on-secondary-container\) var\(--md-sys-state-hover-state-layer-opacity\), var\(--md-sys-color-secondary-container\)/);
   assert.match(navigationStyles, /on-surface-variant\) var\(--md-sys-state-focus-state-layer-opacity\), transparent/);
   assert.doesNotMatch(navigationStyles, /pressed-state-layer-opacity/);
-  assert.match(navigationComponent, /useRipple/);
+  assert.match(navigation, /useRipple/);
   assert.doesNotMatch(navigationStyles, /\.navigation-item:hover[^}]*surface-container-high/);
   assert.doesNotMatch(navigationStyles, /transition:[^;]*(?:180|250)ms/);
 });
@@ -511,7 +511,7 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
     "../app/tendances/page.tsx"
   ]) {
     const source = await readFile(new URL(file, import.meta.url), "utf8");
-    assert.match(source, /<Card href=/);
+    assert.match(source, /<Card\b[^>]*\bhref=/);
     assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
   assert.match(card, /useRipple\(\["Enter"\], "div"\)/);
