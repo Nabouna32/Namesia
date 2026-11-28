@@ -19,7 +19,7 @@
     {
       "id": "typography",
       "name": "Typographie",
-      "auditStatus": "non-audité",
+      "auditStatus": "partiel",
       "implementationFiles": [
         "app/layout.tsx",
         "styles/material3/tokens.css"
@@ -35,7 +35,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Comparer les 15 rôles, famille, poids, taille, line-height, tracking, baseline, métriques Roboto et cas multi-lignes."
+      "nextAudit": "La CI vérifie les cinq propriétés des quinze rôles contre les valeurs relevées dans la source épinglée ; il reste à inspecter visuellement les rôles dans les composants, les retours à la ligne et les différentes densités."
     },
     {
       "id": "color-scheme",
