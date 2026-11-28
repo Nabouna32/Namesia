@@ -36,7 +36,7 @@
         "tests/design-source-pins.test.mjs"
       ],
       "nextAudit": "La CI vérifie les cinq propriétés des quinze rôles contre les valeurs relevées dans la source épinglée ; il reste à inspecter visuellement les rôles dans les composants, les retours à la ligne et les différentes densités.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/TYPOGRAPHY.md"
     },
     {
       "id": "color-scheme",
@@ -124,7 +124,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "nextAudit": "Comparer borné/non borné, origines, rayons, alpha, timings, press/release/cancel, concurrence, reduced motion et captures.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
       "id": "text-links",
@@ -145,7 +145,7 @@
         "tests/ui-components.test.mjs"
       ],
       "nextAudit": "Distinguer liens inline, navigation autonome, actions, liens externes et cartes ; vérifier couleur, soulignement, focus et sémantique.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/TEXT-LINKS.md"
     },
     {
       "id": "iconography",
