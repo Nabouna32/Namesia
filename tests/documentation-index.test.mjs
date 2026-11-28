@@ -42,7 +42,14 @@ test("tous les documents Markdown maintenus portent une version et une date de m
   }
 });
 
-test("les outils locaux sont autorisés pour le diagnostic sans remplacer la validation CI", () => {\n  assert.match(agents, /outils locaux .* sont autorisés/i);\n  assert.match(agents, /ne remplacent pas les contrôles CI\/Preview requis sur GitHub Actions/i);\n  assert.match(validationGuide, /inspection\/affichage des captures/i);\n  assert.doesNotMatch(agents, /Ne pas exécuter de test, build ou contrôle localement/);\n});\n\ntest("les noms descriptifs Markdown sont en majuscules et en kebab-case", () => {
+test("les outils locaux sont autorisés pour le diagnostic sans remplacer la validation CI", () => {
+  assert.match(agents, /outils locaux .* sont autorisés/i);
+  assert.match(agents, /ne remplacent pas les contrôles CI\/Preview requis sur GitHub Actions/i);
+  assert.match(validationGuide, /inspection\/affichage des captures/i);
+  assert.doesNotMatch(agents, /Ne pas exécuter de test, build ou contrôle localement/);
+});
+
+test("les noms descriptifs Markdown sont en majuscules et en kebab-case", () => {
   for (const source of maintainedFiles) {
     if (source === "README.md" || source === "AGENTS.md") continue;
     const filename = source.slice(source.lastIndexOf("/") + 1);
