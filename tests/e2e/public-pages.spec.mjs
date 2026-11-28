@@ -211,6 +211,16 @@ test("les parcours secondaires disposent de captures diagnostiques pleine page",
         expect(response?.status(), `HTTP ${route.path} en ${viewport.name} / ${theme}`).toBeLessThan(400);
         await expect(page.locator("main h1").first()).toBeVisible();
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        const accountAction = page.getByRole("link", { name: "Mon compte", exact: true });
+        const accountActionLayout = await accountAction.evaluate((element) => ({
+          whiteSpace: getComputedStyle(element).whiteSpace,
+          height: element.getBoundingClientRect().height,
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth
+        }));
+        expect(accountActionLayout.whiteSpace, `Libellé Mon compte sans retour à la ligne en ${viewport.name} / ${theme}`).toBe("nowrap");
+        expect(accountActionLayout.height, `Cible tactile Mon compte en ${viewport.name} / ${theme}`).toBeGreaterThanOrEqual(48);
+        expect(accountActionLayout.scrollWidth, `Libellé Mon compte contenu en ${viewport.name} / ${theme}`).toBeLessThanOrEqual(accountActionLayout.clientWidth);
         const hasHorizontalOverflow = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth
         );

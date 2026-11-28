@@ -13,6 +13,7 @@ const tokensCss = await readFile(join(root, "styles/material3/tokens.css"), "utf
 const theme = await readFile(join(root, "lib/material-theme.ts"), "utf8");
 const layout = await readFile(join(root, "app/layout.tsx"), "utf8");
 const home = await readFile(join(root, "app/page.tsx"), "utf8");
+const topAppBar = await readFile(join(root, "components/material3/TopAppBar.tsx"), "utf8");
 const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
@@ -143,6 +144,12 @@ test("un seul indicateur global matérialise le focus clavier", () => {
   assert.doesNotMatch(globalCss, /\.profile-toc a:focus-visible\s*\{[^}]*outline/s);
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible, select:focus-visible/);
   assert.match(allCss, /\.container:has\(input:focus-visible\)\s*\{[^}]*outline: 2px solid var\(--md-sys-color-primary\)/s);
+});
+
+test("l'action du TopAppBar conserve son libellé et sa cible sur les écrans étroits", () => {
+  assert.match(topAppBar, /<Button href="\/compte" variant="outlined" className="top-app-bar-account">Mon compte<\/Button>/);
+  assert.match(globalCss, /\.top-app-bar-inner > \.top-app-bar-account\s*\{[^}]*flex:\s*0 0 auto;[^}]*white-space:\s*nowrap;/s);
+  assert.match(globalCss, /@media \(max-width: 359px\)\s*\{[^}]*\.top-app-bar-inner\s*\{\s*gap: 16px;/s);
 });
 
 test("TopAppBar suit la barre small M3 sans séparateur ajouté", () => {
