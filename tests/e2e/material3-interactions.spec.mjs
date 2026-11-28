@@ -108,6 +108,17 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
 
   const nameCard = page.locator("a.name-card").first();
   await expect(nameCard).toBeVisible();
+  const restingCardBackground = await nameCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await page.keyboard.press("Tab");
+  await nameCard.focus();
+  await expect(nameCard).toBeFocused();
+  await expect.poll(() => nameCard.evaluate((element) => element.matches(":focus-visible")))
+    .toBe(true);
+  await expect.poll(() => nameCard.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(restingCardBackground);
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("elevated-card-focus-visible.png") });
+  }
   await pressAndInspectRipple(page, nameCard, testInfo, "elevated-card-prenom", false);
   await expect(page).toHaveURL(/\/prenoms\/[^/?]+/);
 });
