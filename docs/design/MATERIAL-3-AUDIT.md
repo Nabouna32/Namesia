@@ -1,8 +1,8 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-28 21:01:00 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
@@ -75,7 +75,7 @@ Chaque composant doit être vérifié sur les dimensions pertinentes suivantes. 
 9. **Preuves** — tests ciblés, capture de chaque état pertinent, comparaison visuelle de Preview et résultat CI sur le SHA exact.
 10. **Écarts Web** — différence par rapport à AndroidX, raison technique, alternative examinée, compromis et validation de l'équivalent.
 
-La fiche reproductible est [COMPONENT-AUDIT-TEMPLATE.md](COMPONENT-AUDIT-TEMPLATE.md). Lorsqu'un audit détaillé commence, créer `docs/design/material3/<id>.md` depuis ce modèle, puis renseigner son chemin dans le champ `auditDocument` du registre JSON. Un composant sans fiche détaillée reste au mieux partiel ; le statut conforme exige cette fiche et ses preuves. Les premières fiches de fondation sont indexées dans [material3/README.md](material3/README.md) : typographie, ripple et liens.
+Chaque composant et chaque fondation disposent désormais d'une fiche dédiée dans `docs/design/material3/`, indexée dans [material3/README.md](material3/README.md) et reliée au champ `auditDocument` du registre JSON. Les fiches sont initialisées avec les sources, implémentations, tests et prochaines vérifications ; elles ne constituent pas une validation. Les audits doivent y consigner la comparaison AndroidX/Web, les écarts, les captures inspectées et le SHA exact avant toute évolution de statut. Le modèle reproductible reste [COMPONENT-AUDIT-TEMPLATE.md](COMPONENT-AUDIT-TEMPLATE.md).
 
 ## 5. Sources et épinglage
 
