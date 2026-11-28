@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import Link from "next/link";
 import type { NameGender, NameIndexEntry } from "@/lib/names";
 import { GenderIcon } from "@/components/features/names/GenderIcon";
 import { LIMITE_FAVORIS, creerSauvegardeFavoris, lireSauvegardeFavoris } from "@/lib/sauvegarde-favoris";
@@ -337,7 +336,7 @@ export function FavoritesList({
               <div className="name-grid">
               {favorisAffiches.slice(0, nombreVisible).map((name) => (
                 <article className={styles.row} key={name.slug}>
-                  <Card as={Link} variant="elevated" interactive
+                  <Card variant="elevated" interactive
                     className="name-card"
                     href={creerUrlFicheDepuisFavoris(name.slug, {
                       q: recherche,
