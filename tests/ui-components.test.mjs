@@ -6,6 +6,9 @@ const button = await readFile(new URL("../components/material3/Button.tsx", impo
 const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
 const iconButton = await readFile(new URL("../components/material3/IconButton.tsx", import.meta.url), "utf8");
 const iconButtonStyles = await readFile(new URL("../components/material3/IconButton.module.css", import.meta.url), "utf8");
+const filterChipStyles = await readFile(new URL("../components/material3/FilterChip.module.css", import.meta.url), "utf8");
+const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
+const textFieldStyles = await readFile(new URL("../components/material3/TextField.module.css", import.meta.url), "utf8");
 const favoriteButton = await readFile(new URL("../components/features/favorites/FavoriteButton.tsx", import.meta.url), "utf8");
 const discovery = await readFile(new URL("../components/features/discovery/RandomDiscovery.tsx", import.meta.url), "utf8");
 const featured = await readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8");
@@ -72,6 +75,15 @@ test("IconButton conserve la sémantique d'une action M3, pas d'un contrôle tog
   assert.match(iconButtonStyles, /focus-state-layer-opacity/);
   assert.doesNotMatch(iconButtonStyles, /pressed-state-layer-opacity/);
   assert.match(iconButtonStyles, /prefers-reduced-motion: reduce/);
+});
+
+test("les composants Material 3 gardent leur focus natif sans contour navigateur générique", () => {
+  assert.match(buttonStyles, /\.button:focus-visible\\s*\\{\\s*outline:\\s*none;/);
+  assert.match(iconButtonStyles, /\.button:focus-visible\\s*\\{\\s*outline:\\s*none;/);
+  assert.match(filterChipStyles, /\.chip:focus-visible\\s*\\{\\s*outline:\\s*none;/);
+  assert.match(inputChipStyles, /\.chip:focus-visible\\s*\\{\\s*outline:\\s*none;/);
+  assert.match(textFieldStyles, /\.container \.control:focus-visible\\s*\\{\\s*outline:\\s*none;/);
+  assert.match(globalStyles, /a\\.navigation-item:focus-visible\\s*\\{\\s*outline:\\s*none;/);
 });
 
 test("les fonctions métier composent les composants Material 3 sans réimplémenter les boutons", () => {
