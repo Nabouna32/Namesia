@@ -42,7 +42,7 @@ test("Button suit l’anatomie AndroidX et conserve les éléments HTML natifs",
   assert.match(buttonStyles, /on-surface-variant/);
   assert.match(buttonStyles, /--md-sys-state-hover-state-layer-opacity/);
   assert.match(buttonStyles, /--md-sys-state-focus-state-layer-opacity/);
-  assert.match(buttonStyles, /--md-sys-state-pressed-state-layer-opacity/);
+  assert.doesNotMatch(buttonStyles, /pressed-state-layer-opacity/);
   assert.doesNotMatch(buttonStyles, /\.button:disabled\s*\{[^}]*opacity:/s);
   assert.match(buttonStyles, /\.button:disabled\s*\{[^}]*color:\s*color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
   assert.doesNotMatch(buttonStyles, /\.icon\b/);
@@ -66,7 +66,7 @@ test("IconButton conserve la sémantique d'une action M3, pas d'un contrôle tog
   assert.match(iconButtonStyles, /currentColor 38%, transparent/);
   assert.match(iconButtonStyles, /hover-state-layer-opacity/);
   assert.match(iconButtonStyles, /focus-state-layer-opacity/);
-  assert.match(iconButtonStyles, /pressed-state-layer-opacity/);
+  assert.doesNotMatch(iconButtonStyles, /pressed-state-layer-opacity/);
   assert.match(iconButtonStyles, /prefers-reduced-motion: reduce/);
 });
 
@@ -168,7 +168,7 @@ test("InputChip fournit le retrait individuel de la sélection avec la géométr
   assert.match(inputChipStyles, /inset: 8px 0/);
   assert.match(inputChipStyles, /outline-variant/);
   assert.match(inputChipStyles, /secondary-container/);
-  assert.match(inputChipStyles, /--md-sys-state-pressed-state-layer-opacity/);
+  assert.doesNotMatch(inputChipStyles, /pressed-state-layer-opacity/);
 });
 
 test("FilterChip suit la géométrie et les états AndroidX", () => {
@@ -178,8 +178,8 @@ test("FilterChip suit la géométrie et les états AndroidX", () => {
   assert.match(filterChipStyles, /secondary-container/);
   assert.match(filterChipStyles, /:focus-visible/);
   assert.match(filterChipStyles, /border-color var\(--md-sys-motion-duration-short3\)/);
-  assert.match(filterChipStyles, /var\(--md-sys-state-pressed-state-layer-opacity\)/);
-  assert.match(filterChipStyles, /\.chip:active/);
+  assert.doesNotMatch(filterChipStyles, /pressed-state-layer-opacity/);
+  assert.doesNotMatch(filterChipStyles, /\.chip:active/);
   const hoverMedia = filterChipStyles.indexOf("@media (hover: hover) and (pointer: fine)");
   const hoverRule = filterChipStyles.indexOf(".chip:hover");
   assert.ok(hoverMedia >= 0 && hoverRule > hoverMedia);
@@ -263,7 +263,9 @@ test("les cartes évitent les effets décoratifs et les boutons utilisent les co
   assert.match(styles, /\.button::after/);
   assert.match(styles, /--md-sys-state-hover-state-layer-opacity/);
   assert.match(styles, /--md-sys-state-focus-state-layer-opacity/);
-  assert.match(styles, /--md-sys-state-pressed-state-layer-opacity/);
+  assert.doesNotMatch(styles, /pressed-state-layer-opacity/);
+  const rippleStyles = await readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8");
+  assert.match(rippleStyles, /var\(--md-sys-state-pressed-state-layer-opacity\)/);
   assert.doesNotMatch(styles, /filter:\s*brightness/);
   assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
   assert.doesNotMatch(globalStyles, /button:active[^}]*scale\(/);
@@ -332,7 +334,8 @@ test("la navigation applique des couches d'état Material, pas des surfaces opaq
   assert.match(navigationStyles, /on-surface-variant\) var\(--md-sys-state-hover-state-layer-opacity\), transparent/);
   assert.match(navigationStyles, /on-secondary-container\) var\(--md-sys-state-hover-state-layer-opacity\), var\(--md-sys-color-secondary-container\)/);
   assert.match(navigationStyles, /on-surface-variant\) var\(--md-sys-state-focus-state-layer-opacity\), transparent/);
-  assert.match(navigationStyles, /on-secondary-container\) var\(--md-sys-state-pressed-state-layer-opacity\), var\(--md-sys-color-secondary-container\)/);
+  assert.doesNotMatch(navigationStyles, /pressed-state-layer-opacity/);
+  assert.match(navigationComponent, /useRipple/);
   assert.doesNotMatch(navigationStyles, /\.navigation-item:hover[^}]*surface-container-high/);
   assert.doesNotMatch(navigationStyles, /transition:[^;]*(?:180|250)ms/);
 });
@@ -403,8 +406,11 @@ test("les options de comparaison ont des états tactiles Material sans survol co
   assert.match(comparatorStyles, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.compareOption:hover/);
   assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
   assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*min-height: 62px/s);
-  assert.match(comparatorStyles, /\.compareOption:active:not\(:has\(input:disabled\)\)/);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\):active/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption:active/);
+  assert.match(comparator, /function CompareOption/);
+  assert.match(comparator, /useRipple\(\[" "\]\)/);
+  assert.match(comparator, /ripple=\{false\}/);
+  assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
   assert.match(comparatorStyles, /\.compareOption:has\(input:checked\)\s*\{[^}]*primary-container/s);
   assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOptionInitial\s*\{[^}]*on-primary/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
@@ -463,7 +469,7 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkboxStyles, /\.root::after/);
   assert.match(checkboxStyles, /border-radius: 25%/);
   assert.match(checkboxStyles, /\.root:has\(\.input:focus-visible\)::after/);
-  assert.match(checkboxStyles, /pressed-state-layer-opacity/);
+  assert.doesNotMatch(checkboxStyles, /pressed-state-layer-opacity/);
   assert.match(checkboxStyles, /transition: color var\(--md-sys-motion-duration-short3\)/);
   assert.match(checkboxStyles, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(checkboxStyles, /box-shadow/);
@@ -481,11 +487,11 @@ const textField = await readFile(new URL("../components/material3/TextField.tsx"
 const textFieldStyles = await readFile(new URL("../components/material3/TextField.module.css", import.meta.url), "utf8");
 
 test("Card centralise les surfaces AndroidX et préserve l’élément HTML choisi", async () => {
-  assert.match(card, /export function Card</);
-  assert.match(card, /variant: CardVariant/);
-  assert.match(card, /as: T;/);
+  assert.match(card, /type StaticCardProps = CardBaseProps/);
+  assert.match(card, /as: "div" \| "section" \| "header"/);
+  assert.match(card, /href: string/);
+  assert.match(card, /interactive: true/);
   assert.match(card, /as: Component/);
-  assert.match(card, /interactive: boolean/);
   assert.doesNotMatch(card, /as\?:|\?\?\s*["']div["']|interactive = false/);
   assert.match(cardStyles, /\.elevated\s*\{[^}]*surface-container-low/s);
   assert.match(cardStyles, /\.filled\s*\{[^}]*surface-container-highest/s);
@@ -498,16 +504,17 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
     "../components/features/favorites/FavoritesList.tsx"
   ]) {
     const source = await readFile(new URL(file, import.meta.url), "utf8");
-    assert.match(source, /<Card\s+as=\{Link\}\s+variant="elevated"\s+interactive/);
+    assert.match(source, /<Card href=/);
+    assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
-  assert.match(cardStyles, /\.interactive\.elevated:active\s*\{[^}]*on-surface[^}]*pressed-state-layer-opacity[^}]*box-shadow: 0 1px 2px 0/s);
-  assert.match(cardStyles, /\.interactive\.filled:active\s*\{[^}]*on-surface[^}]*pressed-state-layer-opacity/s);
-  assert.match(cardStyles, /\.interactive\.outlined:active\s*\{[^}]*on-surface[^}]*pressed-state-layer-opacity/s);
+  assert.match(card, /useRipple\(\["Enter"\], "div"\)/);
+  assert.match(cardStyles, /\.interactive > :global\(\.m3-ripple-layer\)/);
+  assert.doesNotMatch(cardStyles, /\.interactive\.(?:elevated|filled|outlined):active/);
   assert.doesNotMatch(cardStyles, /\.interactive\.(?:elevated|filled|outlined):active\s*\{[^}]*md-sys-color-primary/s);
-  assert.match(cardStyles, /--md-sys-state-pressed-state-layer-opacity/);
-  assert.match(checkboxStyles, /\.root:has\(\.input:active:not\(:disabled\)\)::before\s*\{[^}]*pressed-state-layer-opacity/s);
+  assert.doesNotMatch(cardStyles, /pressed-state-layer-opacity/);
+  assert.doesNotMatch(checkboxStyles, /\.root:has\(\.input:active/);
   assert.match(checkboxStyles, /\.input:not\(:disabled\):hover \+ \.indicator\s*\{[^}]*border-color: var\(--md-sys-color-on-surface\)/s);
-  assert.match(checkboxStyles, /\.input:not\(:disabled\):active \+ \.indicator\s*\{[^}]*border-color: var\(--md-sys-color-on-surface\)/s);
+  assert.doesNotMatch(checkboxStyles, /\.input:not\(:disabled\):active/);
   assert.match(checkboxStyles, /\.root:has\(\.input:hover:not\(:disabled\)\)::before\s*\{[^}]*hover-state-layer-opacity/s);
   assert.match(checkboxStyles, /\.input:focus-visible \+ \.indicator\s*\{[^}]*md-sys-color-on-surface/s);
   assert.match(checkboxStyles, /\.root::after\s*\{[^}]*border: 2px solid var\(--md-sys-color-secondary\)/s);
