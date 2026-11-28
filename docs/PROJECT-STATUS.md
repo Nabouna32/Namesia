@@ -1,7 +1,7 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.43
+- **Version :** 3.44
 - **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
@@ -80,3 +80,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - Revue visuelle complémentaire de l'artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543), sur le HEAD documentaire `aabf5e9bdd175d1a36e8ec63cecac9e30db4b318` : 175 captures parcourues, plusieurs états inspectés en pleine résolution. Le focus ElevatedCard est sans contour Chromium, le survol OutlinedCard ne crée pas d'ombre et le ripple borné Card est visible. Le bas de fiche mobile ne présente pas de chevauchement du retour/pied de page dans le viewport observé. Une capture pleine page place la navigation fixe à sa position de viewport : ce n'est pas un défaut de flux documentaire.
 - Un contrôle Playwright supplémentaire mesure la cible 48 × 48 px des cartes navigables du catalogue, des tendances et des suggestions de fiche à 390 px. Le test et les captures séparées du ripple FilterChip (expansion puis disparition) attendent la validation CI/Preview sur le nouveau SHA. Checkbox reste partiel : le focus est inspecté, mais son ripple autonome non borné n'est pas utilisé dans la composition courante du comparateur.
+
+
+- Audit IconButton amorcé dans `docs/design/material3/ICON-BUTTON.md` à partir des sources AndroidX épinglées : surface standard 40 × 40 dp dans une cible 48 × 48 dp, icône 24 dp, forme CornerFull, couleur héritée et disabled à 38 %. La capture pressée du bouton d'effacement est inspectée. Un contrôle Playwright vérifie maintenant la géométrie réelle ; validation CI/Preview à obtenir.
