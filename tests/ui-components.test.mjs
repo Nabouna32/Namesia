@@ -412,7 +412,8 @@ test("les options de comparaison ont des états tactiles Material sans survol co
 
 test("les surfaces du catalogue et du comparateur ne dépendent plus de la couche Fidelity finale", () => {
   assert.match(globalStyles, /\.catalogue-filters\s*\{[^}]*surface-container-low/s);
-  assert.match(globalStyles, /\.compare-selector\s*\{[^}]*surface-container-low/s);
+  assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
+  assert.doesNotMatch(globalStyles, /\.compare-selector\s*\{[^}]*surface-container-low|border:|background:/s);
   assert.match(globalStyles, /\.empty-results\s*\{[^}]*outline-variant/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
   assert.match(globalStyles, /\.compare-option\s*\{[^}]*surface-container-low/s);
