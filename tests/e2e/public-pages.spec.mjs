@@ -131,7 +131,7 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
       };
     });
     expect(returnLinkLayout.display, `Composition M3 du retour en ${viewport.name}`).toBe("inline-flex");
-    expect(returnLinkLayout.contentDisplay, `Ligne de contenu M3 en ${viewport.name}`).toBe("inline-flex");
+    expect(returnLinkLayout.contentDisplay, `Ligne de contenu M3 en ${viewport.name}`).toBe("flex");
     expect(returnLinkLayout.contentDirection, `Direction de contenu M3 en ${viewport.name}`).toBe("row");
     expect(returnLinkLayout.textLines, `Libellé sur une ligne en ${viewport.name}`).toBe(1);
     expect(returnLinkLayout.height, `Cible tactile du retour en ${viewport.name}`).toBeGreaterThanOrEqual(48);
