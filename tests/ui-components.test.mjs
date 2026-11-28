@@ -508,6 +508,9 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
     assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
   assert.match(card, /useRipple\(\["Enter"\], "div"\)/);
+  assert.match(comparator, /function CompareOption/);
+  assert.match(comparator, /useRipple\(\[" "\]\)/);
+  assert.match(comparator, /ripple=\{false\}/);
   assert.match(cardStyles, /\.interactive > :global\(\.m3-ripple-layer\)/);
   assert.doesNotMatch(cardStyles, /\.interactive\.(?:elevated|filled|outlined):active/);
   assert.doesNotMatch(cardStyles, /\.interactive\.(?:elevated|filled|outlined):active\s*\{[^}]*md-sys-color-primary/s);
@@ -668,9 +671,9 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
   assert.match(rippleStyles, /ripple-fade-in 75ms/);
   assert.match(rippleStyles, /ripple-fade 150ms/);
-  assert.match(rippleStyles, /opacity: 0\.1/);
+  assert.match(rippleStyles, /opacity: var\(--md-sys-state-pressed-state-layer-opacity\)/);
 
-  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation]) {
+  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, comparator]) {
     assert.match(component, /useRipple/);
   }
 
