@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.8
-- **Mis à jour le :** 2026-11-28 18:01:50 (Europe/Paris)
+- **Version :** 3.9
+- **Mis à jour le :** 2026-11-28 18:09:47 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -53,7 +53,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
   - Revue des captures : l'artefact [167 captures et diagnostics](https://github.com/Nabouna32/Namesia/actions/runs/46161614928/artifacts/15270056247), produit sur le HEAD `cdffd24cbcbd4b36aad640887f73a185f8d8e04d`, a été examiné sur l'accueil, le catalogue, les tendances, le comparateur, les favoris, le compte et les fiches. Il couvre 320, 390, 600, 840 et 1280 px, clair/sombre, premier écran, pleine page et bas de page. La revue a confirmé l'alignement du retour de fiche et du lien source Insee après les corrections ; elle a aussi révélé le retour à la ligne du libellé `Mon compte` à 320 px.
   - Le slot de contenu partagé de `Button` a été rendu explicitement horizontal sans retour à la ligne, et le test Playwright vérifie maintenant la ligne unique du retour de fiche. L'action `Mon compte` du `TopAppBar` ne rétrécit plus ; l'espacement horizontal du shell passe à 16 px sous 360 px. Playwright contrôle le libellé sans retour à la ligne, la cible de 48 px, son contenu et l'absence de débordement.
   - Le contrat AndroidX a été approfondi à partir des sources épinglées : `Text.kt` confirme les liens intégrés en `primary` souligné ; les liens autonomes passent par `Button` text, les cartes navigables par `Card href`, et aucun LinkChip générique n'est inventé. `FilterChip` et `InputChip` conservent leur forme `CornerSmall`.
-  - Le ripple borné AndroidX est maintenant partagé par `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox` et les destinations de navigation : origine au point de pression, rayon et durées dérivés de `RippleAnimation.kt`, opacité 10 %. Les tokens focus/pressed corrigent un écart antérieur de 12 % vers 10 %.
+  - Le ripple borné AndroidX est maintenant partagé par `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox` et les destinations de navigation : origine au point de pression, rayon et durées dérivés de `RippleAnimation.kt`, opacité 10 %. Le token focus (couche d'état) et l'alpha pressé (ripple) corrigent un écart antérieur de 12 % vers 10 % ; les doublons `:active` ont été retirés et la ligne de sélection du comparateur porte un ripple unique.
   - Le registre de vérification des sources épinglées passe de 39 à 47 fichiers AndroidX. Les contrats des composants, les ADR-0036/0037 et les tests statiques ont été mis à jour dans la même PR.
   - La carte interactive utilise désormais `href` et conserve une vraie ancre Next.js ; `as` est réservé aux cartes statiques. Les actions de navigation autonomes utilisent `Button` text et les liens de texte la classe `.inline-link`.
   - La branche de la PR #420 reste à jour sur `main` (aucun commit de retard). Ces nouveaux changements sont postérieurs aux derniers runs CI/Preview connus : ils doivent être relancés sur le HEAD courant avant toute fusion. Les captures doivent être régénérées puis inspectées pour vérifier les ripples, les liens, les cartes et les parcours aux différentes largeurs. Aucune production n'a été déployée.
