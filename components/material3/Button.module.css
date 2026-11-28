@@ -71,6 +71,7 @@
 }
 
 .button:focus-visible::after { opacity: var(--md-sys-state-focus-state-layer-opacity); }
+.button:focus-visible { outline: none; }
 .filled:focus-visible::before,
 .tonal:focus-visible::before,
 .filled:active::before,
