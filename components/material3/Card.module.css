@@ -1,6 +1,4 @@
 .card {
-  position: relative;
-  isolation: isolate;
   min-width: 0;
   border-radius: var(--md-sys-shape-corner-medium);
   color: var(--md-sys-color-on-surface);
@@ -25,6 +23,8 @@
 }
 
 .interactive {
+  position: relative;
+  isolation: isolate;
   cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
