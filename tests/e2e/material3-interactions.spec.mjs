@@ -224,16 +224,16 @@ test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau al
 
 
 test("les cartes navigables réservent une cible tactile minimale de 48 px", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-
   const cases = [
     { path: "/prenoms", selector: "main.page-main a.name-card", label: "cartes du catalogue" },
     { path: "/tendances", selector: "main.page-main ol li a", label: "cartes du classement" },
     { path: "/prenoms/alice", selector: "main.page-main a.name-card", label: "suggestions de fiche" }
   ];
 
-  for (const current of cases) {
-    await page.goto(current.path, { waitUntil: "networkidle", timeout: 30_000 });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const current of cases) {
+      await page.goto(current.path, { waitUntil: "networkidle", timeout: 30_000 });
     const cards = page.locator(current.selector);
     await expect(cards.first(), `Au moins une carte doit être présente : ${current.label}.`).toBeVisible();
 
@@ -243,9 +243,10 @@ test("les cartes navigables réservent une cible tactile minimale de 48 px", asy
     }));
 
     expect(targets.length, `Le parcours doit exposer des cartes : ${current.label}.`).toBeGreaterThan(0);
-    for (const [index, target] of targets.entries()) {
-      expect(target.width, `${current.label}, carte ${index + 1} : largeur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
-      expect(target.height, `${current.label}, carte ${index + 1} : hauteur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+      for (const [index, target] of targets.entries()) {
+        expect(target.width, `${current.label} à ${width} px, carte ${index + 1} : largeur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+        expect(target.height, `${current.label} à ${width} px, carte ${index + 1} : hauteur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+      }
     }
   }
 });
