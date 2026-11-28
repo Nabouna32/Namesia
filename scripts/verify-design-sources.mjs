@@ -275,6 +275,11 @@ const interactionAndroidxSources = [
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleAnimation.kt",
     markers: ["getRippleStartRadius", "FadeInDuration = 75", "RadiusDuration = 225", "FadeOutDuration = 150", "BoundedRippleExtraRadius"],
   },
+  {
+    name: "AndroidX Material3 common ripple behavior",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
+    markers: ["PressInteraction.Press", "val origin = if (config.isBounded) interaction.pressPosition else null", "RippleAnimation(origin = origin, radius = targetRadius, bounded = config.isBounded)"],
+  },
 ];
 
 async function fetchSource(source) {
@@ -325,7 +330,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 47, "Le registre doit vérifier exactement les 47 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 48, "Le registre doit vérifier exactement les 47 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
