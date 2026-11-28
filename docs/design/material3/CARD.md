@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-28 21:51:00 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-28 21:58:17 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -43,7 +43,7 @@ Toutes les sources sont épinglées au même commit AndroidX. Les tokens sont di
 | Elevated | `surfaceContainerLow` | `onSurface` | `CornerMedium` | Aucune |
 | Outlined | `surface` | `onSurface` | `CornerMedium` | `outlineVariant`, 1 dp |
 
-Les couleurs désactivées sont également distinctes dans AndroidX : Filled compose `surfaceVariant` à 38 % sur son conteneur ; Elevated compose `surface` à 38 % sur `surface` ; Outlined conserve `surface` et réduit le contenu à l'alpha désactivé. Outlined remplace aussi son contour par `outline` à 12 %, composé sur la surface élevée. Le port Namesia n'expose actuellement aucun état désactivé pour une carte navigable.
+Les couleurs désactivées sont également distinctes dans AndroidX : Filled compose `surfaceVariant` à 38 % sur son conteneur ; Elevated compose `surface` à 38 % sur `surface` ; Outlined conserve `surface` et réduit le contenu à l'alpha désactivé. Outlined remplace aussi son contour par `outline` à 12 %, composé sur `surfaceContainerLow` (la couleur du conteneur ElevatedCard utilisée par AndroidX). Le port Namesia n'expose actuellement aucun état désactivé pour une carte navigable.
 
 ### Élévation par état
 
@@ -53,9 +53,9 @@ Les niveaux AndroidX de cette révision sont : niveau 0 = 0 dp, niveau 1 = 1 dp,
 |---|---:|---:|---:|---:|---:|---:|
 | Filled | 0 | 0 | 0 | 1 | 3 | 0 |
 | Elevated | 1 | 1 | 1 | 2 | 4 | 1 |
-| Outlined | 0 | 0 | 0 | 1 | 3 | 0 |
+| Outlined | 0 | 0 | 0 | 0 | 3 | 0 |
 
-Les élévations sont animées selon l'interaction la plus récente. La pression déclenche en outre l'indication ripple ; le déplacement n'est pas assimilable au survol.
+Les élévations sont animées selon l'interaction la plus récente. La pression déclenche en outre l'indication ripple ; le déplacement n'est pas assimilable au survol. **Nuance de source importante :** `OutlinedCardTokens.HoverContainerElevation` vaut le niveau 1, mais `CardDefaults.outlinedCardElevation()` définit `hoveredElevation = defaultElevation`, qui vaut `OutlinedCardTokens.ContainerElevation` (niveau 0). Le comportement effectif de l'API est donc zéro au survol ; le token isolé ne doit pas être copié.
 
 ## 3. Implémentation Namesia observée
 
@@ -79,7 +79,7 @@ Le recours à une ancre pour une destination Web est une adaptation sémantique 
 | Forme | CornerMedium | Token `corner-medium` | Correspondance déclarée, visuel à inspecter |
 | Couleurs de repos | Tokens propres à chaque variante | Rôles de surface correspondants | Correspondance déclarée |
 | Contour Outlined | outlineVariant, 1 dp | outlineVariant, 1 px CSS | Correspondance déclarée |
-| Élévation | Niveaux 0/1/2 selon variante et interaction | Ombres CSS au repos et au survol | Partiel ; équivalence des niveaux à mesurer |
+| Élévation | Niveaux effectifs définis par les fabriques CardDefaults | Ombres CSS au repos/survol ; Outlined ne gagne plus d'ombre au survol | Partiel ; niveaux Filled/Elevated et transitions à mesurer |
 | Ripple | Pression, bornage selon la surface | Hook partagé, carte bornée | Interaction testée, comparaison visuelle incomplète |
 | Focus | Ripple par défaut activant l'indication focus (couche d'opacité dans la configuration par défaut) | Règles `:focus-visible` par variante, basées sur le token focus | Correction CSS et scénario Playwright ajoutés ; CI et capture à inspecter |
 | Déplacement | Élévation dédiée, niveau 3 ou 4 | Aucun état de déplacement | Non implémenté ; pertinence Web à justifier |
@@ -92,7 +92,7 @@ Le recours à une ancre pour une destination Web est une adaptation sémantique 
 1. **Clipping :** la règle `overflow: hidden` a été ajoutée au composant partagé pour reproduire le clipping de `Surface`. Les compositions qui pourraient dépendre d'un débordement restent à inspecter visuellement.
 2. **Focus clavier :** les trois variantes ont maintenant une couche `:focus-visible` basée sur le token d'opacité focus. Le scénario Playwright force le mode clavier, vérifie l'état et compare la couleur calculée à l'état au repos. Le résultat CI et la capture doivent encore être confirmés sur le nouveau SHA.
 3. **Cible tactile :** la carte navigable n'impose pas de minimum de 48 px. Les usages actuels sont généralement plus grands, mais cette propriété doit être vérifiée sur les compositions les plus compactes.
-4. **Élévation :** les ombres CSS sont des approximations déclarées. Il reste à comparer les niveaux réels et leurs transitions à AndroidX, en clair et sombre.
+4. **Élévation :** le survol Outlined ne doit pas ajouter d'ombre selon `CardDefaults.outlinedCardElevation()` ; la règle CSS et les contrôles correspondants ont été corrigés. Les niveaux Filled/Elevated et leurs transitions restent à comparer en clair et sombre.
 5. **Composition verticale :** AndroidX fournit un `ColumnScope`, tandis que Namesia laisse l'organisation aux compositions métier. Cette liberté peut être conservée si elle est explicitement assumée et si les compositions reproduisent la hiérarchie attendue ; elle ne doit pas être confondue avec une équivalence automatique.
 
 Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'API AndroidX. En revanche, les comportements applicables au lien Web et à la surface statique doivent être fidèles.
@@ -101,20 +101,20 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
-- `tests/e2e/material3-interactions.spec.mjs` — interaction ripple de la carte navigable et scénario clavier `:focus-visible` ajouté.
-- Dernier SHA avec CI confirmée : `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`.
-- SHA des modifications clipping/focus : `9b8c3a1967e43c85db1d47c12ea6484697758c98` ; CI/Preview de ce SHA pas encore disponible au moment de cette mise à jour.
+- `tests/e2e/material3-interactions.spec.mjs` — ripple, focus clavier de l'ElevatedCard et survol de l'OutlinedCard sans élévation.
+- Dernier SHA avec CI de vérification confirmée : `b2dcb8390ba7fb0b6cb3f2135a05f3123153d423` ; run [#46189047589](https://github.com/Nabouna32/Namesia/actions/runs/46189047589), 254 tests, sources, type-check et build réussis.
+- SHA des corrections Card (clipping, focus et hover Outlined) : `84bca950869af39fdfc1196b07db53b8ce0b7645` ; CI/Preview de ce SHA pas encore disponible au moment de cette mise à jour.
 - CI : [run #46188386244](https://github.com/Nabouna32/Namesia/actions/runs/46188386244), succès.
 - Sécurité des workflows : [run #46188386229](https://github.com/Nabouna32/Namesia/actions/runs/46188386229), succès.
 - Preview : [run #46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264), succès ; les scénarios Playwright ont réussi.
 - Artefact de diagnostics : [#15280089655](https://github.com/Nabouna32/Namesia/actions/runs/46188386264/artifacts/15280089655).
 
-Ces résultats prouvaient les contrôles automatisés du SHA précédent. Les changements de clipping et de focus sont plus récents et attendent leur propre CI. Le scénario ajoute la capture `elevated-card-focus-visible.png` à l'artefact lorsque les diagnostics sont activés. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
+Ces résultats prouvaient les contrôles automatisés du SHA précédent. Les changements de clipping et de focus sont plus récents et attendent leur propre CI. Les scénarios ajoutent les captures `elevated-card-focus-visible.png` et `outlined-card-hover.png` à l'artefact lorsque les diagnostics sont activés. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
 
 ## 5. Vérifications restantes
 
 1. Confirmer en CI le clipping et le scénario focus clavier ajoutés.
-2. Inspecter la capture `elevated-card-focus-visible.png` et les compositions de cartes qui contiennent des éléments débordants.
+2. Inspecter les captures `elevated-card-focus-visible.png` et `outlined-card-hover.png`, ainsi que les compositions de cartes qui contiennent des éléments débordants.
 3. Mesurer les cibles des cartes navigables les plus compactes et décider si une adaptation 48 px est nécessaire sans agrandir abusivement les surfaces.
 4. Comparer les trois variantes en clair/sombre, au repos, au survol et au focus, sur compact, medium et expanded.
 5. Capturer les états pertinents : pression/ripple, focus clavier et contenu débordant ; inspecter les captures, pas seulement les archiver.
