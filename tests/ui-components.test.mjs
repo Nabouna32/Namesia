@@ -686,11 +686,13 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleHook, /radius === undefined/);
   assert.match(rippleHook, /const originX = bounded \? x : bounds\.width \/ 2/);
   assert.match(rippleHook, /const originY = bounded \? y : bounds\.height \/ 2/);
+  assert.match(rippleHook, /data-released=\{ripple\.released \? "true" : "false"\}/);
   assert.match(rippleStyles, /ripple-center 225ms linear/);
   assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
   assert.match(rippleStyles, /ripple-fade-in 75ms/);
   assert.match(rippleStyles, /ripple-fade 150ms/);
   assert.match(rippleStyles, /opacity: var\(--md-sys-state-pressed-state-layer-opacity\)/);
+  assert.match(rippleStyles, /\.wave\[data-phase="expanding"\]\[data-released="true"\] \.circle/);
   assert.match(button, /"span", 0, 4/);
   assert.match(iconButton, /useRipple\(\["Enter", " "\], "span", 4, 4\)/);
   assert.match(filterChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
