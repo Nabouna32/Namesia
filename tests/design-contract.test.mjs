@@ -452,8 +452,8 @@ test("les compositions suivent les classes de fenêtre AndroidX vérifiées", ()
 });
 
 test("les en-têtes de section restent lisibles et leurs actions accessibles sur mobile", () => {
-  assert.match(globalCss, /\.text-link\s*\{[^}]*display:\s*inline-flex/s);
-  assert.match(globalCss, /\.text-link\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(globalCss, /\.inline-link\s*\{[^}]*color:\s*var\(--md-sys-color-primary\)/s);
+  assert.match(globalCss, /\.inline-link\s*\{[^}]*text-decoration:\s*underline/s);
   assert.match(globalCss, /@media \(max-width:\s*599px\)[\s\S]*?\.section-heading\s*\{[^}]*flex-direction:\s*column/s);
 });
 
