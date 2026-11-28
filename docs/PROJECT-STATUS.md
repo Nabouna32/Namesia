@@ -105,3 +105,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Artefact [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) inspecté en pleine résolution et agrandi : front circulaire perceptible mais discret à la taille native de la FilterChip compacte.
 - Les fiches [Mouvement/ripple](design/material3/MOTION-RIPPLE.md) et [FilterChip](design/material3/FILTER-CHIP.md) consignent désormais le protocole et les preuves. Les statuts restent partiels : le test ne vaut pas audit complet de la fondation ni du composant.
 - Aucun merge ni déploiement de production.
+
+
+## Stabilisation finale du scénario ripple — 2026-11-29 00:09:46 (Europe/Paris)
+
+- Le contrôle manuel `document.elementFromPoint` a échoué de manière répétée sur l'ElevatedCard après le scénario FilterChip, y compris après recentrage. Il est remplacé par `locator.click({ trial: true })` au point exact de pression : le contrôle d'actionabilité Playwright est conservé sans déclencher le clic.
+- HEAD de code `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451` : CI [#46200056558](https://github.com/Nabouna32/Namesia/actions/runs/46200056558), sécurité [#46200056573](https://github.com/Nabouna32/Namesia/actions/runs/46200056573) et Preview [#46200056612](https://github.com/Nabouna32/Namesia/actions/runs/46200056612) réussies ; Playwright **11/11 sans retry**.
+- La documentation ripple et FilterChip a été alignée sur le protocole réellement validé. La CI du HEAD documentaire résultant reste à confirmer.
+- Aucun merge ni déploiement de production.
