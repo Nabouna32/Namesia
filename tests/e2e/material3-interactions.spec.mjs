@@ -252,6 +252,67 @@ test("les cartes navigables réservent une cible tactile minimale de 48 px", asy
   }
 });
 
+test("les composants M3 remplacent le contour navigateur par leur indication de focus", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/prenoms/alice", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
+  await page.keyboard.press("Tab");
+  await returnLink.focus();
+  await expect.poll(() => returnLink.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  const buttonFocus = await returnLink.evaluate((element) => ({
+    outline: getComputedStyle(element).outlineStyle,
+    token: Number.parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-sys-state-focus-state-layer-opacity").trim()) / 100,
+    opacity: Number.parseFloat(getComputedStyle(element, "::after").opacity)
+  }));
+  expect(buttonFocus.outline, "Le TextButton ne doit pas cumuler l'outline global et sa couche M3.").toBe("none");
+  expect(buttonFocus.opacity, "Le TextButton utilise l'opacité de focus M3.").toBeCloseTo(buttonFocus.token, 3);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("text-button-retour-catalogue-focus-visible.png") });
+  }
+
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const search = page.locator('input[type="search"]').first();
+  await search.fill("Alice");
+  const clearSearch = page.getByRole("button", { name: "Effacer : rechercher un prénom", exact: true });
+  await page.keyboard.press("Tab");
+  await clearSearch.focus();
+  await expect.poll(() => clearSearch.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  const iconButtonFocus = await clearSearch.evaluate((element) => ({
+    outline: getComputedStyle(element).outlineStyle,
+    token: Number.parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-sys-state-focus-state-layer-opacity").trim()) / 100,
+    opacity: Number.parseFloat(getComputedStyle(element, "::after").opacity)
+  }));
+  expect(iconButtonFocus.outline, "L'IconButton ne doit pas afficher le contour navigateur.").toBe("none");
+  expect(iconButtonFocus.opacity, "L'IconButton utilise l'opacité de focus M3.").toBeCloseTo(iconButtonFocus.token, 3);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("icon-button-effacer-recherche-focus-visible.png") });
+  }
+
+  const filterChip = page.locator("button[aria-pressed]").first();
+  await filterChip.focus();
+  await expect.poll(() => filterChip.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  await expect(filterChip, "FilterChip ne doit pas afficher le contour navigateur.").toHaveCSS("outline-style", "none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("filter-chip-focus-visible.png") });
+  }
+
+  const navigationItem = page.getByRole("link", { name: "Explorer", exact: true });
+  await navigationItem.focus();
+  await expect.poll(() => navigationItem.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  await expect(navigationItem, "NavigationDestination ne doit pas afficher le contour navigateur.").toHaveCSS("outline-style", "none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("navigation-item-focus-visible.png") });
+  }
+});
+
 test("les titres de page et la hiérarchie Tendances rendent les rôles M3 attendus", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
