@@ -1,8 +1,8 @@
 # ADR-0036 — Géométrie et états des boutons AndroidX
 
 - **Statut :** active
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 06:24:20 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-28 17:54:00 (Europe/Paris)
 - **Évolution de structure :** le composant est désormais `Button` dans `components/material3/`. Les dimensions et états AndroidX décrits ici restent la référence ; la nomenclature et l'architecture sont définies par ADR-0037.
 - **Décision prise le :** 2026-11-24 (heure non consignée)
 - **Référence :** Compose Material 3 1.5.0 stable, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
@@ -21,7 +21,7 @@ La primitive `Bouton` partageait bien ses variantes entre les parcours, mais son
 
 ## Décision
 
-Conserver `Bouton` et ses variantes métier, avec les correspondances AndroidX suivantes :
+Conserver `Button` et ses quatre variantes M3, avec les correspondances AndroidX suivantes :
 
 - capsule standard de 40 dp dans une cible native de 48 px ; largeur minimale 58 dp ;
 - padding horizontal 24 dp pour Button/FilledTonalButton/OutlinedButton et 12 dp pour TextButton ;
@@ -30,9 +30,10 @@ Conserver `Bouton` et ses variantes métier, avec les correspondances AndroidX s
 - TextButton : contenu `primary`, car `Button.kt` sélectionne explicitement cette couleur dans `defaultTextButtonColors` malgré le token `TextButtonTokens.LabelColor = OnSurfaceVariant` (TODO documenté dans la source) ; Fidelity suit le comportement effectif AndroidX ;
 - état désactivé : conteneur `on-surface` à 10 % pour Filled et FilledTonal, contenu `on-surface-variant` à 38 %, contour Outlined à 10 % ;
 - forme `full` au repos et `corner-small` à l'état pressé ;
+- ripple borné distinct de la couche d'état : origine au point de pression, rayon initial 30 % de la plus grande dimension, rayon final couvrant la diagonale avec 10 dp supplémentaires ; apparition 75 ms, expansion 225 ms (centre linéaire, rayon FastOutSlowIn), disparition 150 ms et opacité pressée 10 % ;
 - Filled et FilledTonal passent à l'élévation 1 au survol des pointeurs fins. La traduction CSS de ce niveau est appliquée au pseudo-élément qui dessine la capsule, pas à la cible tactile.
 
-Les boutons iconiques gardent une cible de 48 px et dessinent un conteneur de 40 dp. Le nom de la primitive et les composants métier restent propres à Namesia.
+Les boutons iconiques gardent une cible de 48 px et dessinent un conteneur de 40 dp. `useRipple.tsx` centralise uniquement le comportement de l'indication AndroidX pour les composants interactifs ; ce helper ne constitue pas une primitive de présentation supplémentaire.
 
 ## Conséquences
 
@@ -40,7 +41,8 @@ Les boutons iconiques gardent une cible de 48 px et dessinent un conteneur de 40
 - Outlined utilise les rôles `outline-variant` et `on-surface-variant` ; TextButton suit la couleur `primary` effectivement appliquée par AndroidX.
 - Les états désactivés distinguent le conteneur, le contour et le contenu.
 - Les états pressés et survolés reproduisent la forme et l'élévation définies par AndroidX.
+- Le ripple et les couches d'état hover/focus/pressed sont distincts ; les opacités focus et pressées suivent les tokens AndroidX à 10 %.
 
 ## Vérification
 
-Les assertions CI contrôlent les dimensions, les espacements, les couleurs, les opacités, les couches d'état et la présence des tokens dans la documentation. Les sources sont épinglées dans `docs/MATERIAL-3-VERIFICATION.md`. Une revue visuelle reste nécessaire en clair/sombre et sur mobile, tablette et grand écran.
+Les assertions CI contrôlent les dimensions, les espacements, les couleurs, les opacités, les couches d'état, le point d'origine, les rayons et les durées du ripple, ainsi que la présence des tokens dans la documentation. Les sources sont épinglées dans `docs/MATERIAL-3-VERIFICATION.md`. Une revue visuelle reste nécessaire en clair/sombre et sur mobile, tablette et grand écran.
