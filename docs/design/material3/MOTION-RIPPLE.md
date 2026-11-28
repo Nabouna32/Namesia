@@ -1,7 +1,7 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 1.0
+- **Version :** 1.1
 - **Mis à jour le :** 2026-11-28 21:01:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
@@ -35,7 +35,7 @@
 
 ## Découverte Playwright et correction
 
-La Preview [#46183568035](https://github.com/Nabouna32/Namesia/actions/runs/46183568035) a révélé que le FilterChip restait en phase `expanding` après relâchement. Le gestionnaire écoutait l'événement d'animation du conteneur d'onde, de dimensions nulles. Il est désormais attaché au cercle visible et filtre `ripple-radius` pour terminer l'expansion puis `ripple-fade` pour terminer la disparition.
+La Preview [#46183568035](https://github.com/Nabouna32/Namesia/actions/runs/46183568035) a révélé que le FilterChip restait en phase `expanding` après relâchement. Une première correction a déplacé l'écoute vers le cercle, mais la Preview a montré que CSS Modules renomme les keyframes : comparer `event.animationName` aux noms source ne fonctionne donc pas. Le port sépare maintenant `.circle` (géométrie/rayon) et `.fill` (opacité), avec un événement de fin propre à chaque élément. Le cycle n'est plus dépendant des noms de keyframes transformés.
 
 Cette correction est dans la PR #420 et doit être confirmée par une nouvelle CI/Preview. Le résultat de la Preview précédente reste un échec réel, pas une validation.
 
