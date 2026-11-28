@@ -177,8 +177,15 @@ test("les parcours secondaires disposent de captures diagnostiques pleine page",
           await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
         }
         await page.screenshot({
-          path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}.png`),
+          path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-premier-ecran.png`)
+        });
+        await page.screenshot({
+          path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-pleine-page.png`),
           fullPage: true
+        });
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.screenshot({
+          path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-bas-de-page.png`)
         });
       }
     }
