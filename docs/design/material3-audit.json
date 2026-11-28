@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-28 20:38:00 Europe/Paris",
+  "framework": {
+    "name": "AndroidX Compose Material 3",
+    "version": "1.5.0",
+    "revision": "919e948eaa351c590e7e6fc89d4014fad7a6e78c",
+    "sourceRoot": "https://github.com/androidx/androidx/tree/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3"
+  },
+  "auditStatuses": [
+    "non-audité",
+    "partiel",
+    "conforme",
+    "adaptation-web-justifiée",
+    "écart-bloquant"
+  ],
+  "acceptanceRule": "Aucun composant ne peut passer à conforme sur la seule base d'une CI verte ou d'une revue statique. Il faut une comparaison de chaque variante et état pertinent, les sources épinglées, les tests adaptés, des captures de Preview inspectées et une liste explicite des écarts Web.",
+  "foundations": [
+    {
+      "id": "typography",
+      "name": "Typographie",
+      "auditStatus": "non-audité",
+      "implementationFiles": [
+        "app/layout.tsx",
+        "styles/material3/tokens.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Typography.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TypographyTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TypeScaleTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/design-contract.test.mjs",
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "nextAudit": "Comparer les 15 rôles, famille, poids, taille, line-height, tracking, baseline, métriques Roboto et cas multi-lignes."
+    },
+    {
+      "id": "color-scheme",
+      "name": "Schémas de couleur",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "lib/material-theme.ts",
+        "styles/material3/tokens.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ColorScheme.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ColorLightTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ColorDarkTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/PaletteTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/design-contract.test.mjs",
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "nextAudit": "Auditer l'ensemble des rôles clair/sombre, contrastes, mappings Fidelity, extensions Namesia et absence de couleurs codées."
+    },
+    {
+      "id": "shapes",
+      "name": "Formes",
+      "auditStatus": "non-audité",
+      "implementationFiles": [
+        "styles/material3/tokens.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ShapeTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/design-contract.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "nextAudit": "Comparer chaque token corner, formes composant, découpe, états et géométries Web."
+    },
+    {
+      "id": "elevation",
+      "name": "Élévation et surfaces",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "styles/material3/tokens.css",
+        "components/material3/Card.module.css",
+        "components/material3/Button.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevatedCardTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledCardTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedCardTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "nextAudit": "Vérifier niveaux, tonal elevation, shadow, hover/pressed et absence d'ombres décoratives."
+    },
+    {
+      "id": "motion-ripple",
+      "name": "Mouvement, états et ripple",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "components/material3/useRipple.tsx",
+        "components/material3/Ripple.module.css",
+        "styles/material3/tokens.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Ripple.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleNodeConfiguration.kt",
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/Ripple.kt",
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleAnimation.kt",
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "nextAudit": "Comparer borné/non borné, origines, rayons, alpha, timings, press/release/cancel, concurrence, reduced motion et captures."
+    },
+    {
+      "id": "text-links",
+      "name": "Liens textuels et navigation",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "components/material3/Button.tsx",
+        "components/material3/Card.tsx",
+        "app/globals.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Text.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Surface.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Button.kt"
+      ],
+      "existingChecks": [
+        "tests/design-source-pins.test.mjs",
+        "tests/ui-components.test.mjs"
+      ],
+      "nextAudit": "Distinguer liens inline, navigation autonome, actions, liens externes et cartes ; vérifier couleur, soulignement, focus et sémantique."
+    },
+    {
+      "id": "iconography",
+      "name": "Iconographie",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "components/material3/Icon.tsx",
+        "licenses/NOTICE-MATERIAL-SYMBOLS.md"
+      ],
+      "androidxSources": [],
+      "otherSources": [
+        {
+          "repository": "google/material-design-icons",
+          "revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+          "path": "symbols/web/*/materialsymbolsrounded/*.svg"
+        }
+      ],
+      "existingChecks": [
+        "tests/design-source-pins.test.mjs",
+        "tests/ui-components.test.mjs"
+      ],
+      "nextAudit": "Auditer chaque glyphe, variante, poids, viewBox, dimensions, alignement optique, licence et usage sémantique."
+    },
+    {
+      "id": "accessibility",
+      "name": "Sémantique et accessibilité",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "components/material3/AlertDialog.tsx",
+        "components/material3/Button.tsx",
+        "components/material3/Checkbox.tsx",
+        "components/material3/TextField.tsx"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Surface.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Text.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Checkbox.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-contract.test.mjs"
+      ],
+      "nextAudit": "Auditer clavier, focus, noms, descriptions, annonces, éléments natifs, cibles, contraste et zoom."
+    },
+    {
+      "id": "adaptive-layout",
+      "name": "Adaptation et fenêtres",
+      "auditStatus": "partiel",
+      "implementationFiles": [
+        "components/material3/NavigationBar.tsx",
+        "components/material3/NavigationRail.tsx",
+        "app/globals.css"
+      ],
+      "androidxSources": [],
+      "otherSources": [
+        {
+          "url": "https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes",
+          "verifiedOn": "2026-11-25"
+        },
+        {
+          "url": "https://developer.android.com/reference/androidx/window/core/layout/WindowSizeClass",
+          "verifiedOn": "2026-11-25"
+        }
+      ],
+      "existingChecks": [
+        "tests/design-contract.test.mjs",
+        "tests/ui-components.test.mjs"
+      ],
+      "nextAudit": "Vérifier seuils compact/medium/expanded, navigation, densité, orientation, zoom et largeurs intermédiaires."
+    }
+  ],
+  "components": [
+    {
+      "id": "alert-dialog",
+      "name": "AlertDialog",
+      "implementationFiles": [
+        "components/material3/AlertDialog.tsx",
+        "components/material3/AlertDialog.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AlertDialog.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/DialogTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer largeur, anatomie, modalité native, focus, fermeture, actions, typographie et états."
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "implementationFiles": [
+        "components/material3/Button.tsx",
+        "components/material3/Button.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Button.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/BaselineButtonTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonSmallTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedButtonTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TextButtonTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer les quatre variantes, dimensions, slots, icônes, états, clavier, ripple et liens."
+    },
+    {
+      "id": "card",
+      "name": "Card",
+      "implementationFiles": [
+        "components/material3/Card.tsx",
+        "components/material3/Card.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Card.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevatedCardTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledCardTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedCardTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer les trois variantes, niveaux d'élévation, états, sémantique statique/navigable, clipping et ripple."
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "implementationFiles": [
+        "components/material3/Checkbox.tsx",
+        "components/material3/Checkbox.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Checkbox.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/CheckboxTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer les états checked/unchecked/indeterminate/disabled, focus, cible, state layer, ripple non borné et clavier."
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "implementationFiles": [
+        "components/material3/IconButton.tsx",
+        "components/material3/IconButton.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/IconButtonTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SmallIconButtonTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer tailles et variantes officielles, couleurs héritées, disabled, nom accessible, focus et ripple."
+    },
+    {
+      "id": "search-bar",
+      "name": "SearchBar",
+      "implementationFiles": [
+        "components/material3/SearchBar.tsx",
+        "components/material3/SearchBar.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SearchBar.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SearchBarTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer la variante repliée utilisée, hauteur, champ, icônes, effacement, clavier mobile et focus."
+    },
+    {
+      "id": "text-field",
+      "name": "TextField",
+      "implementationFiles": [
+        "components/material3/TextField.tsx",
+        "components/material3/TextField.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedTextFieldTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie."
+    },
+    {
+      "id": "filter-chip",
+      "name": "FilterChip",
+      "implementationFiles": [
+        "components/material3/FilterChip.tsx",
+        "components/material3/FilterChip.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Chip.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilterChipTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer sélection, coche, tailles, contour, cible 48 dp, state layer, focus, clavier et ripple."
+    },
+    {
+      "id": "input-chip",
+      "name": "InputChip",
+      "implementationFiles": [
+        "components/material3/InputChip.tsx",
+        "components/material3/InputChip.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Chip.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/InputChipTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer sélection, avatar/icône, retrait, disabled, tailles, cible tactile et ripple."
+    },
+    {
+      "id": "snackbar",
+      "name": "Snackbar",
+      "implementationFiles": [
+        "components/material3/Snackbar.tsx",
+        "components/material3/Snackbar.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Snackbar.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SnackbarTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer une/deux lignes, action, dismiss, couleurs, élévation, durée et annonce accessible."
+    },
+    {
+      "id": "top-app-bar",
+      "name": "TopAppBar",
+      "implementationFiles": [
+        "components/material3/TopAppBar.tsx",
+        "components/material3/TopAppBar.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AppBar.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/AppBarSmallTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/design-contract.test.mjs",
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer anatomie, hauteur, scroll behavior réellement utilisé, slots, navigation, responsive et safe area Web."
+    },
+    {
+      "id": "navigation-bar",
+      "name": "NavigationBar",
+      "implementationFiles": [
+        "components/material3/NavigationBar.tsx",
+        "components/material3/NavigationBar.module.css",
+        "components/material3/NavigationDestinations.tsx"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer indicateur, destinations, icône/label, sélection, dimensions, cible, ripple et responsive."
+    },
+    {
+      "id": "navigation-rail",
+      "name": "NavigationRail",
+      "implementationFiles": [
+        "components/material3/NavigationRail.tsx",
+        "components/material3/NavigationRail.module.css",
+        "components/material3/NavigationDestinations.tsx"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationRail.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailCollapsedTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailColorTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailBaselineItemTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "non-audité",
+      "nextAudit": "Auditer largeur, alignement, destinations, indicateur, labels, positionnement medium/expanded et navigation clavier."
+    }
+  ]
+}
