@@ -58,10 +58,11 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     const startRadius = Math.max(bounds.width, bounds.height) * 0.3;
     const endRadius = Math.hypot(bounds.width, bounds.height) / 2 + 10;
 
+    const id = ++nextId.current;
     setRipples((current) => [
       ...current.filter((ripple) => ripple.interactionId !== interactionId),
       {
-        id: ++nextId.current,
+        id,
         interactionId,
         x,
         y,
