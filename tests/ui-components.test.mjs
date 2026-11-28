@@ -370,7 +370,7 @@ test("la typographie suit une échelle Material 3 unique sans surcharges respons
     assert.match(materialTokens, new RegExp(`${prefix}-size: ${size}px;`), role + " : taille AndroidX incorrecte.");
     assert.match(materialTokens, new RegExp(`${prefix}-line-height: ${lineHeight}px;`), role + " : interligne AndroidX incorrect.");
     assert.match(materialTokens, new RegExp(`${prefix}-weight: ${weight};`), role + " : graisse AndroidX incorrecte.");
-    const trackingValue = tracking === 0 ? "0" : `${tracking}px`;
+    const trackingValue = `${tracking}px`;
     assert.match(materialTokens, new RegExp(`${prefix}-tracking: ${trackingValue};`), role + " : tracking AndroidX incorrect.");
   }
   assert.match(globalStyles, /\.hero h1 \{[^}]*var\(--md-sys-typescale-display-small-size\)/s);

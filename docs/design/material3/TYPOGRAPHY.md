@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 21:58:24 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-28 22:07:53 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -43,6 +43,7 @@ Les 15 rôles utilisent `--font-roboto`. AndroidX définit `TypefaceTokens.Plain
 - `tests/design-source-pins.test.mjs` verrouille le nombre de sources et le registre.
 - `tests/ui-components.test.mjs` compare les cinq propriétés CSS de chacun des 15 rôles aux valeurs de référence relevées dans TypeScaleTokens.
 - `tests/design-contract.test.mjs` contrôle les usages typographiques structurants.
+- `tests/e2e/material3-interactions.spec.mjs` vérifie dans Chromium que Headline Large rend bien `letter-spacing: 0px` sur la page Tendances.
 
 ## Usage mapping audité — première passe
 
@@ -73,6 +74,10 @@ La page Tendances applique désormais les cinq propriétés de chaque rôle aux 
 La règle globale `h1 em, h2 em` colore les éléments `em` en `primary`, leur applique une graisse 500 et conserve l'italique natif. Cette emphase apparaît dans plusieurs titres. Elle ne correspond pas à un rôle AndroidX : les titres Headline utilisent une graisse 400 et ne définissent pas d'italique.
 
 L'exception est isolée dans l'issue [#422 — Arbitrer l'emphase éditoriale des titres face à Material 3](https://github.com/Nabouna32/Namesia/issues/422). Recommandation : revenir à la typographie M3 stricte, tout en laissant éventuellement la couleur `primary` comme accent. Aucun changement de cette emphase n'est appliqué avant l'arbitrage humain.
+
+## Correction des tokens de tracking nul
+
+La première Preview du lot Card a révélé que les tokens de tracking nul étaient déclarés sans unité (`0`). Cette valeur n'est pas une longueur CSS valide pour `letter-spacing` : Chromium calculait `normal`, au lieu de `0px`, malgré les assertions statiques sur la valeur du token. Les six rôles concernés utilisent désormais `0px`. Les tests de contrat attendent cette unité et le scénario Playwright contrôle la valeur calculée dans le navigateur. La fidélité des autres rôles et les métriques réelles des glyphes restent à inspecter.
 
 ## Écarts et limites connus
 

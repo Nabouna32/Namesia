@@ -129,8 +129,9 @@ test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, t
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
 
-  const outlinedCard = page.getByRole("link", { name: /Louise/ }).first();
+  const outlinedCard = page.locator("main.page-main ol li a").first();
   await expect(outlinedCard).toBeVisible();
+  await expect(outlinedCard).toHaveCSS("border-top-width", "1px");
   const restingBackground = await outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor);
   await expect(outlinedCard).toHaveCSS("box-shadow", "none");
 

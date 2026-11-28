@@ -35,7 +35,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "La CI vérifie les cinq propriétés des quinze rôles contre les valeurs relevées dans la source épinglée ; il reste à inspecter visuellement les rôles dans les composants, les retours à la ligne et les différentes densités.",
+      "nextAudit": "Les six rôles à tracking nul utilisent désormais 0px, validé par les contrats et un contrôle Chromium ; inspecter visuellement les quinze rôles, retours à la ligne et densités.",
       "auditDocument": "docs/design/material3/TYPOGRAPHY.md"
     },
     {
@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Confirmer en CI clipping, focus et absence d’élévation au survol Outlined, inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple sur les viewports pertinents, puis enregistrer les preuves et le SHA.",
+      "nextAudit": "Confirmer sur le nouveau HEAD le clipping, le focus et l'absence d'élévation au survol Outlined ; inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple, puis enregistrer les preuves et le SHA.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -521,5 +521,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T21:58:17+01:00"
+  "updatedAt": "2026-11-28T22:07:53+01:00"
 }
