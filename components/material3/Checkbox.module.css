@@ -2,9 +2,9 @@
   position: relative;
   isolation: isolate;
   display: inline-grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   place-items: center;
   border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface);
@@ -48,8 +48,8 @@
   position: absolute;
   z-index: 3;
   inset: 0;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   margin: 0;
   opacity: 0;
   cursor: inherit;
