@@ -58,7 +58,7 @@
         "tests/design-source-pins.test.mjs"
       ],
       "nextAudit": "Auditer l'ensemble des rôles clair/sombre, contrastes, mappings Fidelity, extensions Namesia et absence de couleurs codées.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/COLOR-SCHEME.md"
     },
     {
       "id": "shapes",
@@ -75,7 +75,7 @@
         "tests/design-source-pins.test.mjs"
       ],
       "nextAudit": "Comparer chaque token corner, formes composant, découpe, états et géométries Web.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/SHAPES.md"
     },
     {
       "id": "elevation",
@@ -97,7 +97,7 @@
         "tests/design-source-pins.test.mjs"
       ],
       "nextAudit": "Vérifier niveaux, tonal elevation, shadow, hover/pressed et absence d'ombres décoratives.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/ELEVATION.md"
     },
     {
       "id": "motion-ripple",
@@ -168,7 +168,7 @@
         "tests/ui-components.test.mjs"
       ],
       "nextAudit": "Auditer chaque glyphe, variante, poids, viewBox, dimensions, alignement optique, licence et usage sémantique.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/ICONOGRAPHY.md"
     },
     {
       "id": "accessibility",
@@ -190,7 +190,7 @@
         "tests/design-contract.test.mjs"
       ],
       "nextAudit": "Auditer clavier, focus, noms, descriptions, annonces, éléments natifs, cibles, contraste et zoom.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/ACCESSIBILITY.md"
     },
     {
       "id": "adaptive-layout",
@@ -217,7 +217,7 @@
         "tests/ui-components.test.mjs"
       ],
       "nextAudit": "Vérifier seuils compact/medium/expanded, navigation, densité, orientation, zoom et largeurs intermédiaires.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/ADAPTIVE-LAYOUT.md"
     }
   ],
   "components": [
@@ -239,7 +239,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer largeur, anatomie, modalité native, focus, fermeture, actions, typographie et états.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/ALERT-DIALOG.md"
     },
     {
       "id": "button",
@@ -296,7 +296,7 @@
       ],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer les trois variantes, niveaux d'élévation, états, sémantique statique/navigable, clipping et ripple.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/CARD.md"
     },
     {
       "id": "checkbox",
@@ -318,7 +318,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer les états checked/unchecked/indeterminate/disabled, focus, cible, state layer, ripple non borné et clavier.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/CHECKBOX.md"
     },
     {
       "id": "icon-button",
@@ -342,7 +342,7 @@
       ],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer tailles et variantes officielles, couleurs héritées, disabled, nom accessible, focus et ripple.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/ICON-BUTTON.md"
     },
     {
       "id": "search-bar",
@@ -364,7 +364,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer la variante repliée utilisée, hauteur, champ, icônes, effacement, clavier mobile et focus.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/SEARCH-BAR.md"
     },
     {
       "id": "text-field",
@@ -386,7 +386,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
       "id": "filter-chip",
@@ -409,7 +409,7 @@
       ],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer sélection, coche, tailles, contour, cible 48 dp, state layer, focus, clavier et ripple.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/FILTER-CHIP.md"
     },
     {
       "id": "input-chip",
@@ -430,7 +430,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer sélection, avatar/icône, retrait, disabled, tailles, cible tactile et ripple.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/INPUT-CHIP.md"
     },
     {
       "id": "snackbar",
@@ -451,7 +451,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer une/deux lignes, action, dismiss, couleurs, élévation, durée et annonce accessible.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/SNACKBAR.md"
     },
     {
       "id": "top-app-bar",
@@ -472,7 +472,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer anatomie, hauteur, scroll behavior réellement utilisé, slots, navigation, responsive et safe area Web.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/TOP-APP-BAR.md"
     },
     {
       "id": "navigation-bar",
@@ -494,7 +494,7 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer indicateur, destinations, icône/label, sélection, dimensions, cible, ripple et responsive.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/NAVIGATION-BAR.md"
     },
     {
       "id": "navigation-rail",
@@ -518,8 +518,8 @@
       "e2eChecks": [],
       "auditStatus": "non-audité",
       "nextAudit": "Auditer largeur, alignement, destinations, indicateur, labels, positionnement medium/expanded et navigation clavier.",
-      "auditDocument": null
+      "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28 21:01:00 Europe/Paris"
+  "updatedAt": "2026-11-28T21:18:00+01:00"
 }
