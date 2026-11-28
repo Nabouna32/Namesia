@@ -187,7 +187,6 @@ test("les états hover sont réservés aux appareils qui disposent d'un pointeur
 
   const selection = comparisonSelectionComponent;
   const selectionStyles = styles.find(({ path }) => path === "components/features/comparison/ComparisonSelection.module.css")?.content ?? "";
-  const buttonStyles = styles.find(({ path }) => path === "components/material3/Button.module.css")?.content ?? "";
   const rippleStyles = await readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8");
   assert.match(selection, /<InputChip/);
   assert.match(selection, /onRemove=/);
