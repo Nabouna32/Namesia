@@ -109,6 +109,7 @@ const searchBar = await readFile(new URL("../components/material3/SearchBar.tsx"
 const searchBarStyles = await readFile(new URL("../components/material3/SearchBar.module.css", import.meta.url), "utf8");
 const catalogue = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
 const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
+const comparatorStyles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 const favorites = await readFile(new URL("../components/features/favorites/FavoritesList.tsx", import.meta.url), "utf8");
 
 test("SearchBar applique le champ replié AndroidX et reste accessible dans les trois parcours", () => {
@@ -359,8 +360,8 @@ test("la typographie suit une échelle Material 3 unique sans surcharges respons
 test("les cartes Rainbow utilisent la couleur de premier plan de leur propre catégorie", () => {
   const symbolicCard = globalStyles.slice(globalStyles.indexOf(".symbolic-card {"));
   const categoryBadge = globalStyles.slice(
-    globalStyles.indexOf(".symbolic-card > span,\n.compare-association span {"),
-    globalStyles.indexOf(".compare-association {")
+    comparatorStyles.indexOf(".compareAssociation span {"),
+    comparatorStyles.indexOf(".compareAssociation {")
   );
   assert.equal((globalStyles.match(/\.symbolic-card\s*\{/g) ?? []).length, 1);
   assert.match(symbolicCard, /var\(--namesia-color-category\)/);
@@ -391,33 +392,33 @@ test("les actions de catalogue, favoris et comparaison utilisent le bouton commu
     assert.match(source, /className="filter-action"/);
   }
   assert.match(favorites, /<Button\s+variant="tonal"/);
-  assert.doesNotMatch(globalStyles, /\.filter-reset|\.compare-selection-footer > button/);
+  assert.doesNotMatch(globalStyles, /\.filter-reset|\.compare-/);
   assert.doesNotMatch(globalStyles, /\.copyButton\s*\{/);
   assert.match(globalStyles, /\.filter-action\s*\{[^}]*width: max-content/s);
 });
 
 test("les options de comparaison ont des états tactiles Material sans survol collant", () => {
-  assert.match(globalStyles, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.compare-option:hover/);
+  assert.match(comparatorStyles, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.compareOption:hover/);
   assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
-  assert.match(globalStyles, /\.compare-option\s*\{[^}]*min-height: 62px/s);
-  assert.match(globalStyles, /\.compare-option:active:not\(:has\(input:disabled\)\)/);
-  assert.match(globalStyles, /\.compare-option:has\(input:checked\):active/);
-  assert.match(globalStyles, /\.compare-option:has\(input:checked\)\s*\{[^}]*primary-container/s);
-  assert.match(globalStyles, /\.compare-option:has\(input:checked\) \.compare-option-initial\s*\{[^}]*on-primary/s);
-  assert.doesNotMatch(globalStyles, /\.compare-option input\s*\{[^}]*accent-color:/s);
-  assert.doesNotMatch(globalStyles, /\.compare-option:has\(input:disabled\)\s*\{[^}]*opacity:/s);
-  assert.match(globalStyles, /\.compare-option:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+  assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*min-height: 62px/s);
+  assert.match(comparatorStyles, /\.compareOption:active:not\(:has\(input:disabled\)\)/);
+  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\):active/);
+  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\)\s*\{[^}]*primary-container/s);
+  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOption-initial\s*\{[^}]*on-primary/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
+  assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
 });
 
 
 test("les surfaces du catalogue et du comparateur ne dépendent plus de la couche Fidelity finale", () => {
   assert.match(globalStyles, /\.catalogue-filters\s*\{[^}]*surface-container-low/s);
-  assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
-  assert.doesNotMatch(globalStyles, /\.compare-selector\s*\{[^}]*(?:surface-container-low|border:|background:)/s);
+  assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.compareSelector\}/);
+  assert.doesNotMatch(globalStyles, /\.compare-/);
   assert.match(globalStyles, /\.empty-results\s*\{[^}]*outline-variant/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
-  assert.match(globalStyles, /\.compare-option\s*\{[^}]*surface-container-low/s);
-  assert.doesNotMatch(globalStyles, /\.compare-card\s*\{[^}]*background:/s);
+  assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*surface-container-low/s);
+  assert.doesNotMatch(globalStyles, /\.compare-/);
   assert.doesNotMatch(globalStyles, /\.profile-note\s*\{[^}]*surface-container/s);
   assert.doesNotMatch(globalStyles, /Couche Material 3 Fidelity/);
   assert.doesNotMatch(globalStyles, /linear-gradient\(135deg, var\(--color-surface/);
@@ -461,9 +462,9 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkboxStyles, /focus-visible/);
   assert.match(comparatorActions, /<Checkbox/);
   assert.doesNotMatch(comparatorActions, /type="checkbox"/);
-  assert.doesNotMatch(globalStyles, /\.compare-option input\s*\{[^}]*accent-color:/s);
-  assert.doesNotMatch(globalStyles, /\.compare-option:has\(input:disabled\)\s*\{[^}]*opacity:/s);
-  assert.match(globalStyles, /\.compare-option:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
+  assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
 });
 
 const card = await readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8");
@@ -619,7 +620,7 @@ test("le comparateur hiérarchise la sélection avant les précautions éditoria
   assert.doesNotMatch(page, /Les contenus sont générés par IA/);
   assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
   assert.match(comparator, /Les fiches sont générées par IA et peuvent comporter des erreurs/);
-  assert.ok(comparator.indexOf('className="compare-selector"') < comparator.indexOf("Les fiches sont générées par IA"));
-  assert.doesNotMatch(globalStyles, /\.compare-selector\s*\{[^}]*border:/s);
-  assert.doesNotMatch(globalStyles, /\.compare-selector\s*\{[^}]*background:/s);
+  assert.ok(comparator.indexOf("styles.compareSelector") < comparator.indexOf("Les fiches sont générées par IA"));
+  assert.doesNotMatch(comparatorStyles, /\.compareSelector\s*\{[^}]*border:/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareSelector\s*\{[^}]*background:/s);
 });
