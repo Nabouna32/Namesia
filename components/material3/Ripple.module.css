@@ -22,7 +22,7 @@
   left: 0;
   width: calc(var(--ripple-start-radius) * 2);
   height: calc(var(--ripple-start-radius) * 2);
-  border-radius: 50%;
+  border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
   opacity: 0;
   transform: translate(-50%, -50%);
