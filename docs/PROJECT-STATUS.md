@@ -95,3 +95,13 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 
 - La capture FilterChip plus précoce de l'artefact [15283584570](https://github.com/Nabouna32/Namesia/actions/runs/46197759891/artifacts/15283584570) reste peu contrastée sur la puce sélectionnée. Le scénario cible désormais une puce non sélectionnée pour rendre le front d'onde lisible sans altérer les tokens AndroidX. Nouveau passage CI/Preview requis.
+
+
+## Reprise de l'audit ripple FilterChip — 2026-11-29 00:04:16 (Europe/Paris)
+
+- Artefact [15284552719](https://github.com/Nabouna32/Namesia/actions/runs/46198583778/artifacts/15284552719) inspecté : les captures précédentes ne prouvaient pas clairement l'expansion ; le test prenait la capture après un délai non maîtrisé et après la fin de l'expansion pour le relâchement dit précoce.
+- Le test Playwright fige désormais les animations CSS à 30 ms, mesure le cercle et l'opacité au moment de la capture et photographie le relâchement pendant la phase `expanding`. Le hit-test de la Card reste actif ; son point de pression est centré pour éviter le bord.
+- Sur le HEAD de code `06129da202452e777dd145ba773f3b92f7d8b0b5`, CI [#46199395930](https://github.com/Nabouna32/Namesia/actions/runs/46199395930), sécurité [#46199395934](https://github.com/Nabouna32/Namesia/actions/runs/46199395934) et Preview [#46199395884](https://github.com/Nabouna32/Namesia/actions/runs/46199395884) réussies ; Playwright **11/11 sans retry**.
+- Artefact [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) inspecté en pleine résolution et agrandi : front circulaire perceptible mais discret à la taille native de la FilterChip compacte.
+- Les fiches [Mouvement/ripple](design/material3/MOTION-RIPPLE.md) et [FilterChip](design/material3/FILTER-CHIP.md) consignent désormais le protocole et les preuves. Les statuts restent partiels : le test ne vaut pas audit complet de la fondation ni du composant.
+- Aucun merge ni déploiement de production.
