@@ -35,6 +35,7 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
 
 test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pression", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   await page.goto("/prenoms/alice", { waitUntil: "domcontentloaded", timeout: 30_000 });
   const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
