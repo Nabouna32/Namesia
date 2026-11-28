@@ -8,7 +8,8 @@
 
 ## Sources épinglées
 
-- [Source officielle complémentaire](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web/*/materialsymbolsrounded/*.svg).
+- [Répertoire Material Symbols du dépôt officiel](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web) — arborescence épinglée au commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`.
+- Les 13 glyphes effectivement utilisés par Namesia sont vérifiés par URL SVG et marqueur de tracé dans `scripts/verify-design-sources.mjs`. La fiche doit compléter cette liste avec le chemin exact et le nom de chaque glyphe au fur et à mesure de l'audit.
 
 ## Implémentation Namesia
 
