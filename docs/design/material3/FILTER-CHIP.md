@@ -1,8 +1,8 @@
 # Audit Material 3 — FilterChip
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-29 00:04:01 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `filter-chip`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -83,3 +83,10 @@ Le statut reste `non-audité` tant que tous les critères applicables ne sont pa
 Le composant expose déjà sa couche de focus dans `FilterChip.module.css` via `::before`. La règle globale ajoutait un contour de navigateur de 3 px ; `.chip:focus-visible` neutralise désormais ce contour sans retirer la couche M3. Un test Playwright vérifie l'absence d'outline sur un FilterChip réel. Les autres états, couleurs et dimensions restent à auditer.
 
 Le statut reste `partiel` : cette correction ne vaut pas audit complet du composant.
+
+
+## Preuve du ripple — 2026-11-29 00:04:01 (Europe/Paris)
+
+Le protocole Playwright capture maintenant l'expansion et le relâchement à un instant CSS déterministe (30 ms), vérifie le diamètre réel du cercle et l'opacité au moment de la capture, puis prend le relâchement précoce avant la fin de l'expansion. Les captures [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) ont été inspectées en pleine résolution et agrandies : le front circulaire est perceptible mais discret à la taille native de cette puce compacte.
+
+Validation du HEAD `06129da202452e777dd145ba773f3b92f7d8b0b5` : CI [#46199395930](https://github.com/Nabouna32/Namesia/actions/runs/46199395930), sécurité [#46199395934](https://github.com/Nabouna32/Namesia/actions/runs/46199395934), Preview [#46199395884](https://github.com/Nabouna32/Namesia/actions/runs/46199395884) réussies ; Playwright 11/11 sans retry. La fiche reste `partiel` : variantes, coche, géométrie complète, états désactivé/survol/focus, thèmes, responsive et accessibilité restent à auditer.
