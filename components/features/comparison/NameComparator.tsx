@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { creerUrlFicheDepuisComparateur } from "@/lib/navigation-prenoms";
 import type { Name, NameIndexEntry } from "@/lib/names";
 import { GenderIcon } from "@/components/features/names/GenderIcon";
@@ -221,13 +220,14 @@ export function NameComparator({ names, initialSelection }: Props) {
                       <span className={styles.compareHeaderMeta}>
                         <span className="profile-tag"><GenderIcon gender={name.gender} /></span>
                       </span>
-                      <Link
+                      <Button
                         className={styles.compareProfileLink}
                         href={creerUrlFicheDepuisComparateur(name.slug, selection)}
+                        variant="text"
                         aria-label={`Lire la fiche complète de ${name.name}`}
                       >
                         Voir la fiche complète
-                      </Link>
+                      </Button>
                     </th>
                   ))}
                 </tr>
