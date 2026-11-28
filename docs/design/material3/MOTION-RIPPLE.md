@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.0
-- **Mis à jour le :** 2026-11-28 23:42:00 (Europe/Paris)
+- **Version :** 2.1
+- **Mis à jour le :** 2026-11-29 00:04:01 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -89,3 +89,23 @@ Le site conserve une règle globale de focus visible pour les éléments HTML qu
 Correction ciblée : Button, IconButton, FilterChip, InputChip, NavigationDestination et TextField neutralisent désormais le contour générique dans leur portée CSS, tout en conservant leur indication propre. Card avait déjà son override ; SearchBar conserve son contour explicite de 2 px sur le conteneur. Le contour global n'est pas supprimé pour les liens génériques.
 
 Les contrats statiques et le scénario Playwright de focus clavier protègent cette séparation. La validation du nouveau SHA reste attendue.
+
+
+## Capture déterministe du ripple FilterChip — 2026-11-29 00:04:01 (Europe/Paris)
+
+La revue de l'artefact [15284552719](https://github.com/Nabouna32/Namesia/actions/runs/46198583778/artifacts/15284552719) a montré que les captures de 43 × 48 px ne prouvaient pas clairement le front d'onde. Le test vérifiait la géométrie avant la capture, mais laissait l'animation avancer entre les deux. La capture dite « relâchement précoce » attendait en outre la phase `releasing`, donc après la fin de l'expansion.
+
+Le protocole Playwright a été corrigé :
+- figer les animations CSS à 30 ms au moment de la capture ;
+- mesurer le diamètre réel du cercle et l'opacité du remplissage dans ce même état ;
+- prendre la capture de relâchement immédiatement après le pointeur levé, tant que la phase reste `expanding` et que `data-released` vaut `true` ;
+- vérifier ensuite le passage à `releasing` et la suppression complète de la couche ;
+- centrer le point de pression de l'ElevatedCard afin de ne pas toucher le bord de la carte, sans retirer le hit-test.
+
+Sur le HEAD `06129da202452e777dd145ba773f3b92f7d8b0b5` :
+- CI [#46199395930](https://github.com/Nabouna32/Namesia/actions/runs/46199395930) : succès ;
+- sécurité [#46199395934](https://github.com/Nabouna32/Namesia/actions/runs/46199395934) : succès ;
+- Preview [#46199395884](https://github.com/Nabouna32/Namesia/actions/runs/46199395884) : succès, Playwright **11/11 sans retry** ;
+- artefact [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) : captures FilterChip d'expansion et de relâchement inspectées en pleine résolution puis agrandies. Le front circulaire est perceptible, mais reste discret à la taille native de cette puce compacte ; la capture de relâchement conserve l'indication de pression jusqu'à la fin de l'expansion.
+
+Cette preuve valide le scénario FilterChip testé, pas l'ensemble de la fondation ripple. Le statut reste `partiel` : ripple Checkbox non borné, annulation/drag, reduced motion, InputChip, navigation, thèmes et matrice complète d'états restent à auditer.
