@@ -89,7 +89,7 @@
   --md-sys-motion-duration-medium1: 250ms;
   --md-sys-motion-duration-medium4: 400ms;
   --md-sys-state-hover-state-layer-opacity: 8%;
-  --md-sys-state-focus-state-layer-opacity: 12%;
-  --md-sys-state-pressed-state-layer-opacity: 12%;
+  --md-sys-state-focus-state-layer-opacity: 10%;
+  --md-sys-state-pressed-state-layer-opacity: 10%;
   --md-sys-state-dragged-state-layer-opacity: 16%;
 }
