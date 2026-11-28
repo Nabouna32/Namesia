@@ -484,3 +484,8 @@ test("NavigationBar reproduit les 80 dp de TallContainerHeight de Compose Materi
   assert.doesNotMatch(globalCss, /padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(composantsDoc, /TallContainerHeight/);
 });
+
+
+test("la barre d’application medium privilégie la marque et l’action de compte", () => {
+  assert.match(globalCss, /@media \(min-width: 600px\) and \(max-width: 839px\) \{[\s\S]*?\.top-app-bar-caption \{\s*display: none;[\s\S]*?\.top-app-bar-inner > a:last-child \{\s*flex-shrink: 0;\s*white-space: nowrap;/);
+});
