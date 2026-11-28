@@ -27,7 +27,7 @@ export default async function ComparePage({ searchParams }: Props) {
       <div className="container catalogue">
         <span className="eyebrow">Le comparateur</span>
         <h1>Des prénoms,<br /><em>des repères pour choisir.</em></h1>
-        <p className="page-intro">Mettez deux ou trois fiches côte à côte pour parcourir leurs origines, leurs histoires et leurs usages. Les contenus sont générés par IA et peuvent comporter des erreurs : ce comparateur organise les informations publiées, il ne les vérifie pas. Les associations symboliques restent des interprétations culturelles.</p>
+        <p className="page-intro">Comparez jusqu’à trois prénoms à partir des informations publiées dans leurs fiches.</p>
         <NameComparator names={names} initialSelection={initialSelection} />
       </div>
     </main>
