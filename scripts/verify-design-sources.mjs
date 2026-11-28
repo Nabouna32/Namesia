@@ -225,6 +225,7 @@ const additionalAndroidxSources = [
   ["OutlinedCardTokens.kt", "OutlinedCardTokens"],
   ["FilledTextFieldTokens.kt", "FilledTextFieldTokens"],
   ["OutlinedTextFieldTokens.kt", "OutlinedTextFieldTokens"],
+  ["FilterChipTokens.kt", ["FilterChipTokens", "ContainerShape", "CornerSmall"]],
   ["InputChipTokens.kt", "InputChipTokens"],
   ["NavigationRailCollapsedTokens.kt", "NavigationRailCollapsedTokens"],
   ["NavigationRailColorTokens.kt", "NavigationRailColorTokens"],
@@ -237,6 +238,34 @@ const additionalAndroidxSources = [
   url: `https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/${["IconButton.kt", "IconButtonDefaults.kt", "AlertDialog.kt"].includes(file) ? file : `tokens/${file}`}`,
   markers: Array.isArray(marker) ? marker : [marker],
 }));
+
+const interactionAndroidxSources = [
+  {
+    name: "AndroidX Material3 Surface interactions",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Surface.kt",
+    markers: ["indication =", "clickable(", "minimumInteractiveComponentSize()"],
+  },
+  {
+    name: "AndroidX Material3 Text link styles",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Text.kt",
+    markers: ["private fun rememberTextLinkStyles", "MaterialTheme.colorScheme.primary", "TextDecoration.Underline", "TextLinkStyles"],
+  },
+  {
+    name: "AndroidX Material3 Ripple configuration",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleNodeConfiguration.kt",
+    markers: ["public class RippleNodeConfiguration", "PressConfiguration", "FocusConfiguration", "HoverConfiguration", "DragConfiguration"],
+  },
+  {
+    name: "AndroidX Material3 Ripple node",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/Ripple.kt",
+    markers: ["RippleAnimation", "getRippleEndRadius", "animatedAlpha"],
+  },
+  {
+    name: "AndroidX Material3 Ripple animation",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleAnimation.kt",
+    markers: ["getRippleStartRadius", "FadeInDuration = 75", "RadiusDuration = 225", "FadeOutDuration = 150", "BoundedRippleExtraRadius"],
+  },
+];
 
 async function fetchSource(source) {
   let response;
@@ -284,9 +313,9 @@ async function verifySourcesWithLimit(items, concurrency) {
   await Promise.all(workers);
 }
 
-const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources];
+const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 39, "Le registre doit vérifier exactement les 39 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 45, "Le registre doit vérifier exactement les 45 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
