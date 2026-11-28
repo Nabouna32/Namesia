@@ -322,3 +322,9 @@ margin: 0;
 .compareShare :global(.profile-share) {
   margin-top: 0;
 }
+
+@media (max-width: 599px) {
+  .compareOptionsGrid {
+    grid-template-columns: 1fr;
+  }
+}
