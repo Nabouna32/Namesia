@@ -117,6 +117,7 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await expect(nameCard).toBeFocused();
   await expect.poll(() => nameCard.evaluate((element) => element.matches(":focus-visible")))
     .toBe(true);
+  await expect(nameCard).toHaveCSS("outline-style", "none");
   await expect.poll(() => nameCard.evaluate((element) => getComputedStyle(element).backgroundColor))
     .not.toBe(restingCardBackground);
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
