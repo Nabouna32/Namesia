@@ -29,9 +29,9 @@ export function NamePopularityCard({ slug, name, gender }: { slug: string; name:
         </div>
       </div>
       <p className={styles.popularitySource}>
-        <Link href="/tendances">Voir le classement complet</Link>
+        <Link className="inline-link" href="/tendances">Voir le classement complet</Link>
         {" · "}
-        <a href={NAME_POPULARITY_2025_SOURCE_URL} target="_blank" rel="noreferrer">Source Insee</a>
+        <a className="inline-link" href={NAME_POPULARITY_2025_SOURCE_URL} target="_blank" rel="noreferrer">Source Insee</a>
       </p>
     </Card>
   );
