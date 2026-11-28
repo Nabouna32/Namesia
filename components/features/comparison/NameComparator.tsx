@@ -12,6 +12,7 @@ import { SearchBar } from "@/components/material3/SearchBar";
 import { Checkbox } from "@/components/material3/Checkbox";
 import { ComparisonSelection } from "@/components/features/comparison/ComparisonSelection";
 import { Button } from "@/components/material3/Button";
+import { Card } from "@/components/material3/Card";
 
 type Props = { names: NameIndexEntry[]; initialSelection: string[] };
 
@@ -112,7 +113,7 @@ export function NameComparator({ names, initialSelection }: Props) {
 
   return (
     <div className="comparator">
-      <section className="compare-selector" aria-labelledby="compare-selector-title">
+      <Card as="section" variant="outlined" interactive={false} className="compare-selector" aria-labelledby="compare-selector-title">
         <SearchBar
           id="compare-search"
           className="compare-search"
@@ -179,7 +180,7 @@ export function NameComparator({ names, initialSelection }: Props) {
             Effacer la sélection
           </Button>
         </div>
-      </section>
+      </Card>
 
       {selection.length < 2 ? (
         <p className="compare-status">
@@ -287,9 +288,10 @@ export function NameComparator({ names, initialSelection }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="compare-disclaimer">Les associations symboliques sont des représentations culturelles, pas des caractéristiques scientifiques ou prédictives.</p>
         </section>
       )}
+
+      <p className="compare-disclaimer">Les fiches sont générées par IA et peuvent comporter des erreurs. Le comparateur organise les informations publiées sans les vérifier ; les associations symboliques sont des interprétations culturelles.</p>
 
       {selection.length >= 2 && selectionComplete && !chargement && !erreur && (
         <div className="compare-share">
