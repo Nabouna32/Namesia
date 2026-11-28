@@ -682,7 +682,10 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleHook, /const width = bounds\.width - insetX \* 2/);
   assert.match(rippleHook, /const height = bounds\.height - insetY \* 2/);
   assert.match(rippleHook, /Math\.max\(width, height\) \* 0\.3/);
-  assert.match(rippleHook, /Math\.hypot\(width, height\) \/ 2 \+ 10/);
+  assert.match(rippleHook, /Math\.hypot\(width, height\) \/ 2 \+ \(bounded \? 10 : 0\)/);
+  assert.match(rippleHook, /radius === undefined/);
+  assert.match(rippleHook, /const originX = bounded \? x : bounds\.width \/ 2/);
+  assert.match(rippleHook, /const originY = bounded \? y : bounds\.height \/ 2/);
   assert.match(rippleStyles, /ripple-center 225ms linear/);
   assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
   assert.match(rippleStyles, /ripple-fade-in 75ms/);
