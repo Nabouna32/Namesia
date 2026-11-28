@@ -1,7 +1,7 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.13
+- **Version :** 1.14
 - **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
@@ -123,3 +123,17 @@ Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.p
 6. Documenter les éventuelles adaptations Web restantes avec leur justification et leurs limites.
 
 Le statut reste `partiel`. Il ne pourra évoluer qu'après correction des écarts applicables, tests ciblés, inspection visuelle des captures et inscription du SHA exact des preuves.
+
+
+## Revue visuelle complémentaire — Preview du 28 novembre 2026
+
+Artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543), produit sur le HEAD `aabf5e9bdd175d1a36e8ec63cecac9e30db4b318` :
+
+- `elevated-card-focus-visible.png` : la couche de focus reste visible sans contour natif Chromium supplémentaire.
+- `outlined-card-hover.png` : le fond réagit au survol, sans ombre ; cela correspond à l'élévation effective nulle de `outlinedCardElevation()`.
+- `elevated-card-prenom-ripple-pressed.png` : l'onde bornée est visible dans la surface de la carte. Cette capture confirme la présence de l'indication, pas encore sa trajectoire et ses timings exacts face à AndroidX.
+- `fiche-alice-mobile-bas-de-page.png` : le lien de retour reste lisible et séparé du pied de page ; la navigation fixe ne masque pas le texte du pied de page dans le viewport observé.
+- `fiche-alice-mobile-clair.png` : la navigation fixe apparaît à sa position de viewport dans la capture pleine page. Ce placement est un effet de la capture Playwright, pas un élément inséré au milieu du document.
+
+Un contrôle Playwright supplémentaire vérifie maintenant les deux dimensions des cartes navigables sur le catalogue, les tendances et les suggestions de fiche à 390 px. Sa validation CI/Preview reste à obtenir sur le nouveau SHA.
+
