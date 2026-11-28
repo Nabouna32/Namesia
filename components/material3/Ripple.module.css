@@ -11,54 +11,79 @@
   position: absolute;
   top: var(--ripple-y);
   left: var(--ripple-x);
+  width: 0;
+  height: 0;
+  animation: ripple-center 225ms linear forwards;
+}
+
+.circle {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: calc(var(--ripple-start-radius) * 2);
   height: calc(var(--ripple-start-radius) * 2);
   border-radius: 50%;
   background: currentColor;
   opacity: 0;
   transform: translate(-50%, -50%);
-  animation: ripple-expand 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation:
+    ripple-radius 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards,
+    ripple-fade-in 75ms linear forwards;
 }
 
 .wave[data-phase="expanded"] {
   top: 50%;
   left: 50%;
+  animation: none;
+}
+
+.wave[data-phase="expanded"] .circle {
   width: calc(var(--ripple-end-radius) * 2);
   height: calc(var(--ripple-end-radius) * 2);
-  opacity: 1;
+  opacity: 0.1;
   animation: none;
 }
 
 .wave[data-phase="releasing"] {
   top: 50%;
   left: 50%;
+  animation: none;
+}
+
+.wave[data-phase="releasing"] .circle {
   width: calc(var(--ripple-end-radius) * 2);
   height: calc(var(--ripple-end-radius) * 2);
   opacity: 0;
   animation: ripple-fade 150ms linear forwards;
 }
 
-@keyframes ripple-expand {
-  0% {
+@keyframes ripple-center {
+  to {
+    top: 50%;
+    left: 50%;
+  }
+}
+
+@keyframes ripple-radius {
+  to {
+    width: calc(var(--ripple-end-radius) * 2);
+    height: calc(var(--ripple-end-radius) * 2);
+  }
+}
+
+@keyframes ripple-fade-in {
+  from {
     opacity: 0;
   }
 
-  33.333% {
-    opacity: 1;
-  }
-
-  100% {
-    top: 50%;
-    left: 50%;
-    width: calc(var(--ripple-end-radius) * 2);
-    height: calc(var(--ripple-end-radius) * 2);
-    opacity: 1;
+  to {
+    opacity: 0.1;
   }
 }
 
 @keyframes ripple-fade {
   from {
-    opacity: 1;
+    opacity: 0.1;
   }
 
   to {
@@ -67,7 +92,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wave {
+  .wave,
+  .circle {
     animation-duration: 1ms;
   }
 }
