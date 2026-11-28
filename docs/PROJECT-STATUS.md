@@ -1,7 +1,7 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.7
+- **Version :** 3.8
 - **Mis à jour le :** 2026-11-28 16:52:23 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
@@ -52,7 +52,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
   - La PR #421 (Wrangler 4.164.0 → 4.166.0) a été fusionnée dans `main` au commit `2f2ff66daab702fe4fefd1bd33c6e60d69853322`. Cette mise à jour a été intégrée à la branche de la PR #420 par le commit de synchronisation `4b6788b91cf530f8178cdbefada15da3796c02c5`, avec `main` comme second parent ; la branche n'est pas en retard sur `main`.
   - Revue des captures : l'artefact [167 captures et diagnostics](https://github.com/Nabouna32/Namesia/actions/runs/46161614928/artifacts/15270056247), produit sur le HEAD `cdffd24cbcbd4b36aad640887f73a185f8d8e04d`, a été examiné sur l'accueil, le catalogue, les tendances, le comparateur, les favoris, le compte et les fiches. Il couvre 320, 390, 600, 840 et 1280 px, clair/sombre, premier écran, pleine page et bas de page. La revue a confirmé l'alignement du retour de fiche et du lien source Insee après les corrections ; elle a aussi révélé le retour à la ligne du libellé `Mon compte` à 320 px.
   - Le slot de contenu partagé de `Button` a été rendu explicitement horizontal sans retour à la ligne, et le test Playwright vérifie maintenant la ligne unique du retour de fiche. L'action `Mon compte` du `TopAppBar` ne rétrécit plus ; l'espacement horizontal du shell passe à 16 px sous 360 px. Playwright contrôle le libellé sans retour à la ligne, la cible de 48 px, son contenu et l'absence de débordement.
-  - La branche de la PR #420 est à jour sur `main` (aucun commit de retard). Le correctif responsive du TopAppBar et cette mise à jour documentaire sont postérieurs au dernier passage CI complet ; la CI et la Preview doivent être relancées sur le HEAD courant avant toute fusion. Les captures doivent être régénérées sur ce dernier HEAD pour valider visuellement les ajustements finaux. Aucune production n'a été déployée.
+  - Le contrat AndroidX a été approfondi à partir des sources épinglées : `Text.kt` confirme les liens intégrés en `primary` souligné ; les liens autonomes passent par `Button` text, les cartes navigables par `Card href`, et aucun LinkChip générique n'est inventé. `FilterChip` et `InputChip` conservent leur forme `CornerSmall`.
+  - Le ripple borné AndroidX est maintenant partagé par `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox` et les destinations de navigation : origine au point de pression, rayon et durées dérivés de `RippleAnimation.kt`, opacité 10 %. Les tokens focus/pressed corrigent un écart antérieur de 12 % vers 10 %.
+  - Le registre de vérification des sources épinglées passe de 39 à 47 fichiers AndroidX. Les contrats des composants, les ADR-0036/0037 et les tests statiques ont été mis à jour dans la même PR.
+  - La carte interactive utilise désormais `href` et conserve une vraie ancre Next.js ; `as` est réservé aux cartes statiques. Les actions de navigation autonomes utilisent `Button` text et les liens de texte la classe `.inline-link`.
+  - La branche de la PR #420 reste à jour sur `main` (aucun commit de retard). Ces nouveaux changements sont postérieurs aux derniers runs CI/Preview connus : ils doivent être relancés sur le HEAD courant avant toute fusion. Les captures doivent être régénérées puis inspectées pour vérifier les ripples, les liens, les cartes et les parcours aux différentes largeurs. Aucune production n'a été déployée.
 - Les issues #406, #408, #411 et #413 sont clôturées.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
