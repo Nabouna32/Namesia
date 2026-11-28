@@ -378,15 +378,6 @@ margin-bottom: 16px;
   font-size: var(--md-sys-typescale-body-medium-size);
 }
 
-.catalogue-filters {
-  display: grid;
-gap: 20px;
-margin: 24px 0 28px;
-padding: 20px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-surface-container-low);
-}
 
 .filter-group {
   min-width: 0;
