@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const globalCss = await readFile(join(root, "app/globals.css"), "utf8");
 const featuredCss = await readFile(join(root, "components/features/catalog/FeaturedNames.module.css"), "utf8");
+const homeStyles = await readFile(join(root, "app/home.module.css"), "utf8");
 const layoutSource = await readFile(join(root, "app/layout.tsx"), "utf8");
 const tokensCss = await readFile(join(root, "styles/material3/tokens.css"), "utf8");
 const theme = await readFile(join(root, "lib/material-theme.ts"), "utf8");
@@ -395,7 +396,7 @@ test("toute nouvelle page doit suivre le registre de composants Material 3", () 
 
 test("le hero d'accueil sépare le récit et les outils dans une composition Fidelity responsive", () => {
   assert.match(home, /className="hero-intro"/);
-  assert.match(home, /className="hero-tools"/);
+  assert.match(home, /<Card as="section" variant="outlined" interactive=\\{false\\} className=\\{styles\\.tools\\}>/);
   assert.match(home, /<h2>Un prénom en tête\s*\?<\/h2>/);
   assert.match(home, /<NameSearch names=\{names\} compact \/>/);
   assert.match(globalCss, /\.hero-content\s*\{[^}]*display:\s*grid/s);

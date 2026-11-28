@@ -271,27 +271,6 @@ padding: 4px 0;
   max-width: 620px;
 }
 
-.hero-tools {
-  min-width: 0;
-  max-width: 760px;
-  padding: clamp(24px, 3vw, 32px);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-surface-container-lowest);
-}
-
-.hero-tools h2 {
-  margin: 0 0 20px;
-  color: var(--md-sys-color-on-surface);
-  font-size: var(--md-sys-typescale-title-large-size);
-  font-weight: 500;
-  line-height: var(--md-sys-typescale-title-large-line-height);
-}
-
-.hero-tools .search {
-  max-width: none;
-}
-
 .eyebrow {
   display: inline-flex;
   min-height: 32px;

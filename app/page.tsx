@@ -5,6 +5,8 @@ import { FeaturedNames } from "@/components/features/catalog/FeaturedNames";
 import { NameSearch } from "@/components/features/catalog/NameSearch";
 import { getNamesIndex, type NameIndexEntry } from "@/lib/names";
 import { Icon } from "@/components/material3/Icon";
+import { Card } from "@/components/material3/Card";
+import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -32,12 +34,12 @@ export default async function HomePage() {
             <h1>Chaque prénom<br />a <em>son histoire.</em></h1>
             <p className="hero-copy">Une origine, des sonorités, des cultures et des traditions. Explorez les histoires qui se cachent derrière les prénoms.</p>
           </div>
-          <div className="hero-tools">
+          <Card as="section" variant="outlined" interactive={false} className={styles.tools}>
             <h2>Un prénom en tête ?</h2>
             <NameSearch names={names} compact />
             {names.length > 0 && <RandomDiscovery names={names} />}
             <p className="ai-disclaimer">Les contenus sont générés par IA et peuvent comporter des erreurs.</p>
-          </div>
+          </Card>
         </div>
       </section>
       <section className="section explore-section">

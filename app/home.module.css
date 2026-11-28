@@ -1,0 +1,15 @@
+.tools {
+  min-width: 0;
+  max-width: 760px;
+  padding: clamp(24px, 3vw, 32px);
+}
+
+.tools h2 {
+  margin: 0 0 20px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-size: var(--md-sys-typescale-title-large-size);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
