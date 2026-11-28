@@ -170,9 +170,7 @@ test("la sélection du comparateur utilise InputChip et les composants Material 
 });
 
 const inputChip = await readFile(new URL("../components/material3/InputChip.tsx", import.meta.url), "utf8");
-const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
 const filterChip = await readFile(new URL("../components/material3/FilterChip.tsx", import.meta.url), "utf8");
-const filterChipStyles = await readFile(new URL("../components/material3/FilterChip.module.css", import.meta.url), "utf8");
 const searchFilters = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
 
 test("InputChip fournit le retrait individuel de la sélection avec la géométrie AndroidX", () => {
@@ -531,7 +529,6 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
 const card = await readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8");
 const cardStyles = await readFile(new URL("../components/material3/Card.module.css", import.meta.url), "utf8");
 const textField = await readFile(new URL("../components/material3/TextField.tsx", import.meta.url), "utf8");
-const textFieldStyles = await readFile(new URL("../components/material3/TextField.module.css", import.meta.url), "utf8");
 
 test("Card centralise les surfaces AndroidX et préserve l’élément HTML choisi", async () => {
   assert.match(card, /type StaticCardProps = CardBaseProps/);
