@@ -13,7 +13,7 @@ type Props = {
 };
 
 export function IconButton({ children, label, disabled = false, className, onClick }: Props) {
-  const { rippleLayer, rippleHandlers } = useRipple();
+  const { rippleLayer, rippleHandlers } = useRipple(["Enter", " "], "span", 4, 4);
 
   return (
     <button
