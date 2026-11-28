@@ -39,12 +39,15 @@ test("le registre d’audit couvre chaque composant M3 réellement disponible", 
     for (const path of component.e2eChecks) {
       await readFile(new URL("../" + path, import.meta.url), "utf8");
     }
+    if (component.auditDocument) {
+      await readFile(new URL("../" + component.auditDocument, import.meta.url), "utf8");
+    }
     for (const path of component.androidxSources) {
       const file = path.split("/").at(-1);
       assert.ok(sourceVerifier.includes(file), component.name + " : source AndroidX non contrôlée par le vérificateur : " + file);
     }
     if (component.auditStatus === "conforme") {
-      assert.ok(component.lastAuditAt && component.proofSha && component.visualEvidence?.length > 0,
+      assert.ok(component.auditDocument && component.lastAuditAt && component.proofSha && component.visualEvidence?.length > 0,
         component.name + " ne peut pas être conforme sans date, SHA et preuves visuelles.");
     }
   }
@@ -68,6 +71,9 @@ test("le registre suit les fondations transversales qui conditionnent tous les c
     for (const path of foundation.existingChecks) {
       await readFile(new URL("../" + path, import.meta.url), "utf8");
     }
+    if (foundation.auditDocument) {
+      await readFile(new URL("../" + foundation.auditDocument, import.meta.url), "utf8");
+    }
     for (const path of foundation.androidxSources) {
       const file = path.split("/").at(-1);
       assert.ok(sourceVerifier.includes(file), foundation.name + " : source AndroidX non contrôlée : " + file);
@@ -82,7 +88,7 @@ test("le registre suit les fondations transversales qui conditionnent tous les c
 test("aucune conformité n’est attribuée sans preuve et le protocole impose une revue visuelle", () => {
   for (const item of [...registry.components, ...registry.foundations]) {
     if (item.auditStatus === "conforme") {
-      assert.ok(item.lastAuditAt && item.proofSha && item.visualEvidence?.length > 0);
+      assert.ok(item.auditDocument && item.lastAuditAt && item.proofSha && item.visualEvidence?.length > 0);
     }
   }
   assert.match(auditGuide, /Une CI réussie qui ne contient pas la capture d'un état ne valide pas cet état/);
