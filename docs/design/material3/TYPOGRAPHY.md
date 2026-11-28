@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-28 22:19:49 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-28 22:26:11 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -43,7 +43,7 @@ Les 15 rôles utilisent `--font-roboto`. AndroidX définit `TypefaceTokens.Plain
 - `tests/design-source-pins.test.mjs` verrouille le nombre de sources et le registre.
 - `tests/ui-components.test.mjs` compare les cinq propriétés CSS de chacun des 15 rôles aux valeurs de référence relevées dans TypeScaleTokens.
 - `tests/design-contract.test.mjs` contrôle les usages typographiques structurants.
-- `tests/e2e/material3-interactions.spec.mjs` vérifie dans Chromium que Headline Large rend bien `letter-spacing: 0px` sur la page Tendances.
+- `tests/e2e/material3-interactions.spec.mjs` vérifie dans Chromium que le token runtime Headline Large vaut `0px` et que `getComputedStyle().letterSpacing` renvoie `normal`, sérialisation CSSOM normative d'un espacement nul.
 
 ## Usage mapping audité — première passe
 
@@ -88,3 +88,8 @@ La première Preview du lot Card a révélé que les tokens de tracking nul éta
 ## Prochaine étape
 
 Capturer et inspecter les rôles dans les composants qui les utilisent, vérifier les textes longs et les retours à la ligne à 320, 390, 600, 840 et 1280 px, puis relever le SHA et les captures dans le registre. Le statut reste `partiel` jusqu'à cette revue.
+
+
+## Validation sur le HEAD documentaire
+
+Sur le HEAD `e5def6ce4b55dd1caa3aededc960258a2c7a1a1c`, CI [#46191103783](https://github.com/Nabouna32/Namesia/actions/runs/46191103783), sécurité [#46191103714](https://github.com/Nabouna32/Namesia/actions/runs/46191103714) et Preview [#46191103771](https://github.com/Nabouna32/Namesia/actions/runs/46191103771) sont réussies. Playwright passe les 8 scénarios sans retry. L'artefact diagnostique [#15281646968](https://github.com/Nabouna32/Namesia/actions/runs/46191103771/artifacts/15281646968) contient les captures générées ; leur inspection visuelle reste à faire. La fidélité des métriques, des glyphes et des retours à la ligne n'est donc pas certifiée.
