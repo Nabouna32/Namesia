@@ -3,10 +3,11 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const component = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
-const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+const globalStyles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+const styles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 
 test("la comparaison aligne les prénoms en colonnes et les critères en lignes dans un tableau natif", () => {
-  assert.match(component, /<table className="compare-table">/);
+  assert.match(component, /<table className="compareTable">/);
   assert.match(component, /<caption className="sr-only">/);
   assert.match(component, /<th scope="col"/);
   assert.match(component, /<th scope="row">Introduction<\/th>/);
@@ -14,14 +15,14 @@ test("la comparaison aligne les prénoms en colonnes et les critères en lignes 
   assert.match(component, /<th scope="row">Associations symboliques<\/th>/);
   assert.doesNotMatch(component, /className="compare-grid"/);
   assert.match(component, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
-  assert.doesNotMatch(component, /<Card[^>]*compare-table/);
+  assert.doesNotMatch(component, /<Card[^>]*compareTable/);
 });
 
 test("le tableau reste consultable au clavier et horizontalement sur petit écran", () => {
-  assert.match(component, /className="compare-table-scroll"[\s\S]*?tabIndex=\{0\}/);
-  assert.match(styles, /\.compare-table-scroll\s*\{[^}]*overflow-x:\s*auto/s);
-  assert.match(styles, /\.compare-table tbody th\[scope="row"\]\s*\{[^}]*position:\s*sticky;[^}]*left:\s*0;/s);
-  assert.match(styles, /\.compare-table\s*\{[^}]*min-width:\s*700px;/s);
-  assert.ok(styles.includes('[tabindex="0"]:focus-visible'));
-  assert.ok(!styles.includes(".compare-table-scroll:focus-visible"));
+  assert.match(component, /className="compareTable-scroll"[\s\S]*?tabIndex=\{0\}/);
+  assert.match(styles, /\.compareTable-scroll\s*\{[^}]*overflow-x:\s*auto/s);
+  assert.match(styles, /\.compareTable tbody th\[scope="row"\]\s*\{[^}]*position:\s*sticky;[^}]*left:\s*0;/s);
+  assert.match(styles, /\.compareTable\s*\{[^}]*min-width:\s*700px;/s);
+  assert.ok(globalStyles.includes('[tabindex="0"]:focus-visible'));
+  assert.ok(!styles.includes(".compareTable-scroll:focus-visible"));
 });
