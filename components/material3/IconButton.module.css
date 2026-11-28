@@ -19,6 +19,7 @@
 
 .button > :global(.m3-ripple-layer) {
   z-index: 0;
+  inset: 4px;
 }
 
 .content {
