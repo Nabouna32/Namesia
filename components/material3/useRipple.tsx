@@ -154,6 +154,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
         key={ripple.id}
         className={styles.wave}
         data-phase={ripple.phase}
+        data-released={ripple.released ? "true" : "false"}
         style={style}
         onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
       >
