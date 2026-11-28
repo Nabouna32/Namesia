@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.3
-- **Mis à jour le :** 2026-11-29 00:16:07 (Europe/Paris)
+- **Version :** 2.4
+- **Mis à jour le :** 2026-11-29 00:21:43 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -134,3 +134,10 @@ Un scénario Playwright supplémentaire couvre maintenant sur une FilterChip ré
 Sur le HEAD `278fc249d0fc2ea7836f8c013ae548f00d559568`, CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright **12/12 sans retry**.
 
 Ces contrôles ajoutent trois états pour FilterChip ; ils ne prouvent pas encore le ripple autonome non borné Checkbox, ni l'ensemble des états d'InputChip et de navigation. Le statut global reste partiel.
+
+
+## Coordonnées de pression après actionabilité — 2026-11-29 00:21:43 (Europe/Paris)
+
+Le contrôle Playwright `locator.click({ trial: true })` peut faire défiler/recentrer une cible. Les coordonnées de pression sont donc recalculées depuis `boundingBox()` après ce contrôle, et non avant. Le point testé et le point réellement pressé restent identiques. Le hit-test natif est conservé.
+
+Sur le HEAD `9c37c2ece00a609ca0669d15664f3b9b9565e5c6` : CI [#46201006814](https://github.com/Nabouna32/Namesia/actions/runs/46201006814), sécurité [#46201006810](https://github.com/Nabouna32/Namesia/actions/runs/46201006810) et Preview [#46201006840](https://github.com/Nabouna32/Namesia/actions/runs/46201006840) réussies ; Playwright **12/12 sans retry**. Les trois scénarios annulation, drag et reduced motion sont donc confirmés sur ce HEAD.
