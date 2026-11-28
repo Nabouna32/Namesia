@@ -83,7 +83,8 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   await expect(wave, "Le ripple doit terminer son expansion puis disparaître après un relâchement précoce")
     .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
   await expect.poll(
-    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity)),
+    { intervals: [10, 20, 30], timeout: 100 }
   ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
@@ -233,16 +234,16 @@ test("les cartes navigables réservent une cible tactile minimale de 48 px", asy
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const current of cases) {
-      await page.goto(current.path, { waitUntil: "networkidle", timeout: 30_000 });
-    const cards = page.locator(current.selector);
-    await expect(cards.first(), `Au moins une carte doit être présente : ${current.label}.`).toBeVisible();
+        await page.goto(current.path, { waitUntil: "networkidle", timeout: 30_000 });
+      const cards = page.locator(current.selector);
+      await expect(cards.first(), `Au moins une carte doit être présente : ${current.label}.`).toBeVisible();
 
-    const targets = await cards.evaluateAll((elements) => elements.map((element) => {
-      const bounds = element.getBoundingClientRect();
-      return { width: bounds.width, height: bounds.height };
-    }));
+      const targets = await cards.evaluateAll((elements) => elements.map((element) => {
+        const bounds = element.getBoundingClientRect();
+        return { width: bounds.width, height: bounds.height };
+      }));
 
-    expect(targets.length, `Le parcours doit exposer des cartes : ${current.label}.`).toBeGreaterThan(0);
+      expect(targets.length, `Le parcours doit exposer des cartes : ${current.label}.`).toBeGreaterThan(0);
       for (const [index, target] of targets.entries()) {
         expect(target.width, `${current.label} à ${width} px, carte ${index + 1} : largeur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
         expect(target.height, `${current.label} à ${width} px, carte ${index + 1} : hauteur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
