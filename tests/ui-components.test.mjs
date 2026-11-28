@@ -412,7 +412,7 @@ test("les options de comparaison ont des états tactiles Material sans survol co
   assert.match(comparator, /function CompareOption/);
   assert.match(comparator, /useRipple\(\[" "\]\)/);
   assert.match(comparator, /ripple=\{false\}/);
-  assert.match(checkbox, /useRipple\(\[" "\], "span", 4, 4\)/);
+  assert.match(checkbox, /useRipple\(\[" "\], "span", 0, 0, false, 20\)/);
   assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
   assert.match(comparatorStyles, /\.compareOption:has\(input:checked\)\s*\{[^}]*primary-container/s);
   assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOptionInitial\s*\{[^}]*on-primary/s);
@@ -529,7 +529,9 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.doesNotMatch(checkboxStyles, /\.root:has\(\.input:active/);
   assert.match(checkboxStyles, /\.input:not\(:disabled\):hover \+ \.indicator\s*\{[^}]*border-color: var\(--md-sys-color-on-surface\)/s);
   assert.match(checkboxStyles, /\.input:not\(:disabled\):active \+ \.indicator/);
-  assert.match(checkboxStyles, /\.root > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 4px/);
+  assert.match(checkboxStyles, /\.root > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 0[\s\S]*?overflow: visible/);
+  assert.match(checkboxStyles, /\.root::before[\s\S]*?inset: 4px/);
+  assert.match(checkboxStyles, /\.root::after[\s\S]*?inset: 4px/);
   assert.match(checkboxStyles, /\.root:has\(\.input:hover:not\(:disabled\)\)::before\s*\{[^}]*hover-state-layer-opacity/s);
   assert.match(checkboxStyles, /\.input:focus-visible \+ \.indicator\s*\{[^}]*md-sys-color-on-surface/s);
   assert.match(checkboxStyles, /\.root::after\s*\{[^}]*border: 2px solid var\(--md-sys-color-secondary\)/s);
