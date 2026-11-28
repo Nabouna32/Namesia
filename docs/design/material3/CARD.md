@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 21:51:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-28 21:52:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -106,14 +106,14 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 - Preview : [run #46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264), succès ; les scénarios Playwright ont réussi.
 - Artefact de diagnostics : [#15280089655](https://github.com/Nabouna32/Namesia/actions/runs/46188386264/artifacts/15280089655).
 
-Ces résultats prouvent les contrôles automatisés sur ce SHA. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
+Ces résultats prouvaient les contrôles automatisés du SHA précédent. Les changements de clipping et de focus sont plus récents et attendent leur propre CI. Le scénario ajoute la capture \`elevated-card-focus-visible.png\` à l'artefact lorsque les diagnostics sont activés. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
 
 ## 5. Vérifications restantes
 
-1. Corriger le clipping dans le composant partagé après vérification des compositions qui pourraient dépendre d'un débordement.
-2. Vérifier le focus clavier réel et l'indication visuelle attendue par AndroidX.
-3. Mesurer les cibles des cartes navigables les plus compactes.
-4. Comparer les trois variantes en clair/sombre, au repos et au survol, sur compact, medium et expanded.
+1. Confirmer en CI le clipping et le scénario focus clavier ajoutés.
+2. Inspecter la capture \`elevated-card-focus-visible.png\` et les compositions de cartes qui contiennent des éléments débordants.
+3. Mesurer les cibles des cartes navigables les plus compactes et décider si une adaptation 48 px est nécessaire sans agrandir abusivement les surfaces.
+4. Comparer les trois variantes en clair/sombre, au repos, au survol et au focus, sur compact, medium et expanded.
 5. Capturer les états pertinents : pression/ripple, focus clavier et contenu débordant ; inspecter les captures, pas seulement les archiver.
 6. Comparer les ombres et transitions aux niveaux d'élévation épinglés.
 7. Documenter les éventuelles adaptations Web restantes avec leur justification et leurs limites.
