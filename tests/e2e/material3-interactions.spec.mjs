@@ -154,7 +154,16 @@ test("les titres de page et la hiérarchie Tendances rendent les rôles M3 atten
   await expect(trendsTitle).toHaveCSS("font-size", "32px");
   await expect(trendsTitle).toHaveCSS("font-weight", "400");
   await expect(trendsTitle).toHaveCSS("line-height", "40px");
-  await expect(trendsTitle).toHaveCSS("letter-spacing", "0px");
+  const trackingState = await trendsTitle.evaluate((element) => ({
+    token: getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-sys-typescale-headline-large-tracking")
+      .trim(),
+    computed: getComputedStyle(element).letterSpacing
+  }));
+  expect(trackingState.token, "Le token Headline Large doit survivre à la compilation CSS avec son unité.")
+    .toBe("0px");
+  expect(trackingState.computed, `Le rendu Headline Large doit appliquer le token 0px (token compilé : ${trackingState.token}).`)
+    .toBe("0px");
 
   const sectionTitle = page.getByRole("heading", { level: 2, name: "Prénoms féminins" });
   await expect(sectionTitle).toHaveCSS("font-size", "22px");

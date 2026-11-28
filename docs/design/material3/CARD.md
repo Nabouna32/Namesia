@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-28 22:07:53 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-28 22:13:30 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -102,19 +102,16 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
 - `tests/e2e/material3-interactions.spec.mjs` — ripple, focus clavier de l'ElevatedCard et survol de l'OutlinedCard sans élévation.
-- Sur le HEAD `c548f4e16ae2457217bdd34fb0d0fc27de95ccf6`, CI [#46189337267](https://github.com/Nabouna32/Namesia/actions/runs/46189337267) réussie : tests de contrat, 64 sources Material 3, type-check et build.
-- Sécurité des workflows [#46189337269](https://github.com/Nabouna32/Namesia/actions/runs/46189337269) réussie.
-- Preview Cloudflare [#46189337331](https://github.com/Nabouna32/Namesia/actions/runs/46189337331) : build, création de Preview et vérifications HTTP réussis ; Playwright a échoué sur deux assertions (6 réussies, 2 échouées).
-  - Le scénario Outlined ciblait le nom Louise, dont la fiche n'est pas publiée dans le catalogue de Preview ; il cherchait donc un lien inexistant au lieu de la première Card réellement navigable du classement.
-  - Le scénario typographique a révélé que les tokens CSS de tracking nul, écrits `0`, produisaient `normal` dans Chromium. La valeur CSS doit être une longueur `0px`.
-- Artefact diagnostique [#15281415635](https://github.com/Nabouna32/Namesia/actions/runs/46189337331/artifacts/15281415635) : 184 fichiers. Les captures n'ont pas encore fait l'objet d'une inspection visuelle manuelle.
-- Correctifs intégrés dans la présente mise à jour : sélecteur de la première Card réellement publiée, assertion de sa bordure Outlined et normalisation des six tokens de tracking nul à `0px`. Les contrats statiques et le scénario navigateur sont alignés sur cette syntaxe CSS.
+- Sur le HEAD `c548f4e16ae2457217bdd34fb0d0fc27de95ccf6`, CI [#46189337267](https://github.com/Nabouna32/Namesia/actions/runs/46189337267) et sécurité [#46189337269](https://github.com/Nabouna32/Namesia/actions/runs/46189337269) réussies ; la Preview [#46189337331](https://github.com/Nabouna32/Namesia/actions/runs/46189337331) avait révélé deux défauts Playwright.
+- Correctifs sur le HEAD `ff2b8ee2954f04d0515a54c19b9512694040f8fe` : CI [#46190288002](https://github.com/Nabouna32/Namesia/actions/runs/46190288002) et sécurité [#46190288000](https://github.com/Nabouna32/Namesia/actions/runs/46190288000) réussies. La Preview [#46190288074](https://github.com/Nabouna32/Namesia/actions/runs/46190288074) passe 7 scénarios sur 8 : le scénario Outlined est corrigé et réussi ; le contrôle typographique échoue encore car Chromium calcule `normal` pour Headline Large malgré le token source `0px`.
+- Artefact diagnostique [#15281720307](https://github.com/Nabouna32/Namesia/actions/runs/46190288074/artifacts/15281720307) : 179 fichiers. Les captures n'ont pas encore fait l'objet d'une inspection visuelle manuelle.
+- Diagnostic ajouté dans le scénario typographique : comparer séparément le token CSS runtime et la valeur calculée, afin de déterminer si l'unité est perdue lors de la compilation ou lors de l'application de la règle.
 
 Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. L'artefact précédent contient également les captures multi-pages, thèmes et viewports. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite des contrôles automatisés ne remplacent pas cette revue.
 
 ## 5. Vérifications restantes
 
-1. Confirmer sur le nouveau HEAD la CI, le clipping et le scénario focus clavier ; vérifier aussi les deux corrections Playwright révélées par la Preview précédente.
+1. Confirmer la correction runtime du tracking Headline Large et conserver les scénarios Card focus/hover verts.
 2. Inspecter les captures `elevated-card-focus-visible.png` et `outlined-card-hover.png`, ainsi que les compositions de cartes qui contiennent des éléments débordants.
 3. Mesurer les cibles des cartes navigables les plus compactes et décider si une adaptation 48 px est nécessaire sans agrandir abusivement les surfaces.
 4. Comparer les trois variantes en clair/sombre, au repos, au survol et au focus, sur compact, medium et expanded.

@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 22:07:53 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-28 22:13:30 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -77,7 +77,7 @@ L'exception est isolée dans l'issue [#422 — Arbitrer l'emphase éditoriale de
 
 ## Correction des tokens de tracking nul
 
-La première Preview du lot Card a révélé que les tokens de tracking nul étaient déclarés sans unité (`0`). Cette valeur n'est pas une longueur CSS valide pour `letter-spacing` : Chromium calculait `normal`, au lieu de `0px`, malgré les assertions statiques sur la valeur du token. Les six rôles concernés utilisent désormais `0px`. Les tests de contrat attendent cette unité et le scénario Playwright contrôle la valeur calculée dans le navigateur. La fidélité des autres rôles et les métriques réelles des glyphes restent à inspecter.
+La première Preview du lot Card a révélé que les tokens de tracking nul étaient déclarés sans unité (`0`). Cette valeur n'est pas une longueur CSS valide pour `letter-spacing` : Chromium calculait `normal`, au lieu de `0px`, malgré les assertions statiques sur la valeur du token. Les six rôles concernés sont déclarés `0px` dans la source et les tests statiques attendent cette unité. Toutefois, la Preview suivante calcule encore `normal` sur Headline Large : le changement source ne suffit donc pas à garantir la valeur compilée. Le scénario Playwright vérifie maintenant séparément la valeur du token runtime et celle de la propriété calculée afin de localiser la perte de l'unité dans la chaîne CSS. Le statut reste partiel tant que les deux valeurs ne sont pas `0px`.
 
 ## Écarts et limites connus
 
