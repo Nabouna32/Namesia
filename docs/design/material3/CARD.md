@@ -1,7 +1,7 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.14
+- **Version :** 1.15
 - **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
@@ -135,5 +135,5 @@ Artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/4619494
 - `fiche-alice-mobile-bas-de-page.png` : le lien de retour reste lisible et séparé du pied de page ; la navigation fixe ne masque pas le texte du pied de page dans le viewport observé.
 - `fiche-alice-mobile-clair.png` : la navigation fixe apparaît à sa position de viewport dans la capture pleine page. Ce placement est un effet de la capture Playwright, pas un élément inséré au milieu du document.
 
-Un contrôle Playwright supplémentaire vérifie maintenant les deux dimensions des cartes navigables sur le catalogue, les tendances et les suggestions de fiche à 390 px. Sa validation CI/Preview reste à obtenir sur le nouveau SHA.
+Un contrôle Playwright supplémentaire vérifie maintenant les deux dimensions des cartes navigables sur le catalogue, les tendances et les suggestions de fiche à 320 et 390 px. La matrice des captures d'accueil et de fiche est aussi étendue à 320 px, avec viewport premier écran et bas de page. La validation CI/Preview reste à obtenir sur le nouveau SHA.
 
