@@ -270,9 +270,9 @@ export function NameSearch({
                 ))}
               </div>
             {compact && resultats.length > nombreVisible && (
-              <Link className="text-link" href={creerUrlCatalogueDepuisRecherche(recherche)}>
+              <Button href={creerUrlCatalogueDepuisRecherche(recherche)} variant="text">
                 Voir tous les résultats dans le catalogue <Icon name="chevron-right" size={18} />
-              </Link>
+              </Button>
             )}
             {!compact && resultats.length > nombreVisible && (
               <Button variant="text"
