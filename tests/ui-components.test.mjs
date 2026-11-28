@@ -78,14 +78,13 @@ test("IconButton conserve la sémantique d'une action M3, pas d'un contrôle tog
 });
 
 test("les composants Material 3 gardent leur focus natif sans contour navigateur générique", () => {
-  assert.match(buttonStyles, /\.button:focus-visible\\s*\\{\\s*outline:\\s*none;/);
-  assert.match(iconButtonStyles, /\.button:focus-visible\\s*\\{\\s*outline:\\s*none;/);
-  assert.match(filterChipStyles, /\.chip:focus-visible\\s*\\{\\s*outline:\\s*none;/);
-  assert.match(inputChipStyles, /\.chip:focus-visible\\s*\\{\\s*outline:\\s*none;/);
-  assert.match(textFieldStyles, /\.container \.control:focus-visible\\s*\\{\\s*outline:\\s*none;/);
-  assert.match(globalStyles, /a\\.navigation-item:focus-visible\\s*\\{\\s*outline:\\s*none;/);
+  assert.match(buttonStyles, /\.button:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(iconButtonStyles, /\.button:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(filterChipStyles, /\.chip:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(inputChipStyles, /\.chip:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(textFieldStyles, /\.container \.control:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(globalStyles, /a\.navigation-item:focus-visible\s*\{\s*outline:\s*none;/);
 });
-
 test("les fonctions métier composent les composants Material 3 sans réimplémenter les boutons", () => {
   assert.match(favoriteButton, /import \{ Button \} from "@\/components\/material3\/Button"/);
   assert.match(favoriteButton, /<Button/);
