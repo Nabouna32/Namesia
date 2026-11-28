@@ -75,28 +75,57 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
     { intervals: [5, 10, 15], timeout: 100 }
   ).toBeGreaterThan(0.01);
 
-  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await target.screenshot({
-      path: testInfo.outputPath("filter-chip-ripple-expanding.png"),
-      animations: "allow"
+  const captureRippleFrame = async (fileName, elapsedMs) => {
+    const frame = await target.evaluate((element, animationTime) => {
+      const animations = element.getAnimations({ subtree: true });
+      animations.forEach((animation) => {
+        animation.pause();
+        animation.currentTime = animationTime;
+      });
+      const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
+      const circleElement = waveElement?.querySelector("span");
+      const fillElement = circleElement?.querySelector("span");
+      const circleBounds = circleElement?.getBoundingClientRect();
+      return {
+        phase: waveElement?.getAttribute("data-phase"),
+        released: waveElement?.getAttribute("data-released"),
+        circleWidth: circleBounds?.width ?? 0,
+        circleHeight: circleBounds?.height ?? 0,
+        opacity: Number(fillElement ? getComputedStyle(fillElement).opacity : 0),
+        animationCount: animations.length
+      };
+    }, elapsedMs);
+    expect(frame.animationCount, "Le ripple doit exposer ses animations CSS réelles.").toBeGreaterThanOrEqual(3);
+    expect(frame.circleWidth, "Le cercle doit être visible au moment exact de la capture.").toBeGreaterThan(0);
+    expect(frame.circleWidth, "La capture doit montrer le front avant couverture complète de la puce.")
+      .toBeLessThan(bounds.width);
+    expect(frame.opacity, "Le remplissage doit être visible au moment exact de la capture.").toBeGreaterThan(0.01);
+    if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+      await target.screenshot({
+        path: testInfo.outputPath(fileName),
+        animations: "allow"
+      });
+    }
+    await target.evaluate((element) => {
+      element.getAnimations({ subtree: true }).forEach((animation) => animation.play());
     });
-  }
+    return frame;
+  };
+
+  const expandingFrame = await captureRippleFrame("filter-chip-ripple-expanding.png", 80);
+  expect(expandingFrame.phase).toBe("expanding");
+  expect(expandingFrame.released).toBe("false");
 
   await page.mouse.up();
   await expect(wave).toHaveAttribute("data-released", "true");
-  await expect(wave, "Le ripple doit terminer son expansion puis disparaître après un relâchement précoce")
-    .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
-  await expect.poll(
-    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity)),
-    { intervals: [10, 20, 30], timeout: 100 }
-  ).toBeGreaterThan(0.01);
+  await expect(wave, "Le relâchement précoce doit être capturé avant la fin de l'expansion.")
+    .toHaveAttribute("data-phase", "expanding");
+  const earlyReleaseFrame = await captureRippleFrame("filter-chip-ripple-early-release.png", 100);
+  expect(earlyReleaseFrame.phase).toBe("expanding");
+  expect(earlyReleaseFrame.released).toBe("true");
 
-  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await target.screenshot({
-      path: testInfo.outputPath("filter-chip-ripple-early-release.png"),
-      animations: "allow"
-    });
-  }
+  await expect(wave, "Après son expansion, le ripple doit passer en disparition.")
+    .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
   await expect(layer).toHaveCount(0, { timeout: 1_000 });
 }
 
