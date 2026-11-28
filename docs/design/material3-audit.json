@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Artefact 15282889543 inspecté sur le HEAD aabf5e9 : focus ElevatedCard sans contour navigateur, OutlinedCard sans ombre au survol, ripple Card visible ; bas de fiche mobile sans chevauchement observé. Un test Playwright mesure maintenant les cibles de toutes les cartes du catalogue, des tendances et des suggestions à 390 px ; attendre CI/Preview. Poursuivre la matrice des variantes, thèmes, élévations et transitions.",
+      "nextAudit": "Artefact 15282889543 inspecté sur le HEAD aabf5e9 : focus ElevatedCard sans contour navigateur, OutlinedCard sans ombre au survol, ripple Card visible ; bas de fiche mobile sans chevauchement observé. Un test Playwright mesure les cibles de toutes les cartes du catalogue, des tendances et des suggestions à 320 et 390 px ; la capture de premier écran et de bas de page de l'accueil et de la fiche est étendue à 320 px. Attendre CI/Preview. Poursuivre la matrice des variantes, thèmes, élévations et transitions.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
