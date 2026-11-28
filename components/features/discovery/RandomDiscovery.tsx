@@ -31,7 +31,7 @@ export function RandomDiscovery({ names }: Props) {
       <div className={styles.copy} aria-live="polite" aria-atomic="true">
         {selection ? (
           <span className={styles.resultLine}>
-            Votre prochaine découverte : <Link className={styles.result} href={`/prenoms/${selection.slug}`}>{selection.name}</Link>
+            Votre prochaine découverte : <Link className={`${styles.result} inline-link`} href={`/prenoms/${selection.slug}`}>{selection.name}</Link>
             <GenderIcon gender={selection.gender} />
           </span>
         ) : (
