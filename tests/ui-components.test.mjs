@@ -671,3 +671,23 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(card, /interactive: true/);
   assert.match(card, /useRipple\(\["Enter"\], "div"\)/);
 });
+
+
+test("les cartes navigables et les liens externes conservent leur sémantique M3", async () => {
+  const [trendPage, relatedNames, featuredNames, search, favorites, popularityCard] = await Promise.all([
+    readFile(new URL("../app/tendances/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/features/catalog/RelatedNames.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/features/favorites/FavoritesList.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/features/popularity/NamePopularityCard.tsx", import.meta.url), "utf8")
+  ]);
+
+  for (const source of [trendPage, relatedNames, featuredNames, search, favorites]) {
+    assert.match(source, /<Card href=/);
+    assert.doesNotMatch(source, /Card as=\{Link\}/);
+  }
+
+  assert.match(popularityCard, /className="inline-link"/);
+  assert.match(popularityCard, /Icon name="arrow-outward"/);
+});
