@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:01:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 21:58:24 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -44,7 +44,37 @@ Les 15 rôles utilisent `--font-roboto`. AndroidX définit `TypefaceTokens.Plain
 - `tests/ui-components.test.mjs` compare les cinq propriétés CSS de chacun des 15 rôles aux valeurs de référence relevées dans TypeScaleTokens.
 - `tests/design-contract.test.mjs` contrôle les usages typographiques structurants.
 
-## Écarts et limites connus
+## Usage mapping audité — première passe
+
+Les tokens déclarés ne suffisent pas : chaque usage doit sélectionner le bon rôle et appliquer ses cinq propriétés. Cette première passe couvre les titres de page et la page Tendances.
+
+| Usage | Rôle attendu | Implémentation | État |
+|---|---|---|---|
+| Titre principal de l'accueil | Display Small | `.hero h1` | Conforme |
+| Titres des pages dans `.page-main` | Headline Large | `.page-main h1` | Corrigé : famille, taille, poids, interligne et tracking explicites |
+| Titres de section généraux | Headline Medium | `.section-heading h2` | Conforme |
+| Sections de la fiche prénom | Headline Small | `.profile-section-heading h2` | Conforme |
+| Sous-titres de notes de fiche | Title Medium | `.profile-note-heading h2` | Conforme |
+| Sections de classement Tendances | Title Large | `.sectionHeading h2` | Corrigé : Title Large est en poids 400, pas 500 |
+| Libellés et rangs Tendances | Label Large | `.sectionHeading > span`, `.rank` | Corrigé : cinq propriétés explicites |
+| Nom dans un classement | Title Medium | `.name strong` | Corrigé |
+| Catégorie d'un nom | Body Small | `.name > span` | Corrigé |
+| Nombre de naissances | Body Medium | `.births` | Corrigé |
+| Source du classement | Body Small | `.source` | Corrigé |
+
+### Défaut de poids HTML corrigé
+
+Les pages Tendances et Compte utilisaient un titre `h1` sans poids M3 explicite. Le navigateur appliquait donc sa graisse native, plus forte que Headline Large (400). La règle partagée `.page-main h1` applique maintenant les cinq propriétés Headline Large ; elle couvre les titres de ces pages sans ajouter de style local dans leurs composants.
+
+La page Tendances applique désormais les cinq propriétés de chaque rôle aux titres de section, rangs, noms, catégories, nombres et sources. Le test `tests/design-contract.test.mjs` verrouille cette correspondance et vérifie que les pages Tendances et Compte utilisent bien le conteneur `page-main`.
+
+## Exception éditoriale — arbitrage humain
+
+La règle globale `h1 em, h2 em` colore les éléments `em` en `primary`, leur applique une graisse 500 et conserve l'italique natif. Cette emphase apparaît dans plusieurs titres. Elle ne correspond pas à un rôle AndroidX : les titres Headline utilisent une graisse 400 et ne définissent pas d'italique.
+
+L'exception est isolée dans l'issue [#422 — Arbitrer l'emphase éditoriale des titres face à Material 3](https://github.com/Nabouna32/Namesia/issues/422). Recommandation : revenir à la typographie M3 stricte, tout en laissant éventuellement la couleur `primary` comme accent. Aucun changement de cette emphase n'est appliqué avant l'arbitrage humain.
+
+## ## Écarts et limites connus
 
 - La CI vérifie les valeurs déclarées, pas la métrique réelle des glyphes dans chaque moteur de navigateur.
 - Les différences de hinting, rasterisation, fallback de police, chargement réseau et métriques de plateforme peuvent subsister.
