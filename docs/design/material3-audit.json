@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Corriger le clipping après revue des usages, vérifier focus clavier et cible de 48 px, comparer les trois variantes, thèmes, élévations et ripple sur les viewports pertinents, puis enregistrer les captures inspectées et le SHA.",
+      "nextAudit": "Confirmer en CI le clipping et le focus clavier ajoutés, inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple sur les viewports pertinents, puis enregistrer les preuves et le SHA.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
