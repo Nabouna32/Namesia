@@ -8,7 +8,7 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
   if (!bounds) throw new Error(`La cible interactive ${screenshotName} doit être visible.`);
 
   const point = {
-    x: bounds.x + bounds.width * 0.18,
+    x: bounds.x + bounds.width * (screenshotName === "elevated-card-prenom" ? 0.5 : 0.18),
     y: bounds.y + bounds.height / 2
   };
   const receivesPointer = await target.evaluate((element, coordinates) => {
