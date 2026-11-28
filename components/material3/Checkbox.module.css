@@ -13,7 +13,8 @@
 
 .root > :global(.m3-ripple-layer) {
   z-index: 1;
-  inset: 4px;
+  inset: 0;
+  overflow: visible;
   border-radius: var(--md-sys-shape-corner-full);
 }
 
