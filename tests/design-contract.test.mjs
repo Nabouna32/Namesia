@@ -13,6 +13,7 @@ const tokensCss = await readFile(join(root, "styles/material3/tokens.css"), "utf
 const theme = await readFile(join(root, "lib/material-theme.ts"), "utf8");
 const layout = await readFile(join(root, "app/layout.tsx"), "utf8");
 const home = await readFile(join(root, "app/page.tsx"), "utf8");
+const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
@@ -410,6 +411,29 @@ test("le hero d'accueil sépare le récit et les outils dans une composition Fid
   assert.doesNotMatch(globalCss, /@media \(min-width:\s*900px\)/);
 });
 
+
+test("la fiche compose ses surfaces et navigations avec les composants Material 3", () => {
+  assert.match(profilePage, /<Card as="header" variant="elevated" interactive=\{false\} className="profile-hero">/);
+  assert.match(profilePage, /<Button href=\{urlRetour\} variant="text">[\s\S]*?<Icon name="chevron-left" size=\{18\} \/>\s*\{texteRetour\}[\s\S]*?<\/Button>/);
+  assert.match(profilePage, /<Button href="#origine" variant="outlined">Origine<\/Button>/);
+  assert.match(profilePage, /<Button href="#histoire" variant="outlined">Histoire<\/Button>/);
+  assert.match(profilePage, /<Button href="#usages" variant="outlined">Variantes & usages<\/Button>/);
+  assert.match(profilePage, /<Button href="#symbolique" variant="outlined">Symbolique<\/Button>/);
+  const hero = globalCss.match(/\.profile-hero\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(hero, /padding:/);
+  assert.doesNotMatch(hero, /border:|border-radius:|background:|box-shadow:/);
+  const noteHeading = globalCss.match(/\.profile-note-heading h2\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(noteHeading, /font-size:\s*var\(--md-sys-typescale-title-medium-size\)/);
+  assert.match(noteHeading, /line-height:\s*var\(--md-sys-typescale-title-medium-line-height\)/);
+  assert.doesNotMatch(globalCss, /\.profile-toc a\s*\{/);
+  assert.doesNotMatch(globalCss, /\.profile-footer a\s*\{/);
+});
+
+test("les glyphes restent alignés dans les flux de texte sans casser la ligne", () => {
+  const iconRule = globalCss.match(/\.material-icon\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(iconRule, /display:\s*inline-block/);
+  assert.match(iconRule, /vertical-align:\s*middle/);
+});
 
 test("les compositions suivent les classes de fenêtre AndroidX vérifiées", () => {
   assert.match(globalCss, /@media \(max-width:\s*599px\)/);

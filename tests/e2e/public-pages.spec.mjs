@@ -110,8 +110,34 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
     await expect(page.locator("main h1").first()).toBeVisible();
     const relatedChevron = page.locator(".profile-discovery .card-arrow svg").first();
     await expect(relatedChevron).toBeVisible();
+    const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
+    const returnLinkLayout = await returnLink.evaluate((element) => {
+      const icon = element.querySelector("svg");
+      const textNode = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      if (!icon || !textNode) throw new Error("Le lien de retour doit contenir son icône et son libellé.");
+      const iconBounds = icon.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(textNode);
+      const textBounds = range.getBoundingClientRect();
+      return {
+        display: getComputedStyle(element).display,
+        height: element.getBoundingClientRect().height,
+        iconCenter: iconBounds.top + iconBounds.height / 2,
+        textCenter: textBounds.top + textBounds.height / 2
+      };
+    });
+    expect(returnLinkLayout.display, `Composition M3 du retour en ${viewport.name}`).toBe("inline-flex");
+    expect(returnLinkLayout.height, `Cible tactile du retour en ${viewport.name}`).toBeGreaterThanOrEqual(48);
+    expect(Math.abs(returnLinkLayout.iconCenter - returnLinkLayout.textCenter), `Alignement icône/libellé en ${viewport.name}`).toBeLessThan(2);
+    const tocLink = page.getByRole("link", { name: "Origine", exact: true });
+    const tocLayout = await tocLink.evaluate((element) => ({
+      display: getComputedStyle(element).display,
+      height: element.getBoundingClientRect().height
+    }));
+    expect(tocLayout.display, `Sommaire M3 en ${viewport.name}`).toBe("inline-flex");
+    expect(tocLayout.height, `Cible tactile du sommaire en ${viewport.name}`).toBeGreaterThanOrEqual(48);
     const readingColumnWidth = await page.locator(".profile-sections").evaluate((element) => element.getBoundingClientRect().width);
-    expect(readingColumnWidth, `Largeur de lecture en ${viewport.name}`).toBeGreaterThan(300);
+    expect(readingColumnWidth, `Largeur de lecture en ${viewport.name}`).toBeGreaterThan(viewport.width < 600 ? viewport.width - 80 : 300);
     if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
       await page.screenshot({
         path: testInfo.outputPath(`fiche-alice-${viewport.name}-clair.png`),
@@ -158,8 +184,11 @@ test("les parcours secondaires disposent de captures diagnostiques pleine page",
     { name: "compte", path: "/compte" }
   ];
   const viewports = [
+    { name: "mobile-etroit", width: 320, height: 740 },
     { name: "mobile", width: 390, height: 844 },
-    { name: "expanded", width: 1280, height: 900 }
+    { name: "medium", width: 600, height: 900 },
+    { name: "expanded", width: 840, height: 900 },
+    { name: "bureau-large", width: 1280, height: 900 }
   ];
 
   for (const theme of ["light", "dark"]) {
@@ -173,6 +202,11 @@ test("les parcours secondaires disposent de captures diagnostiques pleine page",
         });
         expect(response?.status(), `HTTP ${route.path} en ${viewport.name} / ${theme}`).toBeLessThan(400);
         await expect(page.locator("main h1").first()).toBeVisible();
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        const hasHorizontalOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+        );
+        expect(hasHorizontalOverflow, `Débordement horizontal sur ${route.path} en ${viewport.name} / ${theme}`).toBe(false);
         if (route.name === "favoris") {
           await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
         }
