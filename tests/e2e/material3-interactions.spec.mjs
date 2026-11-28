@@ -1,11 +1,23 @@
 import { expect, test } from "@playwright/test";
 
 async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease) {
-  await target.scrollIntoViewIfNeeded();
+  await target.evaluate((element) => {
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  });
   const bounds = await target.boundingBox();
   if (!bounds) throw new Error(`La cible interactive ${screenshotName} doit être visible.`);
 
-  await page.mouse.move(bounds.x + bounds.width * 0.18, bounds.y + bounds.height / 2);
+  const point = {
+    x: bounds.x + bounds.width * 0.18,
+    y: bounds.y + bounds.height / 2
+  };
+  const receivesPointer = await target.evaluate((element, coordinates) => {
+    const hit = document.elementFromPoint(coordinates.x, coordinates.y);
+    return hit === element || (hit !== null && element.contains(hit));
+  }, point);
+  expect(receivesPointer, `La cible ${screenshotName} doit recevoir le pointeur sans obstruction.`).toBe(true);
+
+  await page.mouse.move(point.x, point.y);
   await page.mouse.down();
 
   const layer = target.locator(":scope > .m3-ripple-layer");
