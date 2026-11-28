@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-28 22:26:11 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-28 22:41:57 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -90,6 +90,6 @@ La première Preview du lot Card a révélé que les tokens de tracking nul éta
 Capturer et inspecter les rôles dans les composants qui les utilisent, vérifier les textes longs et les retours à la ligne à 320, 390, 600, 840 et 1280 px, puis relever le SHA et les captures dans le registre. Le statut reste `partiel` jusqu'à cette revue.
 
 
-## Validation sur le HEAD documentaire
+## Validation sur le HEAD courant
 
-Sur le HEAD `e5def6ce4b55dd1caa3aededc960258a2c7a1a1c`, CI [#46191103783](https://github.com/Nabouna32/Namesia/actions/runs/46191103783), sécurité [#46191103714](https://github.com/Nabouna32/Namesia/actions/runs/46191103714) et Preview [#46191103771](https://github.com/Nabouna32/Namesia/actions/runs/46191103771) sont réussies. Playwright passe les 8 scénarios sans retry. L'artefact diagnostique [#15281646968](https://github.com/Nabouna32/Namesia/actions/runs/46191103771/artifacts/15281646968) contient les captures générées ; leur inspection visuelle reste à faire. La fidélité des métriques, des glyphes et des retours à la ligne n'est donc pas certifiée.
+Sur le HEAD `8969a6a4d5677fbb65939533ee8ecf4124a115ea`, CI [#46192709952](https://github.com/Nabouna32/Namesia/actions/runs/46192709952), sécurité [#46192709955](https://github.com/Nabouna32/Namesia/actions/runs/46192709955) et Preview [#46192709942](https://github.com/Nabouna32/Namesia/actions/runs/46192709942) sont réussies. Playwright passe les 9 scénarios sans retry. L'artefact [#15281813189](https://github.com/Nabouna32/Namesia/actions/runs/46192709942/artifacts/15281813189) contient les captures diagnostiques générées. Leur inspection visuelle reste à faire : la fidélité des métriques, des glyphes, des retours à la ligne et des hauteurs de ligne n'est pas certifiée.

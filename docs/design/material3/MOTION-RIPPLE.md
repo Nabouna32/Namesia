@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-28 22:29:14 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-28 22:41:57 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -68,6 +68,8 @@ Le run [#1040](https://github.com/Nabouna32/Namesia/actions/runs/46186737033) av
 - Preview : [run #1045](https://github.com/Nabouna32/Namesia/actions/runs/46187600295), succès, Playwright sans retry.
 - Artefact : [diagnostics #15280127976](https://github.com/Nabouna32/Namesia/actions/runs/46187600295/artifacts/15280127976), 171 fichiers, sans dossier `error-context`.
 - Captures produites : TextButton pressé, IconButton pressé, FilterChip relâchée pendant l'expansion et ElevatedCard pressée.
+- Sur le HEAD `8969a6a4d5677fbb65939533ee8ecf4124a115ea`, CI [#46192709952](https://github.com/Nabouna32/Namesia/actions/runs/46192709952), sécurité [#46192709955](https://github.com/Nabouna32/Namesia/actions/runs/46192709955) et Preview [#46192709942](https://github.com/Nabouna32/Namesia/actions/runs/46192709942) réussies ; Playwright passe 9/9 sans retry. Le scénario Checkbox prouve son focus par opacité, mais pas encore son ripple autonome non borné.
+- Artefact diagnostique [#15281813189](https://github.com/Nabouna32/Namesia/actions/runs/46192709942/artifacts/15281813189) ; les captures sont générées et restent à inspecter visuellement.
 
 ## Écarts et prochaine étape
 
@@ -76,4 +78,4 @@ Le run [#1040](https://github.com/Nabouna32/Namesia/actions/runs/46186737033) av
 - Comparer les timings, la trajectoire, le clipping et les rayons à la source AndroidX, pas seulement la présence d'un cercle.
 - Vérifier les composants qui utilisent le hook partagé mais ne sont pas encore ciblés par le scénario Playwright, notamment InputChip et la navigation.
 
-Le statut reste `partiel` : les quatre interactions couvertes sont prouvées sur Preview, mais la matrice complète composants × états × thèmes × viewports et la comparaison visuelle directe à AndroidX ne sont pas terminées.
+Le statut reste `partiel` : quatre interactions ripple et un état de focus Checkbox sont prouvés sur Preview, mais le ripple autonome non borné de Checkbox, la matrice complète composants × états × thèmes × viewports et la comparaison visuelle directe à AndroidX ne sont pas terminés.
