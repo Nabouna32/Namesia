@@ -286,7 +286,7 @@ test("l'approche typographique utilise exclusivement les tokens de rôle Materia
 
 test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 complets", () => {
   const readRule = (css, selector) => {
-    const start = css.indexOf(selector);
+    const start = css.indexOf(selector + " {");
     const open = css.indexOf("{", start);
     const close = css.indexOf("}", open);
     return start < 0 || open < 0 || close < 0 ? "" : css.slice(open + 1, close);
