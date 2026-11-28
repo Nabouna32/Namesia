@@ -13,9 +13,10 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
 
   const wave = layer.locator("[data-phase='expanding']");
   const circle = wave.locator("span").first();
-  await expect(circle, `Onde visible sur ${screenshotName}`).toBeVisible();
+  const fill = circle.locator("span").first();
+  await expect(fill, `Onde visible sur ${screenshotName}`).toBeVisible();
   await expect.poll(
-    async () => Number(await circle.evaluate((element) => getComputedStyle(element).opacity))
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
   ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
