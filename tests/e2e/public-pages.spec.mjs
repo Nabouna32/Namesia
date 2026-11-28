@@ -77,13 +77,14 @@ test("l’accueil reste utilisable sur les classes de fenêtre Material et en ha
         path: testInfo.outputPath(`accueil-${viewport.name}.png`),
         fullPage: true
       });
-      if (viewport.name === "mobile") {
+      if (viewport.name === "mobile" || viewport.name === "mobile-etroit") {
+        const suffix = viewport.name === "mobile" ? "mobile" : "mobile-etroit";
         await page.screenshot({
-          path: testInfo.outputPath("accueil-mobile-premier-ecran.png")
+          path: testInfo.outputPath(`accueil-${suffix}-premier-ecran.png`)
         });
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.screenshot({
-          path: testInfo.outputPath("accueil-mobile-bas-de-page.png")
+          path: testInfo.outputPath(`accueil-${suffix}-bas-de-page.png`)
         });
       }
     }
@@ -94,6 +95,7 @@ test("l’accueil reste utilisable sur les classes de fenêtre Material et en ha
 test("les fiches restent consultables sans compte et les favoris renvoient vers la connexion sur mobile", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const viewport of [
+    { name: "mobile-etroit", width: 320, height: 740 },
     { name: "mobile", width: 390, height: 844 },
     { name: "medium-minimum", width: 600, height: 900 },
     { name: "expanded", width: 840, height: 900 },
@@ -150,13 +152,14 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
         path: testInfo.outputPath(`fiche-alice-${viewport.name}-clair.png`),
         fullPage: true
       });
-      if (viewport.name === "mobile") {
+      if (viewport.name === "mobile" || viewport.name === "mobile-etroit") {
+        const suffix = viewport.name === "mobile" ? "mobile" : "mobile-etroit";
         await page.screenshot({
-          path: testInfo.outputPath("fiche-alice-mobile-premier-ecran.png")
+          path: testInfo.outputPath(`fiche-alice-${suffix}-premier-ecran.png`)
         });
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.screenshot({
-          path: testInfo.outputPath("fiche-alice-mobile-bas-de-page.png")
+          path: testInfo.outputPath(`fiche-alice-${suffix}-bas-de-page.png`)
         });
       }
     }
