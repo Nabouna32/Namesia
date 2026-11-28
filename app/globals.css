@@ -219,16 +219,8 @@ gap: 4px;
   background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-focus-state-layer-opacity), transparent);
 }
 
-.navigation-item:active:not(.is-active) .navigation-item-indicator {
-  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-pressed-state-layer-opacity), transparent);
-}
-
 .navigation-item.is-active:focus-visible .navigation-item-indicator {
   background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-secondary-container));
-}
-
-.navigation-item.is-active:active .navigation-item-indicator {
-  background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-pressed-state-layer-opacity), var(--md-sys-color-secondary-container));
 }
 
 .navigation-rail .navigation-items {
