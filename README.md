@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 2.6
-- **Mis à jour le :** 2026-11-28 20:38:00 (Europe/Paris)
+- **Version :** 2.7
+- **Mis à jour le :** 2026-11-28 20:44:00 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
@@ -53,6 +53,7 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [Navigation et responsive](docs/design/NAVIGATION-AND-RESPONSIVE.md) | Navigation adaptative, écrans et comportement navigateur |
 | [Vérification Material 3](docs/MATERIAL-3-VERIFICATION.md) | Sources AndroidX/Material, contrôles et limites Web |
 | [Audit de conformité Material 3](docs/design/MATERIAL-3-AUDIT.md) | Registre des composants, preuves, écarts et cadence d'audit |
+| [Modèle de fiche d'audit Material 3](docs/design/COMPONENT-AUDIT-TEMPLATE.md) | Grille réutilisable pour auditer chaque composant |
 | [ADR des composants Material 3](docs/decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md) | Décision structurante de la bibliothèque |
 
 ### Plateforme et exploitation
