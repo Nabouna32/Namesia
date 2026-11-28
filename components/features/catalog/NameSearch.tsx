@@ -180,7 +180,7 @@ export function NameSearch({
       />
 
       {!compact && (
-        <div className="catalogue-filters">
+        <Card as="div" variant="outlined" interactive={false} className={styles.filters}>
           {genres.length > 1 && (
             <fieldset className="filter-group">
               <legend>Explorer par genre</legend>
@@ -222,7 +222,7 @@ export function NameSearch({
               Réinitialiser les filtres
             </Button>
           )}
-        </div>
+        </Card>
       )}
 
       {!compact && syncUrl && (filtresActifs || nombreVisible > 24) && (
