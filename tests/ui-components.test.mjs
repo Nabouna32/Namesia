@@ -732,13 +732,14 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
 
 
 test("les cartes navigables et les liens externes conservent leur sémantique M3", async () => {
-  const [trendPage, relatedNames, featuredNames, search, favorites, popularityCard] = await Promise.all([
+  const [trendPage, relatedNames, featuredNames, search, favorites, popularityCard, profilePage] = await Promise.all([
     readFile(new URL("../app/tendances/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/features/catalog/RelatedNames.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/features/favorites/FavoritesList.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../components/features/popularity/NamePopularityCard.tsx", import.meta.url), "utf8")
+    readFile(new URL("../components/features/popularity/NamePopularityCard.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8")
   ]);
 
   for (const source of [trendPage, relatedNames, featuredNames, search, favorites]) {
@@ -746,6 +747,12 @@ test("les cartes navigables et les liens externes conservent leur sémantique M3
     assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
 
-  assert.match(popularityCard, /className="inline-link"/);
+  assert.match(globalStyles, /\\.inline-link \\{[^}]*color: var\\(--md-sys-color-primary\\);[^}]*text-decoration: underline/s);
+  assert.match(trendPage, /<a className="inline-link"/);
+  assert.match(popularityCard, /<Link className="inline-link"/);
+  assert.match(popularityCard, /<a className="inline-link"/);
   assert.match(popularityCard, /Icon name="arrow-outward"/);
+  assert.match(profilePage, /<Link className="inline-link"/);
+  assert.match(profilePage, /<Button href="#origine" variant="outlined"/);
+  assert.doesNotMatch(profilePage, /<a href="#(?:origine|histoire|usages|symbolique)"/);
 });
