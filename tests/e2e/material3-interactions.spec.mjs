@@ -41,6 +41,12 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await pressAndInspectRipple(page, returnLink, testInfo, "text-button-retour-catalogue", false);
   await expect(page).toHaveURL(/\/prenoms(?:\?|$)/);
 
+  const search = page.getByRole("searchbox", { name: "Rechercher un prénom" });
+  await search.fill("Alice");
+  const clearSearch = page.getByRole("button", { name: "Effacer : rechercher un prénom", exact: true });
+  await pressAndInspectRipple(page, clearSearch, testInfo, "icon-button-effacer-recherche", false);
+  await expect(search).toHaveValue("");
+
   const filterChip = page.getByRole("button", { name: "Tous", exact: true });
   await pressAndInspectRipple(page, filterChip, testInfo, "filter-chip-tous", true);
 
