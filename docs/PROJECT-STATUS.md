@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.0
-- **Mis à jour le :** 2026-11-28 12:00:00 (Europe/Paris)
+- **Version :** 3.1
+- **Mis à jour le :** 2026-11-28 12:08:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -49,7 +49,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - **PR #419 —** [Corriger les cartes et uniformiser les flèches M3](https://github.com/Nabouna32/Namesia/pull/419) fusionnée dans `main` le 28 novembre 2026 ; les cartes d'accueil, de suggestions, de recherche et de favoris utilisent le chevron partagé.
 - **PR #420 —** [Audit transversal de l'expérience Material 3](https://github.com/Nabouna32/Namesia/pull/420) en cours, en lien avec l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418) : audit des parcours publics, hiérarchie de navigation, conformité des glyphes, composition des surfaces et captures visuelles multi-largeurs. La PR reste en brouillon pendant les vérifications CI et la revue Preview.
   - Lots déjà réalisés : sémantique des chevrons internes et flèches externes vérifiées ; fiche en medium sur une colonne ; grille symbolique auto-adaptative ; états vides des favoris, surfaces de fiche et compte composés avec `Card` outlined ; comparateur simplifié et styles isolés dans `NameComparator.module.css` ; filtres du catalogue composés avec `Card` et isolés dans `NameSearch.module.css` ; barre supérieure medium rééquilibrée pour préserver l'action de compte.
-  - Les captures Playwright temporaires couvrent les parcours publics en plusieurs largeurs, thèmes clair/sombre et vues premier écran / pleine page / bas de page. La CI et la Preview sont vertes sur le SHA `74a2823af47f0403796173f1222f89b901455289` ; le lot de barre supérieure medium est en cours de validation sur le SHA `3f9257a59d205b051da5d3d8529542c38541c3a1`.
+  - Les captures Playwright temporaires couvrent les parcours publics en plusieurs largeurs, thèmes clair/sombre et vues premier écran / pleine page / bas de page. La CI est verte sur le SHA `b769824be0a80db0f554ca3a5249a510d56a04d9` (run [#46142606642](https://github.com/Nabouna32/Namesia/actions/runs/46142606642)) et la Preview Cloudflare avec contrôles Playwright est verte sur ce même SHA (run [#46142606665](https://github.com/Nabouna32/Namesia/actions/runs/46142606665)).
 - Les issues #406, #408, #411 et #413 sont clôturées.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
