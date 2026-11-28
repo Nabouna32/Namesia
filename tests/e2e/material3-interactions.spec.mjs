@@ -62,12 +62,11 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   const layer = target.locator(":scope > .m3-ripple-layer");
   await expect(layer, "Ripple présent sur la FilterChip").toBeVisible();
   const wave = layer.locator("[data-released]");
-  const fill = wave.locator("span").first().locator("span").first();
+  const circle = wave.locator("span").first();
   await expect(wave).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
-  await expect.poll(
-    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity)),
-    { timeout: 100 }
-  ).toBeGreaterThan(0.01);
+  const circleBounds = await circle.boundingBox();
+  expect(circleBounds?.width ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
+  expect(circleBounds?.height ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
 
   await page.mouse.up();
 
