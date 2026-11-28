@@ -175,6 +175,7 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
 
 test("les parcours secondaires disposent de captures diagnostiques pleine page", async ({ page }, testInfo) => {
   test.skip(process.env.PLAYWRIGHT_DIAGNOSTICS !== "true", "Captures temporaires réservées à la revue visuelle.");
+  test.setTimeout(120_000);
 
   const routesToCapture = [
     { name: "catalogue", path: "/prenoms" },
