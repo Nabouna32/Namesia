@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import type { NameIndexEntry } from "@/lib/names";
 import { GenderIcon } from "@/components/features/names/GenderIcon";
 import styles from "./NameSearch.module.css";
@@ -257,7 +256,7 @@ export function NameSearch({
               <div className={styles.resultsGrid}>
                 {resultats.slice(0, nombreVisible).map((name) => (
                   <article className={styles.resultCard} key={name.slug}>
-                    <Card as={Link} variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
+                    <Card variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
                       <span className="name-initial">{name.initial}</span>
                       <span>
                         <strong>{name.name}</strong>
@@ -292,7 +291,7 @@ export function NameSearch({
               <div className={styles.resultsGrid}>
                 {suggestions.map((name) => (
                   <article className={styles.resultCard} key={name.slug}>
-                    <Card as={Link} variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
+                    <Card variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
                       <span className="name-initial">{name.initial}</span>
                       <span>
                         <strong>{name.name}</strong>
