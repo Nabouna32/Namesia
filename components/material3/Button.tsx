@@ -41,7 +41,7 @@ export function Button(props: Props) {
   if (props.href !== undefined) {
     return (
       <Link className={classes} href={props.href} aria-label={props["aria-label"]}>
-        {props.children}
+        <span className={styles.content}>{props.children}</span>
       </Link>
     );
   }
@@ -55,7 +55,7 @@ export function Button(props: Props) {
       aria-pressed={props["aria-pressed"]}
       onClick={props.onClick}
     >
-      {props.children}
+      <span className={styles.content}>{props.children}</span>
     </button>
   );
 }
