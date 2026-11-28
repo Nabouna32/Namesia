@@ -2,7 +2,7 @@
 
 - **Statut :** modèle à remplir
 - **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 20:38:00 (Europe/Paris)
+- **Mis à jour le :** 2026-11-28 21:01:00 (Europe/Paris)
 - **Chemin canonique :** `docs/design/material3/<id>.md` ; renseigner ce chemin dans `auditDocument` du registre.
 - **Composant :** [nom AndroidX exact]
 - **Référence AndroidX :** [version et SHA]
