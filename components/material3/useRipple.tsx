@@ -43,7 +43,7 @@ type RippleHandlers = {
 
 const defaultKeyboardKeys = ["Enter", " "] as const;
 
-export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys) {
+export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span") {
   const [ripples, setRipples] = useState<RippleState[]>([]);
   const nextId = useRef(0);
 
@@ -132,27 +132,29 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys)
     }));
   }, []);
 
-  const rippleLayer: ReactNode = ripples.length > 0 ? (
-    <span className={`${styles.layer} m3-ripple-layer`} aria-hidden="true">
-      {ripples.map((ripple) => {
-        const style: RippleStyle = {
-          "--ripple-x": `${ripple.x}px`,
-          "--ripple-y": `${ripple.y}px`,
-          "--ripple-start-radius": `${ripple.startRadius}px`,
-          "--ripple-end-radius": `${ripple.endRadius}px`
-        };
-        return (
-          <span
-            key={ripple.id}
-            className={styles.wave}
-            data-phase={ripple.phase}
-            style={style}
-            onAnimationEnd={() => finishRipple(ripple.id, ripple.phase)}
-          />
-        );
-      })}
-    </span>
-  ) : null;
+  const rippleContents = ripples.map((ripple) => {
+    const style: RippleStyle = {
+      "--ripple-x": `${ripple.x}px`,
+      "--ripple-y": `${ripple.y}px`,
+      "--ripple-start-radius": `${ripple.startRadius}px`,
+      "--ripple-end-radius": `${ripple.endRadius}px`
+    };
+    return (
+      <span
+        key={ripple.id}
+        className={styles.wave}
+        data-phase={ripple.phase}
+        style={style}
+        onAnimationEnd={() => finishRipple(ripple.id, ripple.phase)}
+      />
+    );
+  });
+
+  const rippleLayer: ReactNode = ripples.length > 0
+    ? layerElement === "div"
+      ? <div className={`${styles.layer} m3-ripple-layer`} aria-hidden="true">{rippleContents}</div>
+      : <span className={`${styles.layer} m3-ripple-layer`} aria-hidden="true">{rippleContents}</span>
+    : null;
 
   const rippleHandlers: RippleHandlers = {
     onPointerDown,
