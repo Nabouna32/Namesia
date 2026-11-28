@@ -1,8 +1,8 @@
 # ADR-0036 — Géométrie et états des boutons AndroidX
 
 - **Statut :** active
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 17:54:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-28 18:06:06 (Europe/Paris)
 - **Évolution de structure :** le composant est désormais `Button` dans `components/material3/`. Les dimensions et états AndroidX décrits ici restent la référence ; la nomenclature et l'architecture sont définies par ADR-0037.
 - **Décision prise le :** 2026-11-24 (heure non consignée)
 - **Référence :** Compose Material 3 1.5.0 stable, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
@@ -41,7 +41,7 @@ Les boutons iconiques gardent une cible de 48 px et dessinent un conteneur de 40
 - Outlined utilise les rôles `outline-variant` et `on-surface-variant` ; TextButton suit la couleur `primary` effectivement appliquée par AndroidX.
 - Les états désactivés distinguent le conteneur, le contour et le contenu.
 - Les états pressés et survolés reproduisent la forme et l'élévation définies par AndroidX.
-- Le ripple et les couches d'état hover/focus/pressed sont distincts ; les opacités focus et pressées suivent les tokens AndroidX à 10 %.
+- La pression est portée par le ripple à 10 % ; les couches d'état distinctes couvrent hover (8 %), focus (10 %) et drag (16 %). Aucun état `:active` supplémentaire ne doit doubler le ripple.
 
 ## Vérification
 
