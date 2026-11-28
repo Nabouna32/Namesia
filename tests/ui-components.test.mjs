@@ -717,7 +717,7 @@ test("les cartes navigables et les liens externes conservent leur sémantique M3
   ]);
 
   for (const source of [trendPage, relatedNames, featuredNames, search, favorites]) {
-    assert.match(source, /<Card\\b[^>]*\\bhref=/);
+    assert.match(source, /<Card\b[^>]*\bhref=/);
     assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
 
