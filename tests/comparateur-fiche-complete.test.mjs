@@ -6,9 +6,9 @@ const source = await readFile(new URL("../components/features/comparison/NameCom
 const styles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 
 test("chaque carte comparée donne accès à la fiche complète du prénom correspondant", () => {
-  assert.match(source, /import Link from "next\/link"/);
+  assert.match(source, /import \{ Button \} from "@\/components\/material3\/Button"/);
   assert.match(source, /import \{ creerUrlFicheDepuisComparateur \} from "@\/lib\/navigation-prenoms"/);
-  assert.match(source, /href=\{creerUrlFicheDepuisComparateur\(name\.slug, selection\)\}/);
+  assert.match(source, /href=\{creerUrlFicheDepuisComparateur\(name\.slug, selection\)\}/);\n  assert.match(source, /variant="text"/);
   assert.ok(source.includes("aria-label={\`Lire la fiche complète de \${name.name}\`}"));
   assert.match(source, /Voir la fiche complète/);
 });
