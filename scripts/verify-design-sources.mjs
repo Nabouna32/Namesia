@@ -236,7 +236,8 @@ const additionalAndroidxSources = [
   ["Typography.kt", ["TypographyTokens", "Typography("]],
   ["ColorScheme.kt", ["ColorScheme", "surfaceContainerHigh", "onSurfaceVariant"]],
   ["TypographyTokens.kt", ["TypographyTokens", "TypeScaleTokens", "BodyLarge"]],
-  ["TypeScaleTokens.kt", ["TypeScaleTokens", "DisplayLargeSize", "DisplayLargeLineHeight", "BodyLargeTracking"]],
+  ["TypeScaleTokens.kt", ["TypeScaleTokens", ...["DisplayLarge","DisplayMedium","DisplaySmall","HeadlineLarge","HeadlineMedium","HeadlineSmall","TitleLarge","TitleMedium","TitleSmall","BodyLarge","BodyMedium","BodySmall","LabelLarge","LabelMedium","LabelSmall"].flatMap((role) => [`${role}Font`, `${role}LineHeight`, `${role}Size`, `${role}Tracking`, `${role}Weight`])]],
+  ["TypefaceTokens.kt", ["TypefaceTokens", "Plain", "WeightRegular", "WeightMedium"]],
   ["ShapeTokens.kt", ["ShapeTokens", "CornerExtraLarge", "CornerSmall"]],
   ["ColorLightTokens.kt", ["ColorLightTokens", "Primary", "OnPrimary", "SurfaceContainerHigh"]],
   ["ColorDarkTokens.kt", ["ColorDarkTokens", "Primary", "OnPrimary", "SurfaceContainerHigh"]],
@@ -337,7 +338,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 55, "Le registre doit vérifier exactement les 55 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 56, "Le registre doit vérifier exactement les 56 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
