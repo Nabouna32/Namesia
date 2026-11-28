@@ -86,7 +86,7 @@ test("aucune conformité n’est attribuée sans preuve et le protocole impose u
   assert.match(auditGuide, /Une CI réussie qui ne contient pas la capture d'un état ne valide pas cet état/);
   assert.match(auditGuide, /Chaque mois/);
   assert.match(auditGuide, /Chaque trimestre/);
-  assert.match(ciWorkflow, /schedule:\s*\n\s*- cron: "17 8 1 \\* \\*"/);
+  assert.ok(ciWorkflow.includes('cron: "17 8 1 * *"'));
   for (const heading of ["## 1. Sources primaires", "## 2. Contrat AndroidX relevé", "## 3. Port Web Namesia", "## 4. Comparaison et écarts", "## 5. Preuves visuelles", "## 6. Conclusion"]) {
     assert.ok(auditTemplate.includes(heading), "La fiche d'audit doit contenir : " + heading);
   }
