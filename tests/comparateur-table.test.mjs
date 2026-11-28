@@ -13,7 +13,8 @@ test("la comparaison aligne les prénoms en colonnes et les critères en lignes 
   assert.match(component, /<th scope="row">Origine & signification<\/th>/);
   assert.match(component, /<th scope="row">Associations symboliques<\/th>/);
   assert.doesNotMatch(component, /className="compare-grid"/);
-  assert.doesNotMatch(component, /components\/material3\/Card/);
+  assert.match(component, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
+  assert.doesNotMatch(component, /<Card[^>]*compare-table/);
 });
 
 test("le tableau reste consultable au clavier et horizontalement sur petit écran", () => {
