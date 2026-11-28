@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useRipple } from "./useRipple";
 import styles from "./Button.module.css";
 
 export type ButtonVariant = "filled" | "tonal" | "outlined" | "text";
@@ -37,10 +38,12 @@ function getClassName(variant: ButtonVariant, className?: string) {
 
 export function Button(props: Props) {
   const classes = getClassName(props.variant ?? "filled", props.className);
+  const { rippleLayer, rippleHandlers } = useRipple(props.href !== undefined ? ["Enter"] : ["Enter", " "]);
 
   if (props.href !== undefined) {
     return (
-      <Link className={classes} href={props.href} aria-label={props["aria-label"]}>
+      <Link className={classes} href={props.href} aria-label={props["aria-label"]} {...rippleHandlers}>
+        {rippleLayer}
         <span className={styles.content}>{props.children}</span>
       </Link>
     );
@@ -54,7 +57,9 @@ export function Button(props: Props) {
       aria-label={props["aria-label"]}
       aria-pressed={props["aria-pressed"]}
       onClick={props.onClick}
+      {...rippleHandlers}
     >
+      {rippleLayer}
       <span className={styles.content}>{props.children}</span>
     </button>
   );
