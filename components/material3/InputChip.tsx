@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function InputChip({ label, selected, onRemove }: Props) {
-  const { rippleLayer, rippleHandlers } = useRipple();
+  const { rippleLayer, rippleHandlers } = useRipple(["Enter", " "], "span", 0, 8);
 
   return (
     <button
