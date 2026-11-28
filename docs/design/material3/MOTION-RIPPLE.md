@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.2
-- **Mis à jour le :** 2026-11-29 00:09:46 (Europe/Paris)
+- **Version :** 2.3
+- **Mis à jour le :** 2026-11-29 00:16:07 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -122,3 +122,15 @@ Sur le HEAD `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451` :
 - le déploiement de production est ignoré sur cette PR.
 
 La capture FilterChip reste discrète à taille native mais son front circulaire est perceptible à l'agrandissement. Le statut de la fondation reste partiel ; les interactions et composants non couverts restent à auditer.
+
+
+## Annulation, drag et reduced motion — 2026-11-29 00:16:07 (Europe/Paris)
+
+Un scénario Playwright supplémentaire couvre maintenant sur une FilterChip réelle :
+- `pointercancel` : la pression est libérée et l'onde termine sa disparition ;
+- sortie de la cible pendant la pression (drag) : `pointerleave` libère l'onde ;
+- préférence `prefers-reduced-motion: reduce` : l'onde est supprimée après relâchement sans attendre les durées normales.
+
+Sur le HEAD `278fc249d0fc2ea7836f8c013ae548f00d559568`, CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright **12/12 sans retry**.
+
+Ces contrôles ajoutent trois états pour FilterChip ; ils ne prouvent pas encore le ripple autonome non borné Checkbox, ni l'ensemble des états d'InputChip et de navigation. Le statut global reste partiel.
