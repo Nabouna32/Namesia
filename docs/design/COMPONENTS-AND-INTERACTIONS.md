@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 2.9
-- **Mis à jour le :** 2026-11-28 18:16:22 (Europe/Paris)
+- **Version :** 3.0
+- **Mis à jour le :** 2026-11-28 18:19:51 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md).
@@ -37,7 +37,7 @@ Un lien dans un texte conserve la sémantique HTML `a` / Next Link et l'apparenc
 
 ### Ripple AndroidX
 
-Le ripple est l'indication de pression ; il est distinct des couches d'état hover/focus/drag. Il est borné à la surface, commence à la position du pointeur puis rejoint le centre. Le port Web reprend les dimensions et animations de la source épinglée : rayon initial à 30 % de la plus grande dimension de la surface visible (pas de la cible tactile), rayon final à la moitié de la diagonale plus 10 dp, fade-in de 75 ms, expansion de 225 ms (centre linéaire, rayon FastOutSlowIn), fade-out de 150 ms et opacité de 10 %. Le helper partagé est utilisé par Button, IconButton, Card, FilterChip, InputChip, Checkbox, la ligne de sélection du comparateur et les destinations de navigation. Les insets sont alignés sur les surfaces AndroidX : 40 dp dans une cible 48 dp pour Button, IconButton et Checkbox ; 32 dp dans 48 dp pour les chips. Les couches d'état hover/focus/drag utilisent respectivement 8 %, 10 % et 16 % ; le ripple de pression utilise l'alpha AndroidX de 10 %. Les cibles désactivées ne produisent pas de ripple. En réduction des mouvements, l'animation est ramenée à 1 ms.
+Le ripple est l'indication de pression ; il est distinct des couches d'état hover/focus/drag. Il est borné à la surface, commence à la position du pointeur puis rejoint le centre. Le port Web reprend les dimensions et animations de la source épinglée : rayon initial à 30 % de la plus grande dimension de la surface visible (pas de la cible tactile), rayon final à la moitié de la diagonale plus 10 dp, fade-in de 75 ms, expansion de 225 ms (centre linéaire, rayon FastOutSlowIn), fade-out de 150 ms et opacité de 10 %. Le helper partagé est utilisé par Button, IconButton, Card, FilterChip, InputChip, Checkbox, la ligne de sélection du comparateur et les destinations de navigation. Les insets sont alignés sur les surfaces AndroidX : 40 dp dans une cible 48 dp pour Button et IconButton ; 32 dp dans 48 dp pour les chips. Checkbox conserve une cible 48 dp, mais son ripple est non borné, centré, avec un rayon fixe de 20 dp. Les couches d'état hover/focus/drag utilisent respectivement 8 %, 10 % et 16 % ; le ripple de pression utilise l'alpha AndroidX de 10 %. Les cibles désactivées ne produisent pas de ripple. En réduction des mouvements, l'animation est ramenée à 1 ms.
 
 ### Focus clavier
 
