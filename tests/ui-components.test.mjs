@@ -359,13 +359,13 @@ test("la typographie suit une échelle Material 3 unique sans surcharges respons
 
 test("les cartes Rainbow utilisent la couleur de premier plan de leur propre catégorie", () => {
   const symbolicCard = globalStyles.slice(globalStyles.indexOf(".symbolic-card {"));
-  assert.equal((globalStyles.match(/\\.symbolic-card\\s*\\{/g) ?? []).length, 1);
-  assert.match(symbolicCard, /var\\(--namesia-color-category\\)/);
-  assert.match(symbolicCard, /var\\(--namesia-color-category-container/);
-  assert.match(globalStyles, /\\.symbolic-card > span \\{[^}]*font-size:\\s*var\\(--md-sys-typescale-label-small-size\\)/s);
-  assert.match(comparatorStyles, /\\.compareAssociation span \\{[^}]*font-size:\\s*var\\(--md-sys-typescale-label-small-size\\)/s);
-  assert.match(comparatorStyles, /var\\(--namesia-color-category-on-container/);
-  assert.doesNotMatch(globalStyles, /\\.symbolic-card > span \\{[^}]*on-tertiary-container/);
+  assert.equal((globalStyles.match(/\.symbolic-card\s*\{/g) ?? []).length, 1);
+  assert.match(symbolicCard, /var\(--namesia-color-category\)/);
+  assert.match(symbolicCard, /var\(--namesia-color-category-container/);
+  assert.match(globalStyles, /\.symbolic-card > span \{[^}]*font-size:\s*var\(--md-sys-typescale-label-small-size\)/s);
+  assert.match(comparatorStyles, /\.compareAssociation span \{[^}]*font-size:\s*var\(--md-sys-typescale-label-small-size\)/s);
+  assert.match(comparatorStyles, /var\(--namesia-color-category-on-container/);
+  assert.doesNotMatch(globalStyles, /\.symbolic-card > span \{[^}]*on-tertiary-container/);
   assert.doesNotMatch(symbolicCard, /linear-gradient/);
 });
 
