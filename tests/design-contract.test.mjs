@@ -430,7 +430,7 @@ test("la fiche compose ses surfaces et navigations avec les composants Material 
 });
 
 test("les glyphes restent alignés dans les flux de texte sans casser la ligne", () => {
-  const iconRule = globalCss.match(/\.material-icon\s*\{([^}]*)\}/s)?.[1] ?? "";
+  const iconRule = globalCss.match(/(?:^|\n)\.material-icon\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(iconRule, /display:\s*inline-block/);
   assert.match(iconRule, /vertical-align:\s*middle/);
 });

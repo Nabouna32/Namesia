@@ -375,7 +375,8 @@ test("les surfaces principales Material sont définies à leur emplacement canon
   assert.match(globalStyles, /\.hero \{[^}]*surface-container-low/s);
   assert.doesNotMatch(globalStyles, /\.featured-card\s*\{[^}]*background:/s);
   assert.match(profilePage, /<Card as="header" variant="elevated" interactive=\{false\} className="profile-hero">/);
-  assert.match(cardStyles, /\.elevated\s*\{[^}]*surface-container-low/s);
+  const elevatedCardStyles = await readFile(new URL("../components/material3/Card.module.css", import.meta.url), "utf8");
+  assert.match(elevatedCardStyles, /\.elevated\s*\{[^}]*surface-container-low/s);
   assert.doesNotMatch(globalStyles, /\.profile-hero\s*\{[^}]*border:|\.profile-hero\s*\{[^}]*background:|\.profile-hero\s*\{[^}]*border-radius:/s);
   assert.match(globalStyles, /\.site-footer \{[^}]*surface-container/s);
   assert.doesNotMatch(globalStyles, /Couche Material 3 Fidelity/);
