@@ -523,16 +523,11 @@ margin: 12px 0 0;
   gap: 8px 20px;
 }
 
-.text-link {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  font-size: var(--md-sys-typescale-body-medium-size);
-  font-weight: 500;
-}
-
-.text-link span {
-margin-left: 8px;
+.inline-link {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
 }
 
 /* Pied de page */
@@ -623,8 +618,9 @@ margin-right: 8px;
 }
 
 .breadcrumb a {
-  color: var(--md-sys-color-on-surface-variant);
-  text-decoration: none;
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
 }
 
 @media (hover: hover) and (pointer: fine) {
