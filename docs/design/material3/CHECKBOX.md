@@ -1,7 +1,7 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.3
+- **Version :** 1.4
 - **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
@@ -74,6 +74,6 @@ Correction intégrée dans cette PR :
 - Les 255 tests statiques et les 9 scénarios Playwright passent sans retry ; le scénario Checkbox vérifie le focus clavier, le token d'opacité normalisé et l'absence d'anneau secondaire.
 - Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) ; la capture `checkbox-focus-visible.png` est générée mais n'a pas encore été inspectée visuellement.
 - **SHA Namesia audité :** `30aabee05436924cff77b8599fbe1af46448fa50`.
-- **Captures inspectées :** aucune pour cette fiche.
+- **Captures inspectées :** `checkbox-focus-visible.png` dans l'artefact [#15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) ; la couche circulaire de focus est visible, sans anneau alternatif.
 
-Le statut reste `partiel`. La correction source/CSS ne certifie pas encore la fidélité visuelle ni la matrice complète des états.
+La capture confirme le focus par opacité en thème clair à 390 px. Elle ne démontre pas le ripple non borné : dans le comparateur, le ripple propre à Checkbox est volontairement désactivé au profit d'une onde unique sur la ligne parente. Le statut reste `partiel` jusqu'à une preuve dédiée de l'usage autonome, à la comparaison clair/sombre et aux autres états.
