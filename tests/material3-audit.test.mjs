@@ -17,6 +17,8 @@ test("le registre d’audit couvre chaque composant M3 réellement disponible", 
   assert.equal(registry.schemaVersion, 1);
   assert.match(registry.framework.revision, /^[0-9a-f]{40}$/);
   assert.equal(registry.framework.version, "1.5.0");
+  assert.ok(registry.framework.sourceRoot.includes(registry.framework.revision));
+  assert.ok(sourceVerifier.includes(registry.framework.revision));
   assert.deepEqual(registry.components.map(({ name }) => name).sort(), [...expectedComponents].sort());
 
   const ids = registry.components.map(({ id }) => id);
