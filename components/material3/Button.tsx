@@ -38,7 +38,7 @@ function getClassName(variant: ButtonVariant, className?: string) {
 
 export function Button(props: Props) {
   const classes = getClassName(props.variant ?? "filled", props.className);
-  const { rippleLayer, rippleHandlers } = useRipple(props.href !== undefined ? ["Enter"] : ["Enter", " "]);
+  const { rippleLayer, rippleHandlers } = useRipple(props.href !== undefined ? ["Enter"] : ["Enter", " "], "span", 0, 4);
 
   if (props.href !== undefined) {
     return (
