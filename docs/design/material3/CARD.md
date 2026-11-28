@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
-- **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 21:51:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -13,67 +13,109 @@
 
 ### AndroidX
 
-- [`Card.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Card.kt) — source épinglée à la révision AndroidX du registre.
-- [`ElevatedCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevatedCardTokens.kt) — source épinglée à la révision AndroidX du registre.
-- [`FilledCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledCardTokens.kt) — source épinglée à la révision AndroidX du registre.
-- [`OutlinedCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedCardTokens.kt) — source épinglée à la révision AndroidX du registre.
+- [`Card.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Card.kt) — API des variantes, couleurs par défaut, contenu et élévation par interaction.
+- [`Surface.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Surface.kt) — clipping, bordure, arrière-plan, ombre, cible interactive, sémantique et indication de pression.
+- [`ElevatedCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevatedCardTokens.kt)
+- [`FilledCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledCardTokens.kt)
+- [`OutlinedCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedCardTokens.kt)
+- [`ElevationTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt)
 
+Toutes les sources sont épinglées au même commit AndroidX. Les tokens sont distingués des comportements de `Card.kt` et `Surface.kt` : une valeur isolée ne suffit pas à décrire l'état réellement rendu.
 
+## 2. Contrat AndroidX relevé
 
-Les liens AndroidX pointent vers le commit exact du registre. Toute mise à jour de version doit faire l'objet d'une comparaison de sources et d'une mise à jour atomique du registre, des contrôles et de cette fiche.
+### Anatomie et sémantique
 
-## 2. Implémentation Namesia
+- Les trois variantes sont `Card` (Filled), `ElevatedCard` et `OutlinedCard`.
+- Le contenu est exposé dans un `ColumnScope` : le composant fournit donc une composition verticale, sans imposer que chaque enfant soit lui-même un bloc.
+- Les variantes statiques utilisent `Surface` sans gestion d'entrée.
+- Les variantes cliquables utilisent `Surface(onClick)`, activée par défaut. AndroidX conserve la sémantique d'action et le ripple ; aucun rôle n'est imposé par défaut.
+- La surface AndroidX applique la forme à l'arrière-plan, à la bordure, à l'ombre et au clipping des enfants.
+- La surface cliquable réserve la taille minimale du composant interactif. Cette cible ne doit pas être confondue avec la géométrie visible de la carte.
+
+### Forme et couleurs
+
+| Variante | Conteneur au repos | Contenu | Forme | Bordure |
+|---|---|---|---|---|
+| Filled | `surfaceContainerHighest` | `onSurface` | `CornerMedium` | Aucune |
+| Elevated | `surfaceContainerLow` | `onSurface` | `CornerMedium` | Aucune |
+| Outlined | `surface` | `onSurface` | `CornerMedium` | `outlineVariant`, 1 dp |
+
+Les couleurs désactivées sont également distinctes dans AndroidX : Filled compose `surfaceVariant` à 38 % sur son conteneur ; Elevated compose `surface` à 38 % sur `surface` ; Outlined conserve `surface` et réduit le contenu à l'alpha désactivé. Outlined remplace aussi son contour par `outline` à 12 %, composé sur la surface élevée. Le port Namesia n'expose actuellement aucun état désactivé pour une carte navigable.
+
+### Élévation par état
+
+Les niveaux AndroidX de cette révision sont : niveau 0 = 0 dp, niveau 1 = 1 dp, niveau 2 = 3 dp, niveau 3 = 6 dp et niveau 4 = 8 dp.
+
+| Variante | Repos | Pression | Focus | Survol | Déplacement | Désactivé |
+|---|---:|---:|---:|---:|---:|---:|
+| Filled | 0 | 0 | 0 | 1 | 3 | 0 |
+| Elevated | 1 | 1 | 1 | 2 | 4 | 1 |
+| Outlined | 0 | 0 | 0 | 1 | 3 | 0 |
+
+Les élévations sont animées selon l'interaction la plus récente. La pression déclenche en outre l'indication ripple ; le déplacement n'est pas assimilable au survol.
+
+## 3. Implémentation Namesia observée
+
+Fichiers examinés :
 
 - `components/material3/Card.tsx`
 - `components/material3/Card.module.css`
+- `components/material3/useRipple.tsx`
+- `components/material3/Ripple.module.css`
 
-## 3. Contrôles existants
+Le composant expose les trois variantes et deux contrats explicites :
+
+- carte statique : `as="div" | "section" | "header"`, `interactive={false}` ;
+- carte navigable : `href`, `interactive={true}`, rendue comme une vraie ancre Next.js.
+
+Le recours à une ancre pour une destination Web est une adaptation sémantique appropriée : il ne faut pas transformer une destination en bouton d'action. Le port n'expose ni carte sélectionnable, ni carte navigable désactivée.
+
+| Point | AndroidX | Namesia observé | État |
+|---|---|---|---|
+| Variantes | Filled, Elevated, Outlined | Les trois variantes | Correspondance d'API |
+| Forme | CornerMedium | Token `corner-medium` | Correspondance déclarée, visuel à inspecter |
+| Couleurs de repos | Tokens propres à chaque variante | Rôles de surface correspondants | Correspondance déclarée |
+| Contour Outlined | outlineVariant, 1 dp | outlineVariant, 1 px CSS | Correspondance déclarée |
+| Élévation | Niveaux 0/1/2 selon variante et interaction | Ombres CSS au repos et au survol | Partiel ; équivalence des niveaux à mesurer |
+| Ripple | Pression, bornage selon la surface | Hook partagé, carte bornée | Interaction testée, comparaison visuelle incomplète |
+| Focus | Interaction suivie par la surface et son indication | Aucun gestionnaire focus dans `useRipple` ; pas de règle focus dédiée dans Card | Écart à vérifier/corriger |
+| Déplacement | Élévation dédiée, niveau 3 ou 4 | Aucun état de déplacement | Non implémenté ; pertinence Web à justifier |
+| Clipping | `Surface` applique `clip(shape)` aux enfants | Rayon CSS, sans clipping explicite du contenu dans `Card.module.css` | Écart structurel à traiter |
+| Cible interactive | Taille minimale réservée par `Surface(onClick)` | Taille dépendante du contenu ; aucune garantie locale de 48 px | À vérifier sur les usages |
+| Contenu | `ColumnScope` | Flux défini par les enfants et styles métier | Adaptation non formalisée |
+
+### Écarts importants à ne pas masquer
+
+1. **Clipping :** AndroidX clippe les enfants selon la forme. Le CSS Namesia définit un rayon mais ne clippe pas explicitement le contenu de la carte. Une image ou une décoration débordante peut donc ignorer les coins arrondis. Vérifier les compositions concernées puis corriger le composant partagé, sans ajouter des rustines page par page.
+2. **Focus clavier :** le hook partagé traite les pressions clavier, mais ne reçoit pas les transitions focus/blur. Le CSS Card ne définit pas non plus de couche de focus. La présence d'un ripple au clavier ne prouve donc pas la fidélité de l'état focus.
+3. **Cible tactile :** la carte navigable n'impose pas de minimum de 48 px. Les usages actuels sont généralement plus grands, mais cette propriété doit être vérifiée sur les compositions les plus compactes.
+4. **Élévation :** les ombres CSS sont des approximations déclarées. Il reste à comparer les niveaux réels et leurs transitions à AndroidX, en clair et sombre.
+5. **Composition verticale :** AndroidX fournit un `ColumnScope`, tandis que Namesia laisse l'organisation aux compositions métier. Cette liberté peut être conservée si elle est explicitement assumée et si les compositions reproduisent la hiérarchie attendue ; elle ne doit pas être confondue avec une équivalence automatique.
+
+Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'API AndroidX. En revanche, les comportements applicables au lien Web et à la surface statique doivent être fidèles.
+
+## 4. Contrôles et preuves disponibles
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
-- `tests/e2e/material3-interactions.spec.mjs`
+- `tests/e2e/material3-interactions.spec.mjs` — une interaction de carte navigable est exercée pour le ripple.
+- SHA Namesia contrôlé : `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`.
+- CI : [run #46188386244](https://github.com/Nabouna32/Namesia/actions/runs/46188386244), succès.
+- Sécurité des workflows : [run #46188386229](https://github.com/Nabouna32/Namesia/actions/runs/46188386229), succès.
+- Preview : [run #46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264), succès ; les scénarios Playwright ont réussi.
+- Artefact de diagnostics : [#15280089655](https://github.com/Nabouna32/Namesia/actions/runs/46188386264/artifacts/15280089655).
 
-Les contrôles listés sont des points de départ, pas une preuve de conformité complète.
+Ces résultats prouvent les contrôles automatisés sur ce SHA. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
 
-## 4. Périmètre de l'audit
+## 5. Vérifications restantes
 
-**Prochaine vérification requise :** Auditer les trois variantes, niveaux d'élévation, états, sémantique statique/navigable, clipping et ripple.
+1. Corriger le clipping dans le composant partagé après vérification des compositions qui pourraient dépendre d'un débordement.
+2. Vérifier le focus clavier réel et l'indication visuelle attendue par AndroidX.
+3. Mesurer les cibles des cartes navigables les plus compactes.
+4. Comparer les trois variantes en clair/sombre, au repos et au survol, sur compact, medium et expanded.
+5. Capturer les états pertinents : pression/ripple, focus clavier et contenu débordant ; inspecter les captures, pas seulement les archiver.
+6. Comparer les ombres et transitions aux niveaux d'élévation épinglés.
+7. Documenter les éventuelles adaptations Web restantes avec leur justification et leurs limites.
 
-À renseigner pendant l'audit :
-- API publique et anatomie exacte du composant ;
-- variantes et paramètres réellement exposés ;
-- géométrie, dimensions, espacements, formes, contours et élévation ;
-- rôles de couleur et typographie, thèmes clair et sombre ;
-- états repos, survol, focus clavier, pression/ripple, sélection, désactivé et chargement lorsqu'ils s'appliquent ;
-- sémantique HTML, navigation clavier, nom accessible et cible tactile ;
-- responsive à 320, 390, 600, 840 et 1280 px ;
-- réduction des animations et comportements propres aux navigateurs.
-
-Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas déduire une valeur depuis une capture lorsqu'une source de token existe.
-
-## 5. Comparaison et écarts
-
-| Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
-|---|---|---|---|---|
-| Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
-| États et ripple | À relever | À relever | À auditer | |
-| Sémantique et accessibilité | À relever | À relever | À auditer | |
-| Responsive et thèmes | À relever | À relever | À auditer | |
-
-## 6. Preuves visuelles et validation
-
-Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
-
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** non renseigné
-- **Run Preview :** non renseigné
-- **Captures inspectées :** aucune pour cette fiche
-
-## 7. Conclusion et suivi
-
-Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
-
-**Action suivante :** Auditer les trois variantes, niveaux d'élévation, états, sémantique statique/navigable, clipping et ripple.
+Le statut reste `partiel`. Il ne pourra évoluer qu'après correction des écarts applicables, tests ciblés, inspection visuelle des captures et inscription du SHA exact des preuves.
