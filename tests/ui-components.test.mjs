@@ -259,7 +259,7 @@ test("Rainbow ne colore plus les titres ou les surfaces générales", () => {
 });
 
 
-test("les cartes évitent les effets décoratifs et les boutons utilisent les couches d’état Material", () => {
+test("les cartes évitent les effets décoratifs et les boutons utilisent les couches d’état Material", async () => {
   assert.match(styles, /\.button::after/);
   assert.match(styles, /--md-sys-state-hover-state-layer-opacity/);
   assert.match(styles, /--md-sys-state-focus-state-layer-opacity/);
