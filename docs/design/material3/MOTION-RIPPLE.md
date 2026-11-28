@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -68,7 +68,7 @@ Le run [#1040](https://github.com/Nabouna32/Namesia/actions/runs/46186737033) av
 - Preview : [run #1045](https://github.com/Nabouna32/Namesia/actions/runs/46187600295), succès, Playwright sans retry.
 - Artefact : [diagnostics #15280127976](https://github.com/Nabouna32/Namesia/actions/runs/46187600295/artifacts/15280127976), 171 fichiers, sans dossier `error-context`.
 - Captures produites : TextButton pressé, IconButton pressé, FilterChip relâchée pendant l'expansion et ElevatedCard pressée.
-- Sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`, CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) réussies ; les 255 tests statiques et Playwright 9/9 passent sans retry. Le scénario Checkbox prouve son focus par opacité, mais pas encore son ripple autonome non borné.
+- Sur le HEAD `7f029ceaff3c6a35e20e4d8ed0d029dca9d337e6`, CI [#46194646688](https://github.com/Nabouna32/Namesia/actions/runs/46194646688) : 256/256 tests, type-check et build réussis ; sécurité [#46194646900](https://github.com/Nabouna32/Namesia/actions/runs/46194646900) réussie ; Preview [#46194646765](https://github.com/Nabouna32/Namesia/actions/runs/46194646765) : Playwright 9/9 sans retry. Artefact [#15282912921](https://github.com/Nabouna32/Namesia/actions/runs/46194646765/artifacts/15282912921), 175 captures. La capture Checkbox confirme le focus par opacité sans anneau alternatif. La capture FilterChip de relâchement précoce reste visuellement peu concluante (aucune onde nettement discernable), même si le scénario vérifie le cycle expanding → releasing et la disparition ; une preuve visuelle plus lisible reste à produire. Le ripple autonome non borné de Checkbox reste non audité.
 - Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) ; les captures sont générées et restent à inspecter visuellement.
 
 ## Écarts et prochaine étape
@@ -78,4 +78,4 @@ Le run [#1040](https://github.com/Nabouna32/Namesia/actions/runs/46186737033) av
 - Comparer les timings, la trajectoire, le clipping et les rayons à la source AndroidX, pas seulement la présence d'un cercle.
 - Vérifier les composants qui utilisent le hook partagé mais ne sont pas encore ciblés par le scénario Playwright, notamment InputChip et la navigation.
 
-Le statut reste `partiel` : quatre interactions ripple et un état de focus Checkbox sont prouvés sur Preview, mais le ripple autonome non borné de Checkbox, la matrice complète composants × états × thèmes × viewports et la comparaison visuelle directe à AndroidX ne sont pas terminés.
+Le statut reste `partiel` : les interactions automatisées passent, mais le ripple autonome non borné de Checkbox, une capture visuellement exploitable du relâchement précoce FilterChip, la matrice complète composants × états × thèmes × viewports et la comparaison visuelle directe à AndroidX ne sont pas terminés.
