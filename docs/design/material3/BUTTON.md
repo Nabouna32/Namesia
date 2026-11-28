@@ -1,7 +1,7 @@
 # Audit Material 3 — Button
 
 - **Statut :** partiel
-- **Version :** 1.3
+- **Version :** 1.4
 - **Mis à jour le :** 2026-11-28 21:48:35 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `button`
@@ -105,7 +105,7 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
   - `fiche-alice-mobile-bas-de-page.png` — séparateur et TextButton « Retour au catalogue ».
   - `text-button-retour-catalogue-ripple-pressed.png` — état pressé du TextButton.
   - `comparateur-mobile-light-bas-de-page.png` et `comparateur-mobile-dark-bas-de-page.png` — TextButton désactivé « Effacer la sélection » dans les deux thèmes.
-- La revue visuelle confirme que l'icône et le libellé du retour sont centrés verticalement. Le retrait horizontal du contenu par rapport au séparateur provient du padding propre au TextButton ; ce n'est pas un décalage de baseline.
+- La revue visuelle de l'artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) confirme que l'onde du TextButton est visible pendant la pression et que l'icône et le libellé du retour sont centrés verticalement. La capture confirme l'état pressé, pas à elle seule les timings et la trajectoire AndroidX. Le retrait horizontal du contenu par rapport au séparateur provient du padding propre au TextButton ; ce n'est pas un décalage de baseline.
 - Le test de contrat vérifie les quatre variantes désactivées : Filled 10 % / `onSurfaceVariant` 38 %, Tonal 12 % / `onSurface` 38 %, Outlined contour `outlineVariant` 10 % / contenu `onSurfaceVariant` 38 %, Text transparent / `onSurfaceVariant` 38 %. La capture de comparaison confirme visuellement Text ; les trois autres variantes restent à capturer dans un état désactivé réel.
 
 ## 6. Vérifications restantes
@@ -117,3 +117,9 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
 - Réévaluer ElevatedButton et les tailles supplémentaires uniquement si un usage produit apparaît.
 
 Le statut reste `partiel` : la géométrie, les espacements avec icône et plusieurs états sont désormais sourcés et contrôlés, mais la matrice complète variantes × états × thèmes × viewports n'est pas encore prouvée.
+
+
+### Revue visuelle du 28 novembre 2026
+
+La capture `text-button-retour-catalogue-ripple-pressed.png` de l'artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) a été inspectée en pleine résolution : la surface pressée et l'indication sont visibles ; le libellé et le chevron restent alignés. Les timings, la courbe et le clipping exacts restent à confronter à la source AndroidX.
+
