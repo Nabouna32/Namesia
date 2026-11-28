@@ -35,21 +35,39 @@ function getClassName(variant: CardVariant, interactive: boolean, className?: st
   ].filter(Boolean).join(" ");
 }
 
-export function Card(props: CardProps) {
+function InteractiveCard({ href, children, className, ariaLabel }: {
+  href: string;
+  children: ReactNode;
+  className: string;
+  ariaLabel?: string;
+}) {
   const { rippleLayer, rippleHandlers } = useRipple(["Enter"], "div");
+
+  return (
+    <Link
+      href={href}
+      className={className}
+      aria-label={ariaLabel}
+      {...rippleHandlers}
+    >
+      {rippleLayer}
+      {children}
+    </Link>
+  );
+}
+
+export function Card(props: CardProps) {
   const classes = getClassName(props.variant, props.interactive, props.className);
 
   if ("href" in props) {
     return (
-      <Link
+      <InteractiveCard
         href={props.href}
         className={classes}
-        aria-label={props["aria-label"]}
-        {...rippleHandlers}
+        ariaLabel={props["aria-label"]}
       >
-        {rippleLayer}
         {props.children}
-      </Link>
+      </InteractiveCard>
     );
   }
 
