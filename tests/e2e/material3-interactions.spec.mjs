@@ -200,6 +200,54 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
 });
 
 
+test("le ripple se libère après annulation, drag et réduction des mouvements", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const chip = page.locator('button[aria-pressed="false"]').first();
+  await expect(chip).toBeVisible();
+
+  const beginPress = async () => {
+    const pointerIdPromise = chip.evaluate((element) => new Promise((resolve) => {
+      element.addEventListener("pointerdown", (event) => resolve(event.pointerId), { once: true });
+    }));
+    const bounds = await chip.boundingBox();
+    if (!bounds) throw new Error("La FilterChip doit être visible.");
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    const pointerId = await pointerIdPromise;
+    const layer = chip.locator(":scope > .m3-ripple-layer");
+    const wave = layer.locator("[data-released]");
+    await expect(layer).toBeVisible();
+    return { pointerId, layer, wave };
+  };
+
+  const cancelled = await beginPress();
+  await chip.dispatchEvent("pointercancel", {
+    pointerId: cancelled.pointerId,
+    pointerType: "mouse",
+    bubbles: true,
+    cancelable: true
+  });
+  await expect(cancelled.wave).toHaveAttribute("data-released", "true");
+  await expect(cancelled.wave).toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(cancelled.layer).toHaveCount(0, { timeout: 1_000 });
+  await page.mouse.up();
+
+  const dragged = await beginPress();
+  await page.mouse.move(0, 0);
+  await expect(dragged.wave).toHaveAttribute("data-released", "true");
+  await expect(dragged.wave).toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(dragged.layer).toHaveCount(0, { timeout: 1_000 });
+  await page.mouse.up();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await beginPress();
+  await page.mouse.up();
+  await expect(reduced.layer).toHaveCount(0, { timeout: 1_000 });
+});
+
 test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
