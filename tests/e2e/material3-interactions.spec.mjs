@@ -160,7 +160,7 @@ test("les titres de page et la hiérarchie Tendances rendent les rôles M3 atten
   await expect(sectionTitle).toHaveCSS("font-weight", "400");
   await expect(sectionTitle).toHaveCSS("line-height", "28px");
 
-  const rank = page.locator("main.page-main ol li > span").first();
+  const rank = page.locator("main.page-main ol li span").first();
   await expect(rank).toHaveCSS("font-size", "14px");
   await expect(rank).toHaveCSS("font-weight", "500");
   const rankedName = page.locator("main.page-main ol li strong").first();
