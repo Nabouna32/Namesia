@@ -16,6 +16,7 @@ const notFound = await readFile(new URL("../app/not-found.tsx", import.meta.url)
 const errorBoundary = await readFile(new URL("../app/error.tsx", import.meta.url), "utf8");
 const globalStyles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 const featuredStyles = await readFile(new URL("../components/features/catalog/FeaturedNames.module.css", import.meta.url), "utf8");
+const nameSearchStyles = await readFile(new URL("../components/features/catalog/NameSearch.module.css", import.meta.url), "utf8");
 const materialTokens = await readFile(new URL("../styles/material3/tokens.css", import.meta.url), "utf8");
 const styles = buttonStyles;
 const icones = await readFile(new URL("../components/material3/Icon.tsx", import.meta.url), "utf8");
@@ -409,7 +410,9 @@ test("les options de comparaison ont des états tactiles Material sans survol co
 
 
 test("les surfaces du catalogue et du comparateur ne dépendent plus de la couche Fidelity finale", () => {
-  assert.match(globalStyles, /\.catalogue-filters\s*\{[^}]*surface-container-low/s);
+  assert.match(nameSearch, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.filters\}>/);
+  assert.match(nameSearchStyles, /\.filters \{[^}]*display: grid;[^}]*padding: 20px;/s);
+  assert.doesNotMatch(globalStyles, /\.catalogue-filters/);
   assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.compareSelector\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
   assert.match(globalStyles, /\.empty-results\s*\{[^}]*outline-variant/s);
