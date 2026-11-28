@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createElement, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { createElement, type HTMLAttributes, type ReactNode } from "react";
 import { useRipple } from "./useRipple";
 import styles from "./Card.module.css";
 
@@ -16,7 +16,8 @@ type CardBaseProps = {
 type InteractiveCardProps = CardBaseProps & {
   href: string;
   interactive: true;
-} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof CardBaseProps | "href">;
+  "aria-label"?: string;
+};
 
 type StaticCardProps = CardBaseProps & {
   as: "div" | "section" | "header";
@@ -39,15 +40,19 @@ export function Card(props: CardProps) {
   const classes = getClassName(props.variant, props.interactive, props.className);
 
   if ("href" in props) {
-    const { href, children, variant: _variant, interactive: _interactive, className: _className, ...linkProps } = props;
     return (
-      <Link href={href} className={classes} {...linkProps} {...rippleHandlers}>
+      <Link
+        href={props.href}
+        className={classes}
+        aria-label={props["aria-label"]}
+        {...rippleHandlers}
+      >
         {rippleLayer}
-        {children}
+        {props.children}
       </Link>
     );
   }
 
-  const { as: Component, children, variant: _variant, interactive: _interactive, className: _className, ...elementProps } = props;
+  const { as: Component, children, variant, interactive, className, ...elementProps } = props;
   return createElement(Component, { ...elementProps, className: classes }, children);
 }
