@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 22:47:34 Europe/Paris",
+  "recordedAt": "2026-11-28 23:05:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Les 8 scénarios Playwright passent sur le HEAD 9073065 ; inspecter visuellement les captures multi-pages, thèmes et viewports, mesurer les cibles compactes et comparer les variantes Card, élévations et ripple.",
+      "nextAudit": "Sur le HEAD 7f029ce : CI 256/256, type-check, build, sécurité et Preview verts ; Playwright 9/9 sans retry. Artefact 15282912921 (175 captures) inspecté : focus ElevatedCard sans contour navigateur et OutlinedCard sans élévation au survol. Poursuivre la comparaison des trois variantes en clair/sombre et compact/medium/expanded, mesurer les cibles tactiles 48 px et comparer les niveaux d'élévation. Statut partiel maintenu.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -523,5 +523,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T22:47:34+01:00"
+  "updatedAt": "2026-11-28T23:05:00+01:00"
 }
