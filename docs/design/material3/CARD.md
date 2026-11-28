@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.11
-- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
+- **Version :** 1.12
+- **Mis à jour le :** 2026-11-28 23:01:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -81,7 +81,7 @@ Le recours à une ancre pour une destination Web est une adaptation sémantique 
 | Contour Outlined | outlineVariant, 1 dp | outlineVariant, 1 px CSS | Correspondance déclarée |
 | Élévation | Niveaux effectifs définis par les fabriques CardDefaults | Ombres CSS au repos/survol ; Outlined ne gagne plus d'ombre au survol | Partiel ; niveaux Filled/Elevated et transitions à mesurer |
 | Ripple | Pression, bornage selon la surface | Hook partagé, carte bornée | Interaction testée, comparaison visuelle incomplète |
-| Focus | Ripple par défaut activant l'indication focus (couche d'opacité dans la configuration par défaut) | Règles `:focus-visible` par variante, basées sur le token focus | Correction CSS et scénario Playwright ajoutés ; CI et capture à inspecter |
+| Focus | Ripple par défaut activant l'indication focus (couche d'opacité dans la configuration par défaut) | Règles `:focus-visible` par variante, basées sur le token focus | La première inspection visuelle a révélé le contour de focus natif Chromium ajouté au-dessus de la couche M3 ; `outline: none` est ajouté au lien interactif et Playwright vérifie son absence tout en conservant la couche d'opacité. Nouvelle capture à inspecter |
 | Déplacement | Élévation dédiée, niveau 3 ou 4 | Aucun état de déplacement | Non implémenté ; pertinence Web à justifier |
 | Clipping | `Surface` applique `clip(shape)` aux enfants | `overflow: hidden` sur la surface partagée | Correction intégrée ; CI et preuve visuelle à confirmer |
 | Cible interactive | Taille minimale réservée par `Surface(onClick)` | Taille dépendante du contenu ; aucune garantie locale de 48 px | À vérifier sur les usages |
@@ -90,7 +90,7 @@ Le recours à une ancre pour une destination Web est une adaptation sémantique 
 ### Écarts importants à ne pas masquer
 
 1. **Clipping :** la règle `overflow: hidden` a été ajoutée au composant partagé pour reproduire le clipping de `Surface`. Les compositions qui pourraient dépendre d'un débordement restent à inspecter visuellement.
-2. **Focus clavier :** les trois variantes ont maintenant une couche `:focus-visible` basée sur le token d'opacité focus. Le scénario Playwright force le mode clavier, vérifie l'état et compare la couleur calculée à l'état au repos. Le résultat CI et la capture doivent encore être confirmés sur le nouveau SHA.
+2. **Focus clavier :** les trois variantes ont une couche `:focus-visible` basée sur le token d'opacité focus. La revue de l'artefact `15282887742` a révélé un contour bleu natif Chromium en plus de cette couche, absent du comportement AndroidX par défaut. Le composant supprime maintenant ce contour navigateur (`outline: none`) tout en conservant la couche d'opacité ; Playwright vérifie explicitement l'absence du contour et la présence de l'état focus. La nouvelle capture et la Preview doivent confirmer le rendu corrigé.
 3. **Cible tactile :** la carte navigable n'impose pas de minimum de 48 px. Les usages actuels sont généralement plus grands, mais cette propriété doit être vérifiée sur les compositions les plus compactes.
 4. **Élévation :** le survol Outlined ne doit pas ajouter d'ombre selon `CardDefaults.outlinedCardElevation()` ; la règle CSS et les contrôles correspondants ont été corrigés. Les niveaux Filled/Elevated et leurs transitions restent à comparer en clair et sombre.
 5. **Composition verticale :** AndroidX fournit un `ColumnScope`, tandis que Namesia laisse l'organisation aux compositions métier. Cette liberté peut être conservée si elle est explicitement assumée et si les compositions reproduisent la hiérarchie attendue ; elle ne doit pas être confondue avec une équivalence automatique.
@@ -111,7 +111,7 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 - Sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`, CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) réussies. Les 255 tests statiques et les 9 scénarios Playwright passent sans retry, dont le focus Checkbox, le ripple FilterChip, le focus ElevatedCard et le survol OutlinedCard. Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495). Les captures restent à inspecter visuellement ; aucune conformité visuelle n'est revendiquée sur cette base.
 - Artefact diagnostique [#15281332168](https://github.com/Nabouna32/Namesia/actions/runs/46190629724/artifacts/15281332168) : 179 fichiers. Les captures n'ont pas encore fait l'objet d'une inspection visuelle manuelle.
 
-Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. Les artefacts comprennent aussi les captures multi-pages, thèmes et viewports. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite des contrôles automatisés ne remplacent pas cette revue.
+Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. L'artefact `15282612584` puis sa nouvelle génération `15282887742` ont été extraits localement et les 175 captures ont été parcourues en planches-contact ; les captures d'interaction et plusieurs viewports ont aussi été examinés en pleine résolution. Cette revue a confirmé l'élévation nulle de l'OutlinedCard au survol et la couche de focus Checkbox sans anneau alternatif, mais a révélé le contour navigateur supplémentaire sur ElevatedCard. Le correctif est ajouté ; sa nouvelle preuve visuelle reste à inspecter avant tout changement de statut.
 
 ## 5. Vérifications restantes
 
