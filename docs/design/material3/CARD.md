@@ -2,7 +2,7 @@
 
 - **Statut :** partiel
 - **Version :** 1.3
-- **Mis à jour le :** 2026-11-28 21:53:00 (Europe/Paris)
+- **Mis à jour le :** 2026-11-28 21:51:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -103,7 +103,7 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 - `tests/design-source-pins.test.mjs`
 - `tests/e2e/material3-interactions.spec.mjs` — interaction ripple de la carte navigable et scénario clavier `:focus-visible` ajouté.
 - Dernier SHA avec CI confirmée : `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`.
-- SHA des modifications clipping/focus : `d07ce30ba3bbf7ab41f13c48fa05acaacbc23aae` ; CI/Preview de ce SHA pas encore disponible au moment de cette mise à jour.
+- SHA des modifications clipping/focus : `9b8c3a1967e43c85db1d47c12ea6484697758c98` ; CI/Preview de ce SHA pas encore disponible au moment de cette mise à jour.
 - CI : [run #46188386244](https://github.com/Nabouna32/Namesia/actions/runs/46188386244), succès.
 - Sécurité des workflows : [run #46188386229](https://github.com/Nabouna32/Namesia/actions/runs/46188386229), succès.
 - Preview : [run #46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264), succès ; les scénarios Playwright ont réussi.
@@ -114,7 +114,7 @@ Ces résultats prouvaient les contrôles automatisés du SHA précédent. Les ch
 ## 5. Vérifications restantes
 
 1. Confirmer en CI le clipping et le scénario focus clavier ajoutés.
-2. Inspecter la capture \`elevated-card-focus-visible.png\` et les compositions de cartes qui contiennent des éléments débordants.
+2. Inspecter la capture `elevated-card-focus-visible.png` et les compositions de cartes qui contiennent des éléments débordants.
 3. Mesurer les cibles des cartes navigables les plus compactes et décider si une adaptation 48 px est nécessaire sans agrandir abusivement les surfaces.
 4. Comparer les trois variantes en clair/sombre, au repos, au survol et au focus, sur compact, medium et expanded.
 5. Capturer les états pertinents : pression/ripple, focus clavier et contenu débordant ; inspecter les captures, pas seulement les archiver.
