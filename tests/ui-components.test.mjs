@@ -747,7 +747,7 @@ test("les cartes navigables et les liens externes conservent leur sémantique M3
     assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
 
-  assert.match(globalStyles, /\\.inline-link \\{[^}]*color: var\\(--md-sys-color-primary\\);[^}]*text-decoration: underline/s);
+  assert.ok(globalStyles.includes(".inline-link {\\n  color: var(--md-sys-color-primary);\\n  text-decoration: underline;"));
   assert.match(trendPage, /<a className="inline-link"/);
   assert.match(popularityCard, /<Link className="inline-link"/);
   assert.match(popularityCard, /<a className="inline-link"/);
