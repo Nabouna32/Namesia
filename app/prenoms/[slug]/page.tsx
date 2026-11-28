@@ -111,8 +111,8 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
       <div className="container profile">
         <nav className="breadcrumb" aria-label="Fil d’Ariane">
           <ol>
-            <li><Link href="/">Accueil</Link></li>
-            <li><Link href={urlRetour}>{libelleRetour}</Link></li>
+            <li><Link className="inline-link" href="/">Accueil</Link></li>
+            <li><Link className="inline-link" href={urlRetour}>{libelleRetour}</Link></li>
             <li aria-current="page">{name.name}</li>
           </ol>
         </nav>
@@ -222,7 +222,7 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
                 <h2 id="profile-discovery-title">D'autres prénoms {genderPlural[name.gender]}</h2>
               </div>
               <RelatedNames names={relatedNames} returnContext={returnContext} />
-              <Link className="text-link" href="/prenoms">Explorer tout le catalogue <Icon name="chevron-right" size={18} /></Link>
+              <Button href="/prenoms" variant="text">Explorer tout le catalogue <Icon name="chevron-right" size={18} /></Button>
             </Card>
           )}
 
