@@ -113,6 +113,26 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   const search = page.getByRole("searchbox", { name: "Rechercher un prénom" });
   await search.fill("Alice");
   const clearSearch = page.getByRole("button", { name: "Effacer : rechercher un prénom", exact: true });
+  const iconButtonGeometry = await clearSearch.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const surface = getComputedStyle(element, "::after");
+    const icon = element.querySelector("svg");
+    const iconBounds = icon?.getBoundingClientRect();
+    return {
+      width: bounds.width,
+      height: bounds.height,
+      surfaceInsetTop: surface.top,
+      surfaceInsetLeft: surface.left,
+      iconWidth: iconBounds?.width,
+      iconHeight: iconBounds?.height
+    };
+  });
+  expect(iconButtonGeometry.width, "La cible tactile IconButton doit mesurer 48 px.").toBe(48);
+  expect(iconButtonGeometry.height, "La cible tactile IconButton doit mesurer 48 px.").toBe(48);
+  expect(iconButtonGeometry.surfaceInsetTop, "La surface visuelle doit être inset de 4 px.").toBe("4px");
+  expect(iconButtonGeometry.surfaceInsetLeft, "La surface visuelle doit être inset de 4 px.").toBe("4px");
+  expect(iconButtonGeometry.iconWidth, "L'icône standard doit mesurer 24 px.").toBe(24);
+  expect(iconButtonGeometry.iconHeight, "L'icône standard doit mesurer 24 px.").toBe(24);
   await pressAndInspectRipple(page, clearSearch, testInfo, "icon-button-effacer-recherche", false);
   await expect(search).toHaveValue("");
 
