@@ -928,15 +928,11 @@ margin-top: 0;
   gap: 12px;
 }
 
-.symbolic-card[data-category-tone="1"],
-.compare-association[data-category-tone="1"] { --namesia-color-category: var(--namesia-color-category-1); --namesia-color-category-container: var(--namesia-color-category-1-container); --namesia-color-category-on-container: var(--namesia-color-category-1-on-container); }
-.symbolic-card[data-category-tone="2"],
-.compare-association[data-category-tone="2"] { --namesia-color-category: var(--namesia-color-category-2); --namesia-color-category-container: var(--namesia-color-category-2-container); --namesia-color-category-on-container: var(--namesia-color-category-2-on-container); }
-.symbolic-card[data-category-tone="3"],
-.compare-association[data-category-tone="3"] { --namesia-color-category: var(--namesia-color-category-3); --namesia-color-category-container: var(--namesia-color-category-3-container); --namesia-color-category-on-container: var(--namesia-color-category-3-on-container); }
+.symbolic-card[data-category-tone="1"] { --namesia-color-category: var(--namesia-color-category-1); --namesia-color-category-container: var(--namesia-color-category-1-container); --namesia-color-category-on-container: var(--namesia-color-category-1-on-container); }
+.symbolic-card[data-category-tone="2"] { --namesia-color-category: var(--namesia-color-category-2); --namesia-color-category-container: var(--namesia-color-category-2-container); --namesia-color-category-on-container: var(--namesia-color-category-2-on-container); }
+.symbolic-card[data-category-tone="3"] { --namesia-color-category: var(--namesia-color-category-3); --namesia-color-category-container: var(--namesia-color-category-3-container); --namesia-color-category-on-container: var(--namesia-color-category-3-on-container); }
 
-.symbolic-card > span,
-.compare-association span {
+.symbolic-card > span {
   display: inline-flex;
   width: fit-content;
   align-items: center;
@@ -950,13 +946,6 @@ padding: 4px 8px;
   line-height: var(--md-sys-typescale-label-small-line-height);
   letter-spacing: var(--md-sys-typescale-label-small-tracking);
   
-}
-
-.compare-association {
-padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--namesia-color-category) 24%, var(--md-sys-color-outline-variant));
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: color-mix(in srgb, var(--namesia-color-category-container) 28%, var(--md-sys-color-surface-container-low));
 }
 
 .symbolic-card {
