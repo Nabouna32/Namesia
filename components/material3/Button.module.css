@@ -20,7 +20,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.button > :global(.m3-ripple-layer) {
+  z-index: 0;
+}
+
 .content {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   min-width: 0;
   align-items: center;
@@ -75,6 +81,7 @@
 .tonal:active::before { box-shadow: none; }
 
 .button:active:not(:disabled)::before { border-radius: var(--md-sys-shape-corner-small); }
+.button:active:not(:disabled) > :global(.m3-ripple-layer) { border-radius: var(--md-sys-shape-corner-small); }
 
 .filled { color: var(--md-sys-color-on-primary); }
 .filled::before { background: var(--md-sys-color-primary); }
