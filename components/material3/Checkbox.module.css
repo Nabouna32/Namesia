@@ -138,18 +138,6 @@
   opacity: var(--md-sys-state-focus-state-layer-opacity);
 }
 
-.root:has(.input:active:not(:disabled))::before {
-  opacity: var(--md-sys-state-pressed-state-layer-opacity);
-}
-
-.input:not(:disabled):active + .indicator {
-  border-color: var(--md-sys-color-on-surface);
-}
-
-.input:checked:not(:disabled):active + .indicator {
-  border-color: var(--md-sys-color-primary);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .root,
   .root::before,
