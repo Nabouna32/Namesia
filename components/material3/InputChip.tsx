@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/material3/Icon";
+import { useRipple } from "./useRipple";
 import styles from "./InputChip.module.css";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
 };
 
 export function InputChip({ label, selected, onRemove }: Props) {
+  const { rippleLayer, rippleHandlers } = useRipple();
+
   return (
     <button
       className={styles.chip}
@@ -18,7 +21,9 @@ export function InputChip({ label, selected, onRemove }: Props) {
       data-selected={selected}
       aria-pressed={selected}
       onClick={onRemove}
+      {...rippleHandlers}
     >
+      {rippleLayer}
       <span>{label}</span>
       <Icon name="close" size={18} />
     </button>
