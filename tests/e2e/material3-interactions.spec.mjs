@@ -85,7 +85,7 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
 
-  await page.goto("/prenoms/alice", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await page.goto("/prenoms/alice", { waitUntil: "networkidle", timeout: 30_000 });
   const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
   await pressAndInspectRipple(page, returnLink, testInfo, "text-button-retour-catalogue", false);
   await expect(page).toHaveURL(/\/prenoms(?:\?|$)/);
