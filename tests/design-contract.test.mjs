@@ -15,6 +15,8 @@ const layout = await readFile(join(root, "app/layout.tsx"), "utf8");
 const home = await readFile(join(root, "app/page.tsx"), "utf8");
 const topAppBar = await readFile(join(root, "components/material3/TopAppBar.tsx"), "utf8");
 const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "utf8");
+const trendsPage = await readFile(join(root, "app/tendances/page.tsx"), "utf8");
+const accountPage = await readFile(join(root, "app/compte/page.tsx"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
@@ -47,6 +49,7 @@ const styles = await Promise.all(cssPaths.map(async (path) => ({
 })));
 const allCss = styles.map(({ content }) => content).join("\n");
 const checkboxStyles = styles.find(({ path }) => path === "components/material3/Checkbox.module.css")?.content ?? "";
+const trendsStyles = styles.find(({ path }) => path === "app/tendances/trends.module.css")?.content ?? "";
 
 function collectRules(css) {
   const rules = [];
@@ -279,6 +282,40 @@ test("l'approche typographique utilise exclusivement les tokens de rôle Materia
   assert.match(globalCss, /\.symbolic-card > span\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-small-size\)/s);
   const adminStyles = styles.find(({ path }) => path === "app/admin/admin.module.css")?.content ?? "";
   assert.match(adminStyles, /\.previewLabel\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-medium-size\)[^}]*letter-spacing:\s*var\(--md-sys-typescale-label-medium-tracking\)/s);
+});
+
+test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 complets", () => {
+  const pageHeading = globalCss.match(/\.page-main h1\\s*\\{([^}]*)\\}/s)?.[1] ?? "";
+  const properties = [
+    ["font-family", "font"],
+    ["font-size", "size"],
+    ["font-weight", "weight"],
+    ["line-height", "line-height"],
+    ["letter-spacing", "tracking"]
+  ];
+  for (const [property, token] of properties) {
+    assert.match(pageHeading, new RegExp(property + ":\\s*var\\(--md-sys-typescale-headline-large-" + token + "\\\\)"));
+  }
+  assert.match(trendsPage, /className="page-main"/);
+  assert.match(accountPage, /className="page-main"/);
+
+  const roleRules = [
+    [".sectionHeading h2", "title-large"],
+    [".sectionHeading > span", "label-large"],
+    [".rank", "label-large"],
+    [".name strong", "title-medium"],
+    [".name > span", "body-small"],
+    [".births", "body-medium"],
+    [".source", "body-small"]
+  ];
+  for (const [selector, role] of roleRules) {
+    const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\\\test("les textes utilisent les interlignes de leur rôle Material 3", () => {");
+    const rule = trendsStyles.match(new RegExp(escapedSelector + "\\s*\\{([^}]*)\\}", "s"))?.[1] ?? "";
+    assert.ok(rule, "Règle typographique absente : " + selector);
+    for (const [property, token] of properties) {
+      assert.match(rule, new RegExp(property + ":\\s*var\\(--md-sys-typescale-" + role + "-" + token + "\\\\)"), selector + " doit appliquer " + role);
+    }
+  }
 });
 
 test("les textes utilisent les interlignes de leur rôle Material 3", () => {
