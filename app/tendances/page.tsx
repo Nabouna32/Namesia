@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card } from "@/components/material3/Card";
 import { Button } from "@/components/material3/Button";
 import { Icon } from "@/components/material3/Icon";
@@ -84,7 +83,7 @@ export default async function NameTrendsPage() {
           return (
             <li key={entry.slug}>
               {publishedSlugs.has(entry.slug) ? (
-                <Card as={Link} href={`/prenoms/${entry.slug}`} variant="outlined" interactive className={styles.entry}>
+                <Card href={`/prenoms/${entry.slug}`} variant="outlined" interactive className={styles.entry}>
                   {content}
                 </Card>
               ) : (
