@@ -9,6 +9,7 @@ import { compareRelevance, normalizeSearchTerm, suggestSimilarNames } from "@/li
 import { categoryTone } from "@/lib/category-color";
 import { SearchBar } from "@/components/material3/SearchBar";
 import { Checkbox } from "@/components/material3/Checkbox";
+import { useRipple } from "@/components/material3/useRipple";
 import { ComparisonSelection } from "@/components/features/comparison/ComparisonSelection";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
@@ -16,6 +17,33 @@ import styles from "./NameComparator.module.css";
 
 type Props = { names: NameIndexEntry[]; initialSelection: string[] };
 
+type CompareOptionProps = {
+  name: NameIndexEntry;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+function CompareOption({ name, checked, disabled, onChange }: CompareOptionProps) {
+  const { rippleLayer, rippleHandlers } = useRipple([" "]);
+
+  return (
+    <label className={styles.compareOption} {...(disabled ? {} : rippleHandlers)}>
+      {!disabled ? rippleLayer : null}
+      <Checkbox
+        checked={checked}
+        disabled={disabled}
+        ripple={false}
+        onChange={onChange}
+      />
+      <span className={styles.compareOptionInitial} aria-hidden="true">{name.initial}</span>
+      <span className={styles.compareOptionName}>
+        <strong>{name.name}</strong>
+        <GenderIcon gender={name.gender} />
+      </span>
+    </label>
+  );
+}
 
 export function NameComparator({ names, initialSelection }: Props) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -139,18 +167,13 @@ export function NameComparator({ names, initialSelection }: Props) {
                 {(results.length > 0 ? results.slice(0, visibleCount) : suggestions).map((name) => {
                   const checked = selection.includes(name.slug);
                   return (
-                    <label className={styles.compareOption} key={name.slug}>
-                      <Checkbox
-                        checked={checked}
-                        disabled={!checked && selection.length >= 3}
-                        onChange={(checked) => changeSelection(name.slug, checked)}
-                      />
-                      <span className={styles.compareOptionInitial} aria-hidden="true">{name.initial}</span>
-                      <span className={styles.compareOptionName}>
-                        <strong>{name.name}</strong>
-                        <GenderIcon gender={name.gender} />
-                      </span>
-                    </label>
+                    <CompareOption
+                      key={name.slug}
+                      name={name}
+                      checked={checked}
+                      disabled={!checked && selection.length >= 3}
+                      onChange={(checked) => changeSelection(name.slug, checked)}
+                    />
                   );
                 })}
               </div>
