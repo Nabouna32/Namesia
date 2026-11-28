@@ -67,17 +67,30 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   const circleBounds = await circle.boundingBox();
   expect(circleBounds?.width ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
   expect(circleBounds?.height ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
+  const fill = circle.locator("span").first();
+  await expect.poll(
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+  ).toBeGreaterThan(0.01);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({
+      path: testInfo.outputPath("filter-chip-ripple-expanding.png")
+    });
+  }
 
   await page.mouse.up();
+  await expect(wave).toHaveAttribute("data-released", "true");
+  await expect(wave, "Le ripple doit terminer son expansion puis disparaître après un relâchement précoce")
+    .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect.poll(
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+  ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({
       path: testInfo.outputPath("filter-chip-ripple-early-release.png")
     });
   }
-  await expect(wave).toHaveAttribute("data-released", "true");
-  await expect(wave, "Le ripple doit terminer son expansion puis disparaître après un relâchement précoce")
-    .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
   await expect(layer).toHaveCount(0, { timeout: 1_000 });
 }
 
@@ -189,6 +202,33 @@ test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau al
   }
 });
 
+
+test("les cartes navigables réservent une cible tactile minimale de 48 px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const cases = [
+    { path: "/prenoms", selector: "main.page-main a.name-card", label: "cartes du catalogue" },
+    { path: "/tendances", selector: "main.page-main ol li a", label: "cartes du classement" },
+    { path: "/prenoms/alice", selector: "main.page-main a.name-card", label: "suggestions de fiche" }
+  ];
+
+  for (const current of cases) {
+    await page.goto(current.path, { waitUntil: "networkidle", timeout: 30_000 });
+    const cards = page.locator(current.selector);
+    await expect(cards.first(), `Au moins une carte doit être présente : ${current.label}.`).toBeVisible();
+
+    const targets = await cards.evaluateAll((elements) => elements.map((element) => {
+      const bounds = element.getBoundingClientRect();
+      return { width: bounds.width, height: bounds.height };
+    }));
+
+    expect(targets.length, `Le parcours doit exposer des cartes : ${current.label}.`).toBeGreaterThan(0);
+    for (const [index, target] of targets.entries()) {
+      expect(target.width, `${current.label}, carte ${index + 1} : largeur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+      expect(target.height, `${current.label}, carte ${index + 1} : hauteur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+    }
+  }
+});
 
 test("les titres de page et la hiérarchie Tendances rendent les rôles M3 attendus", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 844 });
