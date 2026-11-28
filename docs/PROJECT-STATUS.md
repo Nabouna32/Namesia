@@ -113,3 +113,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - HEAD de code `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451` : CI [#46200056558](https://github.com/Nabouna32/Namesia/actions/runs/46200056558), sécurité [#46200056573](https://github.com/Nabouna32/Namesia/actions/runs/46200056573) et Preview [#46200056612](https://github.com/Nabouna32/Namesia/actions/runs/46200056612) réussies ; Playwright **11/11 sans retry**.
 - La documentation ripple et FilterChip a été alignée sur le protocole réellement validé. La CI du HEAD documentaire résultant reste à confirmer.
 - Aucun merge ni déploiement de production.
+
+
+## Extension des tests ripple FilterChip — 2026-11-29 00:16:07 (Europe/Paris)
+
+- Le scénario Playwright couvre maintenant `pointercancel`, le drag hors cible (`pointerleave`) et `prefers-reduced-motion: reduce`, en plus de l'expansion et du relâchement précoce.
+- HEAD de code `278fc249d0fc2ea7836f8c013ae548f00d559568` : CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright **12/12 sans retry**.
+- La documentation ripple et FilterChip a été mise à jour ; la CI du HEAD documentaire résultant reste à confirmer.
+- Le ripple autonome non borné Checkbox, InputChip et navigation restent à auditer. Aucun merge ni déploiement de production.
