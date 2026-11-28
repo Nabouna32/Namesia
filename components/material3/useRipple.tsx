@@ -44,7 +44,7 @@ type RippleHandlers = {
 
 const defaultKeyboardKeys = ["Enter", " "] as const;
 
-export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span", insetX = 0, insetY = 0) {
+export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span", insetX = 0, insetY = 0, bounded = true, radius?: number) {
   const [ripples, setRipples] = useState<RippleState[]>([]);
   const nextId = useRef(0);
 
@@ -58,7 +58,11 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     const width = bounds.width - insetX * 2;
     const height = bounds.height - insetY * 2;
     const startRadius = Math.max(width, height) * 0.3;
-    const endRadius = Math.hypot(width, height) / 2 + 10;
+    const endRadius = radius === undefined
+      ? Math.hypot(width, height) / 2 + (bounded ? 10 : 0)
+      : radius;
+    const originX = bounded ? x : bounds.width / 2;
+    const originY = bounded ? y : bounds.height / 2;
 
     const id = ++nextId.current;
     setRipples((current) => [
@@ -66,15 +70,15 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
       {
         id,
         interactionId,
-        x,
-        y,
+        x: originX,
+        y: originY,
         startRadius,
         endRadius,
         phase: "expanding",
         released: false
       }
     ]);
-  }, [insetX, insetY]);
+  }, [insetX, insetY, bounded, radius]);
 
   const releaseRipple = useCallback((interactionId: InteractionId) => {
     setRipples((current) => current.map((ripple) => (
