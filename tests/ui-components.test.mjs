@@ -342,10 +342,33 @@ test("la navigation applique des couches d'état Material, pas des surfaces opaq
 
 
 test("la typographie suit une échelle Material 3 unique sans surcharges responsives concurrentes", () => {
-  assert.match(materialTokens, /--md-sys-typescale-display-small-size: 36px/);
-  assert.match(materialTokens, /--md-sys-typescale-headline-large-size: 32px/);
-  assert.match(materialTokens, /--md-sys-typescale-headline-medium-size: 28px/);
-  assert.match(materialTokens, /--md-sys-typescale-headline-small-size: 24px/);
+  const typeScale = [
+    ["display-large", 57, 64, 400, -0.25],
+    ["display-medium", 45, 52, 400, 0],
+    ["display-small", 36, 44, 400, 0],
+    ["headline-large", 32, 40, 400, 0],
+    ["headline-medium", 28, 36, 400, 0],
+    ["headline-small", 24, 32, 400, 0],
+    ["title-large", 22, 28, 400, 0],
+    ["title-medium", 16, 24, 500, 0.15],
+    ["title-small", 14, 20, 500, 0.1],
+    ["body-large", 16, 24, 400, 0.5],
+    ["body-medium", 14, 20, 400, 0.25],
+    ["body-small", 12, 16, 400, 0.4],
+    ["label-large", 14, 20, 500, 0.1],
+    ["label-medium", 12, 16, 500, 0.5],
+    ["label-small", 11, 16, 500, 0.5]
+  ];
+
+  for (const [role, size, lineHeight, weight, tracking] of typeScale) {
+    const prefix = `--md-sys-typescale-${role}`;
+    assert.match(materialTokens, new RegExp(`${prefix}-font: var\\(--font-roboto\\);`), role + " doit utiliser Roboto.");
+    assert.match(materialTokens, new RegExp(`${prefix}-size: ${size}px;`), role + " : taille AndroidX incorrecte.");
+    assert.match(materialTokens, new RegExp(`${prefix}-line-height: ${lineHeight}px;`), role + " : interligne AndroidX incorrect.");
+    assert.match(materialTokens, new RegExp(`${prefix}-weight: ${weight};`), role + " : graisse AndroidX incorrecte.");
+    const trackingValue = tracking === 0 ? "0" : `${tracking}px`;
+    assert.match(materialTokens, new RegExp(`${prefix}-tracking: ${trackingValue};`), role + " : tracking AndroidX incorrect.");
+  }
   assert.match(globalStyles, /\.hero h1 \{[^}]*var\(--md-sys-typescale-display-small-size\)/s);
   assert.match(globalStyles, /\.profile-hero h1 \{[^}]*var\(--md-sys-typescale-headline-large-size\)/s);
   assert.match(globalStyles, /\.section-heading h2 \{[^}]*var\(--md-sys-typescale-headline-medium-size\)/s);
