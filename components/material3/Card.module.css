@@ -34,7 +34,7 @@
   z-index: 0;
 }
 
-.interactive > :not(:global(.m3-ripple-layer)) {
+.interactive > * {
   z-index: 1;
 }
 
