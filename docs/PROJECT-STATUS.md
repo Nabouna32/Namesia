@@ -121,3 +121,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - HEAD de code `278fc249d0fc2ea7836f8c013ae548f00d559568` : CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright **12/12 sans retry**.
 - La documentation ripple et FilterChip a été mise à jour ; la CI du HEAD documentaire résultant reste à confirmer.
 - Le ripple autonome non borné Checkbox, InputChip et navigation restent à auditer. Aucun merge ni déploiement de production.
+
+
+## Validation des interactions ripple — 2026-11-29 00:21:43 (Europe/Paris)
+
+- Le hit-test Playwright utilise `locator.click({ trial: true })` puis relit la géométrie de la cible avant la pression réelle ; le contrôle d'actionabilité n'est pas retiré.
+- HEAD de code `9c37c2ece00a609ca0669d15664f3b9b9565e5c6` : CI [#46201006814](https://github.com/Nabouna32/Namesia/actions/runs/46201006814), sécurité [#46201006810](https://github.com/Nabouna32/Namesia/actions/runs/46201006810) et Preview [#46201006840](https://github.com/Nabouna32/Namesia/actions/runs/46201006840) réussies ; Playwright **12/12 sans retry**.
+- La preuve FilterChip couvre expansion, relâchement précoce, annulation, drag et reduced motion. Le ripple autonome non borné Checkbox, InputChip et navigation restent non audités.
+- La CI du HEAD documentaire résultant reste à confirmer. Aucun merge ni déploiement de production.
