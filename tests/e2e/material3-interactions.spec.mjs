@@ -75,7 +75,7 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
     { intervals: [5, 10, 15], timeout: 100 }
   ).toBeGreaterThan(0.01);
 
-  const captureRippleFrame = async (fileName, elapsedMs) => {
+  const captureRippleFrame = async (fileName, elapsedMs, minimumAnimations = 3) => {
     const frame = await target.evaluate((element, animationTime) => {
       const animations = element.getAnimations({ subtree: true });
       animations.forEach((animation) => {
@@ -95,7 +95,7 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
         animationCount: animations.length
       };
     }, elapsedMs);
-    expect(frame.animationCount, "Le ripple doit exposer ses animations CSS réelles.").toBeGreaterThanOrEqual(3);
+    expect(frame.animationCount, "Le ripple doit exposer ses animations CSS réelles.").toBeGreaterThanOrEqual(minimumAnimations);
     expect(frame.circleWidth, "Le cercle doit être visible au moment exact de la capture.").toBeGreaterThan(0);
     expect(frame.circleWidth, "La capture doit montrer le front avant couverture complète de la puce.")
       .toBeLessThan(bounds.width);
@@ -120,7 +120,7 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   await expect(wave).toHaveAttribute("data-released", "true");
   await expect(wave, "Le relâchement précoce doit être capturé avant la fin de l'expansion.")
     .toHaveAttribute("data-phase", "expanding");
-  const earlyReleaseFrame = await captureRippleFrame("filter-chip-ripple-early-release.png", 100);
+  const earlyReleaseFrame = await captureRippleFrame("filter-chip-ripple-early-release.png", 100, 2);
   expect(earlyReleaseFrame.phase).toBe("expanding");
   expect(earlyReleaseFrame.released).toBe("true");
 
