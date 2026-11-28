@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 1.9
-- **Mis à jour le :** 2026-11-28 11:45:00 (Europe/Paris)
+- **Version :** 2.0
+- **Mis à jour le :** 2026-11-28 12:34:00 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md).
@@ -53,7 +53,7 @@ L'application occupe au minimum la hauteur de la fenêtre avec une colonne flex.
 - `components/material3/` contient les composants de présentation M3 ; `components/features/` contient les compositions propres au produit.
 - `app/layout.tsx` compose la barre supérieure, le rail/la barre de navigation, le contenu et le pied de page.
 - `styles/material3/tokens.css` centralise les rôles typographiques, formes, mouvements et couches d'état M3. `app/globals.css` porte la structure du shell et les règles sémantiques globales ; les couleurs sont générées par `lib/material-theme.ts` dans le `<head>` dès le rendu serveur. Aucune palette statique parallèle ni fallback CSS n'existe.
-- Les CSS Modules consomment les tokens partagés. Ils gèrent la disposition propre à un composant, sans redéfinir les styles d'un contrôle commun.
+- Les CSS Modules consomment les tokens partagés. Ils gèrent la disposition propre à un composant, sans redéfinir les styles d'un contrôle commun. Les règles du comparateur sont isolées dans `components/features/comparison/NameComparator.module.css` ; `app/globals.css` ne contient plus ses classes de présentation.
 - Les contrats AndroidX sont portés explicitement en React/HTML. Material Web 2.5.0 n'est pas retenu comme dépendance structurante : son projet est en maintenance en attente de nouveaux mainteneurs et son implémentation ne garantit pas la parité AndroidX.
 
 ## 10. Fidélité d'interaction Pixel
