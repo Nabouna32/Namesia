@@ -44,7 +44,7 @@ type RippleHandlers = {
 
 const defaultKeyboardKeys = ["Enter", " "] as const;
 
-export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span") {
+export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span", insetX = 0, insetY = 0) {
   const [ripples, setRipples] = useState<RippleState[]>([]);
   const nextId = useRef(0);
 
@@ -55,8 +55,10 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     interactionId: InteractionId
   ) => {
     const bounds = target.getBoundingClientRect();
-    const startRadius = Math.max(bounds.width, bounds.height) * 0.3;
-    const endRadius = Math.hypot(bounds.width, bounds.height) / 2 + 10;
+    const width = bounds.width - insetX * 2;
+    const height = bounds.height - insetY * 2;
+    const startRadius = Math.max(width, height) * 0.3;
+    const endRadius = Math.hypot(width, height) / 2 + 10;
 
     const id = ++nextId.current;
     setRipples((current) => [
@@ -72,7 +74,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
         released: false
       }
     ]);
-  }, []);
+  }, [insetX, insetY]);
 
   const releaseRipple = useCallback((interactionId: InteractionId) => {
     setRipples((current) => current.map((ripple) => (
@@ -87,8 +89,8 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     const bounds = event.currentTarget.getBoundingClientRect();
     startRipple(
       event.currentTarget,
-      event.clientX - bounds.left,
-      event.clientY - bounds.top,
+      Math.max(0, Math.min(bounds.width - insetX * 2, event.clientX - bounds.left - insetX)),
+      Math.max(0, Math.min(bounds.height - insetY * 2, event.clientY - bounds.top - insetY)),
       event.pointerId
     );
   }, [startRipple]);
@@ -110,8 +112,8 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     const bounds = event.currentTarget.getBoundingClientRect();
     startRipple(
       event.currentTarget,
-      bounds.width / 2,
-      bounds.height / 2,
+      (bounds.width - insetX * 2) / 2,
+      (bounds.height - insetY * 2) / 2,
       `key:${event.key}`
     );
   }, [keyboardKeys, startRipple]);
