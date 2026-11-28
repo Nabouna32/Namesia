@@ -1,8 +1,8 @@
 # Audit Material 3 — FilterChip
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 00:04:01 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 00:09:46 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `filter-chip`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -90,3 +90,10 @@ Le statut reste `partiel` : cette correction ne vaut pas audit complet du compos
 Le protocole Playwright capture maintenant l'expansion et le relâchement à un instant CSS déterministe (30 ms), vérifie le diamètre réel du cercle et l'opacité au moment de la capture, puis prend le relâchement précoce avant la fin de l'expansion. Les captures [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) ont été inspectées en pleine résolution et agrandies : le front circulaire est perceptible mais discret à la taille native de cette puce compacte.
 
 Validation du HEAD `06129da202452e777dd145ba773f3b92f7d8b0b5` : CI [#46199395930](https://github.com/Nabouna32/Namesia/actions/runs/46199395930), sécurité [#46199395934](https://github.com/Nabouna32/Namesia/actions/runs/46199395934), Preview [#46199395884](https://github.com/Nabouna32/Namesia/actions/runs/46199395884) réussies ; Playwright 11/11 sans retry. La fiche reste `partiel` : variantes, coche, géométrie complète, états désactivé/survol/focus, thèmes, responsive et accessibilité restent à auditer.
+
+
+## Validation du hit-test — 2026-11-29 00:09:46 (Europe/Paris)
+
+Le hit-test manuel `document.elementFromPoint` s'est révélé instable sur la carte qui suit l'interaction FilterChip dans le scénario partagé. Il est remplacé par `locator.click({ trial: true })` au même point que la pression réelle : Playwright vérifie l'actionabilité sans déclencher le clic. Le contrôle de réception du pointeur est conservé.
+
+Sur le HEAD `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451`, CI [#46200056558](https://github.com/Nabouna32/Namesia/actions/runs/46200056558), sécurité [#46200056573](https://github.com/Nabouna32/Namesia/actions/runs/46200056573) et Preview [#46200056612](https://github.com/Nabouna32/Namesia/actions/runs/46200056612) réussies ; Playwright 11/11 sans retry. Le statut reste `partiel`.
