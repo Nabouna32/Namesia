@@ -174,8 +174,7 @@ gap: 4px;
   z-index: 0;
 }
 
-.navigation-item-indicator,
-.navigation-item-label {
+.navigation-item > :not(.m3-ripple-layer) {
   position: relative;
   z-index: 1;
 }
