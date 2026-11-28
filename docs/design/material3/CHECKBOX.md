@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 22:41:57 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -70,10 +70,10 @@ Correction intégrée dans cette PR :
 - `tests/ui-components.test.mjs` — dimensions, géométrie, tokens, état focus par opacité et absence d'anneau.
 - `tests/design-source-pins.test.mjs` — sources AndroidX épinglées.
 - `tests/e2e/material3-interactions.spec.mjs` — focus clavier Checkbox et capture `checkbox-focus-visible.png`.
-- CI [#46192709952](https://github.com/Nabouna32/Namesia/actions/runs/46192709952), sécurité [#46192709955](https://github.com/Nabouna32/Namesia/actions/runs/46192709955) et Preview [#46192709942](https://github.com/Nabouna32/Namesia/actions/runs/46192709942) réussies sur le SHA `8969a6a4d5677fbb65939533ee8ecf4124a115ea`.
-- Playwright : 9/9 scénarios sans retry ; le scénario Checkbox vérifie le focus clavier, le token d'opacité normalisé et l'absence d'anneau secondaire.
-- Artefact diagnostique [#15281813189](https://github.com/Nabouna32/Namesia/actions/runs/46192709942/artifacts/15281813189) ; la capture `checkbox-focus-visible.png` est générée mais n'a pas encore été inspectée visuellement.
-- **SHA Namesia audité :** `8969a6a4d5677fbb65939533ee8ecf4124a115ea`.
+- CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) réussies sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`.
+- Les 255 tests statiques et les 9 scénarios Playwright passent sans retry ; le scénario Checkbox vérifie le focus clavier, le token d'opacité normalisé et l'absence d'anneau secondaire.
+- Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) ; la capture `checkbox-focus-visible.png` est générée mais n'a pas encore été inspectée visuellement.
+- **SHA Namesia audité :** `30aabee05436924cff77b8599fbe1af46448fa50`.
 - **Captures inspectées :** aucune pour cette fiche.
 
 Le statut reste `partiel`. La correction source/CSS ne certifie pas encore la fidélité visuelle ni la matrice complète des états.

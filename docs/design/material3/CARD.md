@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.10
-- **Mis à jour le :** 2026-11-28 22:41:57 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -108,7 +108,7 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 - Correctif de test dans la présente mise à jour : le scénario exige le token runtime `0px` et attend la valeur CSSOM `normal`, conformément à [CSS Text 3](https://drafts.csswg.org/css-text-3/#letter-spacing-property). Le contrat statique continue de vérifier que la règle du titre consomme bien le token.
 - Validation sur le HEAD `9073065bddf4d0b7e1b4dfb9e3fa2f3fa88e9840` : CI [#46190887026](https://github.com/Nabouna32/Namesia/actions/runs/46190887026), sécurité [#46190886965](https://github.com/Nabouna32/Namesia/actions/runs/46190886965) et Preview [#46190887000](https://github.com/Nabouna32/Namesia/actions/runs/46190887000) toutes réussies. Playwright passe les 8 scénarios sans retry : ripple, focus, Outlined hover, hiérarchie typographique et parcours publics. La Preview est disponible sur https://pr-420-namesia.nabouna.workers.dev.
 - Artefact diagnostique [#15281585880](https://github.com/Nabouna32/Namesia/actions/runs/46190887000/artifacts/15281585880) : 174 fichiers. Les captures sont produites mais restent à inspecter visuellement ; cette étape n'est pas considérée comme validée.
-- Sur le HEAD `8969a6a4d5677fbb65939533ee8ecf4124a115ea`, CI [#46192709952](https://github.com/Nabouna32/Namesia/actions/runs/46192709952), sécurité [#46192709955](https://github.com/Nabouna32/Namesia/actions/runs/46192709955) et Preview [#46192709942](https://github.com/Nabouna32/Namesia/actions/runs/46192709942) réussies. Playwright passe les **9 scénarios sans retry**, dont le focus Checkbox, le ripple FilterChip, le focus ElevatedCard et le survol OutlinedCard. Artefact diagnostique [#15281813189](https://github.com/Nabouna32/Namesia/actions/runs/46192709942/artifacts/15281813189). Les captures restent à inspecter visuellement ; aucune conformité visuelle n'est revendiquée sur cette base.
+- Sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`, CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) réussies. Les 255 tests statiques et les 9 scénarios Playwright passent sans retry, dont le focus Checkbox, le ripple FilterChip, le focus ElevatedCard et le survol OutlinedCard. Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495). Les captures restent à inspecter visuellement ; aucune conformité visuelle n'est revendiquée sur cette base.
 - Artefact diagnostique [#15281332168](https://github.com/Nabouna32/Namesia/actions/runs/46190629724/artifacts/15281332168) : 179 fichiers. Les captures n'ont pas encore fait l'objet d'une inspection visuelle manuelle.
 
 Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. Les artefacts comprennent aussi les captures multi-pages, thèmes et viewports. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite des contrôles automatisés ne remplacent pas cette revue.
