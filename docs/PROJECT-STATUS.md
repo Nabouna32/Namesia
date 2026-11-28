@@ -2,7 +2,7 @@
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
 - **Version :** 3.6
-- **Mis à jour le :** 2026-11-28 16:51:41 (Europe/Paris)
+- **Mis à jour le :** 2026-11-28 16:52:11 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -52,7 +52,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
   - La PR #421 (Wrangler 4.164.0 → 4.166.0) a été fusionnée dans `main` au commit `2f2ff66daab702fe4fefd1bd33c6e60d69853322`. Cette mise à jour a été intégrée à la branche de la PR #420 par le commit de synchronisation `4b6788b91cf530f8178cdbefada15da3796c02c5`, avec `main` comme second parent ; la branche n'est pas en retard sur `main`.
   - Revue des captures : l'artefact [167 captures et diagnostics](https://github.com/Nabouna32/Namesia/actions/runs/46161614928/artifacts/15270056247), produit sur le HEAD `cdffd24cbcbd4b36aad640887f73a185f8d8e04d`, a été examiné sur l'accueil, le catalogue, les tendances, le comparateur, les favoris, le compte et les fiches. Il couvre 320, 390, 600, 840 et 1280 px, clair/sombre, premier écran, pleine page et bas de page. La revue a confirmé l'alignement du retour de fiche et du lien source Insee après les corrections ; elle a aussi révélé le retour à la ligne du libellé `Mon compte` à 320 px.
   - Le slot de contenu partagé de `Button` a été rendu explicitement horizontal sans retour à la ligne, et le test Playwright vérifie maintenant la ligne unique du retour de fiche. L'action `Mon compte` du `TopAppBar` ne rétrécit plus ; l'espacement horizontal du shell passe à 16 px sous 360 px. Playwright contrôle le libellé sans retour à la ligne, la cible de 48 px, son contenu et l'absence de débordement.
-  - HEAD actuel : `059c9c8b2af44c0ec569e1258603021b3597645b` (163 commits en avance, zéro retard sur `main`). Vérifications [#46161995956](https://github.com/Nabouna32/Namesia/actions/runs/46161995956) et Preview [#46161995938](https://github.com/Nabouna32/Namesia/actions/runs/46161995938) en attente ; aucun résultat n'est attribué à ce HEAD tant que ces runs ne sont pas terminés. Les captures doivent être régénérées sur ce dernier HEAD pour valider visuellement les ajustements finaux. Aucune production n'a été déployée.
+  - HEAD actuel : `1cf34347168659f5f92ca2490bdcb24ac0acdbc8` (164 commits en avance, zéro retard sur `main`). Le correctif responsive du TopAppBar est inclus dans `059c9c8b2af44c0ec569e1258603021b3597645b`. La présente mise à jour documentaire est postérieure à ce commit ; la CI et la Preview doivent être relancées sur le HEAD `1cf3434` avant toute fusion. Les captures doivent être régénérées sur ce dernier HEAD pour valider visuellement les ajustements finaux. Aucune production n'a été déployée.
 - Les issues #406, #408, #411 et #413 sont clôturées.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
