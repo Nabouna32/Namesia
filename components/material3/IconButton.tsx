@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useRipple } from "./useRipple";
 import styles from "./IconButton.module.css";
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export function IconButton({ children, label, disabled = false, className, onClick }: Props) {
+  const { rippleLayer, rippleHandlers } = useRipple();
+
   return (
     <button
       className={[styles.button, className].filter(Boolean).join(" ")}
@@ -19,8 +22,10 @@ export function IconButton({ children, label, disabled = false, className, onCli
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
+      {...rippleHandlers}
     >
-      {children}
+      {rippleLayer}
+      <span className={styles.content}>{children}</span>
     </button>
   );
 }
