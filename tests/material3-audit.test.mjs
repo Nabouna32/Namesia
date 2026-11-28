@@ -29,6 +29,7 @@ test("le registre d’audit couvre chaque composant M3 réellement disponible", 
     assert.ok(component.androidxSources.length > 0, component.name + " doit citer ses sources AndroidX.");
     assert.ok(component.nextAudit.length > 0, component.name + " doit expliciter sa prochaine vérification.");
     assert.ok(registry.auditStatuses.includes(component.auditStatus), component.name + " a un statut inconnu.");
+    assert.ok(Object.hasOwn(component, "auditDocument"), component.name + " doit déclarer sa fiche détaillée.");
 
     for (const path of component.implementationFiles) {
       await readFile(new URL("../" + path, import.meta.url), "utf8");
@@ -65,6 +66,7 @@ test("le registre suit les fondations transversales qui conditionnent tous les c
     assert.ok(foundation.implementationFiles.length > 0, foundation.name + " doit pointer vers son implémentation.");
     assert.ok(foundation.nextAudit.length > 0, foundation.name + " doit expliciter sa prochaine vérification.");
     assert.ok(registry.auditStatuses.includes(foundation.auditStatus), foundation.name + " a un statut inconnu.");
+    assert.ok(Object.hasOwn(foundation, "auditDocument"), foundation.name + " doit déclarer sa fiche détaillée.");
     for (const path of foundation.implementationFiles) {
       await readFile(new URL("../" + path, import.meta.url), "utf8");
     }
