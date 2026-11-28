@@ -8,14 +8,16 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
   if (!bounds) throw new Error(`La cible interactive ${screenshotName} doit être visible.`);
 
   const pointRatio = screenshotName === "elevated-card-prenom" ? 0.5 : 0.18;
-  const point = {
-    x: bounds.x + bounds.width * pointRatio,
-    y: bounds.y + bounds.height / 2
-  };
   await target.click({
     trial: true,
     position: { x: bounds.width * pointRatio, y: bounds.height / 2 }
   });
+  const currentBounds = await target.boundingBox();
+  if (!currentBounds) throw new Error(`La cible interactive ${screenshotName} doit rester visible après le contrôle d'actionabilité.`);
+  const point = {
+    x: currentBounds.x + currentBounds.width * pointRatio,
+    y: currentBounds.y + currentBounds.height / 2
+  };
 
   await page.mouse.move(point.x, point.y);
   await page.mouse.down();
