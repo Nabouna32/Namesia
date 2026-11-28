@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.15
-- **Mis à jour le :** 2026-11-28 18:22:06 (Europe/Paris)
+- **Version :** 3.16
+- **Mis à jour le :** 2026-11-28 18:30:58 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -56,7 +56,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
   - Le ripple AndroidX, borné ou non selon le composant, est maintenant partagé par `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox`, la ligne de sélection du comparateur et les destinations de navigation : origine, rayon et durées dérivés de `RippleAnimation.kt` selon le mode de chaque composant, opacité 10 % ; les surfaces bornées utilisent leurs dimensions visuelles, tandis que Checkbox suit l'exception AndroidX non bornée, centrée, rayon 20 dp. Le token focus (couche d'état) et l'alpha pressé (ripple) corrigent un écart antérieur de 12 % vers 10 % ; les doublons `:active` ont été retirés et la ligne de sélection du comparateur porte un ripple unique.
   - Le registre de vérification des sources épinglées passe de 39 à 48 fichiers AndroidX. Les contrats des composants, les ADR-0036/0037 et les tests statiques ont été mis à jour dans la même PR.
   - La carte interactive utilise désormais `href` et conserve une vraie ancre Next.js ; `as` est réservé aux cartes statiques. Les actions de navigation autonomes utilisent `Button` text et les liens de texte la classe `.inline-link`.
-  - La branche de la PR #420 reste à jour sur `main` (aucun commit de retard). Ces nouveaux changements sont postérieurs aux derniers runs CI/Preview connus : ils doivent être relancés sur le HEAD courant avant toute fusion. Les captures doivent être régénérées puis inspectées pour vérifier les ripples, les liens, les cartes et les parcours aux différentes largeurs. Aucune production n'a été déployée.
+  - La branche de la PR #420 reste à jour sur `main` (aucun commit de retard). La CI de vérification a réussi sur le HEAD `f7f51854203ce74ee7ff9aa26fe6a73c37317369` (run [#46170751376](https://github.com/Nabouna32/Namesia/actions/runs/46170751376)). Le déploiement Preview Cloudflare est encore en cours (run [#46170751371](https://github.com/Nabouna32/Namesia/actions/runs/46170751371)) ; les captures finales doivent être régénérées puis inspectées pour vérifier les ripples, les liens, les cartes et les parcours aux différentes largeurs. Aucune production n'a été déployée.
 - Les issues #406, #408, #411 et #413 sont clôturées.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
