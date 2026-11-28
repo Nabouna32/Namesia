@@ -11,7 +11,7 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
   const layer = target.locator(":scope > .m3-ripple-layer");
   await expect(layer, `Ripple présent sur ${screenshotName}`).toBeVisible();
 
-  const wave = layer.locator("[data-phase='expanding']");
+  const wave = layer.locator("[data-released]");
   const circle = wave.locator("span").first();
   const fill = circle.locator("span").first();
   await expect(fill, `Onde visible sur ${screenshotName}`).toBeVisible();
