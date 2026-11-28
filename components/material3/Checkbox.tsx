@@ -1,4 +1,7 @@
+"use client";
+
 import type { ChangeEvent } from "react";
+import { useRipple } from "./useRipple";
 import styles from "./Checkbox.module.css";
 
 type Props = {
@@ -8,12 +11,15 @@ type Props = {
 };
 
 export function Checkbox({ checked, disabled, onChange }: Props) {
+  const { rippleLayer, rippleHandlers } = useRipple();
+
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.currentTarget.checked);
   }
 
   return (
-    <span className={styles.root}>
+    <span className={styles.root} {...rippleHandlers}>
+      {rippleLayer}
       <input
         className={styles.input}
         type="checkbox"
