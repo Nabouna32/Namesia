@@ -1061,7 +1061,6 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   .profile-toc { align-items: flex-start; flex-direction: column; margin-bottom: 32px; }
   .profile-section { padding-bottom: 32px; }
   .profile-section + .profile-section { padding-top: 32px; }
-  .compare-options-grid { grid-template-columns: 1fr; }
   .footer-inner { align-items: flex-start; flex-wrap: wrap; }
   .footer-inner p { flex-basis: 100%; order: 3; }
   .footer-note { margin-left: auto; }
