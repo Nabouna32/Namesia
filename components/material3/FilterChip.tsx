@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function FilterChip({ label, selected, onClick, leadingIcon, iconOnly = false }: Props) {
-  const { rippleLayer, rippleHandlers } = useRipple();
+  const { rippleLayer, rippleHandlers } = useRipple(["Enter", " "], "span", 0, 8);
 
   return (
     <button
