@@ -143,3 +143,37 @@ test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, t
     await page.screenshot({ path: testInfo.outputPath("outlined-card-hover.png") });
   }
 });
+
+test("les titres de page et la hiérarchie Tendances rendent les rôles M3 attendus", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const trendsTitle = page.locator("main.page-main h1").first();
+  await expect(trendsTitle).toHaveCSS("font-size", "32px");
+  await expect(trendsTitle).toHaveCSS("font-weight", "400");
+  await expect(trendsTitle).toHaveCSS("line-height", "40px");
+  await expect(trendsTitle).toHaveCSS("letter-spacing", "0px");
+
+  const sectionTitle = page.locator(".sectionHeading h2").first();
+  await expect(sectionTitle).toHaveCSS("font-size", "22px");
+  await expect(sectionTitle).toHaveCSS("font-weight", "400");
+  await expect(sectionTitle).toHaveCSS("line-height", "28px");
+
+  const rank = page.locator(".rank").first();
+  await expect(rank).toHaveCSS("font-size", "14px");
+  await expect(rank).toHaveCSS("font-weight", "500");
+  const rankedName = page.locator(".name strong").first();
+  await expect(rankedName).toHaveCSS("font-size", "16px");
+  await expect(rankedName).toHaveCSS("font-weight", "500");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("typography-tendances-mobile-compact.png"), fullPage: true });
+  }
+
+  await page.goto("/compte", { waitUntil: "networkidle", timeout: 30_000 });
+  const accountTitle = page.locator("main.page-main h1").first();
+  await expect(accountTitle).toHaveCSS("font-size", "32px");
+  await expect(accountTitle).toHaveCSS("font-weight", "400");
+  await expect(accountTitle).toHaveCSS("line-height", "40px");
+});
