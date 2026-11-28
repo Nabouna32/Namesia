@@ -430,7 +430,7 @@
       "name": "TopAppBar",
       "implementationFiles": [
         "components/material3/TopAppBar.tsx",
-        "components/material3/TopAppBar.module.css"
+        "app/globals.css"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AppBar.kt",
@@ -450,8 +450,8 @@
       "name": "NavigationBar",
       "implementationFiles": [
         "components/material3/NavigationBar.tsx",
-        "components/material3/NavigationBar.module.css",
-        "components/material3/NavigationDestinations.tsx"
+        "components/material3/NavigationDestinations.tsx",
+        "app/globals.css"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt",
@@ -471,8 +471,8 @@
       "name": "NavigationRail",
       "implementationFiles": [
         "components/material3/NavigationRail.tsx",
-        "components/material3/NavigationRail.module.css",
-        "components/material3/NavigationDestinations.tsx"
+        "components/material3/NavigationDestinations.tsx",
+        "app/globals.css"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationRail.kt",
