@@ -8,9 +8,10 @@ type Props = {
   checked: boolean;
   disabled: boolean;
   onChange: (checked: boolean) => void;
+  ripple?: boolean;
 };
 
-export function Checkbox({ checked, disabled, onChange }: Props) {
+export function Checkbox({ checked, disabled, onChange, ripple = true }: Props) {
   const { rippleLayer, rippleHandlers } = useRipple([" "]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -18,8 +19,8 @@ export function Checkbox({ checked, disabled, onChange }: Props) {
   }
 
   return (
-    <span className={styles.root} {...(disabled ? {} : rippleHandlers)}>
-      {rippleLayer}
+    <span className={styles.root} {...(disabled || !ripple ? {} : rippleHandlers)}>
+      {ripple && !disabled ? rippleLayer : null}
       <input
         className={styles.input}
         type="checkbox"
