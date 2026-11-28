@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.11
-- **Mis à jour le :** 2026-11-28 11:38:53 (Europe/Paris)
+- **Version :** 1.12
+- **Mis à jour le :** 2026-11-28 20:44:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -11,18 +11,18 @@ Les workflows exécutés sont dans [`.github/workflows/`](../../.github/workflow
 
 ### Vérifications — `ci.yml`
 
-Déclencheurs : chaque PR et chaque push sur `main`.
+Déclencheurs : chaque PR, chaque push sur `main` et une exécution mensuelle planifiée (le premier jour du mois à 08:17 UTC).
 
 Le job `quality` :
 1. récupère le dépôt sans conserver les identifiants Git ;
 2. installe la version Node définie dans `.nvmrc` et les dépendances via `npm ci` ;
 3. exécute l'audit bloquant des dépendances de production (`npm audit --omit=dev --audit-level=high`) ;
 4. exécute un audit complet du graphe à titre diagnostique non bloquant ;
-5. vérifie les sources Material 3 épinglées ;
-6. exécute les tests, dont les contrats de gouvernance documentaire, le contrôle TypeScript et le build ;
+5. vérifie les 55 sources Material 3/AndroidX épinglées et les marqueurs attendus ;
+6. exécute les tests, dont le contrat de complétude du registre d'audit Material 3, les contrats de gouvernance documentaire, le contrôle TypeScript et le build ;
 7. publie une synthèse distincte des résultats.
 
-Les contrats documentaires bloquent notamment les métadonnées absentes ou invalides, les noms descriptifs non conformes, les ADR dupliquées ou non indexées, les statuts incohérents, les liens locaux cassés et les documents canoniques absents du README racine. Ils contrôlent la cohérence formelle, pas la véracité des dates historiques ni le sens des décisions.
+Les contrats documentaires bloquent notamment les métadonnées absentes ou invalides, les noms descriptifs non conformes, les ADR dupliquées ou non indexées, les statuts incohérents, les liens locaux cassés et les documents canoniques absents du README racine. Le contrat Material 3 vérifie aussi que le registre couvre chaque composant et fondation, que les sources épinglées et les fichiers d'implémentation/tests référencés existent, et qu'aucun statut conforme n'est accordé sans date, SHA et preuves visuelles. Ces contrôles formels ne jugent pas à eux seuls la qualité visuelle.
 
 Les tests, types et build sont exécutés même si l'un des contrôles précédents échoue afin de diagnostiquer les causes indépendantes. La synthèse échoue si l'audit de production, les tests, les types ou le build échouent. Un diagnostic de dépendances de développement seul ne bloque pas le job.
 
