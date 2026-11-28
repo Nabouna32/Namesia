@@ -1,8 +1,8 @@
 # Audit Material 3 — IconButton
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 23:24:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `icon-button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -70,8 +70,13 @@ Le composant Namesia ne propose pas les variantes Filled, Tonal, Outlined ou tog
 - `tests/e2e/material3-interactions.spec.mjs` — pression réelle sur le bouton d'effacement ; mesure 48 × 48 px, surface inset 4 px et icône 24 × 24 px ajoutée dans cette PR.
 - Capture `icon-button-effacer-recherche-ripple-pressed.png`, artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) : cible mobile 390 × 844 px ; état pressé inspecté visuellement.
 
-Le nouveau contrôle Playwright attend encore une validation CI/Preview sur le SHA qui l'intègre. Les captures focus, hover et disabled restent à produire et inspecter, en clair et sombre.
+Le contrôle Playwright mesure la cible 48 × 48 px, la surface inset 4 px et l'icône 24 × 24 px. Il vérifie désormais aussi le focus par opacité sans contour navigateur. La validation CI/Preview du nouveau SHA reste attendue. Les captures focus, hover et disabled restent à produire et inspecter, en clair et sombre.
 
 ## 6. Conclusion
 
 Le statut reste `partiel` : anatomie, dimensions et sémantique standard sont sourcées ; l'état pressé est visuellement inspecté. Il manque la comparaison complète des états, thèmes, viewports et variantes effectivement utilisées.
+
+
+### Focus clavier — suppression du contour générique
+
+La règle globale `button:focus-visible` ajoutait un contour de navigateur au-dessus de la couche M3 `::after`. `IconButton.module.css` neutralise maintenant uniquement ce contour pour ce composant ; l'indication de focus par opacité reste visible. Le test Playwright vérifie l'outline calculé et l'opacité du token.
