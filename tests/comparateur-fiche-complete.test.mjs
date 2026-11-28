@@ -18,6 +18,6 @@ test("chaque carte comparée donne accès à la fiche complète du prénom corre
 test("le lien vers la fiche utilise le Button text avec sa cible tactile M3", () => {
   assert.ok(styles.includes(".compareProfileLink {"));
   assert.ok(styles.includes("margin-top: 12px"));
-  assert.match(buttonStyles, /min-height:\\s*48px/);
+  assert.match(buttonStyles, /min-height:\s*48px/);
   assert.match(source, /className=\{styles\.compareProfileLink\}[\s\S]*?variant="text"/);
 });
