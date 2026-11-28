@@ -122,3 +122,24 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await pressAndInspectRipple(page, nameCard, testInfo, "elevated-card-prenom", false);
   await expect(page).toHaveURL(/\/prenoms\/[^/?]+/);
 });
+
+
+test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const outlinedCard = page.getByRole("link", { name: /Louise/ }).first();
+  await expect(outlinedCard).toBeVisible();
+  const restingBackground = await outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
+
+  await outlinedCard.hover();
+  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
+  await expect.poll(() => outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(restingBackground);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("outlined-card-hover.png") });
+  }
+});
