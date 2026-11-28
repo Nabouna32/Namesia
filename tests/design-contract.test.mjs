@@ -171,7 +171,7 @@ test("les contrôles des favoris conservent l'indicateur global de focus", () =>
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible/);
 });
 
-test("les états hover sont réservés aux appareils qui disposent d'un pointeur fin", () => {
+test("les états hover sont réservés aux appareils qui disposent d'un pointeur fin", async () => {
   const reglesSurvol = styles.flatMap(({ path, content }) =>
     collectRules(content)
       .filter(({ selector }) => selector.includes(":hover"))
