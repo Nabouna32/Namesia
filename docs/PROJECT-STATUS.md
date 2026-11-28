@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.17
-- **Mis à jour le :** 2026-11-28 18:34:04 (Europe/Paris)
+- **Version :** 3.18
+- **Mis à jour le :** 2026-11-28 18:37:22 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -56,7 +56,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
   - Le ripple AndroidX, borné ou non selon le composant, est maintenant partagé par `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox`, la ligne de sélection du comparateur et les destinations de navigation : origine, rayon et durées dérivés de `RippleAnimation.kt` selon le mode de chaque composant, opacité 10 % ; les surfaces bornées utilisent leurs dimensions visuelles, tandis que Checkbox suit l'exception AndroidX non bornée, centrée, rayon 20 dp. Le token focus (couche d'état) et l'alpha pressé (ripple) corrigent un écart antérieur de 12 % vers 10 % ; les doublons `:active` ont été retirés et la ligne de sélection du comparateur porte un ripple unique.
   - Le registre de vérification des sources épinglées passe de 39 à 48 fichiers AndroidX. Les contrats des composants, les ADR-0036/0037 et les tests statiques ont été mis à jour dans la même PR.
   - La carte interactive utilise désormais `href` et conserve une vraie ancre Next.js ; `as` est réservé aux cartes statiques. Les actions de navigation autonomes utilisent `Button` text et les liens de texte la classe `.inline-link`.
-  - La branche de la PR #420 reste à jour sur `main` (aucun commit de retard). La CI de vérification et le déploiement Preview ont réussi sur le HEAD `26ab0d966f07e5488e8c9740e101b5f6b50472bd` (runs [#46170916153](https://github.com/Nabouna32/Namesia/actions/runs/46170916153) et [#46170916148](https://github.com/Nabouna32/Namesia/actions/runs/46170916148)). Le test Playwright `tests/e2e/material3-interactions.spec.mjs` vient d'être ajouté pour valider les phases du ripple et produire trois captures d'interaction ; les changements de test et cette mise à jour documentaire sont postérieurs à ces runs et doivent être revérifiés sur le HEAD final. Aucune production n'a été déployée.
+  - La branche de la PR #420 reste à jour sur `main` (aucun commit de retard). La CI de vérification et le déploiement Preview ont réussi sur le HEAD `26ab0d966f07e5488e8c9740e101b5f6b50472bd` (runs [#46170916153](https://github.com/Nabouna32/Namesia/actions/runs/46170916153) et [#46170916148](https://github.com/Nabouna32/Namesia/actions/runs/46170916148)). Le test Playwright `tests/e2e/material3-interactions.spec.mjs` vérifie maintenant les phases du ripple et produit trois captures d'interaction ; les changements de test, la synchronisation du relâchement précoce et cette mise à jour documentaire sont postérieurs à ces runs et doivent être revérifiés sur le HEAD final. Aucune production n'a été déployée.
 - Les issues #406, #408, #411 et #413 sont clôturées.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
