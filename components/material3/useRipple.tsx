@@ -4,12 +4,12 @@ import {
   useCallback,
   useRef,
   useState,
-  type AnimationEvent,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode
 } from "react";
+import styles from "./Ripple.module.css";
 
 type InteractionId = number | string;
 type RipplePhase = "expanding" | "expanded" | "releasing";
@@ -41,7 +41,9 @@ type RippleHandlers = {
   onKeyUp: (event: KeyboardEvent<HTMLElement>) => void;
 };
 
-export function useRipple(keyboardKeys: readonly string[] = ["Enter", " "]) {
+const defaultKeyboardKeys = ["Enter", " "] as const;
+
+export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys) {
   const [ripples, setRipples] = useState<RippleState[]>([]);
   const nextId = useRef(0);
 
@@ -116,11 +118,7 @@ export function useRipple(keyboardKeys: readonly string[] = ["Enter", " "]) {
     releaseRipple(`key:${event.key}`);
   }, [releaseRipple]);
 
-  const finishRipple = useCallback((
-    id: number,
-    phase: RipplePhase,
-    _event: AnimationEvent<HTMLSpanElement>
-  ) => {
+  const finishRipple = useCallback((id: number, phase: RipplePhase) => {
     setRipples((current) => current.flatMap((ripple) => {
       if (ripple.id !== id) return [ripple];
       if (phase === "expanding") {
@@ -135,7 +133,7 @@ export function useRipple(keyboardKeys: readonly string[] = ["Enter", " "]) {
   }, []);
 
   const rippleLayer: ReactNode = ripples.length > 0 ? (
-    <span className="m3-ripple-layer" aria-hidden="true">
+    <span className={`${styles.layer} m3-ripple-layer`} aria-hidden="true">
       {ripples.map((ripple) => {
         const style: RippleStyle = {
           "--ripple-x": `${ripple.x}px`,
@@ -146,17 +144,17 @@ export function useRipple(keyboardKeys: readonly string[] = ["Enter", " "]) {
         return (
           <span
             key={ripple.id}
-            className="m3-ripple-wave"
+            className={styles.wave}
             data-phase={ripple.phase}
             style={style}
-            onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
+            onAnimationEnd={() => finishRipple(ripple.id, ripple.phase)}
           />
         );
       })}
     </span>
   ) : null;
 
-  const handlers: RippleHandlers = {
+  const rippleHandlers: RippleHandlers = {
     onPointerDown,
     onPointerUp,
     onPointerLeave,
@@ -165,5 +163,5 @@ export function useRipple(keyboardKeys: readonly string[] = ["Enter", " "]) {
     onKeyUp
   };
 
-  return { rippleLayer, rippleHandlers: handlers };
+  return { rippleLayer, rippleHandlers };
 }
