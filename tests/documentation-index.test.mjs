@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const rootReadme = await readFile(join(root, "README.md"), "utf8");
 const agents = await readFile(join(root, "AGENTS.md"), "utf8");
 const adrReadme = await readFile(join(root, "docs/decisions/README.md"), "utf8");
+const material3Readme = await readFile(join(root, "docs/design/material3/README.md"), "utf8");
 
 async function collectMarkdown(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -49,9 +50,16 @@ test("les noms descriptifs Markdown sont en majuscules et en kebab-case", () => 
   }
 });
 
-test("le README racine indexe chaque document canonique", () => {
-  for (const path of canonicalFiles) {
+test("les index racine et spécialisés référencent chaque document canonique", () => {
+  const material3Files = canonicalFiles.filter((path) => path.startsWith("docs/design/material3/") && path !== "docs/design/material3/README.md");
+  const rootFiles = canonicalFiles.filter((path) => !path.startsWith("docs/design/material3/"));
+  for (const path of rootFiles) {
     assert.ok(rootReadme.includes(path), "Document absent de l'index racine : " + path);
+  }
+  assert.ok(rootReadme.includes("docs/design/material3/README.md"), "Le README racine doit référencer l'index spécialisé Material 3.");
+  for (const path of material3Files) {
+    const filename = path.slice("docs/design/material3/".length);
+    assert.ok(material3Readme.includes(filename), "Document absent de l'index spécialisé Material 3 : " + path);
   }
   assert.ok(rootReadme.includes("docs/decisions/ADR-MAINTENANCE.md"), "La politique ADR doit être indexée dans le README racine.");
   assert.ok(agents.includes("docs/decisions/ADR-MAINTENANCE.md"), "AGENTS.md doit référencer la politique ADR.");
