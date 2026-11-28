@@ -2,7 +2,7 @@
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
 - **Version :** 3.8
-- **Mis à jour le :** 2026-11-28 16:52:23 (Europe/Paris)
+- **Mis à jour le :** 2026-11-28 18:01:50 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
