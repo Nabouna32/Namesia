@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.15
-- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
+- **Version :** 1.16
+- **Mis à jour le :** 2026-11-28 23:01:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -70,4 +70,4 @@ Le job utilise actionlint (avec ShellCheck) et zizmor pour auditer les workflows
 - Une seule PR de travail humaine ouverte à la fois ; les PR Dependabot indépendantes sont l'exception.
 - Ne pas fusionner tant qu'un contrôle requis est en cours, en attente ou en échec.
 - Si la CI de `main` est rouge, la corriger avant un nouveau chantier.
-- Seule `main` déploie la production ; aucune commande de build, test ou déploiement local ne remplace la CI.
+- Seule `main` déploie la production via GitHub Actions ; aucun déploiement local de production.
