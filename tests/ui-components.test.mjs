@@ -767,3 +767,16 @@ test("les cartes navigables et les liens externes conservent leur sémantique M3
   assert.match(profilePage, /<Button href="#origine" variant="outlined"/);
   assert.doesNotMatch(profilePage, /<a href="#(?:origine|histoire|usages|symbolique)"/);
 });
+
+
+const materialCardSource = await readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8");
+const materialCardStyles = await readFile(new URL("../components/material3/Card.module.css", import.meta.url), "utf8");
+
+test("Card clippe son contenu et restitue la couche de focus Material 3 sur les trois variantes", () => {
+  assert.match(materialCardSource, /<Link/);
+  assert.match(materialCardStyles, /\.card\s*\{[^}]*overflow:\s*hidden;/s);
+  for (const variant of ["elevated", "filled", "outlined"]) {
+    assert.match(materialCardStyles, new RegExp(`\\.interactive\\.${variant}:focus-visible\\s*\\{[^}]*focus-state-layer-opacity`, "s"));
+  }
+  assert.match(materialCardStyles, /prefers-reduced-motion: reduce/);
+});
