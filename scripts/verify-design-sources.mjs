@@ -251,6 +251,16 @@ const interactionAndroidxSources = [
     markers: ["private fun rememberTextLinkStyles", "MaterialTheme.colorScheme.primary", "TextDecoration.Underline", "TextLinkStyles"],
   },
   {
+    name: "AndroidX Material3 Ripple defaults",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Ripple.kt",
+    markers: ["DefaultBoundedRipple", "StateTokens.PressedStateLayerOpacity", "RippleDefaults", "createRippleModifierNode"],
+  },
+  {
+    name: "AndroidX Material3 state tokens",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
+    markers: ["PressedStateLayerOpacity = 0.1f", "HoverStateLayerOpacity = 0.08f", "FocusStateLayerOpacity = 0.1f", "DraggedStateLayerOpacity = 0.16f"],
+  },
+  {
     name: "AndroidX Material3 Ripple configuration",
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleNodeConfiguration.kt",
     markers: ["public class RippleNodeConfiguration", "PressConfiguration", "FocusConfiguration", "HoverConfiguration", "DragConfiguration"],
@@ -315,7 +325,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 45, "Le registre doit vérifier exactement les 45 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 47, "Le registre doit vérifier exactement les 47 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
