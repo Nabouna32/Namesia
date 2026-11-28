@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 23:24:00 Europe/Paris",
+  "recordedAt": "2026-11-28 23:29:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Le ripple borné Card est visible sur elevated-card-prenom-ripple-pressed.png ; le relâchement précoce FilterChip n'est pas lisible dans l'artefact 15282889543 malgré les assertions de cycle de vie. Le test capture désormais expansion et phase releasing après attente de l'opacité ; validation CI/Preview à obtenir. Auditer encore le ripple autonome Checkbox, annulation, drag, reduced motion, InputChip et navigation.",
+      "nextAudit": "Le ripple borné Card est visible ; FilterChip release capture est renforcée. Les state layers de focus M3 ne doivent pas se cumuler avec le contour global navigateur : overrides ciblés ajoutés pour Button, IconButton, FilterChip, InputChip, NavigationDestination et TextField ; Card avait déjà son override, SearchBar garde son contour de conteneur. Attendre CI/Preview puis poursuivre l'audit du ripple autonome Checkbox et des interactions restantes.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -271,7 +271,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Comparer les quatre variantes exposées, décider si ElevatedButton doit être implémenté, auditer les tailles réellement utilisées, les icônes, les états, l'élévation, les transitions et les captures.",
+      "nextAudit": "Le focus TextButton utilise la couche d'opacité M3 ; le contour global de 3 px a été neutralisé dans Button.module.css. Le test Playwright vérifie l'absence de contour et l'opacité du token. Compléter variantes, états disabled, clair/sombre et trajectoire/timing du ripple.",
       "auditDocument": "docs/design/material3/BUTTON.md"
     },
     {
@@ -343,7 +343,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Contrat standard AndroidX relevé : cible 48×48 dp, surface 40×40 dp, icône 24×24 dp, forme CornerFull, couleur héritée et contenu disabled 38 %. La capture pressed icon-button-effacer-recherche-ripple-pressed.png (artefact 15282889543) est inspectée. Un test Playwright mesure la cible, la surface inset 4 px et l'icône ; attendre CI/Preview. Compléter focus, hover, disabled, clair/sombre et la matrice responsive.",
+      "nextAudit": "Le focus IconButton utilise la couche d'opacité M3 ; le contour global de 3 px a été neutralisé. Tests statiques et Playwright couvrent la règle, le focus, la cible 48×48 px, la surface 40×40 px et l'icône 24×24 px. Compléter disabled, hover, thèmes et matrice responsive.",
       "auditDocument": "docs/design/material3/ICON-BUTTON.md"
     },
     {
@@ -386,8 +386,8 @@
         "tests/design-source-pins.test.mjs"
       ],
       "e2eChecks": [],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.",
+      "auditStatus": "partiel",
+      "nextAudit": "Le focus repose sur la bordure et le label du conteneur ; le contour générique input:focus-visible est neutralisé avec un sélecteur plus spécifique. Le contrat statique protège la règle ; inspecter un formulaire réel, puis filled/outlined, erreur, disabled, multiline, thèmes et saisie.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
@@ -409,8 +409,8 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer sélection, coche, tailles, contour, cible 48 dp, state layer, focus, clavier et ripple.",
+      "auditStatus": "partiel",
+      "nextAudit": "La couche focus ::before est conservée et le contour global de 3 px est neutralisé ; un test Playwright vérifie l'absence d'outline sur un FilterChip réel. Compléter sélection, coche, couleurs, taille, disabled, ripple, thèmes et responsive.",
       "auditDocument": "docs/design/material3/FILTER-CHIP.md"
     },
     {
@@ -430,8 +430,8 @@
         "tests/design-source-pins.test.mjs"
       ],
       "e2eChecks": [],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer sélection, avatar/icône, retrait, disabled, tailles, cible tactile et ripple.",
+      "auditStatus": "partiel",
+      "nextAudit": "La couche focus ::after est conservée et le contour global de 3 px est neutralisé ; un contrat statique protège la règle. Compléter anatomie, avatar/icône, retrait, disabled, taille, ripple, thèmes et responsive.",
       "auditDocument": "docs/design/material3/INPUT-CHIP.md"
     },
     {
@@ -523,5 +523,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T23:24:00+01:00"
+  "updatedAt": "2026-11-28T23:29:00+01:00"
 }
