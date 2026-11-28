@@ -425,7 +425,8 @@ test("les actions de catalogue, favoris et comparaison utilisent le bouton commu
   assert.match(globalStyles, /\.filter-action\s*\{[^}]*width: max-content/s);
 });
 
-test("les options de comparaison ont des états tactiles Material sans survol collant", () => {
+test("les options de comparaison ont des états tactiles Material sans survol collant", async () => {
+  const checkbox = await readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8");
   assert.match(comparatorStyles, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.compareOption:hover/);
   assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
   assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*min-height: 62px/s);
