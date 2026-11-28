@@ -145,6 +145,47 @@ test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, t
   }
 });
 
+test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau alternatif", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/comparer", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const checkbox = page.getByRole("checkbox").first();
+  await expect(checkbox).toBeVisible();
+  const restingBorder = await checkbox.evaluate((element) =>
+    getComputedStyle(element.nextElementSibling).borderTopColor
+  );
+
+  await page.keyboard.press("Tab");
+  await checkbox.focus();
+  await expect.poll(() => checkbox.evaluate((element) => element.matches(":focus-visible")))
+    .toBe(true);
+
+  const focusState = await checkbox.evaluate((element) => {
+    const root = element.parentElement;
+    return {
+      token: getComputedStyle(document.documentElement)
+        .getPropertyValue("--md-sys-state-focus-state-layer-opacity")
+        .trim(),
+      opacity: getComputedStyle(root, "::before").opacity,
+      border: getComputedStyle(element.nextElementSibling).borderTopColor,
+      extraRingWidth: getComputedStyle(root, "::after").borderTopWidth
+    };
+  });
+
+  expect(focusState.opacity, "La couche de focus doit utiliser l'opacité du token M3.")
+    .toBe(focusState.token);
+  expect(focusState.border, "Le contour non sélectionné prend la couleur de focus AndroidX.")
+    .not.toBe(restingBorder);
+  expect(focusState.extraRingWidth, "Aucun anneau optionnel ne doit s'ajouter au focus par opacité.")
+    .toBe("0px");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("checkbox-focus-visible.png") });
+  }
+});
+
+
 test("les titres de page et la hiérarchie Tendances rendent les rôles M3 attendus", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });

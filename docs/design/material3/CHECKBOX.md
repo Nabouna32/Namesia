@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
-- **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 22:29:14 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -11,68 +11,67 @@
 
 ## 1. Sources de référence
 
-### AndroidX
+- [Checkbox.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Checkbox.kt) — API, taille, sémantique, couleurs et indication.
+- [CheckboxTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/CheckboxTokens.kt) — conteneur, forme, état, taille de couche et couleurs.
+- [StateTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt) — opacités des états.
+- [Ripple.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Ripple.kt) — configuration par défaut de l'indication de focus et option d'anneau encastré.
+- [RippleNodeConfiguration.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleNodeConfiguration.kt) — formes d'indication disponibles.
+- [RippleAnimation.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material/material-ripple/src/commonMain/kotlin/androidx/compose/material/ripple/RippleAnimation.kt) — géométrie et durée du ripple.
 
-- [`Checkbox.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Checkbox.kt) — source épinglée à la révision AndroidX du registre.
-- [`CheckboxTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/CheckboxTokens.kt) — source épinglée à la révision AndroidX du registre.
-- [`StateTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt) — source épinglée à la révision AndroidX du registre.
-- [`CommonRipple.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt) — source épinglée à la révision AndroidX du registre.
+## 2. Contrat AndroidX relevé
 
+| Propriété | Référence |
+|---|---|
+| Conteneur visible | 18 × 18 dp |
+| Forme | rectangle arrondi, rayon 2 dp |
+| Contour non sélectionné | 2 dp, `onSurfaceVariant` au repos |
+| Contour non sélectionné survolé / focus / pressé | 2 dp, `onSurface` |
+| Conteneur sélectionné | `primary` |
+| Icône de validation | `onPrimary` |
+| Cible interactive minimale | 48 dp via `minimumInteractiveComponentSize()` |
+| Couche d'état | 40 dp, forme circulaire |
+| Ripple | non borné, centré, rayon fixe 20 dp |
+| Focus par défaut | couche d'opacité issue du token `focusStateLayerOpacity` |
 
+La distinction entre focus par opacité et anneau encastré est importante. `RippleDefaults.ThemeConfiguration` pointe par défaut vers `OpacityFocusThemeConfiguration`. `LocalRippleThemeConfiguration` utilise cette configuration par défaut. Le paramètre `focusRingShape` transmis par Checkbox ne sert que si l'application choisit explicitement `InsetFocusRingThemeConfiguration`. L'anneau encastré est donc une option de thème, pas le focus standard de Checkbox.
 
-Les liens AndroidX pointent vers le commit exact du registre. Toute mise à jour de version doit faire l'objet d'une comparaison de sources et d'une mise à jour atomique du registre, des contrôles et de cette fiche.
+Les états de contour sont définis séparément des couches d'état : le focus et le survol peuvent changer le contour à `onSurface`, tandis que la couche de focus conserve l'opacité M3. La pression reste représentée par le ripple, sans couche pressée CSS concurrente.
 
-## 2. Implémentation Namesia
+## 3. Implémentation Namesia observée
 
+Fichiers :
 - `components/material3/Checkbox.tsx`
 - `components/material3/Checkbox.module.css`
+- `components/material3/useRipple.tsx`
+- `components/material3/Ripple.module.css`
 
-## 3. Contrôles existants
+Le port utilise un véritable `input[type=checkbox]`, ce qui conserve la sémantique native et l'activation clavier. Le conteneur interactif mesure 48 × 48 px ; l'indicateur visible mesure 18 × 18 px, avec un contour de 2 px et un rayon de 2 px. Le hook utilise un ripple non borné centré de rayon 20 px lorsque `ripple` est activé.
 
-- `tests/ui-components.test.mjs`
-- `tests/design-source-pins.test.mjs`
+Dans le comparateur, `ripple={false}` désactive le ripple propre à Checkbox : la ligne `label` parente porte un ripple borné unique sur toute la ligne. C'est une adaptation Web explicite pour éviter deux ondes superposées sur une seule action de sélection. Cette adaptation doit rester limitée à cette composition.
 
-Les contrôles listés sont des points de départ, pas une preuve de conformité complète.
+## 4. Écart identifié et correction
 
-## 4. Périmètre de l'audit
+La version précédente ajoutait `Checkbox.module.css .root::after`, un anneau secondaire de 2 px sur le focus. Ce rendu combinait deux indications : la couche d'opacité M3 via `::before` et un anneau encastré non activé par la configuration AndroidX par défaut. Le code CSS n'implémentait d'ailleurs qu'un seul contour, pas les deux traits de l'option `InsetFocusRingThemeConfiguration`.
 
-**Prochaine vérification requise :** Auditer les états checked/unchecked/indeterminate/disabled, focus, cible, state layer, ripple non borné et clavier.
+Correction intégrée dans cette PR :
+- suppression de l'anneau CSS additionnel ;
+- conservation de la couche focus par opacité et du changement de couleur du contour vers `onSurface` ;
+- contrat statique empêchant le retour de l'anneau ;
+- scénario Playwright qui vérifie le token d'opacité, le contour de focus et l'absence de second anneau.
 
-À renseigner pendant l'audit :
-- API publique et anatomie exacte du composant ;
-- variantes et paramètres réellement exposés ;
-- géométrie, dimensions, espacements, formes, contours et élévation ;
-- rôles de couleur et typographie, thèmes clair et sombre ;
-- états repos, survol, focus clavier, pression/ripple, sélection, désactivé et chargement lorsqu'ils s'appliquent ;
-- sémantique HTML, navigation clavier, nom accessible et cible tactile ;
-- responsive à 320, 390, 600, 840 et 1280 px ;
-- réduction des animations et comportements propres aux navigateurs.
+## 5. Limites et écarts restants
 
-Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas déduire une valeur depuis une capture lorsqu'une source de token existe.
+- L'API Namesia expose `checked: boolean` et ne couvre pas `TriStateCheckbox` / l'état indéterminé d'AndroidX. Le comparateur actuel n'en a pas besoin ; cette absence reste une limitation explicite de l'API partagée.
+- Le port doit encore être comparé visuellement en clair/sombre et sur plusieurs largeurs ; les captures ne valent preuve qu'après inspection réelle.
+- Le ripple propre à Checkbox n'est pas activé dans la ligne du comparateur, où le parent porte l'indication unique. Il reste à vérifier dans une composition autonome qui utilise le défaut `ripple=true`.
 
-## 5. Comparaison et écarts
+## 6. Tests et preuves
 
-| Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
-|---|---|---|---|---|
-| Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
-| États et ripple | À relever | À relever | À auditer | |
-| Sémantique et accessibilité | À relever | À relever | À auditer | |
-| Responsive et thèmes | À relever | À relever | À auditer | |
+- `tests/ui-components.test.mjs` — dimensions, géométrie, tokens, état focus par opacité et absence d'anneau.
+- `tests/design-source-pins.test.mjs` — sources AndroidX épinglées.
+- `tests/e2e/material3-interactions.spec.mjs` — focus clavier Checkbox et capture `checkbox-focus-visible.png`.
+- Les workflows CI et Preview doivent confirmer la correction sur le SHA courant.
+- **SHA Namesia audité :** en attente de CI/Preview.
+- **Captures inspectées :** aucune pour cette fiche.
 
-## 6. Preuves visuelles et validation
-
-Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
-
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** non renseigné
-- **Run Preview :** non renseigné
-- **Captures inspectées :** aucune pour cette fiche
-
-## 7. Conclusion et suivi
-
-Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
-
-**Action suivante :** Auditer les états checked/unchecked/indeterminate/disabled, focus, cible, state layer, ripple non borné et clavier.
+Le statut reste `partiel`. La correction source/CSS ne certifie pas encore la fidélité visuelle ni la matrice complète des états.

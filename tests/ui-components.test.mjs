@@ -498,9 +498,9 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkboxStyles, /md-sys-color-on-primary/);
   assert.match(checkboxStyles, /md-sys-color-on-surface-variant/);
   assert.match(checkboxStyles, /\.root::before/);
-  assert.match(checkboxStyles, /\.root::after/);
-  assert.match(checkboxStyles, /border-radius: 25%/);
-  assert.match(checkboxStyles, /\.root:has\(\.input:focus-visible\)::after/);
+  assert.doesNotMatch(checkboxStyles, /\.root::after/);
+  assert.doesNotMatch(checkboxStyles, /\.root:has\(\.input:focus-visible\)::after/);
+  assert.match(checkboxStyles, /\.root:has\(\.input:focus-visible\)::before/);
   assert.doesNotMatch(checkboxStyles, /pressed-state-layer-opacity/);
   assert.match(checkboxStyles, /transition: color var\(--md-sys-motion-duration-short3\)/);
   assert.match(checkboxStyles, /prefers-reduced-motion: reduce/);

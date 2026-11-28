@@ -34,17 +34,6 @@
   transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
-.root::after {
-  position: absolute;
-  z-index: 0;
-  inset: 4px;
-  border: 2px solid var(--md-sys-color-secondary);
-  border-radius: 25%;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
-}
 
 .input {
   position: absolute;
@@ -109,10 +98,6 @@
   border-color: var(--md-sys-color-primary);
 }
 
-.root:has(.input:focus-visible)::after {
-  opacity: 1;
-}
-
 .input:disabled {
   cursor: not-allowed;
 }
@@ -151,7 +136,6 @@
 @media (prefers-reduced-motion: reduce) {
   .root,
   .root::before,
-  .root::after,
   .indicator,
   .indicator::after {
     transition: none;

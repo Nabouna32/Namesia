@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 21:42:58 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-28 22:29:14 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -27,6 +27,12 @@
 - Réduction des mouvements : durée ramenée à 1 ms dans le port Web.
 
 Ces valeurs proviennent des sources AndroidX épinglées. Les composants peuvent modifier le bornage, le rayon et les insets ; le hook partagé ne doit pas uniformiser ces différences.
+
+## Configuration du focus par défaut
+
+`RippleDefaults.ThemeConfiguration` est `OpacityFocusThemeConfiguration`, et `LocalRippleThemeConfiguration` reprend cette valeur par défaut. Le focus standard est donc une couche d'opacité. `InsetFocusRingThemeConfiguration` est une option explicite de thème : elle ne doit pas être supposée active simplement parce qu'un composant transmet `focusRingShape`.
+
+Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètre ne définit la forme d'un anneau que si le thème a choisi `Focus.InsetRing`. Dans la configuration par défaut, il n'ajoute aucun anneau. Le port Namesia a été aligné : la couche focus d'opacité reste, l'anneau CSS secondaire supplémentaire a été supprimé.
 
 ## Implémentation Namesia
 

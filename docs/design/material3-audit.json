@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 20:38:00 Europe/Paris",
+  "recordedAt": "2026-11-28 22:29:14 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -315,9 +315,11 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "e2eChecks": [],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer les états checked/unchecked/indeterminate/disabled, focus, cible, state layer, ripple non borné et clavier.",
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "auditStatus": "partiel",
+      "nextAudit": "Comparer visuellement checked/unchecked/disabled, focus par opacité, ripple non borné autonome, thèmes clair/sombre et cible 48 dp ; documenter l'absence de TriStateCheckbox comme adaptation.",
       "auditDocument": "docs/design/material3/CHECKBOX.md"
     },
     {
@@ -521,5 +523,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T22:19:49+01:00"
+  "updatedAt": "2026-11-28T22:29:14+01:00"
 }
