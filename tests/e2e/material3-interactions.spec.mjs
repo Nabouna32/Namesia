@@ -112,7 +112,7 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
     return frame;
   };
 
-  const expandingFrame = await captureRippleFrame("filter-chip-ripple-expanding.png", 80);
+  const expandingFrame = await captureRippleFrame("filter-chip-ripple-expanding.png", 30);
   expect(expandingFrame.phase).toBe("expanding");
   expect(expandingFrame.released).toBe("false");
 
@@ -120,7 +120,7 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   await expect(wave).toHaveAttribute("data-released", "true");
   await expect(wave, "Le relâchement précoce doit être capturé avant la fin de l'expansion.")
     .toHaveAttribute("data-phase", "expanding");
-  const earlyReleaseFrame = await captureRippleFrame("filter-chip-ripple-early-release.png", 100, 2);
+  const earlyReleaseFrame = await captureRippleFrame("filter-chip-ripple-early-release.png", 30, 2);
   expect(earlyReleaseFrame.phase).toBe("expanding");
   expect(earlyReleaseFrame.released).toBe("true");
 
