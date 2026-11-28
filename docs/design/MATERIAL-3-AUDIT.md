@@ -1,8 +1,8 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 20:38:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 20:44:00 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
@@ -117,7 +117,7 @@ La cadence mensuelle automatise la répétition des contrôles connus. Elle ne p
 
 ## 9. État initial du registre
 
-À la création du dispositif, les 13 composants sont classés `non-audité` : leurs sources et tests existants sont référencés, mais aucune revue exhaustive variante × état × thème × viewport n'est encore attestée. Les fondations ont des niveaux `partiel` ou `non-audité`. Le ripple est déjà documenté et source-vérifié, mais sa validation visuelle Playwright est actuellement bloquée par une assertion de visibilité corrigée dans cette PR et doit repasser la CI/Preview.
+À la création du dispositif, les 13 composants sont classés `non-audité` : leurs sources et tests existants sont référencés, mais aucune revue exhaustive variante × état × thème × viewport n'est encore attestée. Les fondations ont des niveaux `partiel` ou `non-audité`. Le ripple est documenté et ses sources sont vérifiées. Playwright a ensuite révélé que la phase de relâchement du FilterChip restait en expansion ; le cycle React est désormais piloté par les événements `ripple-radius` et `ripple-fade` du cercle visible. La CI/Preview doivent confirmer ce correctif et les captures.
 
 Cet état initial est volontairement strict : il évite de confondre documentation existante et conformité démontrée.
 
