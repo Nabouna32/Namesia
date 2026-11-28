@@ -27,7 +27,8 @@
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Typography.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TypographyTokens.kt",
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TypeScaleTokens.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TypeScaleTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/TypefaceTokens.kt"
       ],
       "existingChecks": [
         "tests/design-contract.test.mjs",
