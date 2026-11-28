@@ -1,0 +1,73 @@
+:global(.m3-ripple-layer) {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+:global(.m3-ripple-wave) {
+  position: absolute;
+  top: var(--ripple-y);
+  left: var(--ripple-x);
+  width: calc(var(--ripple-start-radius) * 2);
+  height: calc(var(--ripple-start-radius) * 2);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: ripple-expand 225ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+:global(.m3-ripple-wave[data-phase="expanded"]) {
+  top: 50%;
+  left: 50%;
+  width: calc(var(--ripple-end-radius) * 2);
+  height: calc(var(--ripple-end-radius) * 2);
+  opacity: 1;
+  animation: none;
+}
+
+:global(.m3-ripple-wave[data-phase="releasing"]) {
+  top: 50%;
+  left: 50%;
+  width: calc(var(--ripple-end-radius) * 2);
+  height: calc(var(--ripple-end-radius) * 2);
+  opacity: 0;
+  animation: ripple-fade 150ms linear forwards;
+}
+
+@keyframes ripple-expand {
+  0% {
+    opacity: 0;
+  }
+
+  33.333% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 50%;
+    left: 50%;
+    width: calc(var(--ripple-end-radius) * 2);
+    height: calc(var(--ripple-end-radius) * 2);
+    opacity: 1;
+  }
+}
+
+@keyframes ripple-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.m3-ripple-wave) {
+    animation-duration: 1ms;
+  }
+}
