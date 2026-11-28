@@ -1,8 +1,8 @@
 # ADR-0036 — Géométrie et états des boutons AndroidX
 
 - **Statut :** active
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-28 18:09:47 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-28 18:16:22 (Europe/Paris)
 - **Évolution de structure :** le composant est désormais `Button` dans `components/material3/`. Les dimensions et états AndroidX décrits ici restent la référence ; la nomenclature et l'architecture sont définies par ADR-0037.
 - **Décision prise le :** 2026-11-24 (heure non consignée)
 - **Référence :** Compose Material 3 1.5.0 stable, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
@@ -30,7 +30,7 @@ Conserver `Button` et ses quatre variantes M3, avec les correspondances AndroidX
 - TextButton : contenu `primary`, car `Button.kt` sélectionne explicitement cette couleur dans `defaultTextButtonColors` malgré le token `TextButtonTokens.LabelColor = OnSurfaceVariant` (TODO documenté dans la source) ; Fidelity suit le comportement effectif AndroidX ;
 - état désactivé : conteneur `on-surface` à 10 % pour Filled et FilledTonal, contenu `on-surface-variant` à 38 %, contour Outlined à 10 % ;
 - forme `full` au repos et `corner-small` à l'état pressé ;
-- ripple borné distinct de la couche d'état : origine au point de pression, rayon initial 30 % de la plus grande dimension, rayon final couvrant la diagonale avec 10 dp supplémentaires ; apparition 75 ms, expansion 225 ms (centre linéaire, rayon FastOutSlowIn), disparition 150 ms et opacité pressée 10 % ;
+- ripple borné distinct des couches d'état : origine au point de pression et géométrie calculée sur la surface visible de 40 dp (cible tactile 48 dp), rayon initial 30 % de cette surface, rayon final couvrant la diagonale avec 10 dp supplémentaires ; apparition 75 ms, expansion 225 ms (centre linéaire, rayon FastOutSlowIn), disparition 150 ms et opacité pressée 10 % ;
 - Filled et FilledTonal passent à l'élévation 1 au survol des pointeurs fins. La traduction CSS de ce niveau est appliquée au pseudo-élément qui dessine la capsule, pas à la cible tactile.
 
 Les boutons iconiques gardent une cible de 48 px et dessinent un conteneur de 40 dp. `useRipple.tsx` centralise uniquement le comportement de l'indication AndroidX pour les composants interactifs ; ce helper ne constitue pas une primitive de présentation supplémentaire.
