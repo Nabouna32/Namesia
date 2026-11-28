@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.13
-- **Mis à jour le :** 2026-11-28 20:44:00 (Europe/Paris)
+- **Version :** 1.14
+- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -18,7 +18,7 @@ Le job `quality` :
 2. installe la version Node définie dans `.nvmrc` et les dépendances via `npm ci` ;
 3. exécute l'audit bloquant des dépendances de production (`npm audit --omit=dev --audit-level=high`) ;
 4. exécute un audit complet du graphe à titre diagnostique non bloquant ;
-5. vérifie les 56 sources Material 3/AndroidX épinglées et les marqueurs attendus ;
+5. vérifie les 64 sources Material 3/AndroidX épinglées et les marqueurs attendus ;
 6. exécute les tests, dont le contrat de complétude du registre d'audit Material 3, les contrats de gouvernance documentaire, le contrôle TypeScript et le build ;
 7. publie une synthèse distincte des résultats.
 
