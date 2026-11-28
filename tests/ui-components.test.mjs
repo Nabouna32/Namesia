@@ -609,3 +609,16 @@ test("les états du compte utilisent Card outlined sans surface CSS parallèle",
   assert.doesNotMatch(accountClient, /<section className=\{styles\.panel\}>/);
   assert.doesNotMatch(accountStyles, /\.panel \{[^}]*border:|\.panel \{[^}]*background:|\.panel \{[^}]*border-radius:/s);
 });
+
+
+test("le comparateur hiérarchise la sélection avant les précautions éditoriales", async () => {
+  const page = await readFile(new URL("../app/comparer/page.tsx", import.meta.url), "utf8");
+  const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
+  assert.match(page, /Comparez jusqu’à trois prénoms à partir des informations publiées dans leurs fiches\./);
+  assert.doesNotMatch(page, /Les contenus sont générés par IA/);
+  assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className="compare-selector"/);
+  assert.match(comparator, /Les fiches sont générées par IA et peuvent comporter des erreurs/);
+  assert.ok(comparator.indexOf('className="compare-selector"') < comparator.indexOf("Les fiches sont générées par IA"));
+  assert.doesNotMatch(globalStyles, /\.compare-selector\s*\{[^}]*border:/s);
+  assert.doesNotMatch(globalStyles, /\.compare-selector\s*\{[^}]*background:/s);
+});
