@@ -56,6 +56,10 @@
   opacity: var(--md-sys-state-focus-state-layer-opacity);
 }
 
+.button:focus-visible {
+  outline: none;
+}
+
 .button:disabled {
   color: color-mix(in srgb, currentColor 38%, transparent);
   cursor: not-allowed;
