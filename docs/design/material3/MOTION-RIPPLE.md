@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.1
-- **Mis à jour le :** 2026-11-29 00:04:01 (Europe/Paris)
+- **Version :** 2.2
+- **Mis à jour le :** 2026-11-29 00:09:46 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -51,7 +51,7 @@ Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètr
 3. la FilterChip avec relâchement avant la fin de l'expansion ;
 4. l'ElevatedCard navigable d'un prénom.
 
-Le test attend `networkidle` avant les interactions afin de laisser les composants client être hydratés. Il centre les cibles dans le viewport et vérifie avec `document.elementFromPoint` que le pointeur atteint bien la cible avant la pression.
+Le test attend `networkidle` avant les interactions afin de laisser les composants client être hydratés. Il centre les cibles dans le viewport et utilise `locator.click({ trial: true })` au point de pression pour laisser Playwright vérifier l'actionabilité sans déclencher le clic avant la pression réelle.
 
 ### Diagnostic de la navigation basse
 
@@ -109,3 +109,16 @@ Sur le HEAD `06129da202452e777dd145ba773f3b92f7d8b0b5` :
 - artefact [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) : captures FilterChip d'expansion et de relâchement inspectées en pleine résolution puis agrandies. Le front circulaire est perceptible, mais reste discret à la taille native de cette puce compacte ; la capture de relâchement conserve l'indication de pression jusqu'à la fin de l'expansion.
 
 Cette preuve valide le scénario FilterChip testé, pas l'ensemble de la fondation ripple. Le statut reste `partiel` : ripple Checkbox non borné, annulation/drag, reduced motion, InputChip, navigation, thèmes et matrice complète d'états restent à auditer.
+
+
+## Stabilisation du hit-test Playwright — 2026-11-29 00:09:46 (Europe/Paris)
+
+Le contrôle manuel par `document.elementFromPoint` a échoué de manière répétée sur l'ElevatedCard, y compris après centrage du point. L'échec était propre au test de hit-test ; le parcours et la carte restaient visibles. Il a été remplacé par le contrôle d'actionabilité natif `locator.click({ trial: true })`, appliqué aux coordonnées exactes utilisées ensuite pour la pression réelle. Le contrôle n'est pas supprimé ni assoupli.
+
+Sur le HEAD `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451` :
+- CI [#46200056558](https://github.com/Nabouna32/Namesia/actions/runs/46200056558) : succès ;
+- sécurité [#46200056573](https://github.com/Nabouna32/Namesia/actions/runs/46200056573) : succès ;
+- Preview [#46200056612](https://github.com/Nabouna32/Namesia/actions/runs/46200056612) : succès, Playwright **11/11 sans retry** ;
+- le déploiement de production est ignoré sur cette PR.
+
+La capture FilterChip reste discrète à taille native mais son front circulaire est perceptible à l'agrandissement. Le statut de la fondation reste partiel ; les interactions et composants non couverts restent à auditer.
