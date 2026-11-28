@@ -370,10 +370,13 @@ test("les cartes Rainbow utilisent la couleur de premier plan de leur propre cat
   assert.doesNotMatch(symbolicCard, /linear-gradient/);
 });
 
-test("les surfaces principales Material sont définies à leur emplacement canonique", () => {
+test("les surfaces principales Material sont définies à leur emplacement canonique", async () => {
+  const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(globalStyles, /\.hero \{[^}]*surface-container-low/s);
   assert.doesNotMatch(globalStyles, /\.featured-card\s*\{[^}]*background:/s);
-  assert.match(globalStyles, /\.profile-hero \{[^}]*surface-container-low/s);
+  assert.match(profilePage, /<Card as="header" variant="elevated" interactive=\{false\} className="profile-hero">/);
+  assert.match(cardStyles, /\.elevated\s*\{[^}]*surface-container-low/s);
+  assert.doesNotMatch(globalStyles, /\.profile-hero\s*\{[^}]*border:|\.profile-hero\s*\{[^}]*background:|\.profile-hero\s*\{[^}]*border-radius:/s);
   assert.match(globalStyles, /\.site-footer \{[^}]*surface-container/s);
   assert.doesNotMatch(globalStyles, /Couche Material 3 Fidelity/);
   assert.doesNotMatch(globalStyles, /radial-gradient\(ellipse at 88% 15%/);
@@ -424,8 +427,12 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.doesNotMatch(globalStyles, /linear-gradient\(135deg, var\(--color-surface/);
 });
 
-test("la fiche prénom applique Material 3 dans ses règles canoniques", () => {
-  assert.match(globalStyles, /\.profile-toc a\s*\{[^}]*min-height: 48px/s);
+test("la fiche prénom applique Material 3 dans ses règles canoniques", async () => {
+  const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
+  const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
+  assert.match(profilePage, /<Button href="#origine" variant="outlined">Origine<\/Button>/);
+  assert.match(buttonStyles, /\.button\s*\{[^}]*display: inline-flex;[^}]*min-height: 48px/s);
+  assert.doesNotMatch(globalStyles, /\.profile-toc a\s*\{/);
   assert.match(globalStyles, /a:focus-visible, button:focus-visible, input:not\(\[type="search"\]\):focus-visible, select:focus-visible, textarea:focus-visible, \[tabindex="0"\]:focus-visible\s*\{[^}]*outline: 3px solid var\(--md-sys-color-primary\)/s);
   assert.match(globalStyles, /\.profile-section\s*\{[^}]*scroll-margin-top: 88px/s);
   assert.match(globalStyles, /\.profile-copy\s*\{[^}]*color: var\(--md-sys-color-on-surface\)/s);
@@ -571,7 +578,7 @@ test("les cartes symboliques occupent la largeur disponible sans colonne vide fo
 test("les liens de la fiche utilisent les chevrons partagés pour avancer et revenir", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(profilePage, /Explorer tout le catalogue <Icon name="chevron-right"/);
-  assert.match(profilePage, /<Icon name="chevron-left" size=\{18\} \/> \{texteRetour\}/);
+  assert.match(profilePage, /<Button href=\{urlRetour\} variant="text">[\s\S]*?<Icon name="chevron-left" size=\{18\} \/>\s*\{texteRetour\}[\s\S]*?<\/Button>/);
   assert.doesNotMatch(profilePage, /[↗←]/);
   assert.match(icones, /"chevron-left": "m432-480 156 156/);
   assert.match(iconNotice, /symbols\/web\/chevron_left\/materialsymbolsrounded\/chevron_left_24px\.svg/);
