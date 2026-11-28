@@ -396,11 +396,14 @@ test("toute nouvelle page doit suivre le registre de composants Material 3", () 
 
 test("le hero d'accueil sépare le récit et les outils dans une composition Fidelity responsive", () => {
   assert.match(home, /className="hero-intro"/);
-  assert.match(home, /<Card as="section" variant="outlined" interactive=\\{false\\} className=\\{styles\\.tools\\}>/);
+  assert.match(home, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.tools\}>/);
   assert.match(home, /<h2>Un prénom en tête\s*\?<\/h2>/);
   assert.match(home, /<NameSearch names=\{names\} compact \/>/);
   assert.match(globalCss, /\.hero-content\s*\{[^}]*display:\s*grid/s);
-  assert.match(globalCss, /\.hero-tools\s*\{[^}]*background:\s*var\(--md-sys-color-surface-container-lowest\)/s);
+  assert.match(homeStyles, /\.tools\s*\{[^}]*max-width:\s*760px[^}]*padding:/s);
+  assert.match(homeStyles, /\.tools h2\s*\{[^}]*font-family:\s*var\(--md-sys-typescale-title-large-font\)[^}]*font-size:\s*var\(--md-sys-typescale-title-large-size\)/s);
+  assert.doesNotMatch(homeStyles, /border:|background:|border-radius:/);
+  assert.doesNotMatch(globalCss, /\.hero-tools/);
   assert.match(globalCss, /\.hero-copy\s*\{[^}]*color:\s*var\(--md-sys-color-on-surface-variant\)/s);
   assert.match(globalCss, /@media \(min-width:\s*840px\)[\s\S]*?\.hero-content\s*\{[^}]*grid-template-columns:/);
   assert.match(featuredCss, /@media \(max-width:\s*839px\) \{[^}]*\.grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
