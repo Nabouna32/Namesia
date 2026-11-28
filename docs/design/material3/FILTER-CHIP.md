@@ -1,8 +1,8 @@
 # Audit Material 3 — FilterChip
 
 - **Statut :** partiel
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 00:09:46 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-29 00:16:07 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `filter-chip`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -97,3 +97,10 @@ Validation du HEAD `06129da202452e777dd145ba773f3b92f7d8b0b5` : CI [#46199395930
 Le hit-test manuel `document.elementFromPoint` s'est révélé instable sur la carte qui suit l'interaction FilterChip dans le scénario partagé. Il est remplacé par `locator.click({ trial: true })` au même point que la pression réelle : Playwright vérifie l'actionabilité sans déclencher le clic. Le contrôle de réception du pointeur est conservé.
 
 Sur le HEAD `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451`, CI [#46200056558](https://github.com/Nabouna32/Namesia/actions/runs/46200056558), sécurité [#46200056573](https://github.com/Nabouna32/Namesia/actions/runs/46200056573) et Preview [#46200056612](https://github.com/Nabouna32/Namesia/actions/runs/46200056612) réussies ; Playwright 11/11 sans retry. Le statut reste `partiel`.
+
+
+## Annulation, drag et reduced motion — 2026-11-29 00:16:07 (Europe/Paris)
+
+Le scénario d'interaction couvre désormais `pointercancel`, la sortie de cible pendant la pression (`pointerleave`) et `prefers-reduced-motion: reduce`. Les trois cas vérifient la libération de l'onde et la suppression de sa couche.
+
+HEAD de code `278fc249d0fc2ea7836f8c013ae548f00d559568` : CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright 12/12 sans retry. Le statut reste `partiel`.
