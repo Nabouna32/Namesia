@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -80,3 +80,12 @@ Le run [#1040](https://github.com/Nabouna32/Namesia/actions/runs/46186737033) av
 - Rendre la capture du relâchement précoce FilterChip exploitable en capturant l'onde pendant l'expansion puis après confirmation de la phase `releasing`.
 
 Le statut reste `partiel` : les interactions automatisées passent, mais le ripple autonome non borné de Checkbox, une capture visuellement exploitable du relâchement précoce FilterChip, la matrice complète composants × états × thèmes × viewports et la comparaison visuelle directe à AndroidX ne sont pas terminés.
+
+
+## Focus M3 et contour navigateur global
+
+Le site conserve une règle globale de focus visible pour les éléments HTML qui ne possèdent pas d'indication Material 3 dédiée. Elle ne doit pas se superposer aux state layers ou aux bordures de focus des composants M3.
+
+Correction ciblée : Button, IconButton, FilterChip, InputChip, NavigationDestination et TextField neutralisent désormais le contour générique dans leur portée CSS, tout en conservant leur indication propre. Card avait déjà son override ; SearchBar conserve son contour explicite de 2 px sur le conteneur. Le contour global n'est pas supprimé pour les liens génériques.
+
+Les contrats statiques et le scénario Playwright de focus clavier protègent cette séparation. La validation du nouveau SHA reste attendue.
