@@ -48,6 +48,37 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
     await expect(wave, `Onde en disparition sur ${screenshotName}`).toHaveAttribute("data-phase", "releasing");
     await expect(layer).toHaveCount(0, { timeout: 1_000 });
   }
+
+}
+
+async function releaseRippleDuringExpansion(page, target, testInfo) {
+  await target.scrollIntoViewIfNeeded();
+  const bounds = await target.boundingBox();
+  if (!bounds) throw new Error("La FilterChip doit être visible.");
+
+  await page.mouse.move(bounds.x + bounds.width * 0.18, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+
+  const layer = target.locator(":scope > .m3-ripple-layer");
+  await expect(layer, "Ripple présent sur la FilterChip").toBeVisible();
+  const wave = layer.locator("[data-released]");
+  const fill = wave.locator("span").first().locator("span").first();
+  await expect(wave).toHaveAttribute("data-phase", "expanding");
+  await expect.poll(
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+  ).toBeGreaterThan(0.01);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({
+      path: testInfo.outputPath("filter-chip-ripple-early-release.png")
+    });
+  }
+
+  await page.mouse.up();
+  await expect(wave).toHaveAttribute("data-released", "true");
+  await expect(wave, "Le ripple doit terminer son expansion puis disparaître après un relâchement précoce")
+    .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(layer).toHaveCount(0, { timeout: 1_000 });
 }
 
 test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pression", async ({ page }, testInfo) => {
@@ -66,7 +97,7 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await expect(search).toHaveValue("");
 
   const filterChip = page.getByRole("button", { name: "Tous", exact: true });
-  await pressAndInspectRipple(page, filterChip, testInfo, "filter-chip-tous", true);
+  await releaseRippleDuringExpansion(page, filterChip, testInfo);
 
   const nameCard = page.locator("a.name-card").first();
   await expect(nameCard).toBeVisible();
