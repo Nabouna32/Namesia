@@ -18,7 +18,7 @@ export function Checkbox({ checked, disabled, onChange }: Props) {
   }
 
   return (
-    <span className={styles.root} {...rippleHandlers}>
+    <span className={styles.root} {...(disabled ? {} : rippleHandlers)}>
       {rippleLayer}
       <input
         className={styles.input}
