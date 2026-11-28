@@ -502,7 +502,8 @@ test("les listes de navigation conservent leur sémantique accessible", () => {
   assert.match(navigationComponent, /const pathname = usePathname\(\);/);
   assert.doesNotMatch(navigationComponent, /usePathname\(\)\s*\?\?/);
   assert.match(navigationComponent, /<ul className="navigation-items">/);
-  assert.match(navigationComponent, /<NavigationDestination\s+key=\{destination\.href\}/);\n  assert.match(navigationComponent, /<li>/);
+  assert.match(navigationComponent, /<NavigationDestination\s+key=\{destination\.href\}/);
+  assert.match(navigationComponent, /<li>/);
 });
 
 test("la navigation paysage réserve les 80 dp réellement affichés", () => {
