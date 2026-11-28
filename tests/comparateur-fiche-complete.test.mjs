@@ -17,5 +17,5 @@ test("chaque carte comparée donne accès à la fiche complète du prénom corre
 test("le lien vers la fiche conserve une cible tactile et les tokens Fidelity", () => {
   assert.ok(styles.includes(".compareProfileLink {"));
   assert.ok(styles.includes("margin-top: 12px"));
-  assert.match(source, /<Button[\\s\\S]*?variant="text"/);
+  assert.match(source, /<Button[\s\S]*?variant="text"/);
 });
