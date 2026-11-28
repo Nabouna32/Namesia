@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.14
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Version :** 1.15
+- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
 
 ## Sources de vérité
 
