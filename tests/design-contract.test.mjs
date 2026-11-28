@@ -285,7 +285,12 @@ test("l'approche typographique utilise exclusivement les tokens de rôle Materia
 });
 
 test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 complets", () => {
-  const pageHeading = globalCss.match(/\.page-main h1\\s*\\{([^}]*)\\}/s)?.[1] ?? "";
+  const readRule = (css, selector) => {
+    const start = css.indexOf(selector);
+    const open = css.indexOf("{", start);
+    const close = css.indexOf("}", open);
+    return start < 0 || open < 0 || close < 0 ? "" : css.slice(open + 1, close);
+  };
   const properties = [
     ["font-family", "font"],
     ["font-size", "size"],
@@ -293,8 +298,9 @@ test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 com
     ["line-height", "line-height"],
     ["letter-spacing", "tracking"]
   ];
+  const pageHeading = readRule(globalCss, ".page-main h1");
   for (const [property, token] of properties) {
-    assert.match(pageHeading, new RegExp(property + ":\\s*var\\(--md-sys-typescale-headline-large-" + token + "\\\\)"));
+    assert.ok(pageHeading.includes(property + ": var(--md-sys-typescale-headline-large-" + token + ")"), "Le titre page-main doit appliquer Headline Large : " + property);
   }
   assert.match(trendsPage, /className="page-main"/);
   assert.match(accountPage, /className="page-main"/);
@@ -309,7 +315,15 @@ test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 com
     [".source", "body-small"]
   ];
   for (const [selector, role] of roleRules) {
-    const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\\\test("les textes utilisent les interlignes de leur rôle Material 3", () => {");
+    const rule = readRule(trendsStyles, selector);
+    assert.ok(rule, "Règle typographique absente : " + selector);
+    for (const [property, token] of properties) {
+      assert.ok(rule.includes(property + ": var(--md-sys-typescale-" + role + "-" + token + ")"), selector + " doit appliquer " + role + " : " + property);
+    }
+  }
+});
+
+test("les textes utilisent les interlignes de leur rôle Material 3", () => {");
     const rule = trendsStyles.match(new RegExp(escapedSelector + "\\s*\\{([^}]*)\\}", "s"))?.[1] ?? "";
     assert.ok(rule, "Règle typographique absente : " + selector);
     for (const [property, token] of properties) {
