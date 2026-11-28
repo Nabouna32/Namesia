@@ -640,3 +640,34 @@ test("l’initiale de la fiche reste décorative et n’est pas répétée comme
   assert.doesNotMatch(profilePage, /Lettre \{name\.initial\}/);
   assert.doesNotMatch(comparator, /Lettre \{name\.initial\}/);
 });
+
+
+test("les composants interactifs partagent le ripple AndroidX épinglé", async () => {
+  const [rippleHook, rippleStyles, card, button, iconButton, filterChip, inputChip, checkbox, navigation] = await Promise.all([
+    readFile(new URL("../components/material3/useRipple.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/Button.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/IconButton.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/FilterChip.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/InputChip.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/NavigationDestinations.tsx", import.meta.url), "utf8")
+  ]);
+
+  assert.match(rippleHook, /Math\.max\(bounds\.width, bounds\.height\) \* 0\.3/);
+  assert.match(rippleHook, /Math\.hypot\(bounds\.width, bounds\.height\) \/ 2 \+ 10/);
+  assert.match(rippleStyles, /ripple-center 225ms linear/);
+  assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
+  assert.match(rippleStyles, /ripple-fade-in 75ms/);
+  assert.match(rippleStyles, /ripple-fade 150ms/);
+  assert.match(rippleStyles, /opacity: 0\.1/);
+
+  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation]) {
+    assert.match(component, /useRipple/);
+  }
+
+  assert.match(card, /href: string/);
+  assert.match(card, /interactive: true/);
+  assert.match(card, /useRipple\(\["Enter"\], "div"\)/);
+});
