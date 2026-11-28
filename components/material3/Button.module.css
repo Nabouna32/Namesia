@@ -70,11 +70,6 @@
 }
 
 .button:focus-visible::after { opacity: var(--md-sys-state-focus-state-layer-opacity); }
-.button:active:not(:disabled)::after {
-  border-radius: var(--md-sys-shape-corner-small);
-  opacity: var(--md-sys-state-pressed-state-layer-opacity);
-}
-
 .filled:focus-visible::before,
 .tonal:focus-visible::before,
 .filled:active::before,
