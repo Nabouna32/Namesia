@@ -126,20 +126,18 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     releaseRipple(`key:${event.key}`);
   }, [releaseRipple]);
 
-  const finishRipple = useCallback((id: number, phase: RipplePhase, event: AnimationEvent<HTMLSpanElement>) => {
-    if (phase === "expanding" && event.animationName !== "ripple-radius") return;
-    if (phase === "releasing" && event.animationName !== "ripple-fade") return;
-    setRipples((current) => current.flatMap((ripple) => {
-      if (ripple.id !== id) return [ripple];
-      if (phase === "expanding") {
-        return [{
-          ...ripple,
-          phase: ripple.released ? "releasing" : "expanded"
-        }];
-      }
-      if (phase === "releasing") return [];
-      return [ripple];
-    }));
+  const finishExpansion = useCallback((id: number, phase: RipplePhase, event: AnimationEvent<HTMLSpanElement>) => {
+    if (phase !== "expanding" || event.target !== event.currentTarget) return;
+    setRipples((current) => current.map((ripple) => (
+      ripple.id === id
+        ? { ...ripple, phase: ripple.released ? "releasing" : "expanded" }
+        : ripple
+    )));
+  }, []);
+
+  const finishRelease = useCallback((id: number, phase: RipplePhase, event: AnimationEvent<HTMLSpanElement>) => {
+    if (phase !== "releasing" || event.target !== event.currentTarget) return;
+    setRipples((current) => current.filter((ripple) => ripple.id !== id));
   }, []);
 
   const rippleContents = ripples.map((ripple) => {
@@ -159,8 +157,13 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
       >
         <span
           className={styles.circle}
-          onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
-        />
+          onAnimationEnd={(event) => finishExpansion(ripple.id, ripple.phase, event)}
+        >
+          <span
+            className={styles.fill}
+            onAnimationEnd={(event) => finishRelease(ripple.id, ripple.phase, event)}
+          />
+        </span>
       </span>
     );
   });
