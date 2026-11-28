@@ -1,8 +1,8 @@
 # Audit Material 3 — Button
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 21:45:38 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-28 21:48:35 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -86,7 +86,7 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
 | Élévation Filled / Tonal | niveau 0 au repos, niveau 1 au survol | niveau 0 au repos, ombre de survol | Correspondance à maintenir sous revue visuelle |
 | Variantes | Filled, Elevated, Filled Tonal, Outlined, Text | Filled, Tonal, Outlined, Text | Elevated non exposé |
 | Tailles | plusieurs familles de tokens | taille par défaut uniquement | Partiel |
-| États désactivés | opacités et couleurs spécifiques à chaque variante | CSS partagé séparé par variante et testé par contrat | Conforme aux valeurs sourcées ; preuve visuelle à compléter |
+| États désactivés | opacités et couleurs spécifiques à chaque variante | CSS partagé séparé par variante et testé par contrat | Conforme ; TextButton désactivé capturé en clair et sombre |
 
 ### Décision de périmètre
 
@@ -97,14 +97,16 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
 - `tests/e2e/material3-interactions.spec.mjs` — vérifie les espacements calculés du TextButton avec icône (12/16 px) et du bouton standard avec icône (16/24 px), ainsi que le ripple en pression.
-- CI : [run #1793](https://github.com/Nabouna32/Namesia/actions/runs/46187600298), réussite des contrôles, du type-check et du build sur le SHA `92a6921776b53eb39cf35062da80d88f128a5d67`.
-- Preview : [run #1045](https://github.com/Nabouna32/Namesia/actions/runs/46187600295), réussite Playwright sans retry.
-- Captures : [artefact Playwright #15280127976](https://github.com/Nabouna32/Namesia/actions/runs/46187600295/artifacts/15280127976).
+- CI : [run #1800](https://github.com/Nabouna32/Namesia/actions/runs/46188093868), réussite des contrôles, tests de contrat, type-check et build sur le SHA `56cd798dbba636b9fe30c34e695b780cf6bfbe21`.
+- Sécurité des workflows : [run #192](https://github.com/Nabouna32/Namesia/actions/runs/46188093905), réussite.
+- Preview : [run #1052](https://github.com/Nabouna32/Namesia/actions/runs/46188093855), Preview Cloudflare accessible et Playwright réussi sans retry.
+- Captures : [artefact Playwright #15281145193](https://github.com/Nabouna32/Namesia/actions/runs/46188093855/artifacts/15281145193), 171 fichiers, sans dossier `error-context`.
   - `fiche-alice-mobile-premier-ecran.png` — hiérarchie, boutons outlined et tonal, initiale décorative.
   - `fiche-alice-mobile-bas-de-page.png` — séparateur et TextButton « Retour au catalogue ».
   - `text-button-retour-catalogue-ripple-pressed.png` — état pressé du TextButton.
+  - `comparateur-mobile-light-bas-de-page.png` et `comparateur-mobile-dark-bas-de-page.png` — TextButton désactivé « Effacer la sélection » dans les deux thèmes.
 - La revue visuelle confirme que l'icône et le libellé du retour sont centrés verticalement. Le retrait horizontal du contenu par rapport au séparateur provient du padding propre au TextButton ; ce n'est pas un décalage de baseline.
-- Les runs #1793/#1045 valident les espacements avec icône sur le SHA `92a6921776b53eb39cf35062da80d88f128a5d67`. La correction des couleurs désactivées est postérieure à ce SHA ; elle attend le run final de la branche pour être déclarée validée.
+- Le test de contrat vérifie les quatre variantes désactivées : Filled 10 % / `onSurfaceVariant` 38 %, Tonal 12 % / `onSurface` 38 %, Outlined contour `outlineVariant` 10 % / contenu `onSurfaceVariant` 38 %, Text transparent / `onSurfaceVariant` 38 %. La capture de comparaison confirme visuellement Text ; les trois autres variantes restent à capturer dans un état désactivé réel.
 
 ## 6. Vérifications restantes
 
