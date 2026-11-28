@@ -624,3 +624,11 @@ test("le comparateur hiérarchise la sélection avant les précautions éditoria
   assert.doesNotMatch(comparatorStyles, /\.compareSelector\s*\{[^}]*border:/s);
   assert.doesNotMatch(comparatorStyles, /\.compareSelector\s*\{[^}]*background:/s);
 });
+
+
+test("l’initiale de la fiche reste décorative et n’est pas répétée comme une métadonnée", async () => {
+  const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(profilePage, /<div className="profile-monogram" aria-hidden="true">\{name\.initial\}<\/div>/);
+  assert.doesNotMatch(profilePage, /Lettre \{name\.initial\}/);
+  assert.doesNotMatch(comparator, /Lettre \{name\.initial\}/);
+});
