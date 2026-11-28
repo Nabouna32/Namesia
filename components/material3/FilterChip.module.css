@@ -42,5 +42,6 @@
   .chip[aria-pressed="true"]:hover::before { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-hover-state-layer-opacity), var(--md-sys-color-secondary-container)); }
 }
 .chip:focus-visible::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-surface)); }
+.chip:focus-visible { outline: none; }
 .chip[aria-pressed="true"]:focus-visible::before { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-secondary-container)); }
 @media (prefers-reduced-motion: reduce) { .chip::before { transition: none; } }
