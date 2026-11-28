@@ -294,8 +294,8 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer les trois variantes, niveaux d'élévation, états, sémantique statique/navigable, clipping et ripple.",
+      "auditStatus": "partiel",
+      "nextAudit": "Corriger le clipping après revue des usages, vérifier focus clavier et cible de 48 px, comparer les trois variantes, thèmes, élévations et ripple sur les viewports pertinents, puis enregistrer les captures inspectées et le SHA.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
