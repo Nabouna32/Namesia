@@ -20,9 +20,9 @@ test("la comparaison aligne les prénoms en colonnes et les critères en lignes 
 
 test("le tableau reste consultable au clavier et horizontalement sur petit écran", () => {
   assert.match(component, /className=\{styles\.compareTableScroll\}[\s\S]*?tabIndex=\{0\}/);
-  assert.match(styles, /\.compareTable-scroll\s*\{[^}]*overflow-x:\s*auto/s);
+  assert.match(styles, /\.compareTableScroll\s*\{[^}]*overflow-x:\s*auto/s);
   assert.match(styles, /\.compareTable tbody th\[scope="row"\]\s*\{[^}]*position:\s*sticky;[^}]*left:\s*0;/s);
   assert.match(styles, /\.compareTable\s*\{[^}]*min-width:\s*700px;/s);
   assert.ok(globalStyles.includes('[tabindex="0"]:focus-visible'));
-  assert.ok(!styles.includes(".compareTable-scroll:focus-visible"));
+  assert.ok(!styles.includes(".compareTableScroll:focus-visible"));
 });
