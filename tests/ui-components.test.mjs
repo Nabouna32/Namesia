@@ -780,3 +780,10 @@ test("Card clippe son contenu et restitue la couche de focus Material 3 sur les 
   }
   assert.match(materialCardStyles, /prefers-reduced-motion: reduce/);
 });
+
+
+test("OutlinedCard conserve l’élévation effective nulle d’AndroidX au survol", () => {
+  const outlinedHover = materialCardStyles.match(/\.interactive\.outlined:hover\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(outlinedHover, /background:/);
+  assert.doesNotMatch(outlinedHover, /box-shadow:/);
+});
