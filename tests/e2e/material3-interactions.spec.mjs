@@ -250,6 +250,32 @@ test("le ripple se libère après annulation, drag et réduction des mouvements"
   await expect(reduced.layer).toHaveCount(0, { timeout: 1_000 });
 });
 
+test("InputChip et destinations compactes/rail exposent leur ripple", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/comparer?prenoms=alice,emma", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const inputChip = page.getByRole("button", { name: "Retirer Alice de la sélection", exact: true });
+  await expect(inputChip).toBeVisible();
+  const inputChipBounds = await inputChip.boundingBox();
+  expect(inputChipBounds?.height).toBe(48);
+  await pressAndInspectRipple(page, inputChip, testInfo, "input-chip-retrait", false);
+  await expect(inputChip).toHaveCount(0);
+
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const compactDestination = page.locator(".navigation-bar a.navigation-item[href='/favoris']");
+  await expect(compactDestination).toBeVisible();
+  await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false);
+  await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const railDestination = page.locator(".navigation-rail a.navigation-item[href='/comparer']");
+  await expect(railDestination).toBeVisible();
+  await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false);
+  await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
+});
+
 test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
