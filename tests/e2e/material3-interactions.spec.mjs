@@ -25,6 +25,10 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
     });
   }
 
+  if (waitForRelease) {
+    await expect(wave, `Expansion terminée avant relâchement sur ${screenshotName}`).toHaveAttribute("data-phase", "expanded");
+  }
+
   await page.mouse.up();
 
   if (waitForRelease) {
