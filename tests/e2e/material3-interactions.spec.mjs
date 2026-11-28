@@ -109,6 +109,9 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   const nameCard = page.locator("a.name-card").first();
   await expect(nameCard).toBeVisible();
   const restingCardBackground = await nameCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await nameCard.evaluate((element) => {
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  });
   await page.keyboard.press("Tab");
   await nameCard.focus();
   await expect(nameCard).toBeFocused();
