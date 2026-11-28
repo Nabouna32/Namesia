@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const rootReadme = await readFile(join(root, "README.md"), "utf8");
 const agents = await readFile(join(root, "AGENTS.md"), "utf8");
+const validationGuide = await readFile(join(root, "docs/TESTING-AND-VALIDATION.md"), "utf8");
 const adrReadme = await readFile(join(root, "docs/decisions/README.md"), "utf8");
 const material3Readme = await readFile(join(root, "docs/design/material3/README.md"), "utf8");
 
@@ -41,7 +42,7 @@ test("tous les documents Markdown maintenus portent une version et une date de m
   }
 });
 
-test("les noms descriptifs Markdown sont en majuscules et en kebab-case", () => {
+test("les outils locaux sont autorisés pour le diagnostic sans remplacer la validation CI", () => {\n  assert.match(agents, /outils locaux .* sont autorisés/i);\n  assert.match(agents, /ne remplacent pas les contrôles CI\/Preview requis sur GitHub Actions/i);\n  assert.match(validationGuide, /inspection\/affichage des captures/i);\n  assert.doesNotMatch(agents, /Ne pas exécuter de test, build ou contrôle localement/);\n});\n\ntest("les noms descriptifs Markdown sont en majuscules et en kebab-case", () => {
   for (const source of maintainedFiles) {
     if (source === "README.md" || source === "AGENTS.md") continue;
     const filename = source.slice(source.lastIndexOf("/") + 1);
