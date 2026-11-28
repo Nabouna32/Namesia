@@ -55,10 +55,6 @@
   opacity: var(--md-sys-state-focus-state-layer-opacity);
 }
 
-.button:active:not(:disabled)::after {
-  opacity: var(--md-sys-state-pressed-state-layer-opacity);
-}
-
 .button:disabled {
   color: color-mix(in srgb, currentColor 38%, transparent);
   cursor: not-allowed;
