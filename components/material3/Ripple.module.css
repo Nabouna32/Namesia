@@ -23,17 +23,22 @@
   width: calc(var(--ripple-start-radius) * 2);
   height: calc(var(--ripple-start-radius) * 2);
   border-radius: var(--md-sys-shape-corner-full);
-  background: currentColor;
-  opacity: 0;
   transform: translate(-50%, -50%);
-  animation:
-    ripple-radius 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards,
-    ripple-fade-in 75ms linear forwards;
+  animation: ripple-radius 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.wave[data-phase="expanding"][data-released="true"] .circle {
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  animation: ripple-fade-in 75ms linear forwards;
+}
+
+.wave[data-phase="expanding"][data-released="true"] .fill {
   opacity: var(--md-sys-state-pressed-state-layer-opacity);
-  animation: ripple-radius 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: none;
 }
 
 .wave[data-phase="expanded"] {
@@ -45,6 +50,10 @@
 .wave[data-phase="expanded"] .circle {
   width: calc(var(--ripple-end-radius) * 2);
   height: calc(var(--ripple-end-radius) * 2);
+  animation: none;
+}
+
+.wave[data-phase="expanded"] .fill {
   opacity: var(--md-sys-state-pressed-state-layer-opacity);
   animation: none;
 }
@@ -58,6 +67,10 @@
 .wave[data-phase="releasing"] .circle {
   width: calc(var(--ripple-end-radius) * 2);
   height: calc(var(--ripple-end-radius) * 2);
+  animation: none;
+}
+
+.wave[data-phase="releasing"] .fill {
   opacity: 0;
   animation: ripple-fade 150ms linear forwards;
 }
@@ -98,7 +111,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wave,
-  .circle {
+  .circle,
+  .fill {
     animation-duration: 1ms;
   }
 }
