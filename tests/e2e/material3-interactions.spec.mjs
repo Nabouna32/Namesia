@@ -67,9 +67,12 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   const circleBounds = await circle.boundingBox();
   expect(circleBounds?.width ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
   expect(circleBounds?.height ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
+  expect(circleBounds?.width ?? bounds.width, "La capture doit précéder la couverture complète de la FilterChip.")
+    .toBeLessThan(bounds.width);
   const fill = circle.locator("span").first();
   await expect.poll(
-    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity)),
+    { intervals: [5, 10, 15], timeout: 100 }
   ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
