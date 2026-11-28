@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.45
-- **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
+- **Version :** 3.46
+- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -86,3 +86,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 
 - La revue responsive ajoute des captures viewport au premier écran et en bas de page pour l'accueil et la fiche à 320 px, en plus de 390 px. Le contrôle de cible tactile Card couvre désormais 320 et 390 px sur catalogue, tendances et suggestions. Ces scénarios attendent la validation CI/Preview du nouveau SHA.
+
+
+- Correction transversale du focus : la règle globale ajoutait un contour navigateur de 3 px en plus des indications Material 3. Des overrides ciblés sont ajoutés pour Button, IconButton, FilterChip, InputChip, NavigationDestination et TextField ; Card et SearchBar conservent leurs traitements propres. Les tests statiques et Playwright vérifient la séparation entre focus M3 et contour générique. Validation CI/Preview du nouveau SHA attendue.
