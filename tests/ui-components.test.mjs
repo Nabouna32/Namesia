@@ -499,6 +499,8 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkboxStyles, /md-sys-color-on-surface-variant/);
   assert.match(checkboxStyles, /\.root::before/);
   assert.doesNotMatch(checkboxStyles, /\.root::after/);
+  assert.match(checkboxStyles, /\.root:has\(\.input:focus-visible\)::before\s*\{[^}]*focus-state-layer-opacity/s);
+  assert.doesNotMatch(checkboxStyles, /\.root::after/);
   assert.doesNotMatch(checkboxStyles, /\.root:has\(\.input:focus-visible\)::after/);
   assert.match(checkboxStyles, /\.root:has\(\.input:focus-visible\)::before/);
   assert.doesNotMatch(checkboxStyles, /pressed-state-layer-opacity/);
@@ -559,11 +561,8 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(checkboxStyles, /\.input:not\(:disabled\):active \+ \.indicator/);
   assert.match(checkboxStyles, /\.root > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 0[\s\S]*?overflow: visible/);
   assert.match(checkboxStyles, /\.root::before[\s\S]*?inset: 4px/);
-  assert.match(checkboxStyles, /\.root::after[\s\S]*?inset: 4px/);
   assert.match(checkboxStyles, /\.root:has\(\.input:hover:not\(:disabled\)\)::before\s*\{[^}]*hover-state-layer-opacity/s);
   assert.match(checkboxStyles, /\.input:focus-visible \+ \.indicator\s*\{[^}]*md-sys-color-on-surface/s);
-  assert.match(checkboxStyles, /\.root::after\s*\{[^}]*border: 2px solid var\(--md-sys-color-secondary\)/s);
-  assert.match(checkboxStyles, /\.root:has\(\.input:focus-visible\)::after\s*\{[^}]*opacity: 1/s);
 });
 
 test("TextField reprend l’anatomie et les états AndroidX sans style local concurrent", () => {
