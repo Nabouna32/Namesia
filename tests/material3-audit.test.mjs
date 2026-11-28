@@ -15,6 +15,7 @@ const expectedComponents = [
 
 test("le registre d’audit couvre chaque composant M3 réellement disponible", async () => {
   assert.equal(registry.schemaVersion, 1);
+  assert.ok(registry.recordedAt && registry.updatedAt);
   assert.match(registry.framework.revision, /^[0-9a-f]{40}$/);
   assert.equal(registry.framework.version, "1.5.0");
   assert.ok(registry.framework.sourceRoot.includes(registry.framework.revision));
