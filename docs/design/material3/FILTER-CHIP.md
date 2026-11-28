@@ -1,8 +1,8 @@
 # Audit Material 3 — FilterChip
 
 - **Statut :** partiel
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-29 00:16:07 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-29 00:21:43 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `filter-chip`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -104,3 +104,10 @@ Sur le HEAD `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451`, CI [#46200056558](https:
 Le scénario d'interaction couvre désormais `pointercancel`, la sortie de cible pendant la pression (`pointerleave`) et `prefers-reduced-motion: reduce`. Les trois cas vérifient la libération de l'onde et la suppression de sa couche.
 
 HEAD de code `278fc249d0fc2ea7836f8c013ae548f00d559568` : CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright 12/12 sans retry. Le statut reste `partiel`.
+
+
+## Coordonnées de pression — 2026-11-29 00:21:43 (Europe/Paris)
+
+Après le contrôle d'actionabilité Playwright `locator.click({ trial: true })`, la géométrie de la cible est relue avant l'envoi du pointeur. Cela évite d'utiliser un point devenu obsolète si Playwright a recentré la cible.
+
+Validation du HEAD `9c37c2ece00a609ca0669d15664f3b9b9565e5c6` : CI [#46201006814](https://github.com/Nabouna32/Namesia/actions/runs/46201006814), sécurité [#46201006810](https://github.com/Nabouna32/Namesia/actions/runs/46201006810) et Preview [#46201006840](https://github.com/Nabouna32/Namesia/actions/runs/46201006840) réussies ; Playwright 12/12 sans retry.
