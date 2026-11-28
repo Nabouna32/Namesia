@@ -407,6 +407,8 @@ test("les options de comparaison ont des états tactiles Material sans survol co
   assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
   assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*min-height: 62px/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption:active/);
+  assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
+  assert.match(comparatorStyles, /\.compareOption > \*/);
   assert.match(comparator, /function CompareOption/);
   assert.match(comparator, /useRipple\(\[" "\]\)/);
   assert.match(comparator, /ripple=\{false\}/);
@@ -457,6 +459,7 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkbox, /checked: boolean/);
   assert.match(checkbox, /disabled: boolean/);
   assert.match(checkbox, /onChange: \(checked: boolean\) => void/);
+  assert.match(checkbox, /ripple\?: boolean/);
   assert.match(checkboxStyles, /width: 40px/);
   assert.match(checkboxStyles, /height: 40px/);
   assert.match(checkboxStyles, /width: 18px/);
@@ -475,6 +478,8 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.doesNotMatch(checkboxStyles, /box-shadow/);
   assert.match(checkboxStyles, /focus-visible/);
   assert.match(comparatorActions, /<Checkbox/);
+  assert.match(comparatorActions, /ripple=\{false\}/);
+  assert.match(comparatorActions, /useRipple/);
   assert.doesNotMatch(comparatorActions, /type="checkbox"/);
   assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
@@ -501,7 +506,8 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
     "../components/features/catalog/RelatedNames.tsx",
     "../components/features/catalog/FeaturedNames.tsx",
     "../components/features/catalog/NameSearch.tsx",
-    "../components/features/favorites/FavoritesList.tsx"
+    "../components/features/favorites/FavoritesList.tsx",
+    "../app/tendances/page.tsx"
   ]) {
     const source = await readFile(new URL(file, import.meta.url), "utf8");
     assert.match(source, /<Card href=/);
