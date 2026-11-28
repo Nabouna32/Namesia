@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/material3/Card";
+import { Icon } from "@/components/material3/Icon";
 import { getNamePopularity2025, NAME_POPULARITY_2025_SOURCE_URL } from "@/lib/name-popularity";
 import type { NameGender } from "@/lib/names";
 import styles from "./NamePopularityCard.module.css";
@@ -31,7 +32,7 @@ export function NamePopularityCard({ slug, name, gender }: { slug: string; name:
       <p className={styles.popularitySource}>
         <Link className="inline-link" href="/tendances">Voir le classement complet</Link>
         {" · "}
-        <a className="inline-link" href={NAME_POPULARITY_2025_SOURCE_URL} target="_blank" rel="noreferrer">Source Insee</a>
+        <a className="inline-link" href={NAME_POPULARITY_2025_SOURCE_URL} target="_blank" rel="noreferrer">Source Insee <Icon name="arrow-outward" size={14} /></a>
       </p>
     </Card>
   );
