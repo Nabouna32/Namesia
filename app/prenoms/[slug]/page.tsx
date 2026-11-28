@@ -222,7 +222,7 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
                 <h2 id="profile-discovery-title">D'autres prénoms {genderPlural[name.gender]}</h2>
               </div>
               <RelatedNames names={relatedNames} returnContext={returnContext} />
-              <Button href="/prenoms" variant="text">Explorer tout le catalogue <Icon name="chevron-right" size={18} /></Button>
+              <Button href="/prenoms" variant="text" className="profile-catalog-action">Explorer tout le catalogue <Icon name="chevron-right" size={18} /></Button>
             </Card>
           )}
 
