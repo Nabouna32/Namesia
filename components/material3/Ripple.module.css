@@ -1,4 +1,4 @@
-:global(.m3-ripple-layer) {
+.layer {
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -7,7 +7,7 @@
   pointer-events: none;
 }
 
-:global(.m3-ripple-wave) {
+.wave {
   position: absolute;
   top: var(--ripple-y);
   left: var(--ripple-x);
@@ -20,7 +20,7 @@
   animation: ripple-expand 225ms cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
-:global(.m3-ripple-wave[data-phase="expanded"]) {
+.wave[data-phase="expanded"] {
   top: 50%;
   left: 50%;
   width: calc(var(--ripple-end-radius) * 2);
@@ -29,7 +29,7 @@
   animation: none;
 }
 
-:global(.m3-ripple-wave[data-phase="releasing"]) {
+.wave[data-phase="releasing"] {
   top: 50%;
   left: 50%;
   width: calc(var(--ripple-end-radius) * 2);
@@ -67,7 +67,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :global(.m3-ripple-wave) {
+  .wave {
     animation-duration: 1ms;
   }
 }
