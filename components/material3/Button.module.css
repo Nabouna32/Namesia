@@ -87,6 +87,15 @@
 .outlined::before { border: 1px solid var(--md-sys-color-outline-variant); }
 .text { padding-inline: 12px; color: var(--md-sys-color-primary); }
 
+/* AndroidX ButtonWithIconContentPadding: 16 dp at start, 24 dp at end. */
+.button:has(.content > svg) { padding-inline-start: 16px; }
+
+/* AndroidX TextButtonWithIconContentPadding: 12 dp at start, 16 dp at end. */
+.text:has(.content > svg) {
+  padding-inline-start: 12px;
+  padding-inline-end: 16px;
+}
+
 .filled:disabled::before,
 .tonal:disabled::before {
   background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
