@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 2.7
-- **Mis à jour le :** 2026-11-28 18:10:51 (Europe/Paris)
+- **Version :** 2.8
+- **Mis à jour le :** 2026-11-28 18:16:22 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -145,7 +145,7 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 - Une carte navigable utilise `Card` avec `href`. Une carte statique choisit un élément HTML via `as`. Aucun composant ou style générique « LinkChip » n'est ajouté.
 - `FilterChip` et `InputChip` restent des composants de sélection et d'action compacte, de forme `CornerSmall` ; ils ne sont pas des capsules universelles pour les liens.
 
-`useRipple.tsx` est un helper d'implémentation interne, pas une nouvelle primitive. Il porte le ripple borné AndroidX sur `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox`, la ligne de sélection du comparateur et les destinations de navigation : origine au point de pression, rayon initial de 30 % de la plus grande dimension, rayon final couvrant la surface avec 10 dp supplémentaires, expansion 225 ms, apparition 75 ms, disparition 150 ms et opacité pressée 10 %. Les couches d'état hover/focus/drag restent séparées et utilisent les tokens AndroidX ; la pression est portée par le ripple à 10 %. Le mouvement est ramené à 1 ms lorsque `prefers-reduced-motion` est actif.
+`useRipple.tsx` est un helper d'implémentation interne, pas une nouvelle primitive. Il porte le ripple borné AndroidX sur `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox`, la ligne de sélection du comparateur et les destinations de navigation : origine au point de pression, rayon initial de 30 % de la plus grande dimension de la surface visible (et non de la cible tactile), rayon final couvrant la surface avec 10 dp supplémentaires, expansion 225 ms, apparition 75 ms, disparition 150 ms et opacité pressée 10 %. Les couches d'état hover/focus/drag restent séparées et utilisent les tokens AndroidX ; la pression est portée par le ripple à 10 %. Le mouvement est ramené à 1 ms lorsque `prefers-reduced-motion` est actif.
 
 ## Recettes de composition
 
