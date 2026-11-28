@@ -27,6 +27,7 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
   await page.mouse.up();
 
   if (waitForRelease) {
+    await expect(wave).toHaveAttribute("data-released", "true");
     await expect(wave, `Onde en disparition sur ${screenshotName}`).toHaveAttribute("data-phase", "releasing");
     await expect(layer).toHaveCount(0, { timeout: 1_000 });
   }
