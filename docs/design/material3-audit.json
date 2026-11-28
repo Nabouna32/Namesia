@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Confirmer en CI le clipping et le focus clavier ajoutés, inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple sur les viewports pertinents, puis enregistrer les preuves et le SHA.",
+      "nextAudit": "Confirmer en CI clipping, focus et absence d’élévation au survol Outlined, inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple sur les viewports pertinents, puis enregistrer les preuves et le SHA.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -521,5 +521,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T21:51:00+01:00"
+  "updatedAt": "2026-11-28T21:58:17+01:00"
 }
