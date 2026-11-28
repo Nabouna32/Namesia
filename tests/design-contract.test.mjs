@@ -188,12 +188,13 @@ test("les états hover sont réservés aux appareils qui disposent d'un pointeur
   const selection = comparisonSelectionComponent;
   const selectionStyles = styles.find(({ path }) => path === "components/features/comparison/ComparisonSelection.module.css")?.content ?? "";
   const buttonStyles = styles.find(({ path }) => path === "components/material3/Button.module.css")?.content ?? "";
+  const rippleStyles = await readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8");
   assert.match(selection, /<InputChip/);
   assert.match(selection, /onRemove=/);
   const inputChipStyles = styles.find(({ path }) => path === "components/material3/InputChip.module.css")?.content ?? "";
   assert.ok(inputChipStyles.includes("var(--md-sys-color-outline-variant)"));
   assert.ok(inputChipStyles.includes("inset: 8px 0"));
-  assert.ok(buttonStyles.includes("var(--md-sys-state-pressed-state-layer-opacity)"));
+  assert.ok(rippleStyles.includes("var(--md-sys-state-pressed-state-layer-opacity)"));
 });
 
 test("la feuille globale conserve un seul :root SSR et aucune couche d'overrides finale", () => {
@@ -477,7 +478,8 @@ test("les boutons et FilterChip utilisent le rôle typographique M3 label-large"
   assert.match(filterChipStyles, /\.chip\[aria-pressed="true"\]::before\s*\{[^}]*border:\s*0/s, "La sélection M3 ne doit pas conserver de contour");
   assert.match(filterChipStyles, /--md-sys-state-hover-state-layer-opacity/);
   assert.match(filterChipStyles, /--md-sys-state-focus-state-layer-opacity/);
-  assert.match(filterChipStyles, /--md-sys-state-pressed-state-layer-opacity/);
+  assert.doesNotMatch(filterChipStyles, /pressed-state-layer-opacity/);
+  assert.doesNotMatch(filterChipStyles, /\.chip:active/);
   assert.match(composantsDoc, /FilterChipTokens\.ContainerHeight.*32 dp/);
 });
 
