@@ -140,7 +140,8 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await pressAndInspectRipple(page, clearSearch, testInfo, "icon-button-effacer-recherche", false);
   await expect(search).toHaveValue("");
 
-  const filterChip = page.getByRole("button", { name: "Tous", exact: true });
+  const filterChip = page.locator('button[aria-pressed="false"]').first();
+  await expect(filterChip, "Une FilterChip non sélectionnée doit être disponible pour rendre le ripple discernable.").toBeVisible();
   await releaseRippleDuringExpansion(page, filterChip, testInfo);
 
   const nameCard = page.locator("a.name-card").first();
