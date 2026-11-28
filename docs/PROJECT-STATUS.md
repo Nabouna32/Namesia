@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.47
-- **Mis à jour le :** 2026-11-28 23:39:00 (Europe/Paris)
+- **Version :** 3.48
+- **Mis à jour le :** 2026-11-28 23:42:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -92,3 +92,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 
 - Artefact [15283603796](https://github.com/Nabouna32/Namesia/actions/runs/46197253793) : 185 captures, dont les nouveaux états de focus Button, IconButton, FilterChip et NavigationDestination, et les premiers écrans/bas de page à 320 px. Les captures confirment l'absence de contour navigateur supplémentaire et le retour de fiche lisible en largeur 320 px. La capture FilterChip pendant l'expansion montre toutefois surtout un assombrissement uniforme ; le test est resserré pour capturer le front d'onde avant couverture complète. Validation de cette nouvelle preuve à obtenir.
+
+
+- La capture FilterChip plus précoce de l'artefact [15283584570](https://github.com/Nabouna32/Namesia/actions/runs/46197759891/artifacts/15283584570) reste peu contrastée sur la puce sélectionnée. Le scénario cible désormais une puce non sélectionnée pour rendre le front d'onde lisible sans altérer les tokens AndroidX. Nouveau passage CI/Preview requis.
