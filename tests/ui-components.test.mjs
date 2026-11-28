@@ -44,9 +44,13 @@ test("Button suit l’anatomie AndroidX et conserve les éléments HTML natifs",
   assert.match(buttonStyles, /--md-sys-state-focus-state-layer-opacity/);
   assert.doesNotMatch(buttonStyles, /pressed-state-layer-opacity/);
   assert.doesNotMatch(buttonStyles, /\.button:disabled\s*\{[^}]*opacity:/s);
-  assert.match(buttonStyles, /\.button:disabled\s*\{[^}]*color:\s*color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+  assert.match(buttonStyles, /\.filled:disabled::before\s*\{[^}]*on-surface\) 10%, transparent/s);
+  assert.match(buttonStyles, /\.tonal:disabled::before\s*\{[^}]*on-surface\) 12%, transparent/s);
+  assert.match(buttonStyles, /\.outlined:disabled::before\s*\{[^}]*outline-variant\) 10%, transparent/s);
+  assert.match(buttonStyles, /\.filled:disabled,\s*\.outlined:disabled,\s*\.text:disabled\s*\{[^}]*on-surface-variant\) 38%, transparent/s);
+  assert.match(buttonStyles, /\.tonal:disabled\s*\{[^}]*on-surface\) 38%, transparent/s);
   assert.doesNotMatch(buttonStyles, /\.icon\b/);
-  assert.equal((buttonStyles.match(/\.button:disabled\s*\{/g) ?? []).length, 1);
+  assert.doesNotMatch(buttonStyles, /\.button:disabled\s*\{/);
   assert.match(buttonStyles, /box-shadow: 0 1px 2px 0 color-mix/);
 });
 
