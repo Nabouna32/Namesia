@@ -323,15 +323,6 @@ test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 com
   }
 });
 
-test("les textes utilisent les interlignes de leur rôle Material 3", () => {");
-    const rule = trendsStyles.match(new RegExp(escapedSelector + "\\s*\\{([^}]*)\\}", "s"))?.[1] ?? "";
-    assert.ok(rule, "Règle typographique absente : " + selector);
-    for (const [property, token] of properties) {
-      assert.match(rule, new RegExp(property + ":\\s*var\\(--md-sys-typescale-" + role + "-" + token + "\\\\)"), selector + " doit appliquer " + role);
-    }
-  }
-});
-
 test("les textes utilisent les interlignes de leur rôle Material 3", () => {
   const ratios = [...allCss.matchAll(/line-height:\s*(\d+(?:\.\d+)?);/g)].map((match) => match[1]);
   assert.deepEqual(ratios, ["0.95"], "Seul le monogramme de la fiche peut conserver un ratio local");
