@@ -13,6 +13,7 @@
 
 .root > :global(.m3-ripple-layer) {
   z-index: 1;
+  inset: 4px;
   border-radius: var(--md-sys-shape-corner-full);
 }
 
@@ -23,7 +24,7 @@
 .root::before {
   position: absolute;
   z-index: 0;
-  inset: 0;
+  inset: 4px;
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
   content: "";
@@ -35,7 +36,7 @@
 .root::after {
   position: absolute;
   z-index: 0;
-  inset: 0;
+  inset: 4px;
   border: 2px solid var(--md-sys-color-secondary);
   border-radius: 25%;
   content: "";
@@ -80,6 +81,14 @@
   opacity: 0;
   transform: rotate(-45deg);
   transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.input:not(:disabled):active + .indicator {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.input:checked:not(:disabled):active + .indicator {
+  border-color: var(--md-sys-color-primary);
 }
 
 .input:checked + .indicator {
