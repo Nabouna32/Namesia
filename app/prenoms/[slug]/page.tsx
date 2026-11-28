@@ -125,7 +125,6 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
               <p className="profile-lead">{name.introduction}</p>
               <div className="profile-tags">
                 <span className="profile-tag"><GenderIcon gender={name.gender} /></span>
-                <span className="profile-tag">Lettre {name.initial}</span>
               </div>
               <div className={styles.actions}>
                 <FavoriteButton slug={name.slug} name={name.name} />
