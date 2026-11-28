@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 21:52:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-28 21:53:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -19,6 +19,8 @@
 - [`FilledCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledCardTokens.kt)
 - [`OutlinedCardTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedCardTokens.kt)
 - [`ElevationTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt)
+- [`Ripple.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Ripple.kt) — configuration par défaut du ripple et des couches d'état focus, hover et drag.
+- [`RippleNodeConfiguration.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleNodeConfiguration.kt) — contrats des indications d'interaction.
 
 Toutes les sources sont épinglées au même commit AndroidX. Les tokens sont distingués des comportements de `Card.kt` et `Surface.kt` : une valeur isolée ne suffit pas à décrire l'état réellement rendu.
 
@@ -79,16 +81,16 @@ Le recours à une ancre pour une destination Web est une adaptation sémantique 
 | Contour Outlined | outlineVariant, 1 dp | outlineVariant, 1 px CSS | Correspondance déclarée |
 | Élévation | Niveaux 0/1/2 selon variante et interaction | Ombres CSS au repos et au survol | Partiel ; équivalence des niveaux à mesurer |
 | Ripple | Pression, bornage selon la surface | Hook partagé, carte bornée | Interaction testée, comparaison visuelle incomplète |
-| Focus | Interaction suivie par la surface et son indication | Aucun gestionnaire focus dans `useRipple` ; pas de règle focus dédiée dans Card | Écart à vérifier/corriger |
+| Focus | Ripple par défaut activant l'indication focus (couche d'opacité dans la configuration par défaut) | Règles `:focus-visible` par variante, basées sur le token focus | Correction CSS et scénario Playwright ajoutés ; CI et capture à inspecter |
 | Déplacement | Élévation dédiée, niveau 3 ou 4 | Aucun état de déplacement | Non implémenté ; pertinence Web à justifier |
-| Clipping | `Surface` applique `clip(shape)` aux enfants | Rayon CSS, sans clipping explicite du contenu dans `Card.module.css` | Écart structurel à traiter |
+| Clipping | `Surface` applique `clip(shape)` aux enfants | `overflow: hidden` sur la surface partagée | Correction intégrée ; CI et preuve visuelle à confirmer |
 | Cible interactive | Taille minimale réservée par `Surface(onClick)` | Taille dépendante du contenu ; aucune garantie locale de 48 px | À vérifier sur les usages |
 | Contenu | `ColumnScope` | Flux défini par les enfants et styles métier | Adaptation non formalisée |
 
 ### Écarts importants à ne pas masquer
 
-1. **Clipping :** AndroidX clippe les enfants selon la forme. Le CSS Namesia définit un rayon mais ne clippe pas explicitement le contenu de la carte. Une image ou une décoration débordante peut donc ignorer les coins arrondis. Vérifier les compositions concernées puis corriger le composant partagé, sans ajouter des rustines page par page.
-2. **Focus clavier :** le hook partagé traite les pressions clavier, mais ne reçoit pas les transitions focus/blur. Le CSS Card ne définit pas non plus de couche de focus. La présence d'un ripple au clavier ne prouve donc pas la fidélité de l'état focus.
+1. **Clipping :** la règle `overflow: hidden` a été ajoutée au composant partagé pour reproduire le clipping de `Surface`. Les compositions qui pourraient dépendre d'un débordement restent à inspecter visuellement.
+2. **Focus clavier :** les trois variantes ont maintenant une couche `:focus-visible` basée sur le token d'opacité focus. Le scénario Playwright force le mode clavier, vérifie l'état et compare la couleur calculée à l'état au repos. Le résultat CI et la capture doivent encore être confirmés sur le nouveau SHA.
 3. **Cible tactile :** la carte navigable n'impose pas de minimum de 48 px. Les usages actuels sont généralement plus grands, mais cette propriété doit être vérifiée sur les compositions les plus compactes.
 4. **Élévation :** les ombres CSS sont des approximations déclarées. Il reste à comparer les niveaux réels et leurs transitions à AndroidX, en clair et sombre.
 5. **Composition verticale :** AndroidX fournit un `ColumnScope`, tandis que Namesia laisse l'organisation aux compositions métier. Cette liberté peut être conservée si elle est explicitement assumée et si les compositions reproduisent la hiérarchie attendue ; elle ne doit pas être confondue avec une équivalence automatique.
@@ -99,14 +101,15 @@ Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'A
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
-- `tests/e2e/material3-interactions.spec.mjs` — une interaction de carte navigable est exercée pour le ripple.
-- SHA Namesia contrôlé : `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`.
+- `tests/e2e/material3-interactions.spec.mjs` — interaction ripple de la carte navigable et scénario clavier `:focus-visible` ajouté.
+- Dernier SHA avec CI confirmée : `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`.
+- SHA des modifications clipping/focus : `d07ce30ba3bbf7ab41f13c48fa05acaacbc23aae` ; CI/Preview de ce SHA pas encore disponible au moment de cette mise à jour.
 - CI : [run #46188386244](https://github.com/Nabouna32/Namesia/actions/runs/46188386244), succès.
 - Sécurité des workflows : [run #46188386229](https://github.com/Nabouna32/Namesia/actions/runs/46188386229), succès.
 - Preview : [run #46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264), succès ; les scénarios Playwright ont réussi.
 - Artefact de diagnostics : [#15280089655](https://github.com/Nabouna32/Namesia/actions/runs/46188386264/artifacts/15280089655).
 
-Ces résultats prouvaient les contrôles automatisés du SHA précédent. Les changements de clipping et de focus sont plus récents et attendent leur propre CI. Le scénario ajoute la capture \`elevated-card-focus-visible.png\` à l'artefact lorsque les diagnostics sont activés. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
+Ces résultats prouvaient les contrôles automatisés du SHA précédent. Les changements de clipping et de focus sont plus récents et attendent leur propre CI. Le scénario ajoute la capture `elevated-card-focus-visible.png` à l'artefact lorsque les diagnostics sont activés. **Aucune capture Card n'est déclarée inspectée visuellement dans cette fiche** : l'existence de l'artefact et la réussite Playwright ne remplacent pas cette revue.
 
 ## 5. Vérifications restantes
 
