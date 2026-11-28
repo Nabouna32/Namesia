@@ -4,6 +4,7 @@ import {
   useCallback,
   useRef,
   useState,
+  type AnimationEvent,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
