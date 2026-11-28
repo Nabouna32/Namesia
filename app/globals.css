@@ -1055,6 +1055,19 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
 }
 
 @media (min-width: 600px) and (max-width: 839px) {
+  .top-app-bar-inner {
+    gap: 16px;
+  }
+
+  .top-app-bar-caption {
+    display: none;
+  }
+
+  .top-app-bar-inner > a:last-child {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   .profile-layout {
     grid-template-columns: minmax(0, 1fr);
   }
