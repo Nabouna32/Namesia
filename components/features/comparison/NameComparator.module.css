@@ -222,8 +222,7 @@ margin: 0;
   background: var(--md-sys-color-surface-container-lowest);
 }
 
-.compareProfileLink,
-.compare-card-link {
+.compareProfileLink {
   display: inline-flex;
   min-height: 48px;
   align-items: center;
@@ -294,4 +293,6 @@ margin: 0;
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.compareShare 
+.compareShare :global(.profile-share) {
+  margin-top: 0;
+}
