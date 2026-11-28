@@ -49,7 +49,7 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   assert.match(sourceVerifier, /maybeFallbackSpecVersion/);
   assert.doesNotMatch(verification, new RegExp("2025/2026"));
   assert.match(sourceVerifier, /filter\(\(\{ name \}\) => name\.startsWith\("AndroidX "\)\)/);
-  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 56/);
+  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 64/);
   assert.match(sourceVerifier, /verifySourcesWithLimit\(verifiedSources, 4\)/);
   assert.match(sourceVerifier, /attempt < 3/);
   assert.match(sourceVerifier, /AbortSignal\.timeout\(15_000\)/);
@@ -58,7 +58,7 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   for (const source of ["AndroidX Button", "AndroidX Checkbox", "AndroidX Card", "AndroidX SearchBar", "AndroidX TextField", "AndroidX NavigationBar", "AndroidX NavigationRail", "AndroidX Chips", "AndroidX TopAppBar", "AndroidX Snackbar", "Material Color Utilities ColorSpec versions", "Material Color Utilities ColorSpec 2025", "Material Web README — état de maintenance", "Material Web roadmap — couverture stable"]) {
     assert.ok(sourceVerifier.includes(source), "Source de référence non vérifiée : " + source);
   }
-  for (const file of ["Typography.kt", "ColorScheme.kt", "TypographyTokens.kt", "TypeScaleTokens.kt", "TypefaceTokens.kt", "ShapeTokens.kt", "ColorLightTokens.kt", "ColorDarkTokens.kt", "AlertDialog.kt", "DialogTokens.kt", "AppBarSmallTokens.kt", "ElevationTokens.kt", "PaletteTokens.kt", "BaselineButtonTokens.kt", "ButtonSmallTokens.kt", "OutlinedButtonTokens.kt", "TextButtonTokens.kt", "IconButton.kt", "IconButtonDefaults.kt", "IconButtonTokens.kt", "SmallIconButtonTokens.kt", "ElevatedCardTokens.kt", "FilledCardTokens.kt", "OutlinedCardTokens.kt", "TextFieldDefaults.kt", "FilledTextFieldTokens.kt", "OutlinedTextFieldTokens.kt", "InputChipTokens.kt", "NavigationRailCollapsedTokens.kt", "NavigationRailColorTokens.kt", "NavigationRailBaselineItemTokens.kt", "NavigationRailVerticalItemTokens.kt", "SnackbarTokens.kt", "CommonRipple.kt"]) {
+  for (const file of ["Typography.kt", "ColorScheme.kt", "TypographyTokens.kt", "TypeScaleTokens.kt", "TypefaceTokens.kt", "ShapeTokens.kt", "ColorLightTokens.kt", "ColorDarkTokens.kt, "ElevatedButtonTokens.kt", "FilledButtonTokens.kt", "FilledTonalButtonTokens.kt", "ButtonXSmallTokens.kt", "ButtonMediumTokens.kt", "ButtonLargeTokens.kt", "ButtonXLargeTokens.kt", "MotionSchemeKeyTokens.kt", "AlertDialog.kt", "DialogTokens.kt", "AppBarSmallTokens.kt", "ElevationTokens.kt", "PaletteTokens.kt", "BaselineButtonTokens.kt", "ButtonSmallTokens.kt", "OutlinedButtonTokens.kt", "TextButtonTokens.kt", "IconButton.kt", "IconButtonDefaults.kt", "IconButtonTokens.kt", "SmallIconButtonTokens.kt", "ElevatedCardTokens.kt", "FilledCardTokens.kt", "OutlinedCardTokens.kt", "TextFieldDefaults.kt", "FilledTextFieldTokens.kt", "OutlinedTextFieldTokens.kt", "InputChipTokens.kt", "NavigationRailCollapsedTokens.kt", "NavigationRailColorTokens.kt", "NavigationRailBaselineItemTokens.kt", "NavigationRailVerticalItemTokens.kt", "SnackbarTokens.kt", "CommonRipple.kt"]) {
     assert.ok(sourceVerifier.includes(file), "Source AndroidX documentée non vérifiée : " + file);
   }
   assert.match(sourceVerifier, /actionOnNewLine/);
