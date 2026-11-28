@@ -112,21 +112,28 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
     await expect(relatedChevron).toBeVisible();
     const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
     const returnLinkLayout = await returnLink.evaluate((element) => {
-      const icon = element.querySelector("svg");
-      const textNode = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
-      if (!icon || !textNode) throw new Error("Le lien de retour doit contenir son icône et son libellé.");
+      const content = element.firstElementChild;
+      const icon = content?.querySelector("svg");
+      const textNode = [...(content?.childNodes ?? [])].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      if (!content || !icon || !textNode) throw new Error("Le lien de retour doit contenir une ligne de contenu, son icône et son libellé.");
       const iconBounds = icon.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(textNode);
       const textBounds = range.getBoundingClientRect();
       return {
         display: getComputedStyle(element).display,
+        contentDisplay: getComputedStyle(content).display,
+        contentDirection: getComputedStyle(content).flexDirection,
+        textLines: range.getClientRects().length,
         height: element.getBoundingClientRect().height,
         iconCenter: iconBounds.top + iconBounds.height / 2,
         textCenter: textBounds.top + textBounds.height / 2
       };
     });
     expect(returnLinkLayout.display, `Composition M3 du retour en ${viewport.name}`).toBe("inline-flex");
+    expect(returnLinkLayout.contentDisplay, `Ligne de contenu M3 en ${viewport.name}`).toBe("inline-flex");
+    expect(returnLinkLayout.contentDirection, `Direction de contenu M3 en ${viewport.name}`).toBe("row");
+    expect(returnLinkLayout.textLines, `Libellé sur une ligne en ${viewport.name}`).toBe(1);
     expect(returnLinkLayout.height, `Cible tactile du retour en ${viewport.name}`).toBeGreaterThanOrEqual(48);
     expect(Math.abs(returnLinkLayout.iconCenter - returnLinkLayout.textCenter), `Alignement icône/libellé en ${viewport.name}`).toBeLessThan(2);
     const tocLink = page.getByRole("link", { name: "Origine", exact: true });
