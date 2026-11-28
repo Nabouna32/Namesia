@@ -220,7 +220,6 @@ export function NameComparator({ names, initialSelection }: Props) {
                       <strong className={styles.compareName}>{name.name}</strong>
                       <span className={styles.compareHeaderMeta}>
                         <span className="profile-tag"><GenderIcon gender={name.gender} /></span>
-                        <span className="profile-tag">Lettre {name.initial}</span>
                       </span>
                       <Link
                         className={styles.compareProfileLink}
