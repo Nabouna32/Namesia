@@ -35,7 +35,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Le token runtime Headline Large vaut 0px ; getComputedStyle renvoie normal par sérialisation CSSOM normative pour zéro. Contrat statique et Playwright distinguent ces deux valeurs ; poursuivre l'inspection visuelle des quinze rôles, retours à la ligne et densités.",
+      "nextAudit": "Le token runtime Headline Large vaut 0px ; CSSOM renvoie normal par sérialisation normative. Contrats et Preview verts ; poursuivre l'inspection visuelle des quinze rôles, retours à la ligne, densités et métriques.",
       "auditDocument": "docs/design/material3/TYPOGRAPHY.md"
     },
     {
@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Les tests de survol Outlined, focus et ripple passent sur le HEAD 9c534bd ; inspecter les captures, mesurer les cibles compactes, comparer variantes, thèmes, élévations et ripple, puis enregistrer les preuves et le SHA.",
+      "nextAudit": "Les 8 scénarios Playwright passent sur le HEAD 9073065 ; inspecter visuellement les captures multi-pages, thèmes et viewports, mesurer les cibles compactes et comparer les variantes Card, élévations et ripple.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -521,5 +521,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T22:18:00+01:00"
+  "updatedAt": "2026-11-28T22:19:49+01:00"
 }
