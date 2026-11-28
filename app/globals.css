@@ -854,10 +854,8 @@ margin-bottom: 20px;
   max-width: 780px;
 }
 
-.profile-discovery > .text-link {
-  display: inline-flex;
-margin-top: 20px;
-padding-bottom: 0;
+.profile-discovery > .profile-catalog-action {
+  margin-top: 20px;
 }
 
 .profile-footer {
