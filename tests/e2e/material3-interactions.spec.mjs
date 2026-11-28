@@ -50,7 +50,7 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   const filterChip = page.getByRole("button", { name: "Tous", exact: true });
   await pressAndInspectRipple(page, filterChip, testInfo, "filter-chip-tous", true);
 
-  const nameCard = page.locator("a.name-card").first();
+  const nameCard = page.locator('a[href^="/prenoms/"]').first();
   await expect(nameCard).toBeVisible();
   await pressAndInspectRipple(page, nameCard, testInfo, "elevated-card-prenom", false);
   await expect(page).toHaveURL(/\/prenoms\/[^/?]+/);
