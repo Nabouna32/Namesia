@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function Checkbox({ checked, disabled, onChange }: Props) {
-  const { rippleLayer, rippleHandlers } = useRipple();
+  const { rippleLayer, rippleHandlers } = useRipple([" "]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.currentTarget.checked);
