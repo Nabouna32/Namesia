@@ -460,8 +460,8 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkbox, /disabled: boolean/);
   assert.match(checkbox, /onChange: \(checked: boolean\) => void/);
   assert.match(checkbox, /ripple\?: boolean/);
-  assert.match(checkboxStyles, /width: 40px/);
-  assert.match(checkboxStyles, /height: 40px/);
+  assert.match(checkboxStyles, /width: 48px/);
+  assert.match(checkboxStyles, /height: 48px/);
   assert.match(checkboxStyles, /width: 18px/);
   assert.match(checkboxStyles, /height: 18px/);
   assert.match(checkboxStyles, /border-radius: 2px/);
@@ -514,6 +514,10 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
     assert.doesNotMatch(source, /Card as=\{Link\}/);
   }
   assert.match(card, /useRipple\(\["Enter"\], "div"\)/);
+  assert.match(buttonStyles, /\.button > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 4px 0/);
+  assert.match(iconButtonStyles, /\.button > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 4px/);
+  assert.match(filterChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
+  assert.match(inputChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(comparator, /function CompareOption/);
   assert.match(comparator, /useRipple\(\[" "\]\)/);
   assert.match(comparator, /ripple=\{false\}/);
@@ -671,13 +675,19 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
     readFile(new URL("../components/material3/NavigationDestinations.tsx", import.meta.url), "utf8")
   ]);
 
-  assert.match(rippleHook, /Math\.max\(bounds\.width, bounds\.height\) \* 0\.3/);
-  assert.match(rippleHook, /Math\.hypot\(bounds\.width, bounds\.height\) \/ 2 \+ 10/);
+  assert.match(rippleHook, /const width = bounds\.width - insetX \* 2/);
+  assert.match(rippleHook, /const height = bounds\.height - insetY \* 2/);
+  assert.match(rippleHook, /Math\.max\(width, height\) \* 0\.3/);
+  assert.match(rippleHook, /Math\.hypot\(width, height\) \/ 2 \+ 10/);
   assert.match(rippleStyles, /ripple-center 225ms linear/);
   assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
   assert.match(rippleStyles, /ripple-fade-in 75ms/);
   assert.match(rippleStyles, /ripple-fade 150ms/);
   assert.match(rippleStyles, /opacity: var\(--md-sys-state-pressed-state-layer-opacity\)/);
+  assert.match(button, /"span", 0, 4/);
+  assert.match(iconButton, /useRipple\(\["Enter", " "\], "span", 4, 4\)/);
+  assert.match(filterChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
+  assert.match(inputChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
 
   for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, comparator]) {
     assert.match(component, /useRipple/);
