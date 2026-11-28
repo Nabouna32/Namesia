@@ -1,8 +1,8 @@
 # Audit Material 3 — Button
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 21:42:58 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-28 21:45:38 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -54,7 +54,7 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
 - **Outlined :** contenu `onSurfaceVariant`, contour `outlineVariant`, sans élévation.
 - **Text :** conteneur transparent, sans élévation.
 - **Nuance importante :** `TextButtonTokens.LabelColor` indique `onSurfaceVariant`, mais `Button.kt` utilise `primary` dans les couleurs par défaut du TextButton avec un TODO de synchronisation des tokens. Le port `primary` est donc conforme au comportement effectif de cette révision AndroidX ; recopier le token seul produirait un résultat différent.
-- Les états désactivés réduisent les opacités et ne doivent pas être simulés par une simple baisse arbitraire de l'opacité de tout le bouton.
+- Les états désactivés sont propres à chaque variante : Filled utilise un conteneur `onSurface` à 10 % et un contenu `onSurfaceVariant` à 38 % ; Tonal utilise un conteneur `onSurface` à 12 % et un contenu `onSurface` à 38 % ; Outlined utilise un contour `outlineVariant` à 10 % et un contenu `onSurfaceVariant` à 38 % ; Text conserve un conteneur transparent et un contenu `onSurfaceVariant` à 38 %. Il ne faut pas appliquer une opacité globale au bouton.
 
 ## 3. Implémentation Namesia
 
@@ -65,6 +65,7 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
 - La cible Web a une hauteur minimale de 48 px. Les pseudo-éléments de surface sont inset de 4 px, ce qui conserve une surface visuelle de 40 px.
 - Le contenu est un flux horizontal sans retour à la ligne, centré, avec un espacement de 8 px.
 - Les boutons avec icône sélectionnent les espacements AndroidX via le contenu SVG du slot partagé : 16/24 px pour les variantes standard et 12/16 px pour TextButton. Aucun réglage de padding n'est dispersé dans les pages.
+- Les couleurs désactivées sont définies par variante : Filled 10 % / `onSurfaceVariant` 38 %, Tonal 12 % / `onSurface` 38 %, Outlined contour `outlineVariant` 10 % / contenu `onSurfaceVariant` 38 %, Text transparent / `onSurfaceVariant` 38 %.
 - Le TextButton utilise `primary`, une surface transparente et la forme pleine. Outlined utilise `outlineVariant`. Filled et Tonal utilisent les rôles de couleur et l'élévation de survol correspondants.
 - Le ripple partagé est fourni par `useRipple` ; sa fiche de fondation est [MOTION-RIPPLE.md](MOTION-RIPPLE.md).
 
@@ -85,7 +86,7 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
 | Élévation Filled / Tonal | niveau 0 au repos, niveau 1 au survol | niveau 0 au repos, ombre de survol | Correspondance à maintenir sous revue visuelle |
 | Variantes | Filled, Elevated, Filled Tonal, Outlined, Text | Filled, Tonal, Outlined, Text | Elevated non exposé |
 | Tailles | plusieurs familles de tokens | taille par défaut uniquement | Partiel |
-| États | repos, survol, focus, pression, désactivé | implémentés dans le CSS partagé | Comparaison visuelle complète à poursuivre |
+| États désactivés | opacités et couleurs spécifiques à chaque variante | CSS partagé séparé par variante et testé par contrat | Conforme aux valeurs sourcées ; preuve visuelle à compléter |
 
 ### Décision de périmètre
 
@@ -103,6 +104,7 @@ Ces valeurs sont des contrats distincts : l'espacement avec icône ne doit pas �
   - `fiche-alice-mobile-bas-de-page.png` — séparateur et TextButton « Retour au catalogue ».
   - `text-button-retour-catalogue-ripple-pressed.png` — état pressé du TextButton.
 - La revue visuelle confirme que l'icône et le libellé du retour sont centrés verticalement. Le retrait horizontal du contenu par rapport au séparateur provient du padding propre au TextButton ; ce n'est pas un décalage de baseline.
+- Les runs #1793/#1045 valident les espacements avec icône sur le SHA `92a6921776b53eb39cf35062da80d88f128a5d67`. La correction des couleurs désactivées est postérieure à ce SHA ; elle attend le run final de la branche pour être déclarée validée.
 
 ## 6. Vérifications restantes
 
