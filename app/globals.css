@@ -151,6 +151,7 @@ padding: 12px 16px;
 
 .navigation-item {
   position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
   min-height: 64px;
@@ -167,6 +168,16 @@ gap: 4px;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.navigation-item > .m3-ripple-layer {
+  z-index: 0;
+}
+
+.navigation-item-indicator,
+.navigation-item-label {
+  position: relative;
+  z-index: 1;
 }
 
 .navigation-item-indicator {
