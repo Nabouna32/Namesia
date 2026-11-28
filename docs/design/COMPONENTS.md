@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 2.3
-- **Mis à jour le :** 2026-11-28 16:49:01 (Europe/Paris)
+- **Version :** 2.4
+- **Mis à jour le :** 2026-11-28 17:54:00 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -17,6 +17,8 @@ components/
     AlertDialog.tsx
     AlertDialog.module.css
     Button.tsx
+    useRipple.tsx             # Comportement partagé de l'indication AndroidX
+    Ripple.module.css
     Card.tsx
     Checkbox.tsx
     IconButton.tsx
@@ -77,17 +79,17 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 | Nom officiel | Fichier | Contrat et périmètre Web |
 |---|---|---|
 | `AlertDialog` | `material3/AlertDialog.tsx` | Dialogue de confirmation construit sur le vrai élément HTML `dialog` et son top layer modal : fermeture par Échap ou clic sur le scrim, focus modal et retour vers le déclencheur gérés par le navigateur, nom et description accessibles. Largeur 280–560 dp, surface `surface-container-high`, forme `corner-extra-large`, élévation AndroidX `Level3`, titre `headline-small`, texte `body-medium` et actions `TextButton`. Utilisé pour confirmer la publication publique d’une fiche. |
-| `Button` | `material3/Button.tsx` | Variantes `filled`, `tonal`, `outlined`, `text`. Le contenu est rendu dans un slot horizontal explicite (`inline-flex`, alignement centré, espacement de 8 dp et absence de retour à la ligne) afin de conserver l'anatomie de la ligne d'action AndroidX pour les icônes et libellés. Élément natif `button` pour une action et lien Next.js pour une destination. Son API TypeScript discriminée interdit `disabled`, `onClick` et `aria-pressed` sur un lien : un lien désactivé n’a pas de sémantique HTML native et ne doit jamais être simulé par `aria-disabled`. Cible 48 px, `ButtonSmallTokens.ContainerHeight = 40.dp`, largeur minimale 58 dp, typographie `label-large`, contenu désactivé à 38 % de `on-surface` et conteneur Filled/Tonal à 10 % de `on-surface`, conformément à AndroidX. |
-| `Card` | `material3/Card.tsx` | Surfaces AndroidX `elevated`, `filled` et `outlined`. La prop `as` est obligatoire : chaque usage choisit explicitement son élément HTML sémantique, sans racine `div` implicite. L'état `interactive` est lui aussi explicite. |
-| `Checkbox` | `material3/Checkbox.tsx` | Port Web de Checkbox AndroidX : input natif contrôlé, indicateur de 18 dp, state layer circulaire de 40 dp, anneau de focus 40 dp (`RoundedCornerShape(25)`, `Secondary`), cible tactile de 62 px portée par le label parent et forme d'indicateur AndroidX `RoundedCornerShape(2.dp)`. Les états hover/focus/pressed utilisent les couleurs et couches AndroidX ; le parent `label` fournit le nom accessible. |
-| `IconButton` | `material3/IconButton.tsx` et `IconButton.module.css` | Action iconique AndroidX distincte de Button : cible 48 dp, cercle visuel transparent de 40 dp, glyphe 24 dp et couches d'état dans le cercle. La couleur hérite du contexte (`LocalContentColor`) ; l'état désactivé applique 38 % de cette couleur. La variante AndroidX `iconButtonVibrantColors` utilise `on-surface-variant` et `on-surface` à 38 %. Son contrat est une action simple, pas un contrôle toggle ; le nom accessible est obligatoire. Le style est isolé et ne réutilise aucune variante de Button. |
+| `Button` | `material3/Button.tsx` | Variantes `filled`, `tonal`, `outlined`, `text`. Le contenu est rendu dans un slot horizontal explicite (`inline-flex`, alignement centré, espacement de 8 dp et absence de retour à la ligne) afin de conserver l'anatomie de la ligne d'action AndroidX pour les icônes et libellés. Élément natif `button` pour une action et vraie ancre Next.js pour une destination. Le ripple borné partagé part du point de pression ; il est distinct des couches d'état hover/focus/pressed. Son API TypeScript discriminée interdit `disabled`, `onClick` et `aria-pressed` sur un lien : un lien désactivé n’a pas de sémantique HTML native et ne doit jamais être simulé par `aria-disabled`. Cible 48 px, `ButtonSmallTokens.ContainerHeight = 40.dp`, largeur minimale 58 dp, typographie `label-large`, contenu désactivé à 38 % de `on-surface` et conteneur Filled/Tonal à 10 % de `on-surface`, conformément à AndroidX. |
+| `Card` | `material3/Card.tsx` | Surfaces AndroidX `elevated`, `filled` et `outlined`. Une carte statique exige `as` (`div`, `section` ou `header`) et `interactive={false}` ; une carte navigable exige `href` et `interactive={true}`, rend une vraie ancre Next.js et reçoit le ripple borné. Ne jamais transmettre un composant React via `as={Link}`. |
+| `Checkbox` | `material3/Checkbox.tsx` | Port Web de Checkbox AndroidX : input natif contrôlé, indicateur de 18 dp, state layer circulaire de 40 dp, anneau de focus 40 dp (`RoundedCornerShape(25)`, `Secondary`), cible tactile de 62 px portée par le label parent et forme d'indicateur AndroidX `RoundedCornerShape(2.dp)`. Les états hover/focus/pressed utilisent les couleurs et couches AndroidX ; le parent `label` fournit le nom accessible. Le ripple est déclenché par la barre espace, jamais par Entrée. |
+| `IconButton` | `material3/IconButton.tsx` et `IconButton.module.css` | Action iconique AndroidX distincte de Button : cible 48 dp, cercle visuel transparent de 40 dp, glyphe 24 dp, ripple borné et couches d'état dans le cercle. La couleur hérite du contexte (`LocalContentColor`) ; l'état désactivé applique 38 % de cette couleur. La variante AndroidX `iconButtonVibrantColors` utilise `on-surface-variant` et `on-surface` à 38 %. Son contrat est une action simple, pas un contrôle toggle ; le nom accessible est obligatoire. Le style est isolé et ne réutilise aucune variante de Button. |
 | `SearchBar` | `material3/SearchBar.tsx` | Champ replié de SearchBar AndroidX : `SearchBarTokens.ContainerHeight = 56.dp`, forme `full`, surface `surface-container-high`, saisie `body-large`, icônes et effacement accessibles. Le clavier mobile affiche l'action Search ; la capitalisation, la correction automatique et la vérification orthographique sont désactivées pour préserver les graphies des prénoms. Les résultats restent dans le flux de la page ; aucune fausse fenêtre d'expansion n'est dessinée. |
 | `TextField` | `material3/TextField.tsx` | Champ `filled` ou `outlined`, label flottant, supporting text, erreur, désactivation et focus selon l'anatomie AndroidX. En mode multiligne, le label reste aligné en haut du champ même lorsqu'il est vide et non focalisé. |
-| `FilterChip` | `material3/FilterChip.tsx` | Filtre sélectionnable avec `aria-pressed`, coche, `FilterChipTokens.ContainerHeight = 32 dp (32.dp)` dans une cible de 48 dp, contour et couches d'état AndroidX. |
-| `InputChip` | `material3/InputChip.tsx` | Puce de saisie avec action de retrait, `InputChipTokens.ContainerHeight = 32.dp`, contour `outline-variant` au repos, `secondary-container` à l'état sélectionné et cible de 48 px. |
+| `FilterChip` | `material3/FilterChip.tsx` | Filtre sélectionnable avec `aria-pressed`, coche, `FilterChipTokens.ContainerHeight = 32 dp (32.dp)` dans une cible de 48 dp, forme `CornerSmall`, contour, ripple borné et couches d'état AndroidX. |
+| `InputChip` | `material3/InputChip.tsx` | Puce de saisie avec action de retrait, `InputChipTokens.ContainerHeight = 32.dp`, forme `CornerSmall`, contour `outline-variant` au repos, `secondary-container` à l'état sélectionné, ripple borné et cible de 48 px. |
 | `Snackbar` | `material3/Snackbar.tsx` | Port AndroidX : conteneur `inverse-surface` / `inverse-on-surface` par défaut, forme `CornerExtraSmall` (4 dp), largeur maximale 560 dp, hauteur minimale 48 dp, typographie `body-medium`, élévation `Level3` (6 dp), action `inverse-primary`, action de fermeture `inverse-on-surface` et gabarit 68 dp lorsque l'action passe sur une nouvelle ligne. Les slots `action`, `dismissAction` et `actionOnNewLine` suivent l'API AndroidX. Les couleurs `success`, `warning`, `info` et `error` restent des personnalisations explicites du conteneur. Les rôles implicites `status` / `alert` portent l'annonce accessible sans redéclarer `aria-live`. |
 | `TopAppBar` | `material3/TopAppBar.tsx` | Barre supérieure du shell, marque et titre secondaire ; dimensions et couleurs centralisées dans le système M3. |
-| `NavigationBar` | `material3/NavigationBar.tsx` | Navigation de premier niveau compacte, `NavigationBarTokens.TallContainerHeight = 80.dp`, destinations, indicateur et libellés `label-medium`. |
+| `NavigationBar` | `material3/NavigationBar.tsx` | Navigation de premier niveau compacte, `NavigationBarTokens.TallContainerHeight = 80.dp`, destinations, indicateur, libellés `label-medium` et ripple borné sur chaque destination. |
 | `NavigationRail` | `material3/NavigationRail.tsx` | Même navigation de premier niveau sur fenêtres medium/expanded, `NavigationRail` de 80 dp et libellés `label-medium`. |
 | `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 13 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button` ou `IconButton`. |
 
@@ -135,6 +137,15 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 - Les dimensions visuelles et les cibles tactiles sont distinctes lorsqu'AndroidX les distingue : ne jamais agrandir une capsule pour atteindre 48 dp si la cible native peut porter cette dimension.
 - Les états hover sont limités aux pointeurs fins ; focus, pressed, selected et disabled utilisent les tokens AndroidX et les rôles de premier plan appropriés.
 - Une exception Web doit correspondre à une limite réelle du navigateur et être documentée ; elle ne justifie pas la création d'un faux composant Android.
+
+### Liens, actions et ripple
+
+- Un lien intégré à une phrase reste un vrai élément `a` / Next Link, coloré avec le rôle `primary` et souligné selon le style par défaut de `Text.kt` AndroidX. La classe Web partagée est `.inline-link`.
+- Une action de navigation autonome utilise `Button` en variante `text` avec `href` ; elle conserve la sémantique de lien et le retour tactile du composant.
+- Une carte navigable utilise `Card` avec `href`. Une carte statique choisit un élément HTML via `as`. Aucun composant ou style générique « LinkChip » n'est ajouté.
+- `FilterChip` et `InputChip` restent des composants de sélection et d'action compacte, de forme `CornerSmall` ; ils ne sont pas des capsules universelles pour les liens.
+
+`useRipple.tsx` est un helper d'implémentation interne, pas une nouvelle primitive. Il porte le ripple borné AndroidX sur `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox` et les destinations de navigation : origine au point de pression, rayon initial de 30 % de la plus grande dimension, rayon final couvrant la surface avec 10 dp supplémentaires, expansion 225 ms, apparition 75 ms, disparition 150 ms et opacité pressée 10 %. Les couches d'état hover/focus/pressed restent séparées et utilisent les tokens AndroidX. Le mouvement est ramené à 1 ms lorsque `prefers-reduced-motion` est actif.
 
 ## Recettes de composition
 
