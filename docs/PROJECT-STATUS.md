@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.39
-- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
+- **Version :** 3.40
+- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -72,6 +72,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## Règles d'exploitation
 
 - Une seule PR de travail ouverte à la fois.
-- Vérifications, tests, type-check et build exclusivement via GitHub Actions ; aucun contrôle local.
+- Outils locaux autorisés pour explorer, diagnostiquer, exécuter des tests/builds exploratoires et inspecter les artefacts/captures. Les validations officielles restent celles de GitHub Actions sur le SHA exact ; aucun résultat local ne s'y substitue.
 - Ne pas annoncer une vérification réussie avant le résultat CI correspondant.
 - Ne jamais fusionner ni déployer avant validation de la CI et des prérequis de mise en service.
