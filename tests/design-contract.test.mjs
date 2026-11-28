@@ -125,8 +125,10 @@ test("les animations globales utilisent les tokens de mouvement", () => {
   assert.match(tokensCss, /--md-sys-motion-duration-medium1:/);
   assert.match(tokensCss, /--md-sys-motion-duration-medium4:/);
   assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:/);
-  assert.match(tokensCss, /--md-sys-state-focus-state-layer-opacity:/);
-  assert.match(tokensCss, /--md-sys-state-pressed-state-layer-opacity:/);
+  assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:\\s*8%/);
+  assert.match(tokensCss, /--md-sys-state-focus-state-layer-opacity:\\s*10%/);
+  assert.match(tokensCss, /--md-sys-state-pressed-state-layer-opacity:\\s*10%/);
+  assert.match(tokensCss, /--md-sys-state-dragged-state-layer-opacity:\\s*16%/);
   assert.doesNotMatch(allCss, /--md-sys-motion-(?:standard|emphasized|duration-short|duration-medium|duration-long)\b/);
   assert.doesNotMatch(allCss, /--md-sys-elevation-(?:sm|md)\b/);
   assert.doesNotMatch(allCss, /#[0-9a-f]{3,8}\b/i);
