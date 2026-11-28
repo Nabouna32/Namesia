@@ -727,9 +727,6 @@ padding: 8px 12px;
 }
 
 .profile-share {
-margin-top: 0;
-}
-.profile-share {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
