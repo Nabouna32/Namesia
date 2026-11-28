@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 23:29:00 Europe/Paris",
+  "recordedAt": "2026-11-28 23:39:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Le ripple borné Card est visible ; FilterChip release capture est renforcée. Les state layers de focus M3 ne doivent pas se cumuler avec le contour global navigateur : overrides ciblés ajoutés pour Button, IconButton, FilterChip, InputChip, NavigationDestination et TextField ; Card avait déjà son override, SearchBar garde son contour de conteneur. Attendre CI/Preview puis poursuivre l'audit du ripple autonome Checkbox et des interactions restantes.",
+      "nextAudit": "Artefact 15283603796 : la capture FilterChip pendant expanding montre surtout un assombrissement uniforme ; l'opacité seule ne prouve pas la forme du front d'onde. Le test capture désormais à la première opacité visible (polling 5/10/15 ms) et exige un diamètre inférieur à la largeur de la puce. Inspecter le prochain artefact avant de conclure. Continuer ripple autonome Checkbox, annulation, drag, reduced motion, InputChip et navigation.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -523,5 +523,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T23:29:00+01:00"
+  "updatedAt": "2026-11-28T23:39:00+01:00"
 }
