@@ -436,10 +436,6 @@ padding: 12px 12px;
   
 }
 
-.name-card:active {
-  background: color-mix(in srgb, var(--md-sys-color-primary) var(--md-sys-state-pressed-state-layer-opacity), var(--md-sys-color-surface-container-low));
-}
-
 .name-initial {
   display: grid;
   width: 42px;
