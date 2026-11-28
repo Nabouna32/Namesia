@@ -710,6 +710,9 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleHook, /const originX = bounded \? x : bounds\.width \/ 2/);
   assert.match(rippleHook, /const originY = bounded \? y : bounds\.height \/ 2/);
   assert.match(rippleHook, /data-released=\{ripple\.released \? "true" : "false"\}/);
+  assert.match(rippleHook, /event\.animationName !== "ripple-radius"/);
+  assert.match(rippleHook, /event\.animationName !== "ripple-fade"/);
+  assert.match(rippleHook, /className=\{styles\.circle\}[\s\S]*onAnimationEnd=/);
   assert.match(rippleStyles, /ripple-center 225ms linear/);
   assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
   assert.match(rippleStyles, /ripple-fade-in 75ms/);
