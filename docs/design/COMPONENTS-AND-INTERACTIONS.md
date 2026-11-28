@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.4
-- **Mis à jour le :** 2026-11-28 18:37:22 (Europe/Paris)
+- **Version :** 3.5
+- **Mis à jour le :** 2026-11-28 18:39:47 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md).
