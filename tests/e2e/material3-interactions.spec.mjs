@@ -76,8 +76,9 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await page.screenshot({
-      path: testInfo.outputPath("filter-chip-ripple-expanding.png")
+    await target.screenshot({
+      path: testInfo.outputPath("filter-chip-ripple-expanding.png"),
+      animations: "allow"
     });
   }
 
@@ -91,8 +92,9 @@ async function releaseRippleDuringExpansion(page, target, testInfo) {
   ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await page.screenshot({
-      path: testInfo.outputPath("filter-chip-ripple-early-release.png")
+    await target.screenshot({
+      path: testInfo.outputPath("filter-chip-ripple-early-release.png"),
+      animations: "allow"
     });
   }
   await expect(layer).toHaveCount(0, { timeout: 1_000 });
