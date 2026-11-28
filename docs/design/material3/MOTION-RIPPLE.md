@@ -1,7 +1,7 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 1.6
+- **Version :** 1.7
 - **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
@@ -68,14 +68,15 @@ Le run [#1040](https://github.com/Nabouna32/Namesia/actions/runs/46186737033) av
 - Preview : [run #1045](https://github.com/Nabouna32/Namesia/actions/runs/46187600295), succès, Playwright sans retry.
 - Artefact : [diagnostics #15280127976](https://github.com/Nabouna32/Namesia/actions/runs/46187600295/artifacts/15280127976), 171 fichiers, sans dossier `error-context`.
 - Captures produites : TextButton pressé, IconButton pressé, FilterChip relâchée pendant l'expansion et ElevatedCard pressée.
-- Sur le HEAD `7f029ceaff3c6a35e20e4d8ed0d029dca9d337e6`, CI [#46194646688](https://github.com/Nabouna32/Namesia/actions/runs/46194646688) : 256/256 tests, type-check et build réussis ; sécurité [#46194646900](https://github.com/Nabouna32/Namesia/actions/runs/46194646900) réussie ; Preview [#46194646765](https://github.com/Nabouna32/Namesia/actions/runs/46194646765) : Playwright 9/9 sans retry. Artefact [#15282912921](https://github.com/Nabouna32/Namesia/actions/runs/46194646765/artifacts/15282912921), 175 captures. La capture Checkbox confirme le focus par opacité sans anneau alternatif. La capture FilterChip de relâchement précoce reste visuellement peu concluante (aucune onde nettement discernable), même si le scénario vérifie le cycle expanding → releasing et la disparition ; une preuve visuelle plus lisible reste à produire. Le ripple autonome non borné de Checkbox reste non audité.
+- Sur le HEAD `7f029ceaff3c6a35e20e4d8ed0d029dca9d337e6`, CI [#46194646688](https://github.com/Nabouna32/Namesia/actions/runs/46194646688) : 256/256 tests, type-check et build réussis ; sécurité [#46194646900](https://github.com/Nabouna32/Namesia/actions/runs/46194646900) réussie ; Preview [#46194646765](https://github.com/Nabouna32/Namesia/actions/runs/46194646765) : Playwright 9/9 sans retry. Artefact [#15282912921](https://github.com/Nabouna32/Namesia/actions/runs/46194646765/artifacts/15282912921), 175 captures. La capture Checkbox confirme le focus par opacité sans anneau alternatif. La capture FilterChip de relâchement précoce de cet artefact reste visuellement peu concluante : aucune onde nettement discernable n'est visible après le relâchement, alors que le test vérifie bien le cycle `expanding → releasing` et la disparition. Le diagnostic a montré que la capture était prise avant que le test attende l'état `releasing`. Le scénario capture désormais séparément l'expansion et l'état de disparition après confirmation de la phase et de l'opacité ; cette amélioration attend sa validation CI/Preview. Le ripple autonome non borné de Checkbox reste non audité.
 - Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) ; les captures sont générées et restent à inspecter visuellement.
 
 ## Écarts et prochaine étape
 
-- Ajouter une preuve visuelle spécifique au ripple non borné de Checkbox.
+- Ajouter une preuve visuelle spécifique au ripple non borné de Checkbox ; la capture de focus Checkbox inspectée ne couvre pas ce comportement.
 - Vérifier visuellement hover, focus clavier, annulation de pression, drag et reduced motion.
 - Comparer les timings, la trajectoire, le clipping et les rayons à la source AndroidX, pas seulement la présence d'un cercle.
 - Vérifier les composants qui utilisent le hook partagé mais ne sont pas encore ciblés par le scénario Playwright, notamment InputChip et la navigation.
+- Rendre la capture du relâchement précoce FilterChip exploitable en capturant l'onde pendant l'expansion puis après confirmation de la phase `releasing`.
 
 Le statut reste `partiel` : les interactions automatisées passent, mais le ripple autonome non borné de Checkbox, une capture visuellement exploitable du relâchement précoce FilterChip, la matrice complète composants × états × thèmes × viewports et la comparaison visuelle directe à AndroidX ne sont pas terminés.
