@@ -215,6 +215,10 @@ gap: 4px;
   }
 }
 
+a.navigation-item:focus-visible {
+  outline: none;
+}
+
 .navigation-item:focus-visible .navigation-item-indicator {
   background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-focus-state-layer-opacity), transparent);
 }
