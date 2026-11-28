@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { RandomDiscovery } from "@/components/features/discovery/RandomDiscovery";
 import { FeaturedNames } from "@/components/features/catalog/FeaturedNames";
 import { NameSearch } from "@/components/features/catalog/NameSearch";
 import { getNamesIndex, type NameIndexEntry } from "@/lib/names";
 import { Icon } from "@/components/material3/Icon";
+import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import styles from "./home.module.css";
 
@@ -47,8 +47,8 @@ export default async function HomePage() {
           <div className="section-heading">
             <div><span className="eyebrow">À explorer</span><h2>Les prénoms à découvrir</h2></div>
             <div className="section-actions">
-              <Link className="text-link" href="/tendances">Tendances 2025 <Icon name="chevron-right" size={18} /></Link>
-              <Link className="text-link" href="/prenoms">Tous les prénoms <Icon name="chevron-right" size={18} /></Link>
+              <Button href="/tendances" variant="text">Tendances 2025 <Icon name="chevron-right" size={18} /></Button>
+              <Button href="/prenoms" variant="text">Tous les prénoms <Icon name="chevron-right" size={18} /></Button>
             </div>
           </div>
           <FeaturedNames names={featuredNames} />
