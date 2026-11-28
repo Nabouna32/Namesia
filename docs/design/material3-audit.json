@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 23:05:00 Europe/Paris",
+  "recordedAt": "2026-11-28 23:16:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Comparer borné/non borné, origines, rayons, alpha, timings, press/release/cancel, concurrence, reduced motion et captures.",
+      "nextAudit": "Le ripple borné Card est visible sur elevated-card-prenom-ripple-pressed.png ; le relâchement précoce FilterChip n'est pas lisible dans l'artefact 15282889543 malgré les assertions de cycle de vie. Le test capture désormais expansion et phase releasing après attente de l'opacité ; validation CI/Preview à obtenir. Auditer encore le ripple autonome Checkbox, annulation, drag, reduced motion, InputChip et navigation.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -295,7 +295,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Sur le HEAD 7f029ce : CI 256/256, type-check, build, sécurité et Preview verts ; Playwright 9/9 sans retry. Artefact 15282912921 (175 captures) inspecté : focus ElevatedCard sans contour navigateur et OutlinedCard sans élévation au survol. Poursuivre la comparaison des trois variantes en clair/sombre et compact/medium/expanded, mesurer les cibles tactiles 48 px et comparer les niveaux d'élévation. Statut partiel maintenu.",
+      "nextAudit": "Artefact 15282889543 inspecté sur le HEAD aabf5e9 : focus ElevatedCard sans contour navigateur, OutlinedCard sans ombre au survol, ripple Card visible ; bas de fiche mobile sans chevauchement observé. Un test Playwright mesure maintenant les cibles de toutes les cartes du catalogue, des tendances et des suggestions à 390 px ; attendre CI/Preview. Poursuivre la matrice des variantes, thèmes, élévations et transitions.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -319,7 +319,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Inspecter les captures du focus, puis comparer visuellement checked/unchecked/disabled, ripple non borné autonome, thèmes clair/sombre et cible 48 dp ; documenter l'absence de TriStateCheckbox comme adaptation.",
+      "nextAudit": "Focus par couche d'opacité inspecté visuellement sur checkbox-focus-visible.png (artefact 15282889543). Le ripple autonome non borné n'est pas exercé dans l'application actuelle : le comparateur désactive le ripple interne pour conserver une onde unique sur la ligne parente. Produire une preuve dédiée sans modifier cette composition ; comparer checked/unchecked/disabled, clair/sombre et cible 48 dp.",
       "auditDocument": "docs/design/material3/CHECKBOX.md"
     },
     {
@@ -523,5 +523,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T23:05:00+01:00"
+  "updatedAt": "2026-11-28T23:16:00+01:00"
 }
