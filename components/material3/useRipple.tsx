@@ -127,8 +127,8 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
   }, [releaseRipple]);
 
   const finishRipple = useCallback((id: number, phase: RipplePhase, event: AnimationEvent<HTMLSpanElement>) => {
-    if (phase === "expanding" && event.target !== event.currentTarget) return;
-    if (phase === "releasing" && event.target === event.currentTarget) return;
+    if (phase === "expanding" && event.animationName !== "ripple-radius") return;
+    if (phase === "releasing" && event.animationName !== "ripple-fade") return;
     setRipples((current) => current.flatMap((ripple) => {
       if (ripple.id !== id) return [ripple];
       if (phase === "expanding") {
@@ -156,9 +156,11 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
         data-phase={ripple.phase}
         data-released={ripple.released ? "true" : "false"}
         style={style}
-        onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
       >
-        <span className={styles.circle} />
+        <span
+          className={styles.circle}
+          onAnimationEnd={(event) => finishRipple(ripple.id, ripple.phase, event)}
+        />
       </span>
     );
   });
