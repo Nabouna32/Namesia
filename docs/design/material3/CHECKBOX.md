@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-29 07:30:01 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-29 07:41:14 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -79,4 +79,4 @@ Correction intégrée dans cette PR :
 
 ## 7. Conclusion et suivi
 
-Le statut reste `partiel`. La fixture utilise désormais une route reconnue par Next.js et rend testable le ripple autonome du vrai composant, sans altérer la composition du comparateur. La correction de routage n'est pas encore validée par la CI/Preview du nouveau SHA. La preuve visuelle du cercle non borné, la comparaison clair/sombre, les autres viewports, les timings et la trajectoire AndroidX restent à auditer.
+Le statut reste `partiel`. La fixture utilise désormais une route reconnue par Next.js et rend testable le ripple autonome du vrai composant, sans altérer la composition du comparateur. La correction de routage et les états checked/unchecked/disabled sont validés sur le SHA indiqué. La comparaison clair/sombre, les autres viewports, les timings, la trajectoire d'onde et la comparaison visuelle directe à AndroidX restent à auditer.
