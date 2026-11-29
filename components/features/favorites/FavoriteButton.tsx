@@ -23,7 +23,8 @@ export function FavoriteButton({ slug, name }: Props) {
 
   useEffect(() => {
     if (!feedback) return;
-    const timeout = window.setTimeout(() => setFeedback(null), 4000);
+    const duration = feedback === "limit" ? 4000 : 10000;
+    const timeout = window.setTimeout(() => setFeedback(null), duration);
     return () => window.clearTimeout(timeout);
   }, [feedback]);
 
