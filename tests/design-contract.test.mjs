@@ -545,9 +545,9 @@ test("NavigationBar et NavigationRail utilisent le rôle M3 label-medium à tout
   assert.match(railItemRule, /gap:\s*4px/);
   assert.match(railItemRule, /padding:\s*0/);
   const railContainerRule = globalCss.match(/@media \(min-width: 600px\) \{[\s\S]*?\.navigation-rail\s*\{([^}]*)\}/s)?.[1] ?? "";
-  assert.match(railContainerRule, /width:\\s*80px/);
-  assert.match(railContainerRule, /padding:\\s*4px 0/);
-  assert.match(railContainerRule, /background:\\s*var\\(--md-sys-color-surface\\)/);
+  assert.match(railContainerRule, /width:\s*80px/);
+  assert.match(railContainerRule, /padding:\s*4px 0/);
+  assert.match(railContainerRule, /background:\s*var\(--md-sys-color-surface\)/);
   assert.doesNotMatch(globalCss, /navigation-item[^}]*font-size:\s*var\(--md-sys-typescale-(?:body-small|label-small)-size\)/s);
   assert.match(composantsDoc, /NavigationBar[\s\S]*label-medium/);
   assert.match(composantsDoc, /NavigationRail[\s\S]*label-medium/);
