@@ -1,7 +1,7 @@
 # Cloudflare Workers — Hébergement et déploiement
 
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-27 20:00:48 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 
 ## Source de vérité
 
@@ -29,7 +29,7 @@ Conditions actuelles :
 - variable GitHub `CLOUDFLARE_DEPLOY_ENABLED` égale à `true` ;
 - secrets Cloudflare disponibles dans le contexte autorisé.
 
-Les Previews sont accessibles sur `workers.dev`, mais doivent être marquées `noindex`. Elles ne doivent pas utiliser de session de production, exposer l'administration ni contenir de données privées. La fermeture de la PR déclenche leur nettoyage.
+Les Previews sont accessibles publiquement sur `workers.dev` et portent l'en-tête `X-Robots-Tag: noindex` ; ce signal limite l'indexation mais ne constitue pas un contrôle d'accès. Elles utilisent la configuration publique du projet Supabase de production. Les comptes créés, connexions et récupérations utilisent donc le véritable projet Auth. L'administration est accessible uniquement à une session valide dont le rôle est confirmé côté serveur dans `private.admin_users`. Les imports et publications depuis une Preview écrivent dans la base de production : la page d'administration affiche explicitement cet avertissement. Les mutations exigent aussi un en-tête `Origin` identique à l'origine de la Preview. Aucun secret privilégié Supabase n'est fourni au Worker. La fermeture de la PR déclenche le nettoyage de la Preview.
 
 ## Production
 

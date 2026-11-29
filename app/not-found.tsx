@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Button } from "@/components/material3/Button";
 
 export default function NotFound() {
@@ -11,7 +10,7 @@ export default function NotFound() {
         <div>
           <Button href="/prenoms">Explorer les prénoms</Button>
           {" "}
-          <Link className="text-link" href="/">Retour à l’accueil</Link>
+          <Button href="/" variant="text">Retour à l’accueil</Button>
         </div>
       </div>
     </main>

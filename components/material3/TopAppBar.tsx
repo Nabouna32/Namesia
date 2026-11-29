@@ -10,7 +10,7 @@ export function TopAppBar() {
           <span>namesia</span>
         </Link>
         <span className="top-app-bar-caption">Le sens derrière chaque prénom</span>
-        <Button href="/compte" variant="outlined">Mon compte</Button>
+        <Button href="/compte" variant="outlined" className="top-app-bar-account">Mon compte</Button>
       </div>
     </header>
   );

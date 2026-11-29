@@ -8,10 +8,6 @@ type AdminAccess =
   | { supabase: null; user: null; error: { message: string; status: number } };
 
 export async function requireAdmin(request: Request): Promise<AdminAccess> {
-  if (process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
-    return { supabase: null, user: null, error: { message: "L’administration est désactivée dans les environnements Preview.", status: 403 } };
-  }
-
   if (request.method !== "GET" && request.method !== "HEAD") {
     const origin = request.headers.get("origin");
     if (!origin || origin !== new URL(request.url).origin) {
@@ -44,4 +40,3 @@ export async function requireAdmin(request: Request): Promise<AdminAccess> {
 
   return { supabase, user, error: null };
 }
-

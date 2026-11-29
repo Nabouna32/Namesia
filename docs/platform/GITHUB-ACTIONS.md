@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-28 09:24:00 (Europe/Paris)
+- **Version :** 1.16
+- **Mis à jour le :** 2026-11-28 23:01:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -11,18 +11,18 @@ Les workflows exécutés sont dans [`.github/workflows/`](../../.github/workflow
 
 ### Vérifications — `ci.yml`
 
-Déclencheurs : chaque PR et chaque push sur `main`.
+Déclencheurs : chaque PR, chaque push sur `main` et une exécution mensuelle planifiée (le premier jour du mois à 08:17 UTC).
 
 Le job `quality` :
 1. récupère le dépôt sans conserver les identifiants Git ;
 2. installe la version Node définie dans `.nvmrc` et les dépendances via `npm ci` ;
 3. exécute l'audit bloquant des dépendances de production (`npm audit --omit=dev --audit-level=high`) ;
 4. exécute un audit complet du graphe à titre diagnostique non bloquant ;
-5. vérifie les sources Material 3 épinglées ;
-6. exécute les tests, dont les contrats de gouvernance documentaire, le contrôle TypeScript et le build ;
+5. vérifie les 64 sources Material 3/AndroidX épinglées et les marqueurs attendus ;
+6. exécute les tests, dont le contrat de complétude du registre d'audit Material 3, les contrats de gouvernance documentaire, le contrôle TypeScript et le build ;
 7. publie une synthèse distincte des résultats.
 
-Les contrats documentaires bloquent notamment les métadonnées absentes ou invalides, les noms descriptifs non conformes, les ADR dupliquées ou non indexées, les statuts incohérents, les liens locaux cassés et les documents canoniques absents du README racine. Ils contrôlent la cohérence formelle, pas la véracité des dates historiques ni le sens des décisions.
+Les contrats documentaires bloquent notamment les métadonnées absentes ou invalides, les noms descriptifs non conformes, les ADR dupliquées ou non indexées, les statuts incohérents, les liens locaux cassés et les documents canoniques absents du README racine. Le contrat Material 3 vérifie aussi que le registre couvre chaque composant et fondation, que les sources épinglées et les fichiers d'implémentation/tests référencés existent, et qu'aucun statut conforme n'est accordé sans date, SHA et preuves visuelles. Ces contrôles formels ne jugent pas à eux seuls la qualité visuelle.
 
 Les tests, types et build sont exécutés même si l'un des contrôles précédents échoue afin de diagnostiquer les causes indépendantes. La synthèse échoue si l'audit de production, les tests, les types ou le build échouent. Un diagnostic de dépendances de développement seul ne bloque pas le job.
 
@@ -41,7 +41,7 @@ Le contrôle de `robots.txt` vérifie l'interdiction d'explorer `/api` et la ré
 - La fermeture d'une PR déclenche le nettoyage de sa Preview.
 - Seul un push sur `main` ou un lancement manuel ciblant `main`, avec le déploiement activé, peut déployer la production.
 
-Les captures, vidéos et traces Playwright ne sont pas publiées systématiquement. Le diagnostic visuel ponctuel utilise le label `diagnostic-playwright` et un artefact temporaire à rétention d'un jour. Pour l'accueil, ce mode enregistre la page complète aux largeurs mobile (390 px) et tablette (768 px) après vérification des parcours responsive. Il capture aussi la fiche Alice en mobile (390 px), notamment les cartes de prénoms liés et leur chevron de navigation. Ces captures permettent une revue visuelle de la Preview ; elles ne constituent pas des snapshots de référence permanents.
+Les captures, vidéos et traces Playwright ne sont pas publiées systématiquement. Le diagnostic visuel ponctuel utilise le label `diagnostic-playwright` et un artefact temporaire à rétention d'un jour. Pour l'accueil, ce mode enregistre la page complète à 320, 390, 600, 768, 840 et 1280 px, ainsi qu'en fenêtre de hauteur compacte (768 × 420 px), et produit une capture mobile en thème sombre. La fiche Alice est capturée en pleine page à 390, 600, 840 et 1280 px en thème clair, ainsi qu'en mobile sombre ; le seuil medium de 600 px permet notamment de contrôler la largeur de lecture face au rail de navigation. Le catalogue, les tendances, le comparateur, les favoris et le compte sont également capturés en pleine page sur mobile et expanded, en thèmes clair et sombre. Pour vérifier les navigations fixes sans confondre leur position avec l'assemblage d'une capture longue, l'accueil et la fiche possèdent aussi des captures viewport séparées au premier écran et en bas de page. Le parcours Favoris attend l'état non connecté avant de produire son image, afin de ne pas archiver l'état transitoire de chargement. Ces captures permettent une revue visuelle des parcours et du shell sur Preview ; elles ne constituent pas des snapshots de référence permanents.
 
 ### Sécurité des workflows — `workflow-security.yml`
 
@@ -70,4 +70,4 @@ Le job utilise actionlint (avec ShellCheck) et zizmor pour auditer les workflows
 - Une seule PR de travail humaine ouverte à la fois ; les PR Dependabot indépendantes sont l'exception.
 - Ne pas fusionner tant qu'un contrôle requis est en cours, en attente ou en échec.
 - Si la CI de `main` est rouge, la corriger avant un nouveau chantier.
-- Seule `main` déploie la production ; aucune commande de build, test ou déploiement local ne remplace la CI.
+- Seule `main` déploie la production via GitHub Actions ; aucun déploiement local de production.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card } from "@/components/material3/Card";
+import { Button } from "@/components/material3/Button";
 import { Icon } from "@/components/material3/Icon";
 import { getNamesIndex } from "@/lib/names";
 import {
@@ -83,7 +83,7 @@ export default async function NameTrendsPage() {
           return (
             <li key={entry.slug}>
               {publishedSlugs.has(entry.slug) ? (
-                <Card as={Link} href={`/prenoms/${entry.slug}`} variant="outlined" interactive className={styles.entry}>
+                <Card href={`/prenoms/${entry.slug}`} variant="outlined" interactive className={styles.entry}>
                   {content}
                 </Card>
               ) : (
@@ -128,12 +128,12 @@ export default async function NameTrendsPage() {
         <p className={styles.source}>
           Les effectifs sont arrondis au multiple de cinq. Les fiches Namesia disponibles sont accessibles depuis leur ligne.
           {" "}
-          <a href={NAME_POPULARITY_2025_SOURCE_URL} target="_blank" rel="noreferrer">
-            Consulter l’étude de l’Insee <Icon name="arrow-up-right" size={16} />
+          <a className="inline-link" href={NAME_POPULARITY_2025_SOURCE_URL} target="_blank" rel="noreferrer">
+            Consulter l’étude de l’Insee <Icon name="arrow-outward" size={16} />
           </a>
         </p>
         <p className={styles.backLink}>
-          <Link href="/prenoms">Explorer le catalogue des prénoms</Link>
+          <Button href="/prenoms" variant="text">Explorer le catalogue des prénoms <Icon name="chevron-right" size={18} /></Button>
         </p>
       </div>
     </main>

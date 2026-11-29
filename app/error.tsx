@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { Button } from "@/components/material3/Button";
 
 export default function Error({
@@ -25,9 +24,7 @@ export default function Error({
         </p>
         <p>
           <Button onClick={reset}>Réessayer</Button>{" "}
-          <Link className="text-link" href="/">
-            Retour à l’accueil
-          </Link>
+          <Button href="/" variant="text">Retour à l’accueil</Button>
         </p>
         {error.digest && <p className="footer-note">Référence : {error.digest}</p>}
       </div>

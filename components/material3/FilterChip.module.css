@@ -9,7 +9,7 @@
   gap: 8px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--md-sys-shape-corner-small);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font: inherit;
@@ -32,6 +32,7 @@
   transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard), border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 .chip > * { position: relative; z-index: 1; }
+.chip > :global(.m3-ripple-layer) { position: absolute; inset: 8px 0; z-index: 0; }
 .chip svg { flex: 0 0 auto; color: var(--md-sys-color-primary); }
 .chip[aria-pressed="true"] { color: var(--md-sys-color-on-secondary-container); }
 .chip[aria-pressed="true"]::before { border: 0; background: var(--md-sys-color-secondary-container); }
@@ -41,7 +42,6 @@
   .chip[aria-pressed="true"]:hover::before { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-hover-state-layer-opacity), var(--md-sys-color-secondary-container)); }
 }
 .chip:focus-visible::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-surface)); }
+.chip:focus-visible { outline: none; }
 .chip[aria-pressed="true"]:focus-visible::before { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-secondary-container)); }
-.chip:active::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-pressed-state-layer-opacity), var(--md-sys-color-surface)); }
-.chip[aria-pressed="true"]:active::before { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-pressed-state-layer-opacity), var(--md-sys-color-secondary-container)); }
 @media (prefers-reduced-motion: reduce) { .chip::before { transition: none; } }

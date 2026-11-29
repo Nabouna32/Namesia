@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-27 20:17:25 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -29,11 +29,13 @@ La clé publishable est destinée au navigateur et n'est pas une clé de service
 - La limite technique du mot de passe est de 72 octets UTF-8.
 - La protection HIBP n'est pas activée ; ce compromis ne doit pas être présenté comme une conformité complète au NIST.
 
+Les Previews Cloudflare utilisent le même projet Supabase de production que le site principal. Un compte créé depuis une Preview existe donc en production. Une session reste attachée à l'origine du Worker Preview par ses cookies, mais l'identité et les données Auth sont celles du projet partagé. Les URL de confirmation et de récupération utilisent l'origine courante de la Preview ; celle-ci doit figurer dans les URL de redirection autorisées du projet Supabase pour que le parcours e-mail puisse revenir correctement. L'administration est disponible depuis une Preview pour le rôle autorisé ; ses imports et publications modifient les données réelles de production. La sécurité reste fondée sur `auth.getUser()`, la vérification du rôle privé et le contrôle CSRF par `Origin`, pas sur le caractère privé de l'URL Preview.
+
 ## E-mails et SMTP
 
 Le SMTP Supabase par défaut est conservé pour le développement. Il est limité à deux e-mails par heure et aux destinataires membres de l'équipe du projet. Il ne convient pas à l'ouverture publique des confirmations et récupérations.
 
-Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas disponible. Le choix du domaine, la vérification DNS, la configuration SMTP, les URL de redirection et les essais de délivrabilité sont suivis dans [l'issue #402](https://github.com/Nabouna32/Namesia/issues/402). Aucun abonnement payant ne doit être activé sans accord explicite.
+Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas disponible. Les formulaires doivent indiquer que les inscriptions et récupérations par adresses externes ne sont pas encore prises en charge ; ne jamais annoncer l'envoi effectif d'un e-mail externe. Le choix du domaine, la vérification DNS, la configuration SMTP, les URL de redirection et les essais de délivrabilité sont suivis dans [l'issue #402](https://github.com/Nabouna32/Namesia/issues/402). Aucun abonnement payant ne doit être activé sans accord explicite.
 
 ## Données et sécurité
 

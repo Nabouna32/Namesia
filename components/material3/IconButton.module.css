@@ -17,11 +17,28 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.button > :global(.m3-ripple-layer) {
+  z-index: 0;
+  inset: 4px;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.content svg {
+  width: 24px;
+  height: 24px;
+}
+
 .button::after {
   position: absolute;
   z-index: -1;
   inset: 4px;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: inherit;
   background: currentColor;
   content: "";
   opacity: 0;
@@ -29,14 +46,8 @@
   transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
-.button > * {
-  position: relative;
-  z-index: 1;
-}
-
-.button svg {
-  width: 24px;
-  height: 24px;
+.selected {
+  color: var(--md-sys-color-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -49,12 +60,13 @@
   opacity: var(--md-sys-state-focus-state-layer-opacity);
 }
 
-.button:active:not(:disabled)::after {
-  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+.button:focus-visible {
+  outline: none;
 }
 
 .button:disabled {
-  color: color-mix(in srgb, currentColor 38%, transparent);
+  color: inherit;
+  opacity: var(--md-comp-icon-button-disabled-content-opacity);
   cursor: not-allowed;
 }
 

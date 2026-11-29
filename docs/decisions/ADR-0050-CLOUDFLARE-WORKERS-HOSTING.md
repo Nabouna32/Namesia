@@ -2,9 +2,9 @@
 
 - **Statut :** active
 - **État opérationnel :** production Cloudflare active ; migration d'hébergement terminée
-- **Version :** 1.3
+- **Version :** 1.4
 - **Décision prise le :** 2026-11-25 (heure non consignée)
-- **Mis à jour le :** 2026-11-28 06:20:42 (Europe/Paris)
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 - **Portée :** hébergement, builds, déploiements et previews de Namesia
 
 ## Contexte
@@ -29,11 +29,12 @@ Utiliser **Cloudflare Workers Free**, avec **GitHub Actions comme moteur de buil
 - La branche `main` déploie le Worker de production via `opennextjs-cloudflare deploy`, uniquement après fusion d'une PR. Le workflow peut aussi être lancé manuellement sur `main`.
 - Les Pull Requests internes humaines créent ou mettent à jour une **Workers Preview** nommée `pr-<numéro>` via `wrangler preview`. Le workflow `.github/workflows/cloudflare.yml` commente l'URL dans la PR, vérifie le HTML, le catalogue public et l'en-tête `X-Robots-Tag: noindex`, puis supprime la Preview à la fermeture de la PR.
 - Les secrets Cloudflare ne sont jamais exposés aux PR provenant de forks ni aux PR créées par Dependabot. Les PR Dependabot exécutent toujours le build et les vérifications qualité, mais ne créent ni ne suppriment de Preview, car leurs exécutions ne disposent pas des secrets Cloudflare. Cette exclusion évite un échec de déploiement attendu sans affaiblir les contrôles de code.
-- Les previews sont publiques par défaut sur `workers.dev`. Elles ne contiennent que le catalogue public ; leur URL reçoit le signal `noindex` de Cloudflare.
-- Le bloc Wrangler `previews` définit explicitement `NAMESIA_DEPLOYMENT_ENVIRONMENT=preview`, distinct de `production`. La page d'administration n'affiche pas son client d'authentification et toutes les routes d'administration refusent les requêtes en Preview. Aucune clé privilégiée Supabase n'est fournie.
+- Les Previews sont publiques par défaut sur `workers.dev` et portent l'en-tête `X-Robots-Tag: noindex`. Cette directive ne constitue pas un contrôle d'accès.
+- Le bloc Wrangler `previews` définit explicitement `NAMESIA_DEPLOYMENT_ENVIRONMENT=preview`, distinct de `production`. Le projet Supabase utilisé par le build reste cependant celui de production : les comptes créés depuis une Preview sont de vrais comptes Auth de production.
+- L'administration est disponible depuis une Preview, mais reste soumise à une session Supabase valide et au rôle privé `private.admin_users`, revérifié côté serveur sur chaque route. Les mutations exigent un `Origin` strictement identique à l'origine de la requête.
+- Les imports et publications depuis une Preview écrivent dans la base de production et peuvent modifier le catalogue public. Un avertissement explicite est affiché sur la page d'administration avant ces opérations.
 - Les fichiers lus à l'exécution via `node:fs` doivent être inclus explicitement dans le système de fichiers virtuel du Worker. Wrangler utilise `find_additional_modules`, une règle `Text` et `preserve_file_names` pour embarquer la police Open Graph à son chemin attendu ; les fichiers non importés ne sont pas présents automatiquement dans `/bundle`.
-- Les previews utilisent les lectures publiques du projet Supabase de production ; elles n'ont aucun chemin d'écriture applicatif disponible. Toute activation future de l'administration dans un environnement de test exige un projet Supabase de staging distinct et des secrets propres à cet environnement.
-- Aucun binding mutable de production n'est déclaré dans le bloc `previews`. Toute nouvelle ressource liée doit être explicitement évaluée et isolée.
+- Aucune clé privilégiée Supabase n'est fournie au Worker. Les Previews n'utilisent que l'URL publique et la clé publishable du projet ; RLS et les privilèges SQL restent applicables.
 - L'ancien projet et le domaine Vercel ont été supprimés par le propriétaire ; Cloudflare Workers est désormais l'unique hébergement de production.
 
 ## Limites et conditions de validation
@@ -49,7 +50,7 @@ La production publique utilise désormais l'URL `workers.dev`. Les vérification
 - l'activation du fournisseur e-mail Supabase (contrôle automatique). La délivrance effective des e-mails de confirmation et de récupération, les URL de redirection et la session restent à valider manuellement ;
 - la taille compressée du Worker et le CPU consommé sur les parcours représentatifs.
 
-Les environnements de test ne doivent contenir aucun secret privilégié. L'administration reste protégée par Supabase Auth et RLS en production et est entièrement désactivée dans les Previews.
+Les environnements de test ne doivent contenir aucun secret privilégié. L'administration reste protégée par Supabase Auth et RLS dans tous les environnements. En Preview, elle peut agir sur les données de production pour le compte d'un administrateur autorisé ; ce choix est explicite et signalé dans l'interface.
 
 Aucune clé Supabase privilégiée n'est ajoutée au Worker ou à GitHub Actions. Seuls l'URL publique Supabase et la clé publishable sont nécessaires aux lectures du catalogue.
 

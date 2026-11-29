@@ -58,7 +58,16 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(proxy, /\/api\/admin\/:path\*/);
   assert.match(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
   assert.match(accountPage, /function getRedirectTo/);
+  assert.match(accountPage, /const allowed = \["retour_vue"/);
+  assert.match(accountPage, /new URLSearchParams\(query\)/);
+  assert.match(accountPage, /parameters\.getAll\(key\)\.length !== 1/);
   assert.match(accountPage, /value === "\/admin" \|\| value === "\/favoris"/);
   assert.match(accountPage, /a-z0-9\]\+\(\?:-/);
   assert.match(accountClient, /router\.replace\(redirectTo\)/);
+  assert.match(accountClient, /La confirmation par e-mail est réservée aux adresses de test autorisées/);
+  assert.match(accountClient, /La récupération par e-mail est réservée aux adresses de test autorisées/);
+  assert.match(accountClient, /La confirmation par e-mail est réservée aux adresses de test autorisées/);
+  assert.match(accountClient, /La récupération par e-mail est réservée aux adresses de test autorisées/);
+  assert.match(accountClient, /className=\{styles\.availabilityNotice\}/);
+  assert.match(accountClient, /Envoyer le lien de récupération/);
 });

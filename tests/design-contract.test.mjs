@@ -7,11 +7,16 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const globalCss = await readFile(join(root, "app/globals.css"), "utf8");
 const featuredCss = await readFile(join(root, "components/features/catalog/FeaturedNames.module.css"), "utf8");
+const homeStyles = await readFile(join(root, "app/home.module.css"), "utf8");
 const layoutSource = await readFile(join(root, "app/layout.tsx"), "utf8");
 const tokensCss = await readFile(join(root, "styles/material3/tokens.css"), "utf8");
 const theme = await readFile(join(root, "lib/material-theme.ts"), "utf8");
 const layout = await readFile(join(root, "app/layout.tsx"), "utf8");
 const home = await readFile(join(root, "app/page.tsx"), "utf8");
+const topAppBar = await readFile(join(root, "components/material3/TopAppBar.tsx"), "utf8");
+const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "utf8");
+const trendsPage = await readFile(join(root, "app/tendances/page.tsx"), "utf8");
+const accountPage = await readFile(join(root, "app/compte/page.tsx"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
@@ -44,6 +49,7 @@ const styles = await Promise.all(cssPaths.map(async (path) => ({
 })));
 const allCss = styles.map(({ content }) => content).join("\n");
 const checkboxStyles = styles.find(({ path }) => path === "components/material3/Checkbox.module.css")?.content ?? "";
+const trendsStyles = styles.find(({ path }) => path === "app/tendances/trends.module.css")?.content ?? "";
 
 function collectRules(css) {
   const rules = [];
@@ -122,14 +128,24 @@ test("les animations globales utilisent les tokens de mouvement", () => {
   assert.match(tokensCss, /--md-sys-motion-duration-medium1:/);
   assert.match(tokensCss, /--md-sys-motion-duration-medium4:/);
   assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:/);
-  assert.match(tokensCss, /--md-sys-state-focus-state-layer-opacity:/);
-  assert.match(tokensCss, /--md-sys-state-pressed-state-layer-opacity:/);
+  assert.match(tokensCss, /--md-sys-state-hover-state-layer-opacity:\s*8%/);
+  assert.match(tokensCss, /--md-sys-state-focus-state-layer-opacity:\s*10%/);
+  assert.match(tokensCss, /--md-sys-state-pressed-state-layer-opacity:\s*10%/);
+  assert.match(tokensCss, /--md-sys-state-dragged-state-layer-opacity:\s*16%/);
   assert.doesNotMatch(allCss, /--md-sys-motion-(?:standard|emphasized|duration-short|duration-medium|duration-long)\b/);
   assert.doesNotMatch(allCss, /--md-sys-elevation-(?:sm|md)\b/);
   assert.doesNotMatch(allCss, /#[0-9a-f]{3,8}\b/i);
   assert.doesNotMatch(allCss, /box-shadow:\s*var\(--md-sys-elevation-/);
   assert.match(globalCss, /\.skip-link\s*\{[^}]*transition: transform var\(--md-sys-motion-duration-short3\) var\(--md-sys-motion-easing-standard\)/s);
-  assert.doesNotMatch(allCss, /transition\s*:[^;]*(?:\d+(?:\.\d+)?(?:ms|s))/i);
+  const cssWithoutNavigationSprings = allCss
+    .replace(/transition: color 166ms linear\([^;]+\);/g, "")
+    .replace(/transition:\s*width 137ms linear\([^;]+\),\s*opacity 166ms linear\([^;]+\);/g, "");
+  assert.doesNotMatch(cssWithoutNavigationSprings, /transition\s*:[^;]*(?:\d+(?:\.\d+)?(?:ms|s))/i);
+  assert.equal((globalCss.match(/transition: color 166ms linear\(/g) ?? []).length, 2);
+  assert.match(globalCss, /width 137ms linear\(/);
+  assert.match(globalCss, /opacity 166ms linear\(/);
+  assert.match(globalCss, /--navigation-indicator-active-width: 56px/);
+  assert.match(globalCss, /--navigation-indicator-active-width: 48px/);
 });
 
 test("un seul indicateur global matérialise le focus clavier", () => {
@@ -137,10 +153,16 @@ test("un seul indicateur global matérialise le focus clavier", () => {
   assert.match(globalCss, /\.skip-link:focus-visible/);
   assert.match(globalCss, /\.skip-link\s*\{[^}]*z-index:\s*50;/s);
   assert.match(globalCss, /\.top-app-bar\s*\{[^}]*z-index:\s*30;/s);
-  assert.doesNotMatch(globalCss, /\.navigation-item:focus-visible\s*\{[^}]*outline/s);
+  assert.match(globalCss, /a\.navigation-item:focus-visible\s*\{[^}]*outline:\s*none/s);
   assert.doesNotMatch(globalCss, /\.profile-toc a:focus-visible\s*\{[^}]*outline/s);
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible, select:focus-visible/);
   assert.match(allCss, /\.container:has\(input:focus-visible\)\s*\{[^}]*outline: 2px solid var\(--md-sys-color-primary\)/s);
+});
+
+test("l'action du TopAppBar conserve son libellé et sa cible sur les écrans étroits", () => {
+  assert.match(topAppBar, /<Button href="\/compte" variant="outlined" className="top-app-bar-account">Mon compte<\/Button>/);
+  assert.match(globalCss, /\.top-app-bar-inner > \.top-app-bar-account\s*\{[^}]*flex:\s*0 0 auto;[^}]*white-space:\s*nowrap;/s);
+  assert.match(globalCss, /@media \(max-width: 359px\)\s*\{[^}]*\.top-app-bar-inner\s*\{\s*gap: 16px;/s);
 });
 
 test("TopAppBar suit la barre small M3 sans séparateur ajouté", () => {
@@ -160,7 +182,7 @@ test("les contrôles des favoris conservent l'indicateur global de focus", () =>
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible/);
 });
 
-test("les états hover sont réservés aux appareils qui disposent d'un pointeur fin", () => {
+test("les états hover sont réservés aux appareils qui disposent d'un pointeur fin", async () => {
   const reglesSurvol = styles.flatMap(({ path, content }) =>
     collectRules(content)
       .filter(({ selector }) => selector.includes(":hover"))
@@ -176,13 +198,13 @@ test("les états hover sont réservés aux appareils qui disposent d'un pointeur
 
   const selection = comparisonSelectionComponent;
   const selectionStyles = styles.find(({ path }) => path === "components/features/comparison/ComparisonSelection.module.css")?.content ?? "";
-  const buttonStyles = styles.find(({ path }) => path === "components/material3/Button.module.css")?.content ?? "";
+  const rippleStyles = await readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8");
   assert.match(selection, /<InputChip/);
   assert.match(selection, /onRemove=/);
   const inputChipStyles = styles.find(({ path }) => path === "components/material3/InputChip.module.css")?.content ?? "";
   assert.ok(inputChipStyles.includes("var(--md-sys-color-outline-variant)"));
   assert.ok(inputChipStyles.includes("inset: 8px 0"));
-  assert.ok(buttonStyles.includes("var(--md-sys-state-pressed-state-layer-opacity)"));
+  assert.ok(rippleStyles.includes("var(--md-sys-state-pressed-state-layer-opacity)"));
 });
 
 test("la feuille globale conserve un seul :root SSR et aucune couche d'overrides finale", () => {
@@ -224,12 +246,12 @@ test("tous les champs, y compris l'éditeur JSON, restent en Roboto Material 3",
 test("l'échelle typographique Material 3 est complète et limitée aux graisses 400/500", () => {
   const roles = {
     "display-large": [57, 64, 400, "-0.25px"],
-    "display-medium": [45, 52, 400, "0"],
-    "display-small": [36, 44, 400, "0"],
-    "headline-large": [32, 40, 400, "0"],
-    "headline-medium": [28, 36, 400, "0"],
-    "headline-small": [24, 32, 400, "0"],
-    "title-large": [22, 28, 400, "0"],
+    "display-medium": [45, 52, 400, "0px"],
+    "display-small": [36, 44, 400, "0px"],
+    "headline-large": [32, 40, 400, "0px"],
+    "headline-medium": [28, 36, 400, "0px"],
+    "headline-small": [24, 32, 400, "0px"],
+    "title-large": [22, 28, 400, "0px"],
     "title-medium": [16, 24, 500, "0.15px"],
     "title-small": [14, 20, 500, "0.1px"],
     "body-large": [16, 24, 400, "0.5px"],
@@ -250,7 +272,7 @@ test("l'échelle typographique Material 3 est complète et limitée aux graisses
   }
   assert.doesNotMatch(allCss, /font-size\s*:[^;]*px/);
   const weights = [...allCss.matchAll(/font-weight:\s*([^;]+);/g)].map((match) => match[1].trim());
-  assert.ok(weights.every((weight) => weight === "400" || weight === "500" || /^var\(--md-sys-typescale-[\w-]+-weight\)$/.test(weight)), `Graisses interdites : ${weights.join(", ")}`);
+  assert.ok(weights.every((weight) => weight === "400" || weight === "500" || weight === "inherit" || /^var\(--md-sys-typescale-[\w-]+-weight\)$/.test(weight)), `Graisses interdites : ${weights.join(", ")}`);
   assert.doesNotMatch(allCss, /font-family:\s*(?:Arial|sans-serif|system-ui)/i);
   assert.doesNotMatch(allCss, /text-transform:\s*uppercase/i);
 });
@@ -265,9 +287,48 @@ test("l'approche typographique utilise exclusivement les tokens de rôle Materia
   assert.match(globalCss, /\.profile-section-heading h2\s*\{[^}]*letter-spacing:\s*var\(--md-sys-typescale-headline-small-tracking\)/s);
   assert.match(globalCss, /\.eyebrow\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-medium-size\)[^}]*line-height:\s*var\(--md-sys-typescale-label-medium-line-height\)/s);
   assert.match(globalCss, /\.profile-section-kicker\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-medium-size\)/s);
-  assert.match(globalCss, /\.symbolic-card > span,[^}]*font-size:\s*var\(--md-sys-typescale-label-small-size\)/s);
+  assert.match(globalCss, /\.symbolic-card > span\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-small-size\)/s);
   const adminStyles = styles.find(({ path }) => path === "app/admin/admin.module.css")?.content ?? "";
   assert.match(adminStyles, /\.previewLabel\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-medium-size\)[^}]*letter-spacing:\s*var\(--md-sys-typescale-label-medium-tracking\)/s);
+});
+
+test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 complets", () => {
+  const readRule = (css, selector) => {
+    const start = css.indexOf(selector + " {");
+    const open = css.indexOf("{", start);
+    const close = css.indexOf("}", open);
+    return start < 0 || open < 0 || close < 0 ? "" : css.slice(open + 1, close);
+  };
+  const properties = [
+    ["font-family", "font"],
+    ["font-size", "size"],
+    ["font-weight", "weight"],
+    ["line-height", "line-height"],
+    ["letter-spacing", "tracking"]
+  ];
+  const pageHeading = readRule(globalCss, ".page-main h1");
+  for (const [property, token] of properties) {
+    assert.ok(pageHeading.includes(property + ": var(--md-sys-typescale-headline-large-" + token + ")"), "Le titre page-main doit appliquer Headline Large : " + property);
+  }
+  assert.match(trendsPage, /className="page-main"/);
+  assert.match(accountPage, /className="page-main"/);
+
+  const roleRules = [
+    [".sectionHeading h2", "title-large"],
+    [".sectionHeading > span", "label-large"],
+    [".rank", "label-large"],
+    [".name strong", "title-medium"],
+    [".name > span", "body-small"],
+    [".births", "body-medium"],
+    [".source", "body-small"]
+  ];
+  for (const [selector, role] of roleRules) {
+    const rule = readRule(trendsStyles, selector);
+    assert.ok(rule, "Règle typographique absente : " + selector);
+    for (const [property, token] of properties) {
+      assert.ok(rule.includes(property + ": var(--md-sys-typescale-" + role + "-" + token + ")"), selector + " doit appliquer " + role + " : " + property);
+    }
+  }
 });
 
 test("les textes utilisent les interlignes de leur rôle Material 3", () => {
@@ -276,15 +337,18 @@ test("les textes utilisent les interlignes de leur rôle Material 3", () => {
   assert.match(featuredCss, /\.letter\s*\{[^}]*line-height:\s*var\(--md-sys-typescale-headline-small-line-height\)/s);
   assert.match(globalCss, /\.profile-monogram\s*\{[^}]*line-height:\s*0\.95;/s);
   for (const role of ["body-large", "body-medium", "body-small", "headline-large"]) {
-    assert.match(allCss, new RegExp("line-height:\\s*var\\(--md-sys-typescale-" + role + "-line-height\\)"));
+    assert.ok(allCss.includes(`line-height: var(--md-sys-typescale-${role}-line-height)`));
   }
 });
 
 test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées", () => {
   assert.doesNotMatch(allCss.replace(checkboxStyles, ""), /border-radius:\s*(?:\d+(?:\.\d+)?px|\d+%)/);
   assert.match(checkboxStyles, /border-radius:\s*2px/);
+  const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
+  assert.match(navigationItemRule, /gap:\s*6px/);
+  const spacingCss = allCss.replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
   const spacingPattern = /^\s*((?:margin|padding)(?:-(?:top|right|bottom|left|block|inline))?|gap|row-gap|column-gap)\s*:\s*([^;]+);/gm;
-  for (const match of allCss.matchAll(spacingPattern)) {
+  for (const match of spacingCss.matchAll(spacingPattern)) {
     for (const pixel of match[2].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
       assert.ok(Number(pixel[1]) === 0 || Number(pixel[1]) % 4 === 0, `Espacement hors grille : ${match[1]} = ${pixel[1]}px`);
     }
@@ -395,17 +459,43 @@ test("toute nouvelle page doit suivre le registre de composants Material 3", () 
 
 test("le hero d'accueil sépare le récit et les outils dans une composition Fidelity responsive", () => {
   assert.match(home, /className="hero-intro"/);
-  assert.match(home, /className="hero-tools"/);
+  assert.match(home, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.tools\}>/);
   assert.match(home, /<h2>Un prénom en tête\s*\?<\/h2>/);
   assert.match(home, /<NameSearch names=\{names\} compact \/>/);
   assert.match(globalCss, /\.hero-content\s*\{[^}]*display:\s*grid/s);
-  assert.match(globalCss, /\.hero-tools\s*\{[^}]*background:\s*var\(--md-sys-color-surface-container-lowest\)/s);
+  assert.match(homeStyles, /\.tools\s*\{[^}]*max-width:\s*760px[^}]*padding:/s);
+  assert.match(homeStyles, /\.tools h2\s*\{[^}]*font-family:\s*var\(--md-sys-typescale-title-large-font\)[^}]*font-size:\s*var\(--md-sys-typescale-title-large-size\)/s);
+  assert.doesNotMatch(homeStyles, /border:|background:|border-radius:/);
+  assert.doesNotMatch(globalCss, /\.hero-tools/);
   assert.match(globalCss, /\.hero-copy\s*\{[^}]*color:\s*var\(--md-sys-color-on-surface-variant\)/s);
   assert.match(globalCss, /@media \(min-width:\s*840px\)[\s\S]*?\.hero-content\s*\{[^}]*grid-template-columns:/);
   assert.match(featuredCss, /@media \(max-width:\s*839px\) \{[^}]*\.grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
   assert.doesNotMatch(globalCss, /@media \(min-width:\s*900px\)/);
 });
 
+
+test("la fiche compose ses surfaces et navigations avec les composants Material 3", () => {
+  assert.match(profilePage, /<Card as="header" variant="elevated" interactive=\{false\} className="profile-hero">/);
+  assert.match(profilePage, /<Button href=\{urlRetour\} variant="text">[\s\S]*?<Icon name="chevron-left" size=\{18\} \/>\s*\{texteRetour\}[\s\S]*?<\/Button>/);
+  assert.match(profilePage, /<Button href="#origine" variant="outlined">Origine<\/Button>/);
+  assert.match(profilePage, /<Button href="#histoire" variant="outlined">Histoire<\/Button>/);
+  assert.match(profilePage, /<Button href="#usages" variant="outlined">Variantes & usages<\/Button>/);
+  assert.match(profilePage, /<Button href="#symbolique" variant="outlined">Symbolique<\/Button>/);
+  const hero = globalCss.match(/\.profile-hero\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(hero, /padding:/);
+  assert.doesNotMatch(hero, /border:|border-radius:|background:|box-shadow:/);
+  const noteHeading = globalCss.match(/\.profile-note-heading h2\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(noteHeading, /font-size:\s*var\(--md-sys-typescale-title-medium-size\)/);
+  assert.match(noteHeading, /line-height:\s*var\(--md-sys-typescale-title-medium-line-height\)/);
+  assert.doesNotMatch(globalCss, /\.profile-toc a\s*\{/);
+  assert.doesNotMatch(globalCss, /\.profile-footer a\s*\{/);
+});
+
+test("les glyphes restent alignés dans les flux de texte sans casser la ligne", () => {
+  const iconRule = globalCss.match(/(?:^|\n)\.material-icon\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(iconRule, /display:\s*inline-block/);
+  assert.match(iconRule, /vertical-align:\s*middle/);
+});
 
 test("les compositions suivent les classes de fenêtre AndroidX vérifiées", () => {
   assert.match(globalCss, /@media \(max-width:\s*599px\)/);
@@ -417,8 +507,8 @@ test("les compositions suivent les classes de fenêtre AndroidX vérifiées", ()
 });
 
 test("les en-têtes de section restent lisibles et leurs actions accessibles sur mobile", () => {
-  assert.match(globalCss, /\.text-link\s*\{[^}]*display:\s*inline-flex/s);
-  assert.match(globalCss, /\.text-link\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(globalCss, /\.inline-link\s*\{[^}]*color:\s*var\(--md-sys-color-primary\)/s);
+  assert.match(globalCss, /\.inline-link\s*\{[^}]*text-decoration:\s*underline/s);
   assert.match(globalCss, /@media \(max-width:\s*599px\)[\s\S]*?\.section-heading\s*\{[^}]*flex-direction:\s*column/s);
 });
 
@@ -440,7 +530,8 @@ test("les boutons et FilterChip utilisent le rôle typographique M3 label-large"
   assert.match(filterChipStyles, /\.chip\[aria-pressed="true"\]::before\s*\{[^}]*border:\s*0/s, "La sélection M3 ne doit pas conserver de contour");
   assert.match(filterChipStyles, /--md-sys-state-hover-state-layer-opacity/);
   assert.match(filterChipStyles, /--md-sys-state-focus-state-layer-opacity/);
-  assert.match(filterChipStyles, /--md-sys-state-pressed-state-layer-opacity/);
+  assert.doesNotMatch(filterChipStyles, /pressed-state-layer-opacity/);
+  assert.doesNotMatch(filterChipStyles, /\.chip:active/);
   assert.match(composantsDoc, /FilterChipTokens\.ContainerHeight.*32 dp/);
 });
 
@@ -451,6 +542,20 @@ test("NavigationBar et NavigationRail utilisent le rôle M3 label-medium à tout
   assert.match(navigationRule, /font-weight:\s*var\(--md-sys-typescale-label-medium-weight\)/);
   assert.match(navigationRule, /line-height:\s*var\(--md-sys-typescale-label-medium-line-height\)/);
   assert.match(navigationRule, /letter-spacing:\s*var\(--md-sys-typescale-label-medium-tracking\)/);
+  assert.match(navigationRule, /gap:\s*6px/);
+  const activeNavigationRule = globalCss.match(/\.navigation-item\.is-active\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(activeNavigationRule, /color:\s*var\(--md-sys-color-secondary\)/);
+  const navigationIndicator = globalCss.match(/\.navigation-item-indicator\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(navigationIndicator, /width:\s*56px/);
+  const railItemRule = globalCss.match(/\.navigation-rail \.navigation-item\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(railItemRule, /min-height:\s*56px/);
+  assert.match(railItemRule, /justify-content:\s*flex-start/);
+  assert.match(railItemRule, /gap:\s*4px/);
+  assert.match(railItemRule, /padding:\s*0/);
+  const railContainerRule = globalCss.match(/@media \(min-width: 600px\) \{[\s\S]*?\.navigation-rail\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(railContainerRule, /width:\s*80px/);
+  assert.match(railContainerRule, /padding:\s*4px 0/);
+  assert.match(railContainerRule, /background:\s*var\(--md-sys-color-surface\)/);
   assert.doesNotMatch(globalCss, /navigation-item[^}]*font-size:\s*var\(--md-sys-typescale-(?:body-small|label-small)-size\)/s);
   assert.match(composantsDoc, /NavigationBar[\s\S]*label-medium/);
   assert.match(composantsDoc, /NavigationRail[\s\S]*label-medium/);
@@ -465,7 +570,8 @@ test("les listes de navigation conservent leur sémantique accessible", () => {
   assert.match(navigationComponent, /const pathname = usePathname\(\);/);
   assert.doesNotMatch(navigationComponent, /usePathname\(\)\s*\?\?/);
   assert.match(navigationComponent, /<ul className="navigation-items">/);
-  assert.match(navigationComponent, /<li key=\{destination\.href\}>/);
+  assert.match(navigationComponent, /<NavigationDestination\s+key=\{destination\.href\}/);
+  assert.match(navigationComponent, /<li>/);
 });
 
 test("la navigation paysage réserve les 80 dp réellement affichés", () => {
@@ -483,4 +589,9 @@ test("NavigationBar reproduit les 80 dp de TallContainerHeight de Compose Materi
   assert.match(globalCss, /\.app-content \{\s*padding-bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom\)\)/);
   assert.doesNotMatch(globalCss, /padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(composantsDoc, /TallContainerHeight/);
+});
+
+
+test("la barre d’application medium privilégie la marque et l’action de compte", () => {
+  assert.match(globalCss, /@media \(min-width: 600px\) and \(max-width: 839px\) \{[\s\S]*?\.top-app-bar-caption \{\s*display: none;[\s\S]*?\.top-app-bar-inner > a:last-child \{\s*flex-shrink: 0;\s*white-space: nowrap;/);
 });

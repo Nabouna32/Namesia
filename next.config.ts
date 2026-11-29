@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: {
+    MATERIAL3_TEST_FIXTURES: process.env.MATERIAL3_TEST_FIXTURES === "true" ? "true" : "false"
+  },
   async headers() {
     return [
       {

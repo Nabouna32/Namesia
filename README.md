@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 2.5
-- **Mis à jour le :** 2026-11-28 06:38:09 (Europe/Paris)
+- **Version :** 2.8
+- **Mis à jour le :** 2026-11-28 21:01:00 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
@@ -52,6 +52,12 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [Implémentation du design](docs/design/IMPLEMENTATION-STANDARDS.md) | CSS, tokens, responsive, lisibilité et accessibilité visuelle |
 | [Navigation et responsive](docs/design/NAVIGATION-AND-RESPONSIVE.md) | Navigation adaptative, écrans et comportement navigateur |
 | [Vérification Material 3](docs/MATERIAL-3-VERIFICATION.md) | Sources AndroidX/Material, contrôles et limites Web |
+| [Audit de conformité Material 3](docs/design/MATERIAL-3-AUDIT.md) | Registre des composants, preuves, écarts et cadence d'audit |
+| [Modèle de fiche d'audit Material 3](docs/design/COMPONENT-AUDIT-TEMPLATE.md) | Grille réutilisable pour auditer chaque composant |
+| [Fiches détaillées d'audit M3](docs/design/material3/README.md) | Index des audits de fondations et composants |
+| [Audit typographique M3](docs/design/material3/TYPOGRAPHY.md) | 15 rôles, propriétés, sources et preuves |
+| [Audit du ripple M3](docs/design/material3/MOTION-RIPPLE.md) | Cycle de vie, timings et états de pression |
+| [Audit des liens M3](docs/design/material3/TEXT-LINKS.md) | Liens inline, actions, destinations et sémantique |
 | [ADR des composants Material 3](docs/decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md) | Décision structurante de la bibliothèque |
 
 ### Plateforme et exploitation

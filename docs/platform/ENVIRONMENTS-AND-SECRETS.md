@@ -1,7 +1,7 @@
 # Environnements et secrets
 
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-27 20:00:48 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 
 ## Principe
 
@@ -33,9 +33,11 @@ Ne jamais :
 ## Séparation des environnements
 
 - Le build CI utilise la configuration publique déclarée dans le workflow.
-- Les Previews Cloudflare sont isolées par PR et doivent rester sans sessions ni données privées de production.
-- Le Worker distingue le contexte Preview et production via `NAMESIA_DEPLOYMENT_ENVIRONMENT`.
-- Les opérations de compte et d'administration sont désactivées dans les Previews.
+- Les Workers Preview sont isolés par PR, mais leur backend Supabase n'est pas isolé : le build utilise la configuration publique du projet Supabase de production.
+- Le Worker distingue le contexte Preview et production via `NAMESIA_DEPLOYMENT_ENVIRONMENT`, notamment pour afficher un avertissement avant toute opération administrative.
+- Les comptes créés depuis une Preview sont de vrais comptes du projet Auth de production. Les URL de retour e-mail doivent être autorisées dans la configuration Auth Supabase pour que confirmation et récupération aboutissent sur l'origine Preview.
+- L'administration reste protégée par la vérification serveur de la session et du rôle `private.admin_users`, ainsi que par le contrôle strict de l'en-tête `Origin` sur les mutations. Les imports et publications utilisent toutefois la base de production et ont un effet réel.
+- L'URL Preview est publique : `noindex` n'est pas une authentification. Ne pas y saisir de contenu privé ni partager son URL comme un espace confidentiel.
 - Les paramètres Supabase Auth et les clés privilégiées sont gérés dans le Dashboard Supabase, jamais déduits d'un fichier du dépôt.
 
 ## Rotation et incident

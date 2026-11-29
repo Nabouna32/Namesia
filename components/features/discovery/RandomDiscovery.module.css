@@ -22,18 +22,7 @@
 }
 
 .result {
-  color: var(--md-sys-color-primary);
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--md-sys-color-outline-variant);
-  text-underline-offset: 3px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .result:hover {
-    color: var(--md-sys-color-on-surface);
-    text-decoration-color: currentColor;
-  }
 }
 
 @media (max-width: 520px) {

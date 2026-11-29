@@ -1,7 +1,7 @@
 # Contrat de travail — Mode coopératif
 
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-27 20:00:48 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
 
 ## Finalité
 
@@ -43,7 +43,7 @@ Lorsqu'un développement est demandé ou clairement autorisé :
 - respecter le socle commun de `AGENTS.md` ;
 - travailler dans une branche et une PR, avec une seule PR de travail ouverte ;
 - documenter les décisions et mettre à jour les documents canoniques concernés dans la même PR ;
-- utiliser exclusivement GitHub Actions pour les vérifications ;
+- utiliser les outils locaux pour l'exploration, les diagnostics, les tests/builds exploratoires et l'inspection des artefacts/captures ; les validations officielles restent celles de GitHub Actions sur le SHA exact ;
 - attendre les contrôles requis avant fusion ;
 - résumer les changements réellement effectués, les résultats confirmés et les limites restantes.
 

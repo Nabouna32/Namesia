@@ -1,0 +1,676 @@
+import { expect, test } from "@playwright/test";
+
+async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease, rippleLayerSelector = ":scope > .m3-ripple-layer") {
+  await target.evaluate((element) => {
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  });
+  const bounds = await target.boundingBox();
+  if (!bounds) throw new Error(`La cible interactive ${screenshotName} doit être visible.`);
+
+  const pointRatio = screenshotName === "elevated-card-prenom" ? 0.5 : 0.18;
+  await target.click({
+    trial: true,
+    position: { x: bounds.width * pointRatio, y: bounds.height / 2 }
+  });
+  const currentBounds = await target.boundingBox();
+  if (!currentBounds) throw new Error(`La cible interactive ${screenshotName} doit rester visible après le contrôle d'actionabilité.`);
+  const point = {
+    x: currentBounds.x + currentBounds.width * pointRatio,
+    y: currentBounds.y + currentBounds.height / 2
+  };
+
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+
+  const layer = target.locator(rippleLayerSelector);
+  await expect(layer, `Ripple présent sur ${screenshotName}`).toBeVisible();
+  if (rippleLayerSelector !== ":scope > .m3-ripple-layer") {
+    const indicatorBounds = await target.locator(".navigation-item-indicator").boundingBox();
+    const layerBounds = await layer.boundingBox();
+    expect(layerBounds?.width).toBe(indicatorBounds?.width);
+    expect(layerBounds?.height).toBe(indicatorBounds?.height);
+  }
+
+  const wave = layer.locator("[data-released]");
+  const circle = wave.locator("span").first();
+  const fill = circle.locator("span").first();
+  await expect(fill, `Onde visible sur ${screenshotName}`).toBeVisible();
+  await expect.poll(
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity))
+  ).toBeGreaterThan(0.01);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await target.screenshot({
+      path: testInfo.outputPath(`${screenshotName}-ripple-pressed.png`),
+      animations: "allow"
+    });
+  }
+
+  if (waitForRelease) {
+    await expect(wave, `Expansion terminée avant relâchement sur ${screenshotName}`).toHaveAttribute("data-phase", "expanded");
+  }
+
+  await page.mouse.up();
+
+  if (waitForRelease) {
+    await expect(wave).toHaveAttribute("data-released", "true");
+    await expect(wave, `Onde en disparition sur ${screenshotName}`).toHaveAttribute("data-phase", "releasing");
+    await expect(layer).toHaveCount(0, { timeout: 1_000 });
+  }
+
+}
+
+async function releaseRippleDuringExpansion(page, target, testInfo) {
+  await target.scrollIntoViewIfNeeded();
+  const bounds = await target.boundingBox();
+  if (!bounds) throw new Error("La FilterChip doit être visible.");
+
+  await page.mouse.move(bounds.x + bounds.width * 0.18, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+
+  const layer = target.locator(":scope > .m3-ripple-layer");
+  await expect(layer, "Ripple présent sur la FilterChip").toBeVisible();
+  const wave = layer.locator("[data-released]");
+  const circle = wave.locator("span").first();
+  await expect(wave).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
+  const circleBounds = await circle.boundingBox();
+  expect(circleBounds?.width ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
+  expect(circleBounds?.height ?? 0, "Le cercle du ripple doit déjà avoir son rayon initial.").toBeGreaterThan(0);
+  expect(circleBounds?.width ?? bounds.width, "La capture doit précéder la couverture complète de la FilterChip.")
+    .toBeLessThan(bounds.width);
+  const fill = circle.locator("span").first();
+  await expect.poll(
+    async () => Number(await fill.evaluate((element) => getComputedStyle(element).opacity)),
+    { intervals: [5, 10, 15], timeout: 100 }
+  ).toBeGreaterThan(0.01);
+
+  const captureRippleFrame = async (fileName, elapsedMs, minimumAnimations = 3) => {
+    const frame = await target.evaluate((element, animationTime) => {
+      const animations = element.getAnimations({ subtree: true });
+      animations.forEach((animation) => {
+        animation.pause();
+        animation.currentTime = animationTime;
+      });
+      const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
+      const circleElement = waveElement?.querySelector("span");
+      const fillElement = circleElement?.querySelector("span");
+      const circleBounds = circleElement?.getBoundingClientRect();
+      return {
+        phase: waveElement?.getAttribute("data-phase"),
+        released: waveElement?.getAttribute("data-released"),
+        circleWidth: circleBounds?.width ?? 0,
+        circleHeight: circleBounds?.height ?? 0,
+        opacity: Number(fillElement ? getComputedStyle(fillElement).opacity : 0),
+        animationCount: animations.length
+      };
+    }, elapsedMs);
+    expect(frame.animationCount, "Le ripple doit exposer ses animations CSS réelles.").toBeGreaterThanOrEqual(minimumAnimations);
+    expect(frame.circleWidth, "Le cercle doit être visible au moment exact de la capture.").toBeGreaterThan(0);
+    expect(frame.circleWidth, "La capture doit montrer le front avant couverture complète de la puce.")
+      .toBeLessThan(bounds.width);
+    expect(frame.opacity, "Le remplissage doit être visible au moment exact de la capture.").toBeGreaterThan(0.01);
+    if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+      await target.screenshot({
+        path: testInfo.outputPath(fileName),
+        animations: "allow"
+      });
+    }
+    await target.evaluate((element) => {
+      element.getAnimations({ subtree: true }).forEach((animation) => animation.play());
+    });
+    return frame;
+  };
+
+  const expandingFrame = await captureRippleFrame("filter-chip-ripple-expanding.png", 30);
+  expect(expandingFrame.phase).toBe("expanding");
+  expect(expandingFrame.released).toBe("false");
+
+  await page.mouse.up();
+  await expect(wave).toHaveAttribute("data-released", "true");
+  await expect(wave, "Le relâchement précoce doit être capturé avant la fin de l'expansion.")
+    .toHaveAttribute("data-phase", "expanding");
+  const earlyReleaseFrame = await captureRippleFrame("filter-chip-ripple-early-release.png", 30, 2);
+  expect(earlyReleaseFrame.phase).toBe("expanding");
+  expect(earlyReleaseFrame.released).toBe("true");
+
+  await expect(wave, "Après son expansion, le ripple doit passer en disparition.")
+    .toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(layer).toHaveCount(0, { timeout: 1_000 });
+}
+
+test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pression", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  await page.goto("/prenoms/alice", { waitUntil: "networkidle", timeout: 30_000 });
+  const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
+  await expect(returnLink).toHaveCSS("padding-inline-start", "12px");
+  await expect(returnLink).toHaveCSS("padding-inline-end", "16px");
+
+  const compareLink = page.getByRole("link", { name: "Comparer ce prénom", exact: true });
+  await expect(compareLink).toHaveCSS("padding-inline-start", "16px");
+  await expect(compareLink).toHaveCSS("padding-inline-end", "24px");
+
+  await pressAndInspectRipple(page, returnLink, testInfo, "text-button-retour-catalogue", false);
+  await expect(page).toHaveURL(/\/prenoms(?:\?|$)/);
+
+  const search = page.getByRole("searchbox", { name: "Rechercher un prénom" });
+  await search.fill("Alice");
+  const clearSearch = page.getByRole("button", { name: "Effacer : rechercher un prénom", exact: true });
+  const iconButtonGeometry = await clearSearch.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const surface = getComputedStyle(element, "::after");
+    const icon = element.querySelector("svg");
+    const iconBounds = icon?.getBoundingClientRect();
+    return {
+      width: bounds.width,
+      height: bounds.height,
+      surfaceInsetTop: surface.top,
+      surfaceInsetLeft: surface.left,
+      iconWidth: iconBounds?.width,
+      iconHeight: iconBounds?.height
+    };
+  });
+  expect(iconButtonGeometry.width, "La cible tactile IconButton doit mesurer 48 px.").toBe(48);
+  expect(iconButtonGeometry.height, "La cible tactile IconButton doit mesurer 48 px.").toBe(48);
+  expect(iconButtonGeometry.surfaceInsetTop, "La surface visuelle doit être inset de 4 px.").toBe("4px");
+  expect(iconButtonGeometry.surfaceInsetLeft, "La surface visuelle doit être inset de 4 px.").toBe("4px");
+  expect(iconButtonGeometry.iconWidth, "L'icône standard doit mesurer 24 px.").toBe(24);
+  expect(iconButtonGeometry.iconHeight, "L'icône standard doit mesurer 24 px.").toBe(24);
+  await pressAndInspectRipple(page, clearSearch, testInfo, "icon-button-effacer-recherche", false);
+  await expect(search).toHaveValue("");
+
+  const unselectedFilterChip = page.locator('button[aria-pressed="false"]').first();
+  await expect(unselectedFilterChip, "Une FilterChip non sélectionnée doit être disponible pour rendre le ripple discernable.").toBeVisible();
+  const filterChipLabel = await unselectedFilterChip.getAttribute("aria-label")
+    ?? (await unselectedFilterChip.innerText()).trim();
+  const filterChip = page.getByRole("button", { name: filterChipLabel, exact: true });
+  await releaseRippleDuringExpansion(page, filterChip, testInfo);
+
+  const nameCard = page.locator("a.name-card").first();
+  await expect(nameCard).toBeVisible();
+  const restingCardBackground = await nameCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await nameCard.evaluate((element) => {
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  });
+  await page.keyboard.press("Tab");
+  await nameCard.focus();
+  await expect(nameCard).toBeFocused();
+  await expect.poll(() => nameCard.evaluate((element) => element.matches(":focus-visible")))
+    .toBe(true);
+  await expect(nameCard).toHaveCSS("outline-style", "none");
+  await expect.poll(() => nameCard.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(restingCardBackground);
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("elevated-card-focus-visible.png") });
+  }
+  await pressAndInspectRipple(page, nameCard, testInfo, "elevated-card-prenom", false);
+  await expect(page).toHaveURL(/\/prenoms\/[^/?]+/);
+});
+
+
+test("le ripple se libère après annulation, drag et réduction des mouvements", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const chip = page.locator('button[aria-pressed="false"]').first();
+  await expect(chip).toBeVisible();
+
+  const beginPress = async () => {
+    const pointerIdPromise = chip.evaluate((element) => new Promise((resolve) => {
+      element.addEventListener("pointerdown", (event) => resolve(event.pointerId), { once: true });
+    }));
+    const bounds = await chip.boundingBox();
+    if (!bounds) throw new Error("La FilterChip doit être visible.");
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    const pointerId = await pointerIdPromise;
+    const layer = chip.locator(":scope > .m3-ripple-layer");
+    const wave = layer.locator("[data-released]");
+    await expect(layer).toBeVisible();
+    return { pointerId, layer, wave };
+  };
+
+  const cancelled = await beginPress();
+  await chip.dispatchEvent("pointercancel", {
+    pointerId: cancelled.pointerId,
+    pointerType: "mouse",
+    bubbles: true,
+    cancelable: true
+  });
+  await expect(cancelled.wave).toHaveAttribute("data-released", "true");
+  await expect(cancelled.wave).toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(cancelled.layer).toHaveCount(0, { timeout: 1_000 });
+  await page.mouse.up();
+
+  const dragged = await beginPress();
+  await page.mouse.move(0, 0);
+  await expect(dragged.wave).toHaveAttribute("data-released", "true");
+  await expect(dragged.wave).toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(dragged.layer).toHaveCount(0, { timeout: 1_000 });
+  await page.mouse.up();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await beginPress();
+  await page.mouse.up();
+  await expect(reduced.layer).toHaveCount(0, { timeout: 1_000 });
+});
+
+test("InputChip et destinations compactes/rail exposent leur ripple", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/comparer?prenoms=alice,emma", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const inputChip = page.getByRole("button", { name: "Retirer Alice de la sélection", exact: true });
+  await expect(inputChip).toBeVisible();
+  const inputChipBounds = await inputChip.boundingBox();
+  expect(inputChipBounds?.height).toBe(48);
+  await pressAndInspectRipple(page, inputChip, testInfo, "input-chip-retrait", false);
+  await expect(inputChip).toHaveCount(0);
+
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const activeCompactDestination = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
+  const secondaryColor = await page.locator("body").evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--md-sys-color-secondary)";
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(activeCompactDestination.locator(".navigation-item-label")).toHaveCSS("color", secondaryColor);
+  const compactDestination = page.locator(".navigation-bar a.navigation-item[href='/favoris']");
+  await expect(compactDestination).toBeVisible();
+  await expect(compactDestination).toHaveCSS("row-gap", "6px");
+  await expect(compactDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
+  const indicatorMotion = await activeCompactDestination.locator(".navigation-item-indicator").evaluate((element) => {
+    const indicator = getComputedStyle(element, "::before");
+    return {
+      width: indicator.width,
+      opacity: indicator.opacity,
+      transitionProperty: indicator.transitionProperty,
+      transitionDuration: indicator.transitionDuration,
+      transitionTimingFunction: indicator.transitionTimingFunction,
+      iconColorDuration: getComputedStyle(element).transitionDuration
+    };
+  });
+  expect(indicatorMotion.width).toBe("56px");
+  expect(indicatorMotion.opacity).toBe("1");
+  expect(indicatorMotion.transitionProperty).toContain("width");
+  expect(indicatorMotion.transitionProperty).toContain("opacity");
+  expect(indicatorMotion.transitionDuration).toContain("0.137s");
+  expect(indicatorMotion.transitionDuration).toContain("0.166s");
+  expect(indicatorMotion.transitionTimingFunction).toContain("linear(");
+  expect(indicatorMotion.iconColorDuration).toBe("0.166s");
+  const inactiveIndicator = await compactDestination.locator(".navigation-item-indicator").evaluate((element) => {
+    const indicator = getComputedStyle(element, "::before");
+    return { width: indicator.width, opacity: indicator.opacity };
+  });
+  expect(inactiveIndicator.width).toBe("0px");
+  expect(inactiveIndicator.opacity).toBe("0");
+  await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false, ".navigation-item-indicator > .m3-ripple-layer");
+  await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const activeRailDestination = page.locator(".navigation-rail a.navigation-item[href='/prenoms']");
+  await expect(activeRailDestination.locator(".navigation-item-label")).toHaveCSS("color", secondaryColor);
+  const railDestination = page.locator(".navigation-rail a.navigation-item[href='/comparer']");
+  await expect(railDestination).toBeVisible();
+  const railContainer = page.locator(".navigation-rail");
+  const surfaceColor = await page.locator("body").evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--md-sys-color-surface)";
+    element.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  await expect(railContainer).toHaveCSS("width", "80px");
+  await expect(railContainer).toHaveCSS("padding-top", "4px");
+  await expect(railContainer).toHaveCSS("padding-bottom", "4px");
+  await expect(railContainer).toHaveCSS("padding-left", "0px");
+  await expect(railContainer).toHaveCSS("background-color", surfaceColor);
+  await expect(railDestination).toHaveCSS("width", "80px");
+  await expect(railDestination).toHaveCSS("min-height", "56px");
+  await expect(railDestination).toHaveCSS("padding-top", "0px");
+  await expect(railDestination).toHaveCSS("row-gap", "4px");
+  const railItemBounds = await railDestination.boundingBox();
+  const railIndicatorBounds = await railDestination.locator(".navigation-item-indicator").boundingBox();
+  expect(railItemBounds?.height).toBe(56);
+  expect(railIndicatorBounds?.y).toBe(railItemBounds?.y);
+  expect(railIndicatorBounds?.height).toBe(32);
+  await expect(railDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
+  await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false, ".navigation-item-indicator > .m3-ripple-layer");
+  await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
+
+  await page.setViewportSize({ width: 768, height: 420 });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const landscapeNavigation = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
+  const landscapeIndicator = landscapeNavigation.locator(".navigation-item-indicator");
+  await expect(page.locator(".navigation-bar")).toBeVisible();
+  await expect(page.locator(".navigation-rail")).toHaveCSS("display", "none");
+  const trendsLink = page.getByRole("link", { name: /Voir les tendances 2025/ });
+  const trendsLinkBox = await trendsLink.boundingBox();
+  const navigationBarBox = await page.locator(".navigation-bar").boundingBox();
+  expect(trendsLinkBox).not.toBeNull();
+  expect(navigationBarBox).not.toBeNull();
+  expect(trendsLinkBox.y + trendsLinkBox.height)
+    .toBeLessThan(navigationBarBox.y);
+  await expect(landscapeNavigation).toHaveCSS("flex-direction", "row");
+  await expect(landscapeNavigation).toHaveCSS("gap", "8px");
+  await expect(landscapeIndicator).toHaveCSS("width", "48px");
+  await expect(landscapeIndicator).toHaveCSS("height", "40px");
+  const landscapeIndicatorSurface = await landscapeIndicator.evaluate((element) => {
+    const surface = getComputedStyle(element, "::before");
+    return { width: surface.width, opacity: surface.opacity };
+  });
+  expect(landscapeIndicatorSurface.width).toBe("48px");
+  expect(landscapeIndicatorSurface.opacity).toBe("1");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("navigation-bar-landscape-compact.png") });
+  }
+});
+
+test("l'indicateur de navigation suit sa courbe et reste continu lors d'une interruption", async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844, shell: ".navigation-bar" }, { width: 1280, height: 900, shell: ".navigation-rail" }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+    const destination = (href) => page.locator(`${viewport.shell} a.navigation-item[href="${href}"]`);
+    const explorer = destination("/prenoms");
+    const favorites = destination("/favoris");
+    const compare = destination("/comparer");
+    const favoritesIndicator = favorites.locator(".navigation-item-indicator");
+    const compareIndicator = compare.locator(".navigation-item-indicator");
+
+    await expect(explorer).toHaveClass(/is-active/);
+    await expect(favoritesIndicator).toHaveCSS("width", "56px");
+    const initial = await favoritesIndicator.evaluate((element) => {
+      const indicator = getComputedStyle(element, "::before");
+      return { width: indicator.width, opacity: Number(indicator.opacity) };
+    });
+    expect(initial.width).toBe("0px");
+    expect(initial.opacity).toBe(0);
+
+    await page.evaluate((shell) => {
+      const root = document.querySelector(shell);
+      if (!root) throw new Error("Le shell de navigation testé doit être présent.");
+      root.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
+      root.querySelector(`.navigation-item[href="/favoris"]`)?.classList.add("is-active");
+    }, viewport.shell);
+    await page.waitForTimeout(40);
+
+    const transition = await favoritesIndicator.evaluate((element) => {
+      const indicator = getComputedStyle(element, "::before");
+      return {
+        duration: indicator.transitionDuration,
+        property: indicator.transitionProperty,
+        timingFunction: indicator.transitionTimingFunction
+      };
+    });
+    expect(transition.property).toContain("width");
+    expect(transition.duration).toContain("0.137s");
+    expect(transition.timingFunction).toContain("linear(");
+    const intermediate = await favoritesIndicator.evaluate((element) => {
+      const indicator = getComputedStyle(element, "::before");
+      return { width: Number.parseFloat(indicator.width), opacity: Number(indicator.opacity) };
+    });
+    expect(intermediate.width).toBeGreaterThan(0);
+    expect(intermediate.width).toBeLessThan(56);
+    expect(intermediate.opacity).toBeGreaterThan(0);
+    expect(intermediate.opacity).toBeLessThan(1);
+
+    const continuity = await page.evaluate((shell) => {
+      const root = document.querySelector(shell);
+      const previous = root?.querySelector(`.navigation-item[href="/favoris"] .navigation-item-indicator`);
+      const next = root?.querySelector(`.navigation-item[href="/comparer"] .navigation-item-indicator`);
+      if (!root || !previous || !next) throw new Error("Les indicateurs à interrompre doivent être présents dans le shell visible.");
+      const before = Number.parseFloat(getComputedStyle(previous, "::before").width);
+      root.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
+      next.closest(".navigation-item")?.classList.add("is-active");
+      const after = Number.parseFloat(getComputedStyle(previous, "::before").width);
+      return { before, after, difference: Math.abs(after - before) };
+    }, viewport.shell);
+    expect(continuity.before).toBeGreaterThan(0);
+    expect(continuity.before).toBeLessThan(56);
+    expect(continuity.difference, "Un changement de destination ne doit pas provoquer de saut géométrique de l'indicateur interrompu.")
+      .toBeLessThan(2);
+
+    await expect.poll(() => compareIndicator.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element, "::before").width)
+    ), { timeout: 1_000 }).toBe(56);
+    await expect.poll(() => favoritesIndicator.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element, "::before").width)
+    ), { timeout: 1_000 }).toBe(0);
+  }
+});
+
+test("Checkbox expose son ripple autonome non borné dans une fixture isolée", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/checkbox", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const unchecked = page.getByRole("checkbox", { name: "Checkbox interactive" });
+  const uncheckedRoot = unchecked.locator("xpath=..");
+  await expect(unchecked).toBeVisible();
+  await expect(uncheckedRoot).toHaveCSS("width", "48px");
+  await expect(uncheckedRoot).toHaveCSS("height", "48px");
+  await pressAndInspectRipple(page, uncheckedRoot, testInfo, "checkbox-ripple-unchecked", true);
+  await expect(unchecked).toBeChecked();
+
+  const checked = page.getByRole("checkbox", { name: "Checkbox sélectionnée" });
+  const checkedRoot = checked.locator("xpath=..");
+  await expect(checked).toBeChecked();
+  await pressAndInspectRipple(page, checkedRoot, testInfo, "checkbox-ripple-checked", true);
+
+  const disabled = page.getByRole("checkbox", { name: "Checkbox désactivée" });
+  const disabledRoot = disabled.locator("xpath=..");
+  await expect(disabled).toBeDisabled();
+  await expect(disabledRoot.locator(":scope > .m3-ripple-layer")).toHaveCount(0);
+});
+
+test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const outlinedCard = page.locator("main.page-main ol li a").first();
+  await expect(outlinedCard).toBeVisible();
+  await expect(outlinedCard).toHaveCSS("border-top-width", "1px");
+  const restingBackground = await outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
+
+  await outlinedCard.hover();
+  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
+  await expect.poll(() => outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(restingBackground);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("outlined-card-hover.png") });
+  }
+});
+
+test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau alternatif", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/comparer", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const checkbox = page.getByRole("checkbox").first();
+  await expect(checkbox).toBeVisible();
+  const restingBorder = await checkbox.evaluate((element) =>
+    getComputedStyle(element.nextElementSibling).borderTopColor
+  );
+
+  await page.keyboard.press("Tab");
+  await checkbox.focus();
+  await expect.poll(() => checkbox.evaluate((element) => element.matches(":focus-visible")))
+    .toBe(true);
+
+  const focusState = await checkbox.evaluate((element) => {
+    const root = element.parentElement;
+    return {
+      token: Number.parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue("--md-sys-state-focus-state-layer-opacity")
+        .trim()) / 100,
+      opacity: Number.parseFloat(getComputedStyle(root, "::before").opacity),
+      border: getComputedStyle(element.nextElementSibling).borderTopColor,
+      extraRingWidth: getComputedStyle(root, "::after").borderTopWidth
+    };
+  });
+
+  expect(focusState.opacity, "La couche de focus doit utiliser l'opacité du token M3.")
+    .toBeCloseTo(focusState.token, 3);
+  expect(focusState.border, "Le contour non sélectionné prend la couleur de focus AndroidX.")
+    .not.toBe(restingBorder);
+  expect(focusState.extraRingWidth, "Aucun anneau optionnel ne doit s'ajouter au focus par opacité.")
+    .toBe("0px");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("checkbox-focus-visible.png") });
+  }
+});
+
+
+test("les cartes navigables réservent une cible tactile minimale de 48 px", async ({ page }) => {
+  const cases = [
+    { path: "/prenoms", selector: "main.page-main a.name-card", label: "cartes du catalogue" },
+    { path: "/tendances", selector: "main.page-main ol li a", label: "cartes du classement" },
+    { path: "/prenoms/alice", selector: "main.page-main a.name-card", label: "suggestions de fiche" }
+  ];
+
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const current of cases) {
+        await page.goto(current.path, { waitUntil: "networkidle", timeout: 30_000 });
+      const cards = page.locator(current.selector);
+      await expect(cards.first(), `Au moins une carte doit être présente : ${current.label}.`).toBeVisible();
+
+      const targets = await cards.evaluateAll((elements) => elements.map((element) => {
+        const bounds = element.getBoundingClientRect();
+        return { width: bounds.width, height: bounds.height };
+      }));
+
+      expect(targets.length, `Le parcours doit exposer des cartes : ${current.label}.`).toBeGreaterThan(0);
+      for (const [index, target] of targets.entries()) {
+        expect(target.width, `${current.label} à ${width} px, carte ${index + 1} : largeur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+        expect(target.height, `${current.label} à ${width} px, carte ${index + 1} : hauteur minimale de 48 px.`).toBeGreaterThanOrEqual(48);
+      }
+    }
+  }
+});
+
+test("les composants M3 remplacent le contour navigateur par leur indication de focus", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/prenoms/alice", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
+  await page.keyboard.press("Tab");
+  await returnLink.focus();
+  await expect.poll(() => returnLink.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  const buttonFocus = await returnLink.evaluate((element) => ({
+    outline: getComputedStyle(element).outlineStyle,
+    token: Number.parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-sys-state-focus-state-layer-opacity").trim()) / 100,
+    opacity: Number.parseFloat(getComputedStyle(element, "::after").opacity)
+  }));
+  expect(buttonFocus.outline, "Le TextButton ne doit pas cumuler l'outline global et sa couche M3.").toBe("none");
+  expect(buttonFocus.opacity, "Le TextButton utilise l'opacité de focus M3.").toBeCloseTo(buttonFocus.token, 3);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("text-button-retour-catalogue-focus-visible.png") });
+  }
+
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const search = page.locator('input[type="search"]').first();
+  await search.fill("Alice");
+  const clearSearch = page.getByRole("button", { name: "Effacer : rechercher un prénom", exact: true });
+  await page.keyboard.press("Tab");
+  await clearSearch.focus();
+  await expect.poll(() => clearSearch.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  const iconButtonFocus = await clearSearch.evaluate((element) => ({
+    outline: getComputedStyle(element).outlineStyle,
+    token: Number.parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-sys-state-focus-state-layer-opacity").trim()) / 100,
+    opacity: Number.parseFloat(getComputedStyle(element, "::after").opacity)
+  }));
+  expect(iconButtonFocus.outline, "L'IconButton ne doit pas afficher le contour navigateur.").toBe("none");
+  expect(iconButtonFocus.opacity, "L'IconButton utilise l'opacité de focus M3.").toBeCloseTo(iconButtonFocus.token, 3);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("icon-button-effacer-recherche-focus-visible.png") });
+  }
+
+  const filterChip = page.locator("button[aria-pressed]").first();
+  await filterChip.focus();
+  await expect.poll(() => filterChip.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  await expect(filterChip, "FilterChip ne doit pas afficher le contour navigateur.").toHaveCSS("outline-style", "none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("filter-chip-focus-visible.png") });
+  }
+
+  const navigationItem = page.getByRole("link", { name: "Explorer", exact: true });
+  await navigationItem.focus();
+  await expect.poll(() => navigationItem.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  await expect(navigationItem, "NavigationDestination ne doit pas afficher le contour navigateur.").toHaveCSS("outline-style", "none");
+  const navigationFocus = await navigationItem.locator(".navigation-item-indicator").evaluate((element) => ({
+    stateLayer: getComputedStyle(element, "::after").backgroundColor,
+    reducedMotionDurations: getComputedStyle(element, "::before").transitionDuration
+  }));
+  expect(navigationFocus.stateLayer).not.toBe("rgba(0, 0, 0, 0)");
+  expect(navigationFocus.reducedMotionDurations.split(",").every((duration) =>
+    Number.parseFloat(duration) * 1000 <= 0.01
+  )).toBe(true);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("navigation-item-focus-visible.png") });
+  }
+});
+
+test("les titres de page et la hiérarchie Tendances rendent les rôles M3 attendus", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const trendsTitle = page.locator("main.page-main h1").first();
+  await expect(trendsTitle).toHaveCSS("font-size", "32px");
+  await expect(trendsTitle).toHaveCSS("font-weight", "400");
+  await expect(trendsTitle).toHaveCSS("line-height", "40px");
+  const trackingState = await trendsTitle.evaluate((element) => ({
+    token: getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-sys-typescale-headline-large-tracking")
+      .trim(),
+    computed: getComputedStyle(element).letterSpacing
+  }));
+  expect(trackingState.token, "Le token Headline Large doit survivre à la compilation CSS avec son unité.")
+    .toBe("0px");
+  // CSS Text 3 conserve la sérialisation historique "normal" pour un letter-spacing nul.
+  expect(trackingState.computed, "Le tracking nul doit être résolu à zéro (CSSOM : normal).")
+    .toBe("normal");
+
+  const sectionTitle = page.getByRole("heading", { level: 2, name: "Prénoms féminins" });
+  await expect(sectionTitle).toHaveCSS("font-size", "22px");
+  await expect(sectionTitle).toHaveCSS("font-weight", "400");
+  await expect(sectionTitle).toHaveCSS("line-height", "28px");
+
+  const rank = page.locator("main.page-main ol li span").first();
+  await expect(rank).toHaveCSS("font-size", "14px");
+  await expect(rank).toHaveCSS("font-weight", "500");
+  const rankedName = page.locator("main.page-main ol li strong").first();
+  await expect(rankedName).toHaveCSS("font-size", "16px");
+  await expect(rankedName).toHaveCSS("font-weight", "500");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("typography-tendances-mobile-compact.png"), fullPage: true });
+  }
+
+  await page.goto("/compte", { waitUntil: "networkidle", timeout: 30_000 });
+  const accountTitle = page.locator("main.page-main h1").first();
+  await expect(accountTitle).toHaveCSS("font-size", "32px");
+  await expect(accountTitle).toHaveCSS("font-weight", "400");
+  await expect(accountTitle).toHaveCSS("line-height", "40px");
+});

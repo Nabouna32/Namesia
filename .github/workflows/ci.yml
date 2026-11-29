@@ -12,6 +12,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "17 8 1 * *"
 
 jobs:
   quality:

@@ -26,3 +26,10 @@
 .resultActions > p {
   margin: 0;
 }
+
+.filters {
+  display: grid;
+  gap: 20px;
+  margin: 24px 0 28px;
+  padding: 20px;
+}

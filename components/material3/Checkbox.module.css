@@ -2,12 +2,20 @@
   position: relative;
   isolation: isolate;
   display: inline-grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   place-items: center;
+  border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface);
   transition: color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.root > :global(.m3-ripple-layer) {
+  z-index: 1;
+  inset: 0;
+  overflow: visible;
+  border-radius: var(--md-sys-shape-corner-full);
 }
 
 .root:has(.input:checked) {
@@ -17,7 +25,7 @@
 .root::before {
   position: absolute;
   z-index: 0;
-  inset: 0;
+  inset: 4px;
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
   content: "";
@@ -26,24 +34,13 @@
   transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
-.root::after {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border: 2px solid var(--md-sys-color-secondary);
-  border-radius: 25%;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
-}
 
 .input {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   inset: 0;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   margin: 0;
   opacity: 0;
   cursor: inherit;
@@ -51,7 +48,7 @@
 
 .indicator {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 18px;
   height: 18px;
   border: 2px solid var(--md-sys-color-on-surface-variant);
@@ -76,6 +73,14 @@
   transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
+.input:not(:disabled):active + .indicator {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.input:checked:not(:disabled):active + .indicator {
+  border-color: var(--md-sys-color-primary);
+}
+
 .input:checked + .indicator {
   border-color: var(--md-sys-color-primary);
   background: var(--md-sys-color-primary);
@@ -91,10 +96,6 @@
 
 .input:checked:focus-visible + .indicator {
   border-color: var(--md-sys-color-primary);
-}
-
-.root:has(.input:focus-visible)::after {
-  opacity: 1;
 }
 
 .input:disabled {
@@ -127,26 +128,14 @@
     border-color: var(--md-sys-color-primary);
   }
 }
+
 .root:has(.input:focus-visible)::before {
   opacity: var(--md-sys-state-focus-state-layer-opacity);
-}
-
-.root:has(.input:active:not(:disabled))::before {
-  opacity: var(--md-sys-state-pressed-state-layer-opacity);
-}
-
-.input:not(:disabled):active + .indicator {
-  border-color: var(--md-sys-color-on-surface);
-}
-
-.input:checked:not(:disabled):active + .indicator {
-  border-color: var(--md-sys-color-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .root,
   .root::before,
-  .root::after,
   .indicator,
   .indicator::after {
     transition: none;

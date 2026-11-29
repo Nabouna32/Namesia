@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 2.8
-- **Mis à jour le :** 2026-11-28 06:40:43 (Europe/Paris)
+- **Version :** 3.78
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -22,6 +22,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
+- Les Previews Cloudflare utilisent le projet Supabase de production : comptes créés, favoris et opérations administrateur sont réels. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; import/publication modifient le catalogue de production. L'interface affiche un avertissement explicite. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
 
 ## Données personnelles
 
@@ -37,7 +38,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le déploiement du commit `d9901bd26f23e5639fb893f60449a69a5d67dd3a` est validé. La CI de vérification, l'audit des workflows, le build Cloudflare et le contrôle post-déploiement ont tous réussi (run [#46059472795](https://github.com/Nabouna32/Namesia/actions/runs/46059472795)).
+- Le déploiement de production du commit `364a57b7eafa98bebb849dc64eb48440f84d3732` est validé. La CI de vérification a réussi (run [#46126709274](https://github.com/Nabouna32/Namesia/actions/runs/46126709274)) et le déploiement Cloudflare avec contrôles post-déploiement a réussi (run [#46126709298](https://github.com/Nabouna32/Namesia/actions/runs/46126709298)).
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
@@ -45,7 +46,26 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - **PR #403 —** [Comptes Namesia et favoris liés au compte](https://github.com/Nabouna32/Namesia/pull/403) fusionnée dans `main` le 27 novembre 2026.
 - **PR #407 —** [Refonte et structuration de la documentation](https://github.com/Nabouna32/Namesia/pull/407) fusionnée dans `main`. Le README racine sert d'index, AGENTS.md contient le socle commun et les procédures détaillées sont réparties par domaine.
 - Les PR #409, #410, #412 et #414 ont fiabilisé les contrôles post-déploiement Open Graph, robots.txt et CSRF ; la dernière exécution de production est entièrement verte.
-- **PR #417 —** [Refondre la gouvernance et le registre des ADR](https://github.com/Nabouna32/Namesia/pull/417) : refonte documentaire en cours ; les contrôles CI automatisés des métadonnées, du nommage, du registre, de l'index et des références locales sont en cours d'intégration dans cette PR ; le périmètre couvre aussi la notice d'attribution des Material Symbols dans `licenses/`. Leur activation ne sera confirmée qu'après réussite de la CI sur le nouveau SHA.
+- **PR #417 —** [Refondre la gouvernance et le registre des ADR](https://github.com/Nabouna32/Namesia/pull/417) fusionnée dans `main` le 28 novembre 2026 ; les contrôles CI documentaires, la politique de maintenance des ADR et l'indexation sont désormais actifs.
+- **PR #419 —** [Corriger les cartes et uniformiser les flèches M3](https://github.com/Nabouna32/Namesia/pull/419) fusionnée dans `main` le 28 novembre 2026 ; les cartes d'accueil, de suggestions, de recherche et de favoris utilisent le chevron partagé.
+- **PR #420 —** [Audit transversal de l'expérience Material 3](https://github.com/Nabouna32/Namesia/pull/420) en cours, en lien avec l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418) : audit des parcours publics, hiérarchie de navigation, conformité des glyphes, composition des surfaces et captures visuelles multi-largeurs. La PR reste en brouillon pendant les vérifications CI et la revue visuelle.
+  - Lots déjà réalisés : sémantique des chevrons internes et flèches externes vérifiées ; fiche en medium sur une colonne ; grille symbolique auto-adaptative ; états vides des favoris, surfaces de fiche et compte composés avec `Card` outlined ; comparateur simplifié et styles isolés dans `NameComparator.module.css` ; filtres du catalogue composés avec `Card` et isolés dans `NameSearch.module.css` ; barre supérieure medium rééquilibrée ; conteneur de recherche du hero composé avec `Card` outlined ; hero identitaire de fiche composé avec `Card` elevated ; sommaire de fiche composé avec `Button` outlined ; retour de fiche composé avec `Button` text ; typographie de l'encadré de prudence alignée sur `title-medium` ; icônes partagées alignées dans les flux textuels.
+  - La PR #421 (Wrangler 4.164.0 → 4.166.0) a été fusionnée dans `main` au commit `2f2ff66daab702fe4fefd1bd33c6e60d69853322`. Cette mise à jour a été intégrée à la branche de la PR #420 par le commit de synchronisation `4b6788b91cf530f8178cdbefada15da3796c02c5`, avec `main` comme second parent ; la branche n'est pas en retard sur `main`.
+  - Revue des captures : l'artefact [167 captures et diagnostics](https://github.com/Nabouna32/Namesia/actions/runs/46161614928/artifacts/15270056247), produit sur le HEAD `cdffd24cbcbd4b36aad640887f73a185f8d8e04d`, a été examiné sur l'accueil, le catalogue, les tendances, le comparateur, les favoris, le compte et les fiches. Il couvre 320, 390, 600, 840 et 1280 px, clair/sombre, premier écran, pleine page et bas de page. La revue a confirmé l'alignement du retour de fiche et du lien source Insee après les corrections ; elle a aussi révélé le retour à la ligne du libellé `Mon compte` à 320 px.
+  - Le slot de contenu partagé de `Button` a été rendu explicitement horizontal sans retour à la ligne, et le test Playwright vérifie maintenant la ligne unique du retour de fiche. L'action `Mon compte` du `TopAppBar` ne rétrécit plus ; l'espacement horizontal du shell passe à 16 px sous 360 px. Playwright contrôle le libellé sans retour à la ligne, la cible de 48 px, son contenu et l'absence de débordement.
+  - Le contrat AndroidX a été approfondi à partir des sources épinglées : `Text.kt` confirme les liens intégrés en `primary` souligné ; les liens autonomes passent par `Button` text, les cartes navigables par `Card href`, et aucun LinkChip générique n'est inventé. `FilterChip` et `InputChip` conservent leur forme `CornerSmall`.
+  - Le ripple AndroidX, borné ou non selon le composant, est maintenant partagé par `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, `Checkbox`, la ligne de sélection du comparateur et les destinations de navigation : origine, rayon et durées dérivés de `RippleAnimation.kt` selon le mode de chaque composant, opacité 10 % ; les surfaces bornées utilisent leurs dimensions visuelles, tandis que Checkbox suit l'exception AndroidX non bornée, centrée, rayon 20 dp. Le token focus (couche d'état) et l'alpha pressé (ripple) corrigent un écart antérieur de 12 % vers 10 % ; les doublons `:active` ont été retirés et la ligne de sélection du comparateur porte un ripple unique.
+  - Le registre de vérification des sources épinglées couvre désormais 64 fichiers AndroidX, dont les sources de typographie, familles/poids, couleurs, formes et tokens des composants. Le référentiel d'audit structuré suit les 14 composants et neuf fondations. Chacun possède maintenant une fiche dédiée reliée au registre par `auditDocument`, avec sources épinglées, implémentation Namesia, contrôles existants et prochaines vérifications. Ces fiches sont des plans de preuve, pas des validations : les composants restent non audités ou partiels jusqu'à la comparaison variante/état/thème/viewport, l'inspection visuelle et l'enregistrement du SHA. La CI planifie une vérification mensuelle ; une revue visuelle humaine trimestrielle reste nécessaire.
+  - La carte interactive utilise désormais `href` et conserve une vraie ancre Next.js ; `as` est réservé aux cartes statiques. Les actions de navigation autonomes utilisent `Button` text et les liens de texte la classe `.inline-link`.
+  - Le slot de contenu partagé de `Button` sélectionne désormais les espacements AndroidX selon la présence d'une icône dans le contenu : 16/24 px pour Filled, Tonal et Outlined, 12/16 px pour TextButton. Le test Playwright vérifie les valeurs calculées sur le retour catalogue et le bouton de comparaison. La fiche `docs/design/material3/BUTTON.md` documente les tokens, la nuance de couleur du TextButton, les variantes non exposées et les preuves visuelles. `docs/design/material3/MOTION-RIPPLE.md` consigne le diagnostic de la navigation fixe, la stabilisation de l'hydratation et les quatre interactions couvertes.
+  - Les états désactivés de Button sont maintenant différenciés par variante selon AndroidX : Filled 10 % / `onSurfaceVariant` 38 %, Tonal 12 % / `onSurface` 38 %, Outlined contour `outlineVariant` 10 % / contenu `onSurfaceVariant` 38 %, Text transparent / `onSurfaceVariant` 38 %. Les tests de contrat vérifient ces valeurs ; le comparateur capture le TextButton désactivé en clair et sombre. La fiche `BUTTON.md` est en version 1.3 ; `MOTION-RIPPLE.md` est en version 1.2.
+  - Audit initial de `Checkbox` consigné dans `docs/design/material3/CHECKBOX.md` : la source AndroidX épinglée confirme que le focus par défaut est une couche d'opacité ; l'anneau secondaire CSS non activé par le thème AndroidX par défaut a été supprimé. Le registre classe Checkbox `partiel` ; le contrat statique et un scénario Playwright de focus clavier sont verts sur le HEAD courant (9/9 scénarios), mais le ripple autonome non borné et la revue visuelle restent à faire.
+  - Audit source-vers-implémentation de `Card` consigné dans `docs/design/material3/CARD.md` et relié au registre. Le clipping partagé (`overflow: hidden`) et les couches focus des trois variantes sont ajoutés. La lecture conjointe de `OutlinedCardTokens` et `CardDefaults.outlinedCardElevation()` a révélé que l'élévation effective au survol reste 0 malgré un token de survol à 1 ; l'ombre CSS incorrecte a été retirée. Contrôles de contrat et scénarios Playwright focus/hover ajoutés. CI, sécurité et Preview sont vertes sur le HEAD courant ; le statut reste `partiel` jusqu'à l'inspection des captures, la vérification des cibles 48 px et la comparaison visuelle des variantes.
+  - Sur le HEAD `9073065bddf4d0b7e1b4dfb9e3fa2f3fa88e9840`, CI [#46190887026](https://github.com/Nabouna32/Namesia/actions/runs/46190887026), sécurité [#46190886965](https://github.com/Nabouna32/Namesia/actions/runs/46190886965) et Preview Cloudflare [#46190887000](https://github.com/Nabouna32/Namesia/actions/runs/46190887000) réussies. Playwright passe les 8 scénarios sans retry : ripple, focus, survol Outlined, hiérarchie typographique et parcours publics. Le token runtime Headline Large vaut `0px` ; `getComputedStyle().letterSpacing` renvoie `normal` conformément à CSS Text 3. Preview : https://pr-420-namesia.nabouna.workers.dev. Artefact [15281585880](https://github.com/Nabouna32/Namesia/actions/runs/46190887000/artifacts/15281585880), 174 fichiers. Les captures restent à inspecter visuellement ; aucun merge ni déploiement production.
+  - Sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`, CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview Cloudflare [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) réussies. Les 255 tests statiques et les **9 scénarios Playwright passent sans retry**, dont le focus Checkbox, le ripple FilterChip, le focus ElevatedCard, le survol OutlinedCard et les parcours publics. L'artefact diagnostique [15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) a été généré. Les captures restent à inspecter visuellement ; Card, typographie et Checkbox restent `partiel`. Preview : https://pr-420-namesia.nabouna.workers.dev. Aucun merge ni déploiement production.
+  - Sur le HEAD `56cd798dbba636b9fe30c34e695b780cf6bfbe21`, la CI de vérification [#46188093868](https://github.com/Nabouna32/Namesia/actions/runs/46188093868) a réussi : audit des dépendances et des sources Material 3, tests de contrat, type-check et build. La sécurité des workflows [#46188093905](https://github.com/Nabouna32/Namesia/actions/runs/46188093905) est également verte. La Preview Cloudflare [#46188093855](https://github.com/Nabouna32/Namesia/actions/runs/46188093855) a réussi ; Playwright a passé les parcours publics et les interactions ripple sans retry, et les assertions de padding des boutons sont vertes. L'artefact [diagnostique 15281145193](https://github.com/Nabouna32/Namesia/actions/runs/46188093855/artifacts/15281145193) contient 171 fichiers, sans dossier `error-context`, dont les captures du TextButton désactivé en clair et sombre. Les étapes de déploiement production ont été ignorées sur cette PR ; seule `main` déploie la production.
+  - Sur le HEAD actuel `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`, la CI [#46188386244](https://github.com/Nabouna32/Namesia/actions/runs/46188386244), la sécurité [#46188386229](https://github.com/Nabouna32/Namesia/actions/runs/46188386229) et la Preview [#46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264) sont réussies ; Playwright a terminé sans échec. La production a été ignorée. L'artefact diagnostique [15280089655](https://github.com/Nabouna32/Namesia/actions/runs/46188386264/artifacts/15280089655) est disponible ; les captures Card restent à inspecter manuellement.
+- Revue visuelle des artefacts Playwright [#15282612584](https://github.com/Nabouna32/Namesia/actions/runs/46193434985/artifacts/15282612584), [#15282887742](https://github.com/Nabouna32/Namesia/actions/runs/46194334973/artifacts/15282887742) et [#15282912921](https://github.com/Nabouna32/Namesia/actions/runs/46194646765/artifacts/15282912921) : 175 captures PNG par artefact, extraites localement et parcourues en planches-contact ; plusieurs interactions et viewports examinés en pleine résolution. La première revue a révélé le contour natif Chromium supplémentaire sur ElevatedCard et une capture qui ne faisait pas défiler la carte ; les deux problèmes sont corrigés. Le nouvel artefact confirme visuellement le focus Card par couche d'opacité sans contour supplémentaire, le focus Checkbox sans anneau alternatif et l'élévation nulle de l'OutlinedCard au survol. Le scénario FilterChip de relâchement précoce passe, mais sa capture ne rend pas l'onde suffisamment discernable. Sur le HEAD `7f029ceaff3c6a35e20e4d8ed0d029dca9d337e6` : CI 256/256, type-check, build, sécurité et Preview verts ; Playwright 9/9 sans retry. Card et ripple restent partiels jusqu'à la comparaison complète des variantes/états, aux mesures de cibles et à la preuve visuelle du ripple non borné Checkbox.
 - Les issues #406, #408, #411 et #413 sont clôturées.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
@@ -54,6 +74,210 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## Règles d'exploitation
 
 - Une seule PR de travail ouverte à la fois.
-- Vérifications, tests, type-check et build exclusivement via GitHub Actions ; aucun contrôle local.
+- Outils locaux autorisés pour explorer, diagnostiquer, exécuter des tests/builds exploratoires et inspecter les artefacts/captures. Les validations officielles restent celles de GitHub Actions sur le SHA exact ; aucun résultat local ne s'y substitue.
 - Ne pas annoncer une vérification réussie avant le résultat CI correspondant.
 - Ne jamais fusionner ni déployer avant validation de la CI et des prérequis de mise en service.
+
+
+- Revue visuelle complémentaire de l'artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543), sur le HEAD documentaire `aabf5e9bdd175d1a36e8ec63cecac9e30db4b318` : 175 captures parcourues, plusieurs états inspectés en pleine résolution. Le focus ElevatedCard est sans contour Chromium, le survol OutlinedCard ne crée pas d'ombre et le ripple borné Card est visible. Le bas de fiche mobile ne présente pas de chevauchement du retour/pied de page dans le viewport observé. Une capture pleine page place la navigation fixe à sa position de viewport : ce n'est pas un défaut de flux documentaire.
+- Un contrôle Playwright supplémentaire mesure la cible 48 × 48 px des cartes navigables du catalogue, des tendances et des suggestions de fiche à 390 px. Le test et les captures séparées du ripple FilterChip (expansion puis disparition) attendent la validation CI/Preview sur le nouveau SHA. Checkbox reste partiel : le focus est inspecté, mais son ripple autonome non borné n'est pas utilisé dans la composition courante du comparateur.
+
+
+- Audit IconButton amorcé dans `docs/design/material3/ICON-BUTTON.md` à partir des sources AndroidX épinglées : surface standard 40 × 40 dp dans une cible 48 × 48 dp, icône 24 dp, forme CornerFull, couleur héritée et disabled à 38 %. La capture pressée du bouton d'effacement est inspectée. Un contrôle Playwright vérifie maintenant la géométrie réelle ; validation CI/Preview à obtenir.
+
+
+- La revue responsive ajoute des captures viewport au premier écran et en bas de page pour l'accueil et la fiche à 320 px, en plus de 390 px. Le contrôle de cible tactile Card couvre désormais 320 et 390 px sur catalogue, tendances et suggestions. Ces scénarios attendent la validation CI/Preview du nouveau SHA.
+
+
+- Correction transversale du focus : la règle globale ajoutait un contour navigateur de 3 px en plus des indications Material 3. Des overrides ciblés sont ajoutés pour Button, IconButton, FilterChip, InputChip, NavigationDestination et TextField ; Card et SearchBar conservent leurs traitements propres. Les tests statiques et Playwright vérifient la séparation entre focus M3 et contour générique. Validation CI/Preview du nouveau SHA attendue.
+
+
+- Artefact [15283603796](https://github.com/Nabouna32/Namesia/actions/runs/46197253793) : 185 captures, dont les nouveaux états de focus Button, IconButton, FilterChip et NavigationDestination, et les premiers écrans/bas de page à 320 px. Les captures confirment l'absence de contour navigateur supplémentaire et le retour de fiche lisible en largeur 320 px. La capture FilterChip pendant l'expansion montre toutefois surtout un assombrissement uniforme ; le test est resserré pour capturer le front d'onde avant couverture complète. Validation de cette nouvelle preuve à obtenir.
+
+
+- La capture FilterChip plus précoce de l'artefact [15283584570](https://github.com/Nabouna32/Namesia/actions/runs/46197759891/artifacts/15283584570) reste peu contrastée sur la puce sélectionnée. Le scénario cible désormais une puce non sélectionnée pour rendre le front d'onde lisible sans altérer les tokens AndroidX. Nouveau passage CI/Preview requis.
+
+
+## Reprise de l'audit ripple FilterChip — 2026-11-29 00:04:16 (Europe/Paris)
+
+- Artefact [15284552719](https://github.com/Nabouna32/Namesia/actions/runs/46198583778/artifacts/15284552719) inspecté : les captures précédentes ne prouvaient pas clairement l'expansion ; le test prenait la capture après un délai non maîtrisé et après la fin de l'expansion pour le relâchement dit précoce.
+- Le test Playwright fige désormais les animations CSS à 30 ms, mesure le cercle et l'opacité au moment de la capture et photographie le relâchement pendant la phase `expanding`. Le hit-test de la Card reste actif ; son point de pression est centré pour éviter le bord.
+- Sur le HEAD de code `06129da202452e777dd145ba773f3b92f7d8b0b5`, CI [#46199395930](https://github.com/Nabouna32/Namesia/actions/runs/46199395930), sécurité [#46199395934](https://github.com/Nabouna32/Namesia/actions/runs/46199395934) et Preview [#46199395884](https://github.com/Nabouna32/Namesia/actions/runs/46199395884) réussies ; Playwright **11/11 sans retry**.
+- Artefact [15285506258](https://github.com/Nabouna32/Namesia/actions/runs/46199395884/artifacts/15285506258) inspecté en pleine résolution et agrandi : front circulaire perceptible mais discret à la taille native de la FilterChip compacte.
+- Les fiches [Mouvement/ripple](design/material3/MOTION-RIPPLE.md) et [FilterChip](design/material3/FILTER-CHIP.md) consignent désormais le protocole et les preuves. Les statuts restent partiels : le test ne vaut pas audit complet de la fondation ni du composant.
+- Aucun merge ni déploiement de production.
+
+
+## Stabilisation finale du scénario ripple — 2026-11-29 00:09:46 (Europe/Paris)
+
+- Le contrôle manuel `document.elementFromPoint` a échoué de manière répétée sur l'ElevatedCard après le scénario FilterChip, y compris après recentrage. Il est remplacé par `locator.click({ trial: true })` au point exact de pression : le contrôle d'actionabilité Playwright est conservé sans déclencher le clic.
+- HEAD de code `c4cfbfa2a46dfcf5c0adccf1f9f325774b692451` : CI [#46200056558](https://github.com/Nabouna32/Namesia/actions/runs/46200056558), sécurité [#46200056573](https://github.com/Nabouna32/Namesia/actions/runs/46200056573) et Preview [#46200056612](https://github.com/Nabouna32/Namesia/actions/runs/46200056612) réussies ; Playwright **11/11 sans retry**.
+- La documentation ripple et FilterChip a été alignée sur le protocole réellement validé. La CI du HEAD documentaire résultant reste à confirmer.
+- Aucun merge ni déploiement de production.
+
+
+## Extension des tests ripple FilterChip — 2026-11-29 00:16:07 (Europe/Paris)
+
+- Le scénario Playwright couvre maintenant `pointercancel`, le drag hors cible (`pointerleave`) et `prefers-reduced-motion: reduce`, en plus de l'expansion et du relâchement précoce.
+- HEAD de code `278fc249d0fc2ea7836f8c013ae548f00d559568` : CI [#46200574678](https://github.com/Nabouna32/Namesia/actions/runs/46200574678), sécurité [#46200574743](https://github.com/Nabouna32/Namesia/actions/runs/46200574743) et Preview [#46200574672](https://github.com/Nabouna32/Namesia/actions/runs/46200574672) réussies ; Playwright **12/12 sans retry**.
+- La documentation ripple et FilterChip a été mise à jour ; la CI du HEAD documentaire résultant reste à confirmer.
+- Le ripple autonome non borné Checkbox, InputChip et navigation restent à auditer. Aucun merge ni déploiement de production.
+
+
+## Validation des interactions ripple — 2026-11-29 00:21:43 (Europe/Paris)
+
+- Le hit-test Playwright utilise `locator.click({ trial: true })` puis relit la géométrie de la cible avant la pression réelle ; le contrôle d'actionabilité n'est pas retiré.
+- HEAD de code `9c37c2ece00a609ca0669d15664f3b9b9565e5c6` : CI [#46201006814](https://github.com/Nabouna32/Namesia/actions/runs/46201006814), sécurité [#46201006810](https://github.com/Nabouna32/Namesia/actions/runs/46201006810) et Preview [#46201006840](https://github.com/Nabouna32/Namesia/actions/runs/46201006840) réussies ; Playwright **12/12 sans retry**.
+- La preuve FilterChip couvre expansion, relâchement précoce, annulation, drag et reduced motion. Le ripple autonome non borné Checkbox, InputChip et navigation restent non audités.
+- La CI du HEAD documentaire résultant reste à confirmer. Aucun merge ni déploiement de production.
+
+
+## Reprise PR #420 — fixture Checkbox et revue des captures — 2026-11-29 07:30:01 (Europe/Paris)
+
+- Sur le HEAD `7343635310cb2cd303dd03f95ff037307d71b72a`, CI [#46233658842](https://github.com/Nabouna32/Namesia/actions/runs/46233658842) et sécurité [#46233658837](https://github.com/Nabouna32/Namesia/actions/runs/46233658837) ont réussi ; Preview [#46233658834](https://github.com/Nabouna32/Namesia/actions/runs/46233658834) a échoué avec 13/14 scénarios Playwright réussis. L'unique échec concernait la fixture Checkbox autonome, et non le composant de production.
+- L'Error Context et la capture d'échec montrent explicitement la page 404 Namesia. Cause racine : la route était sous `app/__tests__/`, dossier privé Next.js exclu du routage ; le drapeau de build ne pouvait pas rendre une route inexistante accessible.
+- Correction intégrée dans la PR : nouvelle route `app/test-fixtures/material3/checkbox/page.tsx`, suppression de l'ancienne route privée, mise à jour du scénario Playwright et du contrat statique. La garde `MATERIAL3_TEST_FIXTURES` est conservée et activée uniquement pour les builds de PR. CI/Preview du nouveau HEAD attendues ; aucun succès de cette correction n'est encore revendiqué.
+- L'artefact [15298948246](https://github.com/Nabouna32/Namesia/actions/runs/46233658834/artifacts/15298948246) a été téléchargé et inspecté. Checkbox focus montre la couche d'opacité sans anneau concurrent ; il ne montre pas le ripple non borné. Les captures InputChip et NavigationBar/NavigationRail montrent les surfaces de pression. FilterChip reste peu lisible à taille native. Les captures plein écran de pages mobiles placent la navigation fixe à son emplacement de viewport dans l'image pleine page ; ce rendu de capture ne prouve pas un décalage du flux. Les captures dédiées de bas de fiche montrent le retour catalogue aligné, sans décalage de ligne manifeste.
+- Les fiches [Checkbox](design/material3/CHECKBOX.md) et [Mouvement/ripple](design/material3/MOTION-RIPPLE.md), ainsi que le [registre](design/material3-audit.json), consignent la cause, la correction, les preuves observées et les validations encore attendues. Les statuts restent partiels.
+- Aucun merge ni déploiement de production.
+
+
+## Validation Checkbox et amélioration des captures — 2026-11-29 07:41:14 (Europe/Paris)
+
+- Sur le HEAD `1863a7a233151697b4c7d2e58b6d97148c552953`, CI [#46234314121](https://github.com/Nabouna32/Namesia/actions/runs/46234314121), sécurité [#46234314156](https://github.com/Nabouna32/Namesia/actions/runs/46234314156) et Preview [#46234314174](https://github.com/Nabouna32/Namesia/actions/runs/46234314174) réussies ; Playwright **14/14 sans retry**.
+- Artefact [15299123407](https://github.com/Nabouna32/Namesia/actions/runs/46234314174/artifacts/15299123407) inspecté : la route de fixture fonctionne ; Checkbox checked/unchecked expose le ripple centré sur une cible de 48 × 48 px, disabled n'expose aucune couche. Le diamètre visible est d'environ 40 px, cohérent avec le rayon fixe 20 dp AndroidX. L'audit Checkbox reste partiel tant que les thèmes, viewports, timings et comparaison directe ne sont pas examinés.
+- La revue des captures de fiche confirme le retour catalogue et son chevron alignés au bas de page, y compris à 320 px. Les images fullPage avaient un artefact de positionnement fixe : la NavigationBar apparaissait au milieu du document. Le protocole de capture masque désormais cette barre uniquement pendant la capture fullPage ; les captures viewport et bas de page conservent la navigation visible. Le nouveau HEAD doit valider ce protocole.
+- Les documents Checkbox, Mouvement/ripple, registre JSON et état projet sont synchronisés. Aucun merge ni déploiement production.
+
+
+## Ajustement du protocole de capture pleine page — 2026-11-29 07:45:04 (Europe/Paris)
+
+- L'artefact [15298994617](https://github.com/Nabouna32/Namesia/actions/runs/46234632663/artifacts/15298994617) a été inspecté après le run réussi #46234632663. La NavigationBar était encore visible dans les captures fullPage malgré l'option screenshot style ; la première tentative n'a donc pas corrigé le problème visuel.
+- Le helper Playwright utilise maintenant page.addStyleTag, vérifie la propriété calculée visibility:hidden, capture la page, puis retire la feuille dans finally. Les captures premier écran et bas de page restent inchangées.
+- La CI/Preview du nouveau HEAD et l'inspection de son artefact sont nécessaires avant de déclarer les captures pleine page fiables. Aucun merge ni déploiement production.
+
+
+## Renforcement du masquage de navigation dans les captures — 2026-11-29 07:48:02 (Europe/Paris)
+
+- L'artefact [15299074716](https://github.com/Nabouna32/Namesia/actions/runs/46234913162/artifacts/15299074716) montre que la NavigationBar restait visible dans les captures pleine page malgré visibility:hidden et l'assertion de style calculé.
+- Le helper de capture applique désormais display:none !important via une feuille temporaire, vérifie display:none, prend la capture puis retire la feuille dans finally. Les captures premier écran et bas de page restent inchangées.
+- La CI/Preview du nouveau HEAD et l'inspection de l'artefact doivent confirmer le résultat. Aucun merge ni déploiement production.
+
+
+## Correction typographique de l'état vide des favoris — 2026-11-29 07:51:08 (Europe/Paris)
+
+- La capture mobile du parcours Favoris a révélé que le titre « Retrouvez vos favoris partout » héritait de la graisse native du navigateur : .emptyTitle ne définissait que margin. Le h2 pouvait donc utiliser la graisse UA 700, non conforme au rôle M3 attendu.
+- La classe applique désormais explicitement les cinq propriétés du rôle Title Large et la couleur on-surface. Le contrat statique vérifie chacune des cinq propriétés.
+- La fiche Typographie a été mise à jour. Validation CI/Preview et inspection de la nouvelle capture attendues ; aucun merge ni déploiement production.
+
+
+## Validation des captures et du titre Favoris — 2026-11-29 07:53:51 (Europe/Paris)
+
+- Sur le HEAD `df0d95d2dfe9722d6d2b69af88703913b5f7cf65`, CI [#46235357549](https://github.com/Nabouna32/Namesia/actions/runs/46235357549), sécurité [#46235357573](https://github.com/Nabouna32/Namesia/actions/runs/46235357573) et Preview [#46235357623](https://github.com/Nabouna32/Namesia/actions/runs/46235357623) réussies ; Playwright **14/14 sans retry**.
+- Artefact [15299716296](https://github.com/Nabouna32/Namesia/actions/runs/46235357623/artifacts/15299716296) téléchargé et inspecté : la NavigationBar n'apparaît plus dans les captures fullPage ; elle reste visible dans les captures premier écran et bas de page. Le protocole est validé sur ce HEAD.
+- La capture Favoris 320 px confirme le titre « Retrouvez vos favoris partout » désormais en Title Large (graisse 400, métriques explicites) au lieu de la graisse native h2. Les cinq propriétés sont couvertes par contrat.
+- Les documents Typographie, Mouvement/ripple, registre JSON et état projet sont synchronisés. Les audits globaux restent partiels. Aucun merge ni déploiement production.
+
+
+## Renforcement du contrat de sécurité de la fixture Checkbox — 2026-11-29 07:56:59 (Europe/Paris)
+
+- Le contrat statique vérifie désormais les expressions exactes de configuration : Next.js n'intègre le drapeau que si la valeur de build vaut true ; le workflow Cloudflare ne passe true que pour l'événement pull_request et false pour tous les autres événements, notamment push sur main ; la route appelle notFound() si le drapeau n'est pas true.
+- Cette protection empêche une modification future du workflow d'exposer accidentellement la fixture en production sans faire échouer le contrat.
+- Sur le HEAD `21ab48a76f6c6c119ead29fa14b1b7557e3b85b9`, CI #46235778709, sécurité #46235778713 et Preview #46235778693 sont réussies ; Playwright 14/14 sans retry. Le contrat exact de désactivation est donc confirmé. Aucun merge ni déploiement production.
+
+
+## Confirmation du contrat de sécurité Checkbox — 2026-11-29 08:00:14 (Europe/Paris)
+
+- Sur le HEAD `21ab48a76f6c6c119ead29fa14b1b7557e3b85b9`, CI [#46235778709](https://github.com/Nabouna32/Namesia/actions/runs/46235778709), sécurité [#46235778713](https://github.com/Nabouna32/Namesia/actions/runs/46235778713) et Preview [#46235778693](https://github.com/Nabouna32/Namesia/actions/runs/46235778693) réussies ; Playwright **14/14 sans retry**.
+- Le contrat statique vérifie les expressions exactes : true uniquement pour pull_request, false pour main et tous les autres événements, et notFound() si le drapeau est désactivé.
+- Artefact [15299881424](https://github.com/Nabouna32/Namesia/actions/runs/46235778693/artifacts/15299881424) inspecté : NavigationBar absente des captures fullPage, navigation conservée dans les captures viewport ; titre Favoris en Title Large.
+- Aucun merge ni déploiement production.
+
+
+## Reprise de l'audit Material 3 — 2026-11-29 10:23:23 (Europe/Paris)
+
+- PR [#420](https://github.com/Nabouna32/Namesia/pull/420), liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), reste ouverte en brouillon. Aucun merge ni déploiement production.
+- La branche présente plus de 700 commits et 106 fichiers modifiés. Ce volume est un risque de revue/maintenance avant fusion ; aucun rebase, squash de branche ou réécriture n'a été tenté. L'issue [#424](https://github.com/Nabouna32/Namesia/issues/424) demande un arbitrage humain sur le mode de fusion.
+- SHA code/tests validé : `eb9bc9fc37a8447b617101faf54ce9ea07471652`. Vérifications [#46246540733](https://github.com/Nabouna32/Namesia/actions/runs/46246540733) : 258/258 tests réussis, audit, typage et build réussis. Sécurité [#46246540882](https://github.com/Nabouna32/Namesia/actions/runs/46246540882) réussie.
+- SHA documentaire validé : `a8f6017268fa575b20472452d6ac0b526c15baf3`. Vérifications [#46246910641](https://github.com/Nabouna32/Namesia/actions/runs/46246910641) réussies ; sécurité [#46246910624](https://github.com/Nabouna32/Namesia/actions/runs/46246910624) réussie ; Preview [#46246910602](https://github.com/Nabouna32/Namesia/actions/runs/46246910602) réussie, Playwright 14/14 sans retry. Les étapes de déploiement production ont été ignorées.
+- Artefact [15304780537](https://github.com/Nabouna32/Namesia/actions/runs/46246910602/artifacts/15304780537) téléchargé et inspecté. À 768 × 420 px, le lien « Voir les tendances 2025 » reste entièrement au-dessus de la NavigationBar ; indicateur compact 48 × 40 px. Les captures 320/600/1280 px et thème sombre confirment la lisibilité et la séparation rail/contenu. Le retour catalogue et son chevron restent alignés en bas de fiche.
+- Le défaut de recouvrement découvert sur l'artefact précédent a été corrigé par des espacements compacts de page-main et une assertion Playwright de bounding box. Les tests vérifient également la couche de focus et reduced motion.
+- Les sources AndroidX épinglées couvrent 68 fichiers. FastSpatial (damping 0,9 / stiffness 1400) pilote la largeur ; DefaultEffects (damping 1,0 / stiffness 1600) pilote l'alpha et les couleurs. L'adaptation CSS linear() est documentée comme approximation qui ne conserve pas toute la vitesse du spring lors d'interruptions.
+- NavigationBar et NavigationRail restent `non-audité` ; Mouvement/ripple et adaptive-layout restent `partiel`. Les captures statiques ne prouvent pas la trajectoire complète du ripple ni l'équivalence temporelle des springs. Prochaine preuve : séquence temporelle, interruptions répétées, matrice des états et thèmes.
+- L'issue [#423](https://github.com/Nabouna32/Namesia/issues/423), qui clarifiait l'autorisation des outils d'inspection d'artefacts disponibles, est clôturée ; ses constats et la clarification d'usage sont conservés dans le fil.
+- Le présent commit actualise uniquement ce statut ; la CI sur son SHA exact est requise avant toute fusion.
+- Aucun test, build ou contrôle local n'a été utilisé comme preuve ; seule la CI GitHub Actions valide les SHA cités ci-dessus.
+
+
+## Arbitrage de fidélité typographique — 29 novembre 2026
+
+- Benjamin a explicitement validé l'option A de l'issue [#422](https://github.com/Nabouna32/Namesia/issues/422) : fidélité Material 3 stricte, sans emphase italique/colorée ajoutée aux titres.
+- La règle globale `h1 em, h2 em` neutralise maintenant l'italique natif, rétablit l'héritage de couleur et de graisse du rôle typographique et n'ajoute plus de couleur primaire ni de graisse 500.
+- Le contrat de test verrouille ces trois propriétés. La fiche Typographie documente la décision et sa portée.
+- Validation CI/Preview du nouveau SHA requise ; aucun merge ni déploiement production.
+
+
+## Cadrage Material 3 standard — 29 novembre 2026
+
+- La cible de la PR #420 est **Material 3 standard**, avec AndroidX Compose Material 3 1.5.0 épinglé comme contrat d'implémentation vérifiable.
+- La fidélité visuelle est un critère d'exécution, pas une variante distincte nommée « Pixel Fidelity ». Les références Pixel peuvent compléter le contrôle visuel lorsqu'elles sont identifiées et sourcées ; elles ne remplacent pas le contrat AndroidX.
+- **Material 3 Expressive est reporté** à une étude ultérieure comme option distincte, avec son propre arbitrage, son périmètre, ses tokens, ses composants et ses preuves. Aucun choix Expressive n'entre dans le socle standard de cette PR.
+- Référentiel canonique : [MATERIAL-3-AUDIT.md](design/MATERIAL-3-AUDIT.md), section « Périmètre de fidélité de la PR #420 ».
+
+
+## Validation du cadrage Material 3 standard — 29 novembre 2026
+
+- Le cadrage « Material 3 standard maintenant ; Material 3 Expressive étudié séparément plus tard » est consigné dans le référentiel d'audit et dans la section précédente de cet état du projet.
+- HEAD de cadrage : `7618b6f4904c9477987c2f9f04df73404f64b270`.
+- Vérifications [#46284466730](https://github.com/Nabouna32/Namesia/actions/runs/46284466730) : 258/258 tests réussis, audit de production et audit complet réussis, TypeScript et build réussis. La première tentative a rencontré un HTTP 503 temporaire sur la source Google Chromium Google Blue ; la relance du job a réussi.
+- Sécurité [#46284466807](https://github.com/Nabouna32/Namesia/actions/runs/46284466807) : réussie.
+- Preview [#46284466754](https://github.com/Nabouna32/Namesia/actions/runs/46284466754) : build Cloudflare et vérification de Preview réussis ; Playwright 15/15 sans retry. Les étapes de déploiement et de vérification production ont été ignorées.
+- Artefact diagnostique [15320055472](https://github.com/Nabouna32/Namesia/actions/runs/46284466754/artifacts/15320055472) téléchargé et inspecté sur ses captures représentatives avec Python ; les constats sont consignés dans les audits Button, NavigationBar, NavigationRail et Adaptive Layout.
+- La PR reste en brouillon. Aucun merge ni déploiement production.
+- Ce commit documentaire doit recevoir sa propre CI sur le SHA exact avant toute fusion.
+
+
+## Revue visuelle Playwright et correction responsive — 29 novembre 2026
+
+- Artefact [15320055472](https://github.com/Nabouna32/Namesia/actions/runs/46284466754/artifacts/15320055472), HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, téléchargé et extrait ; 191 fichiers présents. Les captures représentatives accueil, catalogue, fiche, comparateur, NavigationBar et NavigationRail ont été inspectées.
+- Défaut confirmé à 320 × 740 px : le libellé du bouton « Se connecter pour enregistrer » dépasse de la surface du bouton et est coupé par la carte de la fiche. Le test de débordement global ne le détectait pas, car le clipping de la carte empêche le document de déborder.
+- Le retour au catalogue en bas de fiche n'a pas de décalage de baseline : l'icône et le libellé sont alignés à moins de 2 px selon l'assertion Playwright. Le retrait horizontal est le padding AndroidX attendu pour un TextButton avec icône (12 dp au début, 16 dp à la fin) ; il est conservé.
+- Correction engagée : contenu des boutons autorisé à revenir à la ligne sous contrainte, largeur maximale limitée à l'espace disponible, conteneur Favoris réductible et assertion Playwright dédiée à 320 px ainsi qu'aux autres largeurs de fiche.
+- Commits de code et test : `69942a54b9bd7bc23aa07a667b077ac2b7a7684f`, `2a2b51048325de39040afcb3a08c42e6d4b9161e`, `658bf6ee80e08f76c65b7314672c5b3a36797897`, `86063100a65cabf2b6c7505dc424770ffbe0e7a5`.
+- Les captures de l'artefact antérieur ne valident pas la correction. La CI et le nouvel artefact du HEAD courant doivent confirmer le résultat.
+
+## Revue visuelle responsive — 29 novembre 2026
+
+- PR [#420](https://github.com/Nabouna32/Namesia/pull/420) : correction du bouton de connexion dans la fiche à 320 px confirmée visuellement sur l'artefact [15319836982](https://github.com/Nabouna32/Namesia/actions/runs/46285351183/artifacts/15319836982), produit sur le HEAD `b760797ed7934e81aba3159ce58555eb680c7689`.
+- La capture `fiche-alice-mobile-etroit-premier-ecran.png` montre le libellé sur deux lignes, entièrement contenu dans le bouton et la fiche. La capture bas de page confirme le retour catalogue sans décalage vertical manifeste.
+- `navigation-bar-favoris-ripple-pressed.png` et `navigation-rail-comparer-ripple-pressed.png` montrent une indication pressée visible ; `navigation-bar-landscape-compact.png` confirme le rendu horizontal compact à 768 × 420 px. Les captures statiques ne valident pas les timings ni les interruptions du ripple/spring. NavigationBar et NavigationRail restent `non-audité` ; la fondation ripple et l'adaptation restent `partiel`.
+- Vérifications [#46285351133](https://github.com/Nabouna32/Namesia/actions/runs/46285351133) et sécurité [#46285351119](https://github.com/Nabouna32/Namesia/actions/runs/46285351119) réussies sur ce HEAD ; Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) réussie, Playwright **15/15 sans retry**. Build Cloudflare et contrôle HTTP Preview réussis. Les étapes de production ont été ignorées.
+- Aucun merge ni déploiement de production. L'issue [#424](https://github.com/Nabouna32/Namesia/issues/424) reste l'arbitrage humain ouvert sur l'historique de la PR ; aucune réécriture de branche n'a été tentée.
+
+
+
+## Recomposition de l'action Favoris — 29 novembre 2026
+
+- Le CTA « Se connecter pour enregistrer » dans la fiche a été supprimé : il occupait trop de place et transformait une action secondaire en appel à l'inscription permanent.
+- Les captures 320 px ont révélé un placeholder de recherche tronqué ; la recherche compacte de l'accueil affiche désormais « Rechercher » et le catalogue « Rechercher un prénom ». L'état vide Favoris est raccourci et distingue clairement la connexion, la création de compte et l'accès public sans compte.
+- L'état désactivé des IconButton/IconToggleButton suit désormais la couleur de contenu héritée à 38 % d'opacité, même lorsque le toggle est sélectionné ; le token est centralisé et sourcé dans `StandardIconButtonTokens.DisabledOpacity`.
+- Sans session, le visiteur voit un cœur seul dans un `IconButton`. Le clic affiche une Snackbar Material 3 : « Connectez-vous pour enregistrer ce prénom dans vos favoris. », avec l'action « Se connecter ». L'URL de retour conserve le chemin et les paramètres de la fiche.
+- Avec une session, le cœur devient un vrai `IconToggleButton` AndroidX standard : état `aria-pressed`, icône pleine/contour, couleur Primary sélectionnée et mutation Supabase. L'API Expressive n'est pas utilisée.
+- Le composant partagé `IconToggleButton` est ajouté, sourcé dans AndroidX 1.5.0 (`IconButton.kt`, `IconButtonDefaults.kt`, `IconButtonTokens.kt`) et indexé dans le registre d'audit. Les fiches IconButton, IconToggleButton, Snackbar et la bibliothèque M3 sont actualisées.
+- La Snackbar est temporaire (10 secondes avec une action, 4 secondes sans action) et positionnée au-dessus de la NavigationBar sur compact ; sur medium/expanded, elle est centrée dans la zone de contenu. Cette gestion reste locale au parcours Favoris : aucun hôte Snackbar global n'est inventé.
+- Contrats statiques et scénario Playwright mis à jour : cible 48 px, glyphe 24 px, message et action de connexion, conservation du retour. **Validation CI/Preview et inspection des nouvelles captures en attente sur le HEAD courant.**
+- Les libellés de connexion et d'inscription (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») restent volontairement directs. Le CTA de récupération est précisé en « Envoyer le lien de récupération ». Les modes inscription et récupération affichent désormais cette limite SMTP avant la saisie ; les retours après envoi restent génériques et ne prétendent pas qu'un e-mail externe vient d'être envoyé. L'introduction de la page Compte est raccourcie et le CTA de récupération est explicite. Leur hiérarchie et leur accessibilité restent à auditer séparément.
+- Le guide [Composants et interactions](design/COMPONENTS-AND-INTERACTIONS.md) fixe maintenant la hiérarchie commune des pages, l'ordre des parcours et les règles de microcopy : action primaire proche de l'objet, Snackbar uniquement pour les événements temporaires, messages de formulaire en ligne, et aucune demande de compte permanente à la place d'une action produit. La disponibilité réelle des e-mails externes demeure contrainte par l'arbitrage SMTP [#402](https://github.com/Nabouna32/Namesia/issues/402) ; aucun texte ne doit laisser croire que l'inscription publique est pleinement opérationnelle tant que cette limite existe.
+- Aucun merge ni déploiement de production.
+
+
+## Validation du parcours Favoris et de la microcopy — 29 novembre 2026
+
+- HEAD validé : `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61`.
+- Vérifications [#46304635546](https://github.com/Nabouna32/Namesia/actions/runs/46304635546) : audit production, audit complet, tests, TypeScript et build réussis.
+- Sécurité [#46304635541](https://github.com/Nabouna32/Namesia/actions/runs/46304635541) : réussie.
+- Preview [#46304635566](https://github.com/Nabouna32/Namesia/actions/runs/46304635566) : build Cloudflare, contrôle HTTP, Playwright **15/15** et publication de l'URL réussis. Les étapes de production ont été ignorées.
+- Artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), 192 fichiers, inspecté : cœur seul + Snackbar à 320 px, recherche compacte et catalogue sans texte tronqué, état vide Favoris simplifié, captures claires/sombres et desktop.
+- L'état sélectionné authentifié d'IconToggleButton, les formulaires de compte (désactivés en Preview), le timing de Snackbar et la matrice complète des états restent partiels/non audités.
+- PR #420 conservée en brouillon. Aucun merge ni déploiement de production.
+

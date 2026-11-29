@@ -17,11 +17,15 @@ test("les favoris courants sont chargés depuis Supabase et jamais depuis le sto
   assert.doesNotMatch(provider, /(?:localStorage|sessionStorage)\.(?:getItem|setItem)/);
 });
 
-test("une fiche reste consultable sans compte et propose une connexion pour ajouter un favori", () => {
-  assert.match(button, /Se connecter pour enregistrer/);
-  assert.match(button, /\/compte\?redirect=/);
-  assert.match(list, /if \(!authenticated\)/);
-  assert.match(list, /Vous pouvez continuer à explorer toutes les fiches sans vous connecter/);
+test("une fiche reste consultable sans compte et propose une connexion au clic sur le cœur", () => {
+  assert.ok(button.includes("<IconButton"));
+  assert.ok(button.includes("Connectez-vous pour enregistrer ce prénom dans vos favoris."));
+  assert.ok(button.includes("href={loginHref}"));
+  assert.ok(button.includes("window.location.pathname + window.location.search"));
+  assert.ok(!button.includes("Se connecter pour enregistrer"));
+  assert.ok(list.includes("if (!authenticated)"));
+  assert.match(list, /Connectez-vous pour retrouver vos favoris sur tous vos appareils/);
+  assert.match(list, /Le catalogue et les fiches restent accessibles sans compte/);
 });
 
 test("aucune migration des anciens favoris locaux n’est proposée", () => {

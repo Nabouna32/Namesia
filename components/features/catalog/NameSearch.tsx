@@ -1,10 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import type { NameIndexEntry } from "@/lib/names";
 import { GenderIcon } from "@/components/features/names/GenderIcon";
-import { GENDER_ICONS } from "@/lib/gender-icons";
 import styles from "./NameSearch.module.css";
 import { compareRelevance, normalizeSearchTerm, suggestSimilarNames } from "@/lib/name-search";
 import { creerUrlCatalogueDepuisRecherche, creerUrlFicheDepuisCatalogue } from "@/lib/navigation-prenoms";
@@ -175,13 +173,13 @@ export function NameSearch({
       <SearchBar
         id={compact ? "recherche-accueil" : "recherche-catalogue"}
         label="Rechercher un prénom"
-        placeholder="Quel prénom cherchez-vous ?"
+        placeholder={compact ? "Rechercher" : "Rechercher un prénom"}
         value={recherche}
         onChange={changerRecherche}
       />
 
       {!compact && (
-        <div className="catalogue-filters">
+        <Card as="div" variant="outlined" interactive={false} className={styles.filters}>
           {genres.length > 1 && (
             <fieldset className="filter-group">
               <legend>Explorer par genre</legend>
@@ -191,7 +189,7 @@ export function NameSearch({
                   <FilterChip
                     key={genre}
                     label={genre}
-                    leadingIcon={<Icon name={GENDER_ICONS[genre]} size={18} />}
+                    leadingIcon={<GenderIcon gender={genre} size={18} decorative />}
                     iconOnly
                     selected={genreActif === genre}
                     onClick={() => changerGenre(genre)}
@@ -223,7 +221,7 @@ export function NameSearch({
               Réinitialiser les filtres
             </Button>
           )}
-        </div>
+        </Card>
       )}
 
       {!compact && syncUrl && (filtresActifs || nombreVisible > 24) && (
@@ -258,7 +256,7 @@ export function NameSearch({
               <div className={styles.resultsGrid}>
                 {resultats.slice(0, nombreVisible).map((name) => (
                   <article className={styles.resultCard} key={name.slug}>
-                    <Card as={Link} variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
+                    <Card variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
                       <span className="name-initial">{name.initial}</span>
                       <span>
                         <strong>{name.name}</strong>
@@ -271,9 +269,9 @@ export function NameSearch({
                 ))}
               </div>
             {compact && resultats.length > nombreVisible && (
-              <Link className="text-link" href={creerUrlCatalogueDepuisRecherche(recherche)}>
-                Voir tous les résultats dans le catalogue <Icon name="arrow-up-right" size={18} />
-              </Link>
+              <Button href={creerUrlCatalogueDepuisRecherche(recherche)} variant="text">
+                Voir tous les résultats dans le catalogue <Icon name="chevron-right" size={18} />
+              </Button>
             )}
             {!compact && resultats.length > nombreVisible && (
               <Button variant="text"
@@ -293,7 +291,7 @@ export function NameSearch({
               <div className={styles.resultsGrid}>
                 {suggestions.map((name) => (
                   <article className={styles.resultCard} key={name.slug}>
-                    <Card as={Link} variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
+                    <Card variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
                       <span className="name-initial">{name.initial}</span>
                       <span>
                         <strong>{name.name}</strong>
