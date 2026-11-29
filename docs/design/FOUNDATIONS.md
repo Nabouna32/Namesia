@@ -1,7 +1,7 @@
 # Fondations visuelles — Namesia
 
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 09:13:43 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
 
 
 Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) et le [référentiel d'audit des fondations et composants](MATERIAL-3-AUDIT.md).
