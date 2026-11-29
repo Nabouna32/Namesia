@@ -1,8 +1,8 @@
 # Audit Material 3 — Button
 
 - **Statut :** partiel
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -149,3 +149,11 @@ Artefact produit sur le HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`,
 Commits de correction : `69942a54b9bd7bc23aa07a667b077ac2b7a7684f`, `2a2b51048325de39040afcb3a08c42e6d4b9161e`, `658bf6ee80e08f76c65b7314672c5b3a36797897`, `86063100a65cabf2b6c7505dc424770ffbe0e7a5`.
 
 La validation CI/Preview du nouveau HEAD et l'inspection de sa nouvelle capture restent nécessaires avant de déclarer le défaut corrigé.
+
+## Revue visuelle après correction responsive — 29 novembre 2026
+
+- Artefact [15319836982](https://github.com/Nabouna32/Namesia/actions/runs/46285351183/artifacts/15319836982), produit sur le HEAD `b760797ed7934e81aba3159ce58555eb680c7689`, téléchargé et inspecté (191 fichiers).
+- À 320 × 740 px, `fiche-alice-mobile-etroit-premier-ecran.png` montre maintenant le bouton « Se connecter pour enregistrer » contenu dans la fiche : le libellé revient sur deux lignes et reste intégralement visible. La capture confirme visuellement le correctif engagé ; le scénario Playwright correspondant a également réussi.
+- `fiche-alice-mobile-etroit-bas-de-page.png` confirme que le lien « Retour au catalogue » reste distinct du pied de page et que l'icône et le libellé ne présentent pas de décalage vertical manifeste. Le padding horizontal du TextButton avec icône reste conforme au contrat documenté.
+- Limite : cette revue ne couvre pas la matrice complète des variantes, thèmes, états et tailles. Le statut Button reste `partiel`.
+
