@@ -284,6 +284,31 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(compactDestination).toBeVisible();
   await expect(compactDestination).toHaveCSS("row-gap", "6px");
   await expect(compactDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
+  const indicatorMotion = await activeCompactDestination.locator(".navigation-item-indicator").evaluate((element) => {
+    const indicator = getComputedStyle(element, "::before");
+    return {
+      width: indicator.width,
+      opacity: indicator.opacity,
+      transitionProperty: indicator.transitionProperty,
+      transitionDuration: indicator.transitionDuration,
+      transitionTimingFunction: indicator.transitionTimingFunction,
+      iconColorDuration: getComputedStyle(element).transitionDuration
+    };
+  });
+  expect(indicatorMotion.width).toBe("56px");
+  expect(indicatorMotion.opacity).toBe("1");
+  expect(indicatorMotion.transitionProperty).toContain("width");
+  expect(indicatorMotion.transitionProperty).toContain("opacity");
+  expect(indicatorMotion.transitionDuration).toContain("0.137s");
+  expect(indicatorMotion.transitionDuration).toContain("0.166s");
+  expect(indicatorMotion.transitionTimingFunction).toContain("linear(");
+  expect(indicatorMotion.iconColorDuration).toBe("0.166s");
+  const inactiveIndicator = await compactDestination.locator(".navigation-item-indicator").evaluate((element) => {
+    const indicator = getComputedStyle(element, "::before");
+    return { width: indicator.width, opacity: indicator.opacity };
+  });
+  expect(inactiveIndicator.width).toBe("0px");
+  expect(inactiveIndicator.opacity).toBe("0");
   await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
 
@@ -319,6 +344,26 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(railDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
   await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
+
+  await page.setViewportSize({ width: 768, height: 420 });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const landscapeNavigation = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
+  const landscapeIndicator = landscapeNavigation.locator(".navigation-item-indicator");
+  await expect(page.locator(".navigation-bar")).toBeVisible();
+  await expect(page.locator(".navigation-rail")).toHaveCSS("display", "none");
+  await expect(landscapeNavigation).toHaveCSS("flex-direction", "row");
+  await expect(landscapeNavigation).toHaveCSS("gap", "8px");
+  await expect(landscapeIndicator).toHaveCSS("width", "48px");
+  await expect(landscapeIndicator).toHaveCSS("height", "40px");
+  const landscapeIndicatorSurface = await landscapeIndicator.evaluate((element) => {
+    const surface = getComputedStyle(element, "::before");
+    return { width: surface.width, opacity: surface.opacity };
+  });
+  expect(landscapeIndicatorSurface.width).toBe("48px");
+  expect(landscapeIndicatorSurface.opacity).toBe("1");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("navigation-bar-landscape-compact.png") });
+  }
 });
 
 test("Checkbox expose son ripple autonome non borné dans une fixture isolée", async ({ page }, testInfo) => {
