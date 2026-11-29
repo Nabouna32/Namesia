@@ -103,7 +103,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
         if (error) {
           setFeedback({ text: "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.", type: "error" });
         } else {
-          setFeedback({ text: "Si cette adresse peut être utilisée, un e-mail de confirmation vient d'être envoyé. Consultez votre boîte de réception.", type: "success" });
+          setFeedback({ text: "Si cette adresse est autorisée pour les essais, vous recevrez un e-mail de confirmation. Les inscriptions avec des adresses externes ne sont pas encore ouvertes.", type: "success" });
         }
         setPassword("");
         setConfirmation("");
@@ -132,7 +132,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
         setFeedback({
           text: error
             ? "La demande n'a pas pu être traitée pour le moment. Réessayez plus tard."
-            : "Si un compte correspond à cette adresse, un e-mail de récupération vient d'être envoyé.",
+            : "Si un compte correspond à cette adresse et peut recevoir les e-mails de test, un lien de récupération sera envoyé. Les adresses externes ne sont pas encore prises en charge.",
           type: error ? "error" : "success"
         });
         return;
@@ -273,7 +273,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
   }
 
   const title = mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : "Connexion";
-  const submitLabel = mode === "register" ? "Créer mon compte" : mode === "forgot" ? "Envoyer le lien" : "Se connecter";
+  const submitLabel = mode === "register" ? "Créer mon compte" : mode === "forgot" ? "Envoyer le lien de récupération" : "Se connecter";
 
   return (
     <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
