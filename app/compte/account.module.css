@@ -67,3 +67,21 @@
     width: 100%;
   }
 }
+
+
+.formHeading {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.formHeading h2 {
+  margin: 0;
+}
+
+.availabilityNotice {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
