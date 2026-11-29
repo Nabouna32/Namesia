@@ -364,8 +364,9 @@ padding: 4px 12px;
 h1 em,
 h2 em {
   background: none;
-  color: var(--md-sys-color-primary);
-  font-weight: 500;
+  color: inherit;
+  font-style: normal;
+  font-weight: inherit;
 }
 
 .hero-copy {
