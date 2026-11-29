@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-29 07:56:59 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-29 08:00:14 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -80,3 +80,8 @@ Correction intégrée dans cette PR :
 ## 7. Conclusion et suivi
 
 Le statut reste `partiel`. La fixture utilise désormais une route reconnue par Next.js et rend testable le ripple autonome du vrai composant, sans altérer la composition du comparateur. La correction de routage et les états checked/unchecked/disabled sont validés sur le SHA indiqué. La comparaison clair/sombre, les autres viewports, les timings, la trajectoire d'onde et la comparaison visuelle directe à AndroidX restent à auditer.
+
+
+## Contrat de désactivation vérifié — 2026-11-29 08:00:14 (Europe/Paris)
+
+Sur le HEAD `21ab48a76f6c6c119ead29fa14b1b7557e3b85b9`, le contrat statique renforcé passe avec la CI [#46235778709](https://github.com/Nabouna32/Namesia/actions/runs/46235778709), la sécurité [#46235778713](https://github.com/Nabouna32/Namesia/actions/runs/46235778713) et la Preview [#46235778693](https://github.com/Nabouna32/Namesia/actions/runs/46235778693) réussies ; Playwright 14/14 sans retry. Le test vérifie les expressions exactes du drapeau de build et du workflow : activation uniquement pour pull_request, désactivation pour push sur main et les autres événements, et notFound() lorsque la route est désactivée. Cette preuve porte sur la garde de fixture ; l'audit visuel complet du composant reste partiel.
