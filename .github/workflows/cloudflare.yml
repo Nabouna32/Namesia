@@ -50,6 +50,8 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
           } >> "$GITHUB_ENV"
       - name: Construire l’application pour Cloudflare
+        env:
+          MATERIAL3_TEST_FIXTURES: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
         run: ./node_modules/.bin/opennextjs-cloudflare build
       - name: Créer ou mettre à jour la Preview Cloudflare
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
