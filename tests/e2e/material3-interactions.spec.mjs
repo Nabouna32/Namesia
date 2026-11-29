@@ -34,8 +34,9 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
   ).toBeGreaterThan(0.01);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await page.screenshot({
-      path: testInfo.outputPath(`${screenshotName}-ripple-pressed.png`)
+    await target.screenshot({
+      path: testInfo.outputPath(`${screenshotName}-ripple-pressed.png`),
+      animations: "allow"
     });
   }
 
