@@ -1,9 +1,9 @@
 # ADR-0055 — Authentification des comptes Namesia par mot de passe
 
 - **Statut :** active
-- **Version :** 1.8
+- **Version :** 1.9
 - **Décision prise le :** 2026-11-27 13:20:36 (Europe/Paris)
-- **Mis à jour le :** 2026-11-28 06:24:20 (Europe/Paris)
+- **Mis à jour le :** 2026-11-29 20:48:38 (Europe/Paris)
 - **Décideur :** propriétaire de Namesia
 - **Portée :** comptes visiteurs, sessions et autorisations administrateur
 
@@ -66,7 +66,7 @@ L'ancienne orientation passwordless conditionnait l'adoption d'un mot de passe �
 - Les comptes visiteurs et administrateurs partagent la même identité et les mêmes parcours.
 - La table privée `private.admin_users` ne stocke que l'attribution du droit administrateur ; elle n'est pas un système d'authentification distinct.
 - L'orientation antérieure sans mot de passe est abandonnée au profit du parcours e-mail/mot de passe décrit ici.
-- Les e-mails de confirmation et de récupération nécessitent un SMTP transactionnel personnalisé pour délivrer les messages à des adresses externes à l'équipe Supabase. Le service SMTP par défaut est réservé aux membres de l'équipe et limité à deux messages par heure : cela suffit aux essais internes de développement, mais pas à l'inscription publique. La configuration d'un SMTP transactionnel reste un prérequis avant l'ouverture publique et est suivie dans l'issue #402.
+- Les e-mails de confirmation et de récupération nécessitent un SMTP transactionnel personnalisé pour délivrer les messages à des adresses externes à l'équipe Supabase. L'interface doit donc annoncer clairement que les inscriptions et récupérations avec des adresses externes ne sont pas encore prises en charge ; elle ne doit pas affirmer qu'un e-mail externe vient d'être envoyé. Le service SMTP par défaut est réservé aux membres de l'équipe et limité à deux messages par heure : cela suffit aux essais internes de développement, mais pas à l'inscription publique. La configuration d'un SMTP transactionnel reste un prérequis avant l'ouverture publique et est suivie dans l'issue #402.
 - Les favoris et l'historique sont des fonctions personnelles liées au compte, pas des données persistantes locales. Les favoris sont stockés côté serveur et isolés par RLS ; l'historique reste suspendu jusqu'à l'arbitrage #405. Les anciennes données locales de favoris et d'historique ne sont pas migrées : l'ancien stockage local est supprimé et les anciennes sélections abandonnées, Namesia étant encore en phase de développement. L'import/export JSON reste disponible pour sauvegarder explicitement les favoris associés au compte. La gestion complète des données et la suppression du compte sont suivies dans l'issue #404. Le compte reste facultatif pour explorer le catalogue et consulter les fiches.
 
 ## Validation
