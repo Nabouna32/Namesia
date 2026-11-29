@@ -542,6 +542,14 @@ test("les composants M3 remplacent le contour navigateur par leur indication de 
   await navigationItem.focus();
   await expect.poll(() => navigationItem.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
   await expect(navigationItem, "NavigationDestination ne doit pas afficher le contour navigateur.").toHaveCSS("outline-style", "none");
+  const navigationFocus = await navigationItem.locator(".navigation-item-indicator").evaluate((element) => ({
+    stateLayer: getComputedStyle(element, "::after").backgroundColor,
+    reducedMotionDurations: getComputedStyle(element, "::before").transitionDuration
+  }));
+  expect(navigationFocus.stateLayer).not.toBe("rgba(0, 0, 0, 0)");
+  expect(navigationFocus.reducedMotionDurations.split(",").every((duration) =>
+    Number.parseFloat(duration) * 1000 <= 0.01
+  )).toBe(true);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("navigation-item-focus-visible.png") });
