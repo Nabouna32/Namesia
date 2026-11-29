@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 07:53:51 Europe/Paris",
+  "recordedAt": "2026-11-29 07:56:59 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -319,7 +319,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "La route de fixture corrigée est validée sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 : CI, sécurité et Preview réussies, Playwright 14/14 sans retry. Artefact 15299123407 inspecté : ripple centré sur cible 48 × 48 px, diamètre visuel d'environ 40 px ; états checked/unchecked couverts, disabled sans couche. Poursuivre la comparaison AndroidX des timings, de l'alpha, des thèmes clair/sombre et des autres viewports ; le statut reste partiel.",
+      "nextAudit": "La route de fixture corrigée est validée sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 : CI, sécurité et Preview réussies, Playwright 14/14 sans retry. Artefact 15299123407 inspecté : ripple centré sur cible 48 × 48 px, diamètre visuel d'environ 40 px ; états checked/unchecked couverts, disabled sans couche. Le contrat statique vérifie maintenant les expressions exactes : drapeau true uniquement pour pull_request, false pour main et autres événements, notFound si désactivé. Poursuivre la comparaison AndroidX des timings, de l'alpha, des thèmes clair/sombre et des autres viewports ; statut partiel.",
       "auditDocument": "docs/design/material3/CHECKBOX.md"
     },
     {
