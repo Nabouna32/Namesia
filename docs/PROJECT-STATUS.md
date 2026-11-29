@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.56
-- **Mis à jour le :** 2026-11-29 08:00:14 (Europe/Paris)
+- **Version :** 3.57
+- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -191,3 +191,14 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le contrat statique vérifie les expressions exactes : true uniquement pour pull_request, false pour main et tous les autres événements, et notFound() si le drapeau est désactivé.
 - Artefact [15299881424](https://github.com/Nabouna32/Namesia/actions/runs/46235778693/artifacts/15299881424) inspecté : NavigationBar absente des captures fullPage, navigation conservée dans les captures viewport ; titre Favoris en Title Large.
 - Aucun merge ni déploiement production.
+
+
+## Reprise de l'audit Material 3 — 2026-11-29 09:28:27 (Europe/Paris)
+
+- PR [#420](https://github.com/Nabouna32/Namesia/pull/420), liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), maintenue ouverte en brouillon. Le travail reste dans cette PR unique.
+- Comparaison directe des sources AndroidX épinglées : NavigationBar, NavigationRail, leurs tokens de géométrie/couleur et `MappedInteractionSource`.
+- Corrections apportées : ripple limité à l'indicateur 56 × 32 avec coordonnées recalées ; NavigationBar à 56 × 32 et espacement 6 px ; libellé actif Secondary ; NavigationRail largeur 80, destination 56 de haut, indicateur 56 × 32, surface Surface, padding vertical 4 px et espacement entre destinations 4 px.
+- Validation du HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2` : CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900) réussie, sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) réussie, Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) réussie, 258/258 tests et Playwright 14/14 sans retry. L'étape de déploiement production est ignorée sur une PR.
+- Artefact de diagnostics [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré. Il n'a pas été inspecté visuellement dans cette session : le navigateur connecté n'est pas disponible dans les outils actifs. Aucune conformité visuelle n'est revendiquée sur cette base.
+- Points restant ouverts : springs et transitions de l'indicateur, adaptation paysage compacte, audit complet des états/thèmes/viewports et inspection visuelle des captures. Les fiches NavigationBar/NavigationRail restent `non-audité`, la fondation ripple reste `partiel`.
+- Aucun merge et aucun déploiement production.
