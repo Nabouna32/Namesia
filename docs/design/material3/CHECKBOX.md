@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-29 07:16:58 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -63,17 +63,19 @@ Correction intégrée dans cette PR :
 
 - L'API Namesia expose `checked: boolean` et ne couvre pas `TriStateCheckbox` / l'état indéterminé d'AndroidX. Le comparateur actuel n'en a pas besoin ; cette absence reste une limitation explicite de l'API partagée.
 - Le port doit encore être comparé visuellement en clair/sombre et sur plusieurs largeurs ; les captures ne valent preuve qu'après inspection réelle.
-- Le ripple propre à Checkbox n'est pas activé dans la ligne du comparateur, où le parent porte l'indication unique. Il reste à vérifier dans une composition autonome qui utilise le défaut `ripple=true`.
+- Le ripple propre à Checkbox n'est pas activé dans la ligne du comparateur, où le parent porte l'indication unique. Il doit être évalué dans une composition autonome qui utilise le défaut `ripple=true`.
 
 ## 6. Tests et preuves
 
 - `tests/ui-components.test.mjs` — dimensions, géométrie, tokens, état focus par opacité et absence d'anneau.
 - `tests/design-source-pins.test.mjs` — sources AndroidX épinglées.
-- `tests/e2e/material3-interactions.spec.mjs` — focus clavier Checkbox et capture `checkbox-focus-visible.png`.
-- CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) réussies sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`.
-- Les 255 tests statiques et les 9 scénarios Playwright passent sans retry ; le scénario Checkbox vérifie le focus clavier, le token d'opacité normalisé et l'absence d'anneau secondaire.
-- Artefact diagnostique [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) ; la capture `checkbox-focus-visible.png` est générée mais n'a pas encore été inspectée visuellement.
-- **SHA Namesia audité :** `30aabee05436924cff77b8599fbe1af46448fa50`.
-- **Captures inspectées :** `checkbox-focus-visible.png` dans l'artefact [#15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543) ; la couche circulaire de focus est visible, sans anneau alternatif.
+- `tests/e2e/material3-interactions.spec.mjs` — focus clavier Checkbox et scénario de ripple autonome.
+- Fixture isolée : `app/__tests__/material3/checkbox/page.tsx` et `tests/fixtures/CheckboxRippleFixture.tsx`. Elle monte le composant partagé avec son ripple par défaut, dans les états non sélectionné, sélectionné et désactivé.
+- La route est conditionnée par `MATERIAL3_TEST_FIXTURES=true`, injecté uniquement dans la construction Cloudflare des PR. La construction de `main` reçoit `false` ; la fixture n'est pas une page produit ni une surface de production.
+- Le scénario mesure la cible 48 × 48 px, vérifie l'apparition et la disparition du ripple pour les états sélectionné et non sélectionné et l'absence de couche pour l'état désactivé.
+- Sur le HEAD précédent `630130447e9dcca604c999aa87278dba2c45c896), CI [#46226016984](https://github.com/Nabouna32/Namesia/actions/runs/46226016984), sécurité [#46226017051](https://github.com/Nabouna32/Namesia/actions/runs/46226017051) et Preview [#46226017039](https://github.com/Nabouna32/Namesia/actions/runs/46226017039) réussies. L'artefact [#15295868511](https://github.com/Nabouna32/Namesia/actions/runs/46226017039/artifacts/15295868511) a été inspecté ; il confirme le focus par opacité sur la capture existante, sans anneau alternatif.
+- **SHA Namesia de la fixture :** `26363ccdfcd4e5bcb91b4d10e5d73d6d26653a39` ; validation CI/Preview et inspection des nouvelles captures en attente à la date de cette mise à jour.
 
-La capture confirme le focus par opacité en thème clair à 390 px. Elle ne démontre pas le ripple non borné : dans le comparateur, le ripple propre à Checkbox est volontairement désactivé au profit d'une onde unique sur la ligne parente. Le statut reste `partiel` jusqu'à une preuve dédiée de l'usage autonome, à la comparaison clair/sombre et aux autres états.
+## 7. Conclusion et suivi
+
+Le statut reste `partiel`. La fixture rend enfin testable le ripple autonome du vrai composant, sans altérer la composition du comparateur. La preuve visuelle et la CI du scénario isolé doivent encore être confirmées. La comparaison clair/sombre, les autres viewports, les timings et la trajectoire AndroidX restent à auditer.
