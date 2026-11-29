@@ -26,7 +26,7 @@ function getRedirectTo(value: string): string {
   if (value === "/admin" || value === "/favoris") return value;
   const separator = value.indexOf("?");
   const pathname = separator === -1 ? value : value.slice(0, separator);
-  if (!/^\\/prenoms\\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname)) return "/";
+  if (!/^\/prenoms\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname)) return "/";
   if (separator === -1) return pathname;
   const query = value.slice(separator + 1);
   if (!query || query.includes("?") || query.includes("#")) return "/";
@@ -41,7 +41,7 @@ function getRedirectTo(value: string): string {
     if (parameter !== null) normalized.set(key, parameter);
   }
   const search = normalized.toString();
-  return search ? `${pathname}?${search}` : pathname;
+  return search ? \`\${pathname}?\${search}\` : pathname;
 }
 
 function getInitialMode(value: string): AccountMode {
