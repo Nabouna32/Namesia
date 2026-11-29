@@ -173,7 +173,7 @@ export function NameSearch({
       <SearchBar
         id={compact ? "recherche-accueil" : "recherche-catalogue"}
         label="Rechercher un prénom"
-        placeholder="Quel prénom cherchez-vous ?"
+        placeholder="Rechercher un prénom"
         value={recherche}
         onChange={changerRecherche}
       />
