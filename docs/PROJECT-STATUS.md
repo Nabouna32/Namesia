@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.64
-- **Mis à jour le :** 2026-11-29 14:38:00 (Europe/Paris)
+- **Version :** 3.65
+- **Mis à jour le :** 2026-11-29 17:29:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -216,9 +216,9 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Validation CI/Preview du nouveau SHA requise ; aucun merge ni déploiement production.
 
 
-## Cadrage M3 Pixel Fidelity — 29 novembre 2026
+## Cadrage Material 3 standard — 29 novembre 2026
 
-- La cible de la PR #420 est **M3 Pixel Fidelity** : fidélité au rendu Pixel de référence, en s'appuyant sur les contrats AndroidX Compose Material 3 1.5.0 épinglés et en sourçant séparément toute divergence propre à Pixel.
-- « Pixel Fidelity » est un objectif de fidélité du projet, pas le nom d'une variante officielle AndroidX. La PR ne doit pas introduire de choix M3 Expressive.
-- **M3 Expressive est reporté** à une étude ultérieure comme option distincte, avec décision, périmètre, tokens, composants et preuves dédiés. Il ne doit pas être mélangé au socle Pixel Fidelity.
+- La cible de la PR #420 est **Material 3 standard**, avec AndroidX Compose Material 3 1.5.0 épinglé comme contrat d'implémentation vérifiable.
+- La fidélité visuelle est un critère d'exécution, pas une variante distincte nommée « Pixel Fidelity ». Les références Pixel peuvent compléter le contrôle visuel lorsqu'elles sont identifiées et sourcées ; elles ne remplacent pas le contrat AndroidX.
+- **Material 3 Expressive est reporté** à une étude ultérieure comme option distincte, avec son propre arbitrage, son périmètre, ses tokens, ses composants et ses preuves. Aucun choix Expressive n'entre dans le socle standard de cette PR.
 - Référentiel canonique : [MATERIAL-3-AUDIT.md](design/MATERIAL-3-AUDIT.md), section « Périmètre de fidélité de la PR #420 ».

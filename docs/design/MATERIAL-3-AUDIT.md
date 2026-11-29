@@ -1,20 +1,20 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 1.9
-- **Mis à jour le :** 2026-11-29 14:38:00 (Europe/Paris)
+- **Version :** 2.0
+- **Mis à jour le :** 2026-11-29 17:29:00 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
 ## 0. Périmètre de fidélité de la PR #420
 
-La cible de cette PR est **M3 Pixel Fidelity** : reproduire avec précision les composants, les tokens, les états, les interactions et les adaptations réellement retenus comme référence Pixel pour Namesia. « Pixel Fidelity » décrit ici un objectif de fidélité du produit ; ce n'est pas le nom d'une variante officielle d'AndroidX Compose Material 3.
+La cible de cette PR est **Material 3 standard (M3)** : appliquer fidèlement le système Material 3 standard, ses composants, ses tokens, son anatomie, ses états et ses interactions, en prenant **AndroidX Compose Material 3 1.5.0** comme contrat d'implémentation vérifiable. La fidélité visuelle est recherchée au niveau des sources et rendus de référence, sans créer une variante Namesia appelée « Pixel Fidelity ».
 
-Le socle technique vérifiable reste **AndroidX Compose Material 3 1.5.0**, épinglé au commit indiqué dans l'en-tête. Une référence propre à l'interface Pixel ne doit être considérée comme une exigence M3 que si sa source, sa version et son contexte sont identifiés. En cas de divergence entre le rendu Pixel observé et le contrat AndroidX, documenter explicitement les deux références et l'arbitrage ; ne pas attribuer automatiquement la divergence à M3.
+Les références d'interface Pixel peuvent servir de contrôle visuel complémentaire lorsqu'elles sont précisément identifiées et datées. Elles ne remplacent pas le contrat AndroidX et ne justifient pas, à elles seules, un écart au système Material 3 standard. Toute divergence observée doit être sourcée, qualifiée et documentée avant de modifier l'implémentation.
 
-**M3 Expressive est hors périmètre de cette PR.** Google le présente comme une évolution/extension de Material 3, avec des changements propres de composants, de mouvement, de typographie et de thématisation ([documentation Android Developers](https://developer.android.com/develop/ui/compose/designsystems/material3)). Il pourra être étudié plus tard comme une option de design distincte, après décision explicite et avec son propre périmètre, ses tokens, ses composants et ses preuves. Aucun choix Expressive ne doit être introduit par anticipation dans l'implémentation Pixel Fidelity.
+**Material 3 Expressive est hors périmètre de cette PR.** Cette variante pourra être étudiée ultérieurement comme une option distincte, avec son propre arbitrage, son périmètre, ses tokens, ses composants et ses preuves. Aucun composant, token, comportement ou choix Expressive ne doit être introduit par anticipation dans le socle standard.
 
-Cette séparation ne modifie pas rétroactivement les preuves déjà collectées : elles restent valables uniquement pour les comportements et références qu'elles testent réellement.
+Cette clarification ne modifie pas rétroactivement les preuves déjà collectées : elles restent valables uniquement pour les comportements et références qu'elles testent réellement.
 
 ## 1. Objectif et règle de vérité
 
