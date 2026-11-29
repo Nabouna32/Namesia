@@ -535,6 +535,8 @@ test("NavigationBar et NavigationRail utilisent le rôle M3 label-medium à tout
   assert.match(navigationRule, /line-height:\s*var\(--md-sys-typescale-label-medium-line-height\)/);
   assert.match(navigationRule, /letter-spacing:\s*var\(--md-sys-typescale-label-medium-tracking\)/);
   assert.match(navigationRule, /gap:\s*6px/);
+  const activeNavigationRule = globalCss.match(/\.navigation-item\.is-active\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(activeNavigationRule, /color:\s*var\(--md-sys-color-secondary\)/);
   const navigationIndicator = globalCss.match(/\.navigation-item-indicator\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(navigationIndicator, /width:\s*56px/);
   const railItemRule = globalCss.match(/\.navigation-rail \.navigation-item\s*\{([^}]*)\}/s)?.[1] ?? "";
