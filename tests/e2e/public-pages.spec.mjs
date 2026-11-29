@@ -20,11 +20,11 @@ const responsiveViewports = [
 
 async function captureFullPageWithoutNavigationBar(page, path) {
   const styleTag = await page.addStyleTag({
-    content: ".navigation-bar { visibility: hidden !important; }"
+    content: ".navigation-bar { display: none !important; }"
   });
 
   try {
-    await expect(page.locator(".navigation-bar")).toHaveCSS("visibility", "hidden");
+    await expect(page.locator(".navigation-bar")).toHaveCSS("display", "none");
     await page.screenshot({ path, fullPage: true });
   } finally {
     await styleTag.evaluate((element) => element.remove());
