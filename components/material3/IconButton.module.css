@@ -38,12 +38,16 @@
   position: absolute;
   z-index: -1;
   inset: 4px;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: inherit;
   background: currentColor;
   content: "";
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.selected {
+  color: var(--md-sys-color-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
