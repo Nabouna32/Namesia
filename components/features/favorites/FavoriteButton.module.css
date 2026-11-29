@@ -1,5 +1,29 @@
-.container { display: grid; min-width: 0; max-width: 100%; justify-items: start; gap: 8px; }
-.loginButton { max-width: 100%; }
+.container { display: inline-flex; min-width: 48px; align-items: center; }
 .error { margin: 0; color: var(--md-sys-color-error); font-size: var(--md-sys-typescale-body-small-size); }
 
-.help { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); }
+.snackbar {
+  position: fixed;
+  z-index: 60;
+  right: 16px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  left: 16px;
+  width: auto;
+  margin-inline: auto;
+}
+
+@media (min-width: 600px) {
+  .snackbar {
+    right: auto;
+    bottom: 24px;
+    left: calc(50% + 40px);
+    width: min(560px, calc(100vw - 128px));
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 600px) and (max-height: 480px) {
+  .snackbar {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    left: 50%;
+  }
+}
