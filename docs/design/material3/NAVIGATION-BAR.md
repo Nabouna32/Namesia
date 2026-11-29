@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 09:34:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -11,7 +11,6 @@
 - [`NavigationBar.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt)
 - [`NavigationBarTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarTokens.kt)
 - [`NavigationBarVerticalItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarVerticalItemTokens.kt)
-- [`NavigationBarColorTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarColorTokens.kt)
 - [`MappedInteractionSource.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt)
 - [`StateTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt)
 
@@ -66,7 +65,7 @@ Cette preuve couvre la présence de l'indication pendant la pression, pas sa tra
 
 ## Vérification source et corrections — 2026-11-29 09:28:27 (Europe/Paris)
 
-La lecture croisée de `NavigationBar.kt`, `NavigationBarVerticalItemTokens.kt` et `NavigationBarColorTokens.kt` établit les références suivantes pour la composition verticale :
+La lecture croisée de `NavigationBar.kt`, `NavigationBarVerticalItemTokens.kt` et `NavigationBarTokens.kt` établit les références suivantes pour la composition verticale :
 
 - Indicateur actif : 56 × 32 dp ; forme `CornerFull`.
 - Espacement entre indicateur et libellé : `ContainerBetweenSpace = 6.dp`.
