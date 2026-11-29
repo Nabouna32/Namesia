@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-29 10:03:47 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -80,7 +80,7 @@ Namesia applique maintenant ces géométries dans la composition verticale : ind
 
 Deux écarts restent ouverts et ne doivent pas être masqués par cette correction :
 
-- Le port Web anime maintenant la largeur de l'indicateur (0 → 56 px) avec une courbe CSS issue de FastSpatial et son alpha avec DefaultEffects. Les couleurs icône/libellé suivent aussi DefaultEffects. La courbe CSS est une approximation documentée : elle ne conserve pas toute la vitesse du spring lors d'un changement de cible pendant l'animation.
+- Le port Web anime maintenant la largeur de l'indicateur (0 → 56 px) avec une courbe CSS issue de FastSpatial et son alpha avec DefaultEffects. Les couleurs icône/libellé suivent aussi DefaultEffects. La courbe CSS est une approximation documentée : elle ne conserve pas toute la vitesse du spring lors d'un changement de cible pendant l'animation. Les variantes home/home-filled et favorite/favorite-filled sont fournies par le contenu Namesia : AndroidX ne définit pas de transition de forme d'icône ; leur remplacement reste instantané et n'est pas présenté comme un effet M3.
 - La barre paysage à hauteur compacte conserve une adaptation Web distincte (indicateur 48 × 40 et espacement 8 px), qui doit être auditée séparément plutôt que présentée comme la composition verticale AndroidX.
 
 Sur le HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2`, CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900), sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) et Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) réussies ; 258/258 tests et Playwright 14/14 sans retry. Artefact de diagnostics [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré. Il n'a pas encore été inspecté visuellement dans cette session : il ne constitue donc pas une preuve de conformité visuelle.
@@ -109,3 +109,15 @@ Les sources épinglées montrent que NavigationBar.kt utilise FastSpatial pour l
 Le port Web utilise une surface pseudo-élémentaire animée dans un wrapper stable qui garde la cible du ripple. Les courbes linear() sont échantillonnées depuis ces paramètres ; la limite liée à la vitesse lors d'une interruption est documentée dans MOTION-RIPPLE.md.
 
 **Preuve encore attendue :** les captures de l'artefact précédent ne peuvent pas valider le nouveau mouvement, puisqu'elles précèdent cette implémentation. Le statut reste non-audité jusqu'à inspection de l'artefact du nouveau SHA, des changements de sélection, du thème sombre, du focus et de l'adaptation paysage compacte.
+
+
+### Nouvel artefact et correction paysage compacte — 29 novembre 2026
+
+Preview [#46246030261](https://github.com/Nabouna32/Namesia/actions/runs/46246030261) réussie sur le HEAD eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f : 14/14 scénarios Playwright sans retry. Artefact inspecté : [15303714303](https://github.com/Nabouna32/Namesia/actions/runs/46246030261/artifacts/15303714303).
+
+- Capture 768 × 420 px : barre basse horizontale, indicateur actif 48 × 40 px et destinations lisibles.
+- Défaut visuel détecté sur cette capture : le lien « Voir les tendances 2025 » de la page catalogue passe partiellement sous la barre fixe à la limite du viewport.
+- Correctif engagé sur le HEAD suivant : page-main compacte (padding 16/40 px), marges de titre et d'introduction réduites, assertion Playwright vérifiant que le bas du lien reste au-dessus de la barre.
+- La capture 320 px confirme que le pied de page et la navigation restent distincts en bas de contenu ; les captures 600/1280 px et thème sombre confirment la lisibilité du rail et des contenus.
+
+Le nouvel artefact précède le correctif paysage. Il ne valide donc pas encore cette correction. Le statut reste non-audité jusqu'à CI/Preview sur le nouveau SHA, inspection de la nouvelle capture 768 × 420 px et vérification des états de focus/réduction des mouvements.
