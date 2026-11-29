@@ -249,10 +249,12 @@ const additionalAndroidxSources = [
   ["ButtonMediumTokens.kt", ["ButtonMediumTokens", "ContainerHeight", "LeadingSpace", "TrailingSpace", "IconSize", "IconLabelSpace"]],
   ["ButtonLargeTokens.kt", ["ButtonLargeTokens", "ContainerHeight", "LeadingSpace", "TrailingSpace", "IconSize", "IconLabelSpace"]],
   ["ButtonXLargeTokens.kt", ["ButtonXLargeTokens", "ContainerHeight", "LeadingSpace", "TrailingSpace", "IconSize", "IconLabelSpace"]],
+  ["MotionScheme.kt", ["StandardMotionSchemeImpl", "MotionSchemeKeyTokens.FastSpatial", "MotionSchemeKeyTokens.DefaultEffects", "StandardMotionTokens.SpringFastSpatialStiffness", "StandardMotionTokens.SpringDefaultEffectsStiffness"]],
+  ["StandardMotionTokens.kt", ["SpringFastSpatialDamping = 0.9f", "SpringFastSpatialStiffness = 1400.0f", "SpringDefaultEffectsDamping = 1.0f", "SpringDefaultEffectsStiffness = 1600.0f"]],
   ["MotionSchemeKeyTokens.kt", ["MotionSchemeKeyTokens", "DefaultEffects"]],
 ].map(([file, marker]) => ({
   name: `AndroidX ${file}`,
-  url: `https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/${["IconButton.kt", "IconButtonDefaults.kt", "AlertDialog.kt", "Typography.kt", "ColorScheme.kt"].includes(file) ? file : `tokens/${file}`}`,
+  url: `https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/${["IconButton.kt", "IconButtonDefaults.kt", "AlertDialog.kt", "Typography.kt", "ColorScheme.kt", "MotionScheme.kt"].includes(file) ? file : `tokens/${file}`}`,
   markers: Array.isArray(marker) ? marker : [marker],
 }));
 
@@ -352,7 +354,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 66, "Le registre doit vérifier exactement les 66 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 68, "Le registre doit vérifier exactement les 68 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
