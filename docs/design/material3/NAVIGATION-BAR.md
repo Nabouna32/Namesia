@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -144,3 +144,12 @@ Artefact du HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, télécharg
 - `navigation-item-focus-visible.png` : la destination Explorer est sélectionnée et reçoit le focus clavier. La couche de focus se confond visuellement avec l'indicateur actif dans cette capture ; la preuve du niveau d'opacité reste fournie par l'assertion Playwright, pas par l'image seule.
 
 Ces captures confirment ces états ponctuels, pas la trajectoire temporelle du ripple, les interruptions du spring, ni la matrice complète de thème et de viewport. Le statut global reste `non-audité`.
+
+## Revue des captures — 29 novembre 2026
+
+- Artefact [15319836982](https://github.com/Nabouna32/Namesia/actions/runs/46285351183), HEAD `b760797ed7934e81aba3159ce58555eb680c7689`, téléchargé et inspecté.
+- `navigation-bar-favoris-ripple-pressed.png` montre une indication de pression visible dans l'indicateur de Favoris ; `navigation-bar-landscape-compact.png` montre les quatre destinations et leurs libellés dans la composition paysage compacte.
+- `navigation-item-focus-visible.png` montre Explorer sélectionné. La capture seule ne permet pas d'isoler visuellement la couche de focus de l'indicateur sélectionné ; le scénario Playwright de focus a réussi, mais ne prouve pas à lui seul la trajectoire temporelle ni l'équivalence de rendu AndroidX.
+- Le run Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) a réussi, avec Playwright **15/15 sans retry**.
+- Limites : les images d'états pressés sont ponctuelles ; elles ne prouvent ni le timing, ni l'expansion, ni le relâchement précoce, ni les interruptions répétées. La matrice complète thèmes × états × viewports et l'animation spring restent à auditer. Statut conservé : `non-audité`.
+
