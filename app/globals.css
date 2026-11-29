@@ -239,9 +239,10 @@ gap: 4px;
 
 .navigation-rail .navigation-item {
   width: 100%;
-  min-height: 64px;
+  min-height: 56px;
+  justify-content: flex-start;
   gap: 4px;
-padding: 4px 0;
+  padding: 0;
 }
 
 .app-content {
@@ -1051,7 +1052,7 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
     width: 80px;
     align-items: center;
     flex-direction: column;
-padding: 12px 8px 24px;
+padding: 12px 0 24px;
     background: var(--md-sys-color-surface-container-low);
     
   }
