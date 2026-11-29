@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.11
-- **Mis à jour le :** 2026-11-29 20:51:31 (Europe/Paris)
+- **Version :** 3.12
+- **Mis à jour le :** 2026-11-29 20:56:13 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) ; le suivi de conformité par composant et fondation est tenu dans le [référentiel d'audit](MATERIAL-3-AUDIT.md).
@@ -98,14 +98,14 @@ Material 3 définit des composants, des rôles, des états et des interactions ;
 - **Fiche prénom** — fil d'Ariane, nom et introduction, actions contextuelles (cœur, comparaison), partage secondaire, puis données et rubriques éditoriales. Le cœur ne devient pas un appel permanent à la connexion.
 - **Comparateur** — sélection d'abord, comparaison ensuite ; les précautions éditoriales ne bloquent pas la tâche.
 - **Favoris** — titre et état de session explicites, puis recherche/filtres/tri et liste ; l'état vide explique comment retrouver ou commencer une sélection.
-- **Compte** — H1 « Votre compte », introduction sur le caractère facultatif, Card avec H2 propre au mode (« Connexion », « Créer un compte », « Mot de passe oublié »), champs dans l'ordre de saisie, bouton principal, puis actions secondaires. Les erreurs et confirmations de formulaire restent dans la Card, proches du formulaire.
+- **Compte** — H1 « Votre compte », introduction sur le caractère facultatif, Card avec H2 propre au mode (« Connexion », « Créer un compte », « Mot de passe oublié »), champs dans l'ordre de saisie, bouton principal, puis actions secondaires. Les erreurs et confirmations de formulaire restent dans la Card, proches du formulaire. Les modes inscription et récupération affichent avant saisie la disponibilité réelle des e-mails de test ; aucune confirmation externe n'est promise.
 - **Tendances** — titre et période/statut du classement avant la liste ; la provenance et les limites statistiques restent proches des chiffres.
 
 ### Règles de microcopy
 
 - Préférer des verbes d'action courts et explicites : « Se connecter », « Créer un compte », « Envoyer le lien de récupération », « Comparer ce prénom ».
 - Nommer l'objet de l'action lorsque le contexte seul ne suffit pas : « Ajouter aux favoris » et « Retirer des favoris ». Le libellé accessible peut inclure le prénom ; le texte visible n'a pas à répéter l'action.
-- Ne pas afficher un CTA de connexion en permanence à la place d'une action produit. Pour un favori sans session, conserver le cœur comme IconButton ; au clic, une Snackbar explique la condition et propose une seule action « Se connecter ». Après connexion, le retour vers la fiche et son contexte de navigation sont conservés.
+- Ne pas afficher un CTA de connexion en permanence à la place d'une action produit. Pour un favori sans session, conserver le cœur comme IconButton ; au clic, une Snackbar explique la condition et propose une seule action « Se connecter ». Après connexion, le retour vers la fiche et son contexte de navigation sont conservés. Le parcours Favoris n'ajoute pas de bouton de fermeture à la Snackbar : son action unique est « Se connecter » et sa durée de 10 secondes laisse le temps de l'activer.
 - Réserver la Snackbar aux événements temporaires et aux actions réversibles ; les erreurs de formulaire, les confirmations durables et les explications nécessaires à la saisie restent en ligne.
 - Une Snackbar avec action reste visible 10 secondes dans le port Web ; sans action, 4 secondes. Son action doit rester concise et accessible ; la fermeture explicite est proposée lorsqu'elle est utile.
 - Formuler les erreurs sans blâme et donner une prochaine étape. Les erreurs de connexion et de récupération restent génériques pour ne pas révéler l'existence d'un compte.
