@@ -126,7 +126,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Comparer visuellement les nouvelles courbes de NavigationBar/NavigationRail aux sources AndroidX, y compris changement de cible pendant l’animation et reduced motion ; poursuivre séparément l’audit des états ripple Checkbox, InputChip et des thèmes/viewports.",
+      "nextAudit": "Produire une preuve temporelle du ripple complet (propagation, relâchement, clipping) et comparer les springs pendant des changements de cible répétés ; vérifier focus, hover, pressed, reduced motion et thèmes clair/sombre.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -219,7 +219,7 @@
         "tests/design-contract.test.mjs",
         "tests/ui-components.test.mjs"
       ],
-      "nextAudit": "Valider sur le nouvel artefact que le lien « Voir les tendances 2025 » reste entièrement au-dessus de la NavigationBar à 768 × 420 px ; compléter la matrice compact/medium/expanded, zoom, densité, orientation, focus et reduced motion. Le statut reste partiel.",
+      "nextAudit": "Compléter la matrice compact/medium/expanded, zoom, densité, orientation et scroll ; le chevauchement du lien de tendances à 768 × 420 px est corrigé et vérifié par bounding box sur l’artefact 15303988113.",
       "auditDocument": "docs/design/material3/ADAPTIVE-LAYOUT.md"
     }
   ],
@@ -506,7 +506,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "Inspecter l’artefact du nouveau SHA après animation CSS : thème clair/sombre, sélection simple et interrompue, focus clavier et adaptation paysage compacte 48 × 40. Comparer les courbes Web à FastSpatial/DefaultEffects ; conserver non-audité jusqu’à preuve visuelle.",
+      "nextAudit": "Inspecter une séquence temporelle de FastSpatial/DefaultEffects lors de changements simples et interrompus, puis la trajectoire ripple complète en clair/sombre et avec focus/hover/pressed ; le chevauchement paysage 768 × 420 px est corrigé et vérifié.",
       "auditDocument": "docs/design/material3/NAVIGATION-BAR.md"
     },
     {
@@ -537,9 +537,9 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "Inspecter l’artefact du nouveau SHA après animation CSS en medium/expanded clair/sombre, focus clavier et changements de sélection simples/interrompus. Comparer les courbes Web à FastSpatial/DefaultEffects ; conserver non-audité jusqu’à preuve visuelle.",
+      "nextAudit": "Inspecter une séquence temporelle de FastSpatial/DefaultEffects lors de changements simples et interrompus, puis la trajectoire ripple complète en medium/expanded, clair/sombre et avec focus/hover/pressed.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-29T10:14:42+01:00"
+  "updatedAt": "2026-11-29T10:19:31+01:00"
 }
