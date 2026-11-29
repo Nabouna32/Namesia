@@ -1133,6 +1133,9 @@ padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   .navigation-bar .navigation-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
   .navigation-bar .navigation-item { min-height: 64px; flex-direction: row; gap: 8px; }
   .navigation-bar .navigation-item-indicator { width: 48px; height: 40px; --navigation-indicator-active-width: 48px; }
+  .page-main { padding-block: 16px 40px; }
+  .page-main h1 { margin-top: 12px; margin-bottom: 8px; }
+  .page-intro { margin-bottom: 12px; }
   .app-content { margin-left: 0; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .top-app-bar { margin-left: 0; }
 }
