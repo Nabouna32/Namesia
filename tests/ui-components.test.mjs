@@ -72,8 +72,8 @@ test("IconButton conserve la sémantique d'une action M3, pas d'un contrôle tog
   assert.match(iconButtonStyles, /corner-full/);
   assert.match(iconButtonStyles, /color: inherit/);
   assert.match(iconButtonStyles, /color: inherit/);
-  assert.match(iconButtonStyles, /opacity: var\\(--md-comp-icon-button-disabled-content-opacity\\)/);
-  assert.match(materialTokens, /--md-comp-icon-button-disabled-content-opacity: 0\\.38/);
+  assert.ok(iconButtonStyles.includes("opacity: var(--md-comp-icon-button-disabled-content-opacity)"));
+  assert.ok(materialTokens.includes("--md-comp-icon-button-disabled-content-opacity: 0.38"));
   assert.match(iconButtonStyles, /hover-state-layer-opacity/);
   assert.match(iconButtonStyles, /focus-state-layer-opacity/);
   assert.doesNotMatch(iconButtonStyles, /pressed-state-layer-opacity/);
