@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 09:34:00 Europe/Paris",
+  "recordedAt": "2026-11-29 20:43:31 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -350,6 +350,29 @@
       "auditDocument": "docs/design/material3/ICON-BUTTON.md"
     },
     {
+      "id": "icon-toggle-button",
+      "name": "IconToggleButton",
+      "implementationFiles": [
+        "components/material3/IconToggleButton.tsx",
+        "components/material3/IconButton.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/IconButtonTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/public-pages.spec.mjs"
+      ],
+      "auditStatus": "partiel",
+      "nextAudit": "Le contrat standard est sourcé : cible 48 dp, surface 40 dp, icône 24 dp, conteneur transparent et couleur Primary à l'état sélectionné. Les tests de contrat et le parcours favori sans compte sont ajoutés ; inspecter les captures clair/sombre, focus, ripple et états checked/unchecked après validation Preview.",
+      "auditDocument": "docs/design/material3/ICON-TOGGLE-BUTTON.md"
+    },
+    {
       "id": "search-bar",
       "name": "SearchBar",
       "implementationFiles": [
@@ -455,7 +478,7 @@
       ],
       "e2eChecks": [],
       "auditStatus": "non-audité",
-      "nextAudit": "Auditer une/deux lignes, action, dismiss, couleurs, élévation, durée et annonce accessible.",
+      "nextAudit": "La Snackbar est utilisée avec action et fermeture dans le parcours Favoris ; la durée de 4 secondes et le positionnement au-dessus de la navigation sont pilotés par le composant métier. Auditer encore le cycle de vie, les annonces, l'ancrage, les thèmes, une/deux lignes et les états.",
       "auditDocument": "docs/design/material3/SNACKBAR.md"
     },
     {
@@ -541,5 +564,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-29T10:19:31+01:00"
+  "updatedAt": "2026-11-29T20:43:31+01:00"
 }
