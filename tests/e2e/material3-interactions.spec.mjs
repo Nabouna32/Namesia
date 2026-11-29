@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease) {
+async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease, rippleLayerSelector = ":scope > .m3-ripple-layer") {
   await target.evaluate((element) => {
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   });
@@ -22,8 +22,14 @@ async function pressAndInspectRipple(page, target, testInfo, screenshotName, wai
   await page.mouse.move(point.x, point.y);
   await page.mouse.down();
 
-  const layer = target.locator(":scope > .m3-ripple-layer");
+  const layer = target.locator(rippleLayerSelector);
   await expect(layer, `Ripple présent sur ${screenshotName}`).toBeVisible();
+  if (rippleLayerSelector !== ":scope > .m3-ripple-layer") {
+    const indicatorBounds = await target.locator(".navigation-item-indicator").boundingBox();
+    const layerBounds = await layer.boundingBox();
+    expect(layerBounds?.width).toBe(indicatorBounds?.width);
+    expect(layerBounds?.height).toBe(indicatorBounds?.height);
+  }
 
   const wave = layer.locator("[data-released]");
   const circle = wave.locator("span").first();
@@ -266,14 +272,14 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
   const compactDestination = page.locator(".navigation-bar a.navigation-item[href='/favoris']");
   await expect(compactDestination).toBeVisible();
-  await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false);
+  await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
   const railDestination = page.locator(".navigation-rail a.navigation-item[href='/comparer']");
   await expect(railDestination).toBeVisible();
-  await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false);
+  await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
 });
 
