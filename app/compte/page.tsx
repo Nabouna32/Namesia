@@ -24,7 +24,24 @@ function firstParam(value: ParametreUrl): string {
 
 function getRedirectTo(value: string): string {
   if (value === "/admin" || value === "/favoris") return value;
-  return /^\/prenoms\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : "/";
+  const separator = value.indexOf("?");
+  const pathname = separator === -1 ? value : value.slice(0, separator);
+  if (!/^\\/prenoms\\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname)) return "/";
+  if (separator === -1) return pathname;
+  const query = value.slice(separator + 1);
+  if (!query || query.includes("?") || query.includes("#")) return "/";
+  const parameters = new URLSearchParams(query);
+  const allowed = ["retour_vue", "retour_q", "retour_genre", "retour_lettre", "retour_tri", "retour_limite", "retour_prenoms"];
+  for (const key of parameters.keys()) {
+    if (!allowed.includes(key) || parameters.getAll(key).length !== 1) return "/";
+  }
+  const normalized = new URLSearchParams();
+  for (const key of allowed) {
+    const parameter = parameters.get(key);
+    if (parameter !== null) normalized.set(key, parameter);
+  }
+  const search = normalized.toString();
+  return search ? `${pathname}?${search}` : pathname;
 }
 
 function getInitialMode(value: string): AccountMode {
