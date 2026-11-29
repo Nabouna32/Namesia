@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.14
-- **Mis à jour le :** 2026-11-29 21:06:23 (Europe/Paris)
+- **Version :** 3.15
+- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) ; le suivi de conformité par composant et fondation est tenu dans le [référentiel d'audit](MATERIAL-3-AUDIT.md).
@@ -115,3 +115,9 @@ Material 3 définit des composants, des rôles, des états et des interactions ;
 ## Tableau comparatif
 
 Le comparateur présente d'abord son action de sélection dans une `Card` outlined ; l'introduction reste concise et les précautions éditoriales sont placées après le sélecteur pour ne pas retarder l'action principale. Le comparateur utilise ensuite un tableau HTML natif : les critères sont des en-têtes de ligne et les prénoms des en-têtes de colonne. Le conteneur de défilement horizontal est focalisable au clavier ; sur petit écran, la colonne des critères reste fixe pendant le défilement. Les cellules conservent les surfaces, séparateurs, typographies et contrastes des rôles Fidelity. Ne pas remplacer ce tableau par des cartes indépendantes : l'alignement des critères est la fonction principale de cette vue.
+
+
+### Preuves de revue responsive — 29 novembre 2026
+
+Artefact Playwright [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), HEAD `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61` : accueil compact avec placeholder « Rechercher », catalogue compact avec « Rechercher un prénom », état vide Favoris raccourci et accès public sans compte explicite, fiche avec cœur seul et Snackbar. Les captures couvrent 320 px, clair/sombre et bureau ; les états de compte authentifiés ne sont pas disponibles dans la Preview.
+
