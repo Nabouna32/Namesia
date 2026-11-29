@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 2.0
-- **Mis à jour le :** 2026-11-29 07:53:51 (Europe/Paris)
+- **Version :** 2.1
+- **Mis à jour le :** 2026-11-29 13:42:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -70,11 +70,11 @@ Les pages Tendances et Compte utilisaient un titre `h1` sans poids M3 explicite.
 
 La page Tendances applique désormais les cinq propriétés de chaque rôle aux titres de section, rangs, noms, catégories, nombres et sources. Le test `tests/design-contract.test.mjs` verrouille cette correspondance et vérifie que les pages Tendances et Compte utilisent bien le conteneur `page-main`.
 
-## Exception éditoriale — arbitrage humain
+## Suppression de l'emphase éditoriale non AndroidX
 
-La règle globale `h1 em, h2 em` colore les éléments `em` en `primary`, leur applique une graisse 500 et conserve l'italique natif. Cette emphase apparaît dans plusieurs titres. Elle ne correspond pas à un rôle AndroidX : les titres Headline utilisent une graisse 400 et ne définissent pas d'italique.
+L'arbitrage humain [#422](https://github.com/Nabouna32/Namesia/issues/422) a validé l'option A : fidélité Material 3 stricte. La règle globale `h1 em, h2 em` ne colore plus les éléments `em` en `primary`, ne leur impose plus une graisse 500 et neutralise l'italique natif. Les éléments conservent leur sémantique HTML d'emphase, mais héritent désormais de la couleur et de la graisse du rôle typographique du titre ; `font-style: normal` empêche le navigateur d'introduire un italique absent du contrat AndroidX.
 
-L'exception est isolée dans l'issue [#422 — Arbitrer l'emphase éditoriale des titres face à Material 3](https://github.com/Nabouna32/Namesia/issues/422). Recommandation : revenir à la typographie M3 stricte, tout en laissant éventuellement la couleur `primary` comme accent. Aucun changement de cette emphase n'est appliqué avant l'arbitrage humain.
+Cette correction retire une exception de marque qui déformait Headline/Display et rend le rendu des titres cohérent avec les cinq propriétés des rôles M3.
 
 ## Correction des tokens de tracking nul
 
