@@ -649,7 +649,16 @@ test("les états vides des favoris composent Card outlined sans surface CSS para
   const favoritesPage = await readFile(new URL("../app/favoris/page.tsx", import.meta.url), "utf8");
   assert.equal((favorites.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
   assert.match(favoritesStyles, /\.empty \{[^}]*display: grid;[^}]*gap: 16px;[^}]*padding: 24px;/s);
-  assert.match(favoritesStyles, /\.emptyTitle \{\s*margin: 0;/);
+  const emptyTitleStyles = favoritesStyles.match(/\.emptyTitle\s*\{([^}]*)\}/s)?.[1] ?? "";
+  for (const property of [
+    "font-family: var(--md-sys-typescale-title-large-font)",
+    "font-size: var(--md-sys-typescale-title-large-size)",
+    "font-weight: var(--md-sys-typescale-title-large-weight)",
+    "letter-spacing: var(--md-sys-typescale-title-large-tracking)",
+    "line-height: var(--md-sys-typescale-title-large-line-height)"
+  ]) {
+    assert.ok(emptyTitleStyles.includes(property), `Title Large M3 manquant : ${property}`);
+  }
   assert.match(favoritesStyles, /max-width: 560px;[\s\S]*?margin-inline: auto;/);
   assert.match(favorites, /error \? "Vos favoris sont indisponibles" : unavailableCount > 0 \? "Aucun favori disponible"/);
   assert.doesNotMatch(favoritesStyles, /\.empty \{[^}]*border:|\.empty \{[^}]*background:|\.empty \{[^}]*border-radius:/s);
