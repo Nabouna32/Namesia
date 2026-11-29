@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-29 07:16:58 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -54,3 +54,10 @@ Aucune capture n'est validée par la création de cette fiche. Ajouter uniquemen
 Le statut reste `non-audité`. Une source citée ou une CI verte ne suffit pas à déclarer le composant conforme.
 
 **Action suivante :** Auditer largeur, alignement, destinations, indicateur, labels, positionnement medium/expanded et navigation clavier.
+
+
+## Preuve du ripple — Preview PR #420
+
+Sur le HEAD `630130447e9dcca604c999aa87278dba2c45c896`, Playwright presse la destination « Comparer » à 1280 × 900 px. La capture `navigation-rail-comparer-ripple-pressed.png` (64 × 64 px), issue de l'artefact [15295868511](https://github.com/Nabouna32/Namesia/actions/runs/46226017039/artifacts/15295868511), a été inspectée : la surface circulaire de pression apparaît autour de l'icône. Le parcours vérifie ensuite la navigation vers `/comparer`.
+
+Cette preuve couvre la présence de l'indication pendant la pression, pas sa trajectoire complète ni les autres états, thèmes et largeurs. Le statut reste `non-audité` pour l'ensemble du composant.
