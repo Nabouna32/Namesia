@@ -41,7 +41,7 @@ function getRedirectTo(value: string): string {
     if (parameter !== null) normalized.set(key, parameter);
   }
   const search = normalized.toString();
-  return search ? \`\${pathname}?\${search}\` : pathname;
+  return search ? pathname + "?" + search : pathname;
 }
 
 function getInitialMode(value: string): AccountMode {
