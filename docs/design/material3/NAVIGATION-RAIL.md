@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -123,3 +123,13 @@ Preview [#46246540713](https://github.com/Nabouna32/Namesia/actions/runs/4624654
 Les captures medium/expanded et sombre confirment la stabilité du rail de 80 px, la lisibilité des libellés et la distinction entre rail et contenu. La correction paysage concerne la NavigationBar de remplacement ; à 768 × 420 px, le rail est masqué et la barre compacte prend le relais.
 
 Les assertions partagées vérifient maintenant la couche de focus et le reduced motion. Le statut NavigationRail reste non-audité : il reste à inspecter la trajectoire ripple complète et les transitions spring interrompues dans les différents thèmes et états.
+
+
+## Inspection de l'artefact Playwright 15320055472
+
+Artefact du HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, téléchargé et inspecté :
+
+- `navigation-rail-comparer-ripple-pressed.png` (80 × 56 px) : l'indication de pression est visible dans la destination Comparer et respecte le découpage de l'indicateur.
+- `accueil-bureau-large.png`, `catalogue-bureau-large-light-pleine-page.png` et `fiche-alice-bureau-large-clair.png` montrent le rail vertical à gauche, distinct du contenu et avec ses quatre destinations lisibles.
+
+Ces images valident uniquement la présence visuelle dans les états capturés. Elles ne démontrent pas le timing, le rayon complet du ripple, le comportement d'interruption ni toute la matrice adaptative. Le statut global reste `non-audité`.
