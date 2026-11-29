@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 21:03:00 Europe/Paris",
+  "recordedAt": "2026-11-29 21:10:09 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -347,7 +347,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Le focus IconButton utilise la couche d'opacité M3 ; le contour global de 3 px a été neutralisé. Tests statiques et Playwright couvrent la règle, le focus, la cible 48×48 px, la surface 40×40 px et l'icône 24×24 px. Compléter disabled, hover, thèmes et matrice responsive.",
+      "nextAudit": "La cible 48 px, le glyphe 24 px, le cœur seul et l'opacité héritée à 38 % sont couverts par tests et capture responsive. Compléter la matrice focus/hover/pressed/disabled et clair/sombre.",
       "auditDocument": "docs/design/material3/ICON-BUTTON.md"
     },
     {
@@ -371,7 +371,7 @@
         "tests/e2e/public-pages.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Le contrat standard est sourcé : cible 48 dp, surface 40 dp, icône 24 dp, conteneur transparent et couleur Primary à l'état sélectionné. Le contenu désactivé utilise la couleur héritée à 38 % via le token CSS partagé. Les tests de contrat et le parcours favori sans compte sont ajoutés ; inspecter les captures clair/sombre, focus, ripple et états checked/unchecked après validation Preview.",
+      "nextAudit": "Contrat standard sourcé et tests verts ; le cœur non connecté est visuellement validé. L'état checked authentifié n'est pas capturé car la Preview désactive les comptes. Ajouter une fixture authentifiée contrôlée avant de clore l'audit.",
       "auditDocument": "docs/design/material3/ICON-TOGGLE-BUTTON.md"
     },
     {
@@ -480,7 +480,7 @@
       ],
       "e2eChecks": [],
       "auditStatus": "non-audité",
-      "nextAudit": "La Snackbar est utilisée avec une action unique dans le parcours Favoris, sans bouton de fermeture supplémentaire ; la durée Web est de 10 secondes avec action et 4 secondes sans action, le positionnement respecte la NavigationBar sur compact et la zone de contenu sur medium/expanded. Auditer encore le cycle de vie, les annonces, l'ancrage, les thèmes, une/deux lignes et les états.",
+      "nextAudit": "Snackbar 320 px inspectée : action unique, message lisible, pas de close supplémentaire, ancrage au-dessus de la NavigationBar. Durées 10 s avec action et 4 s sans action. Auditer encore le focus prolongé, l'annonce, le timing réel et les interruptions.",
       "auditDocument": "docs/design/material3/SNACKBAR.md"
     },
     {
@@ -566,5 +566,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-29T21:03:00+01:00"
+  "updatedAt": "2026-11-29T21:10:09+01:00"
 }
