@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.54
-- **Mis à jour le :** 2026-11-29 07:53:51 (Europe/Paris)
+- **Version :** 3.55
+- **Mis à jour le :** 2026-11-29 07:56:59 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -176,3 +176,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Artefact [15299716296](https://github.com/Nabouna32/Namesia/actions/runs/46235357623/artifacts/15299716296) téléchargé et inspecté : la NavigationBar n'apparaît plus dans les captures fullPage ; elle reste visible dans les captures premier écran et bas de page. Le protocole est validé sur ce HEAD.
 - La capture Favoris 320 px confirme le titre « Retrouvez vos favoris partout » désormais en Title Large (graisse 400, métriques explicites) au lieu de la graisse native h2. Les cinq propriétés sont couvertes par contrat.
 - Les documents Typographie, Mouvement/ripple, registre JSON et état projet sont synchronisés. Les audits globaux restent partiels. Aucun merge ni déploiement production.
+
+
+## Renforcement du contrat de sécurité de la fixture Checkbox — 2026-11-29 07:56:59 (Europe/Paris)
+
+- Le contrat statique vérifie désormais les expressions exactes de configuration : Next.js n'intègre le drapeau que si la valeur de build vaut true ; le workflow Cloudflare ne passe true que pour l'événement pull_request et false pour tous les autres événements, notamment push sur main ; la route appelle notFound() si le drapeau n'est pas true.
+- Cette protection empêche une modification future du workflow d'exposer accidentellement la fixture en production sans faire échouer le contrat.
+- CI/Preview du nouveau HEAD attendues. Aucun merge ni déploiement production.
