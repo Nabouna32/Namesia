@@ -1,8 +1,8 @@
 # Audit Material 3 — IconButton
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 20:43:31 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `icon-button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -61,7 +61,7 @@ Les tokens standard donnent `onSurfaceVariant` pour les couleurs repos/survol/fo
 | Pression | Ripple borné dans la surface clippée | Ripple borné, insets 4 px | Capture pressée inspectée ; timings/trajectoire non comparés |
 | Variantes expressives | Plusieurs tailles et formes morphologiques | Non exposées | Hors périmètre actuel ; aucun usage produit identifié |
 
-Le composant Namesia ne propose pas les variantes Filled, Tonal, Outlined ou toggle d'AndroidX. L'usage actuel est une action simple d'effacement de recherche ; l'ajout d'une API plus large n'est pas justifié sans besoin réel.
+Le composant Namesia `IconButton` reste réservé à une action simple et ne porte pas l'état toggle. Le contrôle toggle AndroidX distinct est porté par [IconToggleButton](ICON-TOGGLE-BUTTON.md). Le composant Namesia ne propose pas les variantes Filled, Tonal, Outlined ou les variantes Expressive d'AndroidX. L'usage actuel est une action simple d'effacement de recherche ; l'ajout d'une API plus large n'est pas justifié sans besoin réel.
 
 ## 5. Contrôles et preuves
 
