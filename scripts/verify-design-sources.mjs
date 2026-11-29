@@ -227,6 +227,8 @@ const additionalAndroidxSources = [
   ["OutlinedTextFieldTokens.kt", "OutlinedTextFieldTokens"],
   ["FilterChipTokens.kt", ["FilterChipTokens", "ContainerShape", "CornerSmall"]],
   ["InputChipTokens.kt", "InputChipTokens"],
+  ["NavigationBarVerticalItemTokens.kt", "NavigationBarVerticalItemTokens"],
+  ["NavigationBarColorTokens.kt", "NavigationBarColorTokens"],
   ["NavigationRailCollapsedTokens.kt", "NavigationRailCollapsedTokens"],
   ["NavigationRailColorTokens.kt", "NavigationRailColorTokens"],
   ["NavigationRailBaselineItemTokens.kt", "NavigationRailBaselineItemTokens"],
@@ -292,6 +294,11 @@ const interactionAndroidxSources = [
     markers: ["getRippleStartRadius", "FadeInDuration = 75", "RadiusDuration = 225", "FadeOutDuration = 150", "BoundedRippleExtraRadius"],
   },
   {
+    name: "AndroidX Material3 mapped navigation interactions",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt",
+    markers: ["class MappedInteractionSource", "PressInteraction.Press", "press.pressPosition - calculateDelta()"],
+  },
+  {
     name: "AndroidX Material3 common ripple behavior",
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
     markers: ["PressInteraction.Press", "val origin = if (config.isBounded) interaction.pressPosition else null", "RippleAnimation(origin = origin, radius = targetRadius, bounded = config.isBounded)"],
@@ -346,7 +353,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 64, "Le registre doit vérifier exactement les 64 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 67, "Le registre doit vérifier exactement les 67 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
