@@ -114,7 +114,10 @@
         "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleNodeConfiguration.kt",
         "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/Ripple.kt",
         "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleAnimation.kt",
-        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt"
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt"
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
@@ -123,7 +126,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Le ripple Checkbox et les timings de base restent partiellement validés. NavigationBar/NavigationRail utilisent maintenant une cible d'indicateur distincte et un repère de coordonnées aligné sur MappedInteractionSource ; vérifier encore les états, thèmes, viewports et captures visuelles, puis auditer les springs d'animation de l'indicateur.",
+      "nextAudit": "Comparer visuellement les nouvelles courbes de NavigationBar/NavigationRail aux sources AndroidX, y compris changement de cible pendant l’animation et reduced motion ; poursuivre séparément l’audit des états ripple Checkbox, InputChip et des thèmes/viewports.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -489,7 +492,10 @@
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarVerticalItemTokens.kt",
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt"
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
@@ -500,7 +506,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "Terminer l'audit des springs FastSpatial/DefaultEffects, de l'animation largeur/alpha de l'indicateur, des transitions icône/libellé, du thème sombre et de l'adaptation paysage compacte 48 × 40. Inspecter visuellement les captures récentes avant tout statut conforme.",
+      "nextAudit": "Inspecter l’artefact du nouveau SHA après animation CSS : thème clair/sombre, sélection simple et interrompue, focus clavier et adaptation paysage compacte 48 × 40. Comparer les courbes Web à FastSpatial/DefaultEffects ; conserver non-audité jusqu’à preuve visuelle.",
       "auditDocument": "docs/design/material3/NAVIGATION-BAR.md"
     },
     {
@@ -517,7 +523,10 @@
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailColorTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailBaselineItemTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt",
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt"
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
@@ -528,9 +537,9 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "Terminer l'audit des springs FastSpatial/DefaultEffects, des transitions de position icône/libellé, du thème sombre et des états clavier/désactivés. Inspecter visuellement les captures récentes avant tout statut conforme.",
+      "nextAudit": "Inspecter l’artefact du nouveau SHA après animation CSS en medium/expanded clair/sombre, focus clavier et changements de sélection simples/interrompus. Comparer les courbes Web à FastSpatial/DefaultEffects ; conserver non-audité jusqu’à preuve visuelle.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-29T09:34:00+01:00"
+  "updatedAt": "2026-11-29T10:03:47+01:00"
 }
