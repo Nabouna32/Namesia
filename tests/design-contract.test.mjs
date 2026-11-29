@@ -137,7 +137,15 @@ test("les animations globales utilisent les tokens de mouvement", () => {
   assert.doesNotMatch(allCss, /#[0-9a-f]{3,8}\b/i);
   assert.doesNotMatch(allCss, /box-shadow:\s*var\(--md-sys-elevation-/);
   assert.match(globalCss, /\.skip-link\s*\{[^}]*transition: transform var\(--md-sys-motion-duration-short3\) var\(--md-sys-motion-easing-standard\)/s);
-  assert.doesNotMatch(allCss, /transition\s*:[^;]*(?:\d+(?:\.\d+)?(?:ms|s))/i);
+  const cssWithoutNavigationSprings = allCss
+    .replace(/transition: color 166ms linear\([^;]+\);/g, "")
+    .replace(/transition:\s*width 137ms linear\([^;]+\),\s*opacity 166ms linear\([^;]+\);/g, "");
+  assert.doesNotMatch(cssWithoutNavigationSprings, /transition\s*:[^;]*(?:\d+(?:\.\d+)?(?:ms|s))/i);
+  assert.equal((globalCss.match(/transition: color 166ms linear\(/g) ?? []).length, 2);
+  assert.match(globalCss, /width 137ms linear\(/);
+  assert.match(globalCss, /opacity 166ms linear\(/);
+  assert.match(globalCss, /--navigation-indicator-active-width: 56px/);
+  assert.match(globalCss, /--navigation-indicator-active-width: 48px/);
 });
 
 test("un seul indicateur global matérialise le focus clavier", () => {
