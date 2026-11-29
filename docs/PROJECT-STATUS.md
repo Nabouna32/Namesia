@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.49
-- **Mis à jour le :** 2026-11-29 07:30:01 (Europe/Paris)
+- **Version :** 3.50
+- **Mis à jour le :** 2026-11-29 07:41:14 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -139,3 +139,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - L'artefact [15298948246](https://github.com/Nabouna32/Namesia/actions/runs/46233658834/artifacts/15298948246) a été téléchargé et inspecté. Checkbox focus montre la couche d'opacité sans anneau concurrent ; il ne montre pas le ripple non borné. Les captures InputChip et NavigationBar/NavigationRail montrent les surfaces de pression. FilterChip reste peu lisible à taille native. Les captures plein écran de pages mobiles placent la navigation fixe à son emplacement de viewport dans l'image pleine page ; ce rendu de capture ne prouve pas un décalage du flux. Les captures dédiées de bas de fiche montrent le retour catalogue aligné, sans décalage de ligne manifeste.
 - Les fiches [Checkbox](design/material3/CHECKBOX.md) et [Mouvement/ripple](design/material3/MOTION-RIPPLE.md), ainsi que le [registre](design/material3-audit.json), consignent la cause, la correction, les preuves observées et les validations encore attendues. Les statuts restent partiels.
 - Aucun merge ni déploiement de production.
+
+
+## Validation Checkbox et amélioration des captures — 2026-11-29 07:41:14 (Europe/Paris)
+
+- Sur le HEAD `1863a7a233151697b4c7d2e58b6d97148c552953`, CI [#46234314121](https://github.com/Nabouna32/Namesia/actions/runs/46234314121), sécurité [#46234314156](https://github.com/Nabouna32/Namesia/actions/runs/46234314156) et Preview [#46234314174](https://github.com/Nabouna32/Namesia/actions/runs/46234314174) réussies ; Playwright **14/14 sans retry**.
+- Artefact [15299123407](https://github.com/Nabouna32/Namesia/actions/runs/46234314174/artifacts/15299123407) inspecté : la route de fixture fonctionne ; Checkbox checked/unchecked expose le ripple centré sur une cible de 48 × 48 px, disabled n'expose aucune couche. Le diamètre visible est d'environ 40 px, cohérent avec le rayon fixe 20 dp AndroidX. L'audit Checkbox reste partiel tant que les thèmes, viewports, timings et comparaison directe ne sont pas examinés.
+- La revue des captures de fiche confirme le retour catalogue et son chevron alignés au bas de page, y compris à 320 px. Les images fullPage avaient un artefact de positionnement fixe : la NavigationBar apparaissait au milieu du document. Le protocole de capture masque désormais cette barre uniquement pendant la capture fullPage ; les captures viewport et bas de page conservent la navigation visible. Le nouveau HEAD doit valider ce protocole.
+- Les documents Checkbox, Mouvement/ripple, registre JSON et état projet sont synchronisés. Aucun merge ni déploiement production.
