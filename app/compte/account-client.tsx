@@ -103,7 +103,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
         if (error) {
           setFeedback({ text: "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.", type: "error" });
         } else {
-          setFeedback({ text: "Si cette adresse est autorisée pour les essais, vous recevrez un e-mail de confirmation. Les inscriptions avec des adresses externes ne sont pas encore ouvertes.", type: "success" });
+          setFeedback({ text: "Si cette adresse est autorisée pour les essais, vous recevrez un e-mail de confirmation.", type: "success" });
         }
         setPassword("");
         setConfirmation("");
@@ -132,7 +132,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
         setFeedback({
           text: error
             ? "La demande n'a pas pu être traitée pour le moment. Réessayez plus tard."
-            : "Si un compte correspond à cette adresse et peut recevoir les e-mails de test, un lien de récupération sera envoyé. Les adresses externes ne sont pas encore prises en charge.",
+            : "Si un compte correspond à cette adresse et est autorisé pour les essais, un lien de récupération sera envoyé.",
           type: error ? "error" : "success"
         });
         return;
@@ -277,7 +277,11 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
 
   return (
     <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
-      <h2>{title}</h2>
+      <div className={styles.formHeading}>
+        <h2>{title}</h2>
+        {mode === "register" && <p className={styles.availabilityNotice}>La création de compte est réservée aux adresses de test autorisées. Les inscriptions externes ne sont pas encore ouvertes.</p>}
+        {mode === "forgot" && <p className={styles.availabilityNotice}>La récupération par e-mail est réservée aux adresses de test autorisées. Les adresses externes ne sont pas encore prises en charge.</p>}
+      </div>
       <form className={styles.form} onSubmit={submit}>
         <TextField id="account-email" label="Adresse e-mail" variant="outlined" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
         {mode !== "forgot" && <>
