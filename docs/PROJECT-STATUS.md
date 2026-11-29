@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.57
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 3.58
+- **Mis à jour le :** 2026-11-29 09:36:27 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -193,12 +193,12 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun merge ni déploiement production.
 
 
-## Reprise de l'audit Material 3 — 2026-11-29 09:28:27 (Europe/Paris)
+## Reprise de l'audit Material 3 — 2026-11-29 09:36:27 (Europe/Paris)
 
-- PR [#420](https://github.com/Nabouna32/Namesia/pull/420), liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), maintenue ouverte en brouillon. Le travail reste dans cette PR unique.
-- Comparaison directe des sources AndroidX épinglées : NavigationBar, NavigationRail, leurs tokens de géométrie/couleur et `MappedInteractionSource`.
-- Corrections apportées : ripple limité à l'indicateur 56 × 32 avec coordonnées recalées ; NavigationBar à 56 × 32 et espacement 6 px ; libellé actif Secondary ; NavigationRail largeur 80, destination 56 de haut, indicateur 56 × 32, surface Surface, padding vertical 4 px et espacement entre destinations 4 px.
-- Validation du HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2` : CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900) réussie, sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) réussie, Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) réussie, 258/258 tests et Playwright 14/14 sans retry. L'étape de déploiement production est ignorée sur une PR.
-- Artefact de diagnostics [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré. Il n'a pas été inspecté visuellement dans cette session : le navigateur connecté n'est pas disponible dans les outils actifs. Aucune conformité visuelle n'est revendiquée sur cette base.
-- Points restant ouverts : springs et transitions de l'indicateur, adaptation paysage compacte, audit complet des états/thèmes/viewports et inspection visuelle des captures. Les fiches NavigationBar/NavigationRail restent `non-audité`, la fondation ripple reste `partiel`.
+- PR [#420](https://github.com/Nabouna32/Namesia/pull/420), liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), maintenue ouverte en brouillon. Une seule PR de travail.
+- Sources AndroidX épinglées comparées : NavigationBar, NavigationRail, leurs tokens et `MappedInteractionSource`. Le vérificateur de sources contrôle désormais 66 fichiers AndroidX, dont les sources ajoutées pour la géométrie NavigationBar et le recalage des interactions.
+- Corrections : ripple limité à l'indicateur 56 × 32 et coordonnées recalées ; NavigationBar à 56 × 32, espacement 6 px et libellé actif Secondary ; NavigationRail largeur 80, destination 56 de haut, indicateur 56 × 32, surface Surface, padding vertical 4 px et espacement entre destinations 4 px.
+- Validation du HEAD `11fbe8930e5ecedd3893ec5cdfcac94fb79e99c6` : CI [#46243205244](https://github.com/Nabouna32/Namesia/actions/runs/46243205244) réussie, sécurité [#46243205296](https://github.com/Nabouna32/Namesia/actions/runs/46243205296) réussie, Preview [#46243205212](https://github.com/Nabouna32/Namesia/actions/runs/46243205212) réussie ; 258/258 tests et Playwright 14/14 sans retry. Vérification des 66 sources épinglées réussie. Déploiement production ignoré sur cette PR.
+- Artefact de diagnostics [15302771688](https://github.com/Nabouna32/Namesia/actions/runs/46243205212/artifacts/15302771688) généré. Il n'a pas été inspecté visuellement dans cette session : aucun navigateur connecté n'est disponible dans les outils actifs. Aucune conformité visuelle n'est revendiquée sur cette base.
+- Points restant ouverts : springs et transitions de largeur/alpha de l'indicateur, adaptation paysage compacte 48 × 40, audit complet des états/thèmes/viewports et inspection visuelle des captures. Les fiches NavigationBar/NavigationRail restent `non-audité`, la fondation ripple reste `partiel`.
 - Aucun merge et aucun déploiement production.
