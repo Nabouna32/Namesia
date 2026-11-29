@@ -272,6 +272,8 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
   const compactDestination = page.locator(".navigation-bar a.navigation-item[href='/favoris']");
   await expect(compactDestination).toBeVisible();
+  await expect(compactDestination).toHaveCSS("row-gap", "6px");
+  await expect(compactDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
   await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
 
@@ -279,6 +281,8 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
   const railDestination = page.locator(".navigation-rail a.navigation-item[href='/comparer']");
   await expect(railDestination).toBeVisible();
+  await expect(railDestination).toHaveCSS("row-gap", "4px");
+  await expect(railDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
   await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
 });
