@@ -1,5 +1,6 @@
 :root {
   /* Les rôles de couleur M3 et les extensions Namesia sont générés côté serveur par lib/material-theme.ts. */
+  --md-comp-icon-button-disabled-content-opacity: 0.38;
   --md-sys-typescale-display-large-font: var(--font-roboto);
   --md-sys-typescale-display-large-size: 57px;
   --md-sys-typescale-display-large-line-height: 64px;
