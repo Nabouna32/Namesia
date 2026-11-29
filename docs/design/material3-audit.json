@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 07:30:01 Europe/Paris",
+  "recordedAt": "2026-11-29 07:41:14 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Les captures de l'artefact 15298948246 ont été inspectées : ripple InputChip et destinations visibles, FilterChip en expansion/relâchement à revoir à taille native et ripple autonome Checkbox non prouvé. Le test Checkbox échouait sur une 404 structurelle Next.js (route sous app/__tests__, dossier privé), pas sur le composant ; la route est déplacée vers /test-fixtures/material3/checkbox. Valider le nouveau SHA puis inspecter les captures Checkbox et poursuivre annulation, drag, reduced motion, thèmes et matrice des composants.",
+      "nextAudit": "Ripple autonome Checkbox validé dans la fixture sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 (Playwright 14/14 sans retry) ; artefact 15299123407 inspecté. Continuer l'audit de fidélité visuelle des timings/alpha, la matrice clair/sombre et les viewports, les composants InputChip/navigation et la comparaison directe AndroidX. Les captures fullPage masquent désormais la NavigationBar fixe uniquement pendant la capture ; validation du nouveau SHA requise.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -319,7 +319,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Le run Preview #46233658834 a échoué car la fixture était placée sous app/__tests__, dossier privé Next.js exclu du routage. La route est déplacée vers /test-fixtures/material3/checkbox, protégée par MATERIAL3_TEST_FIXTURES=true uniquement au build des PR. Valider sur le nouveau SHA le rendu de la route, puis comparer ripple checked/unchecked/disabled, clair/sombre et cible 48 dp.",
+      "nextAudit": "La route de fixture corrigée est validée sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 : CI, sécurité et Preview réussies, Playwright 14/14 sans retry. Artefact 15299123407 inspecté : ripple centré sur cible 48 × 48 px, diamètre visuel d'environ 40 px ; états checked/unchecked couverts, disabled sans couche. Poursuivre la comparaison AndroidX des timings, de l'alpha, des thèmes clair/sombre et des autres viewports ; le statut reste partiel.",
       "auditDocument": "docs/design/material3/CHECKBOX.md"
     },
     {
