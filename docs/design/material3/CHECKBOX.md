@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-29 07:41:14 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-29 07:56:59 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
