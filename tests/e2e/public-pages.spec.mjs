@@ -103,7 +103,7 @@ test("l’accueil reste utilisable sur les classes de fenêtre Material et en ha
 });
 
 
-test("les fiches restent consultables sans compte et les favoris renvoient vers la connexion sur mobile", async ({ page }, testInfo) => {
+test("les fiches restent consultables sans compte et les favoris ouvrent une Snackbar de connexion", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const viewport of [
     { name: "mobile-etroit", width: 320, height: 740 },
@@ -124,28 +124,31 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
     const relatedChevron = page.locator(".profile-discovery .card-arrow svg").first();
     await expect(relatedChevron).toBeVisible();
 
-    const favoriteLink = page.getByRole("link", { name: "Se connecter pour enregistrer", exact: true });
-    await expect(favoriteLink).toBeVisible();
-    const favoriteLayout = await favoriteLink.evaluate((element) => {
-      const content = element.lastElementChild;
-      const textNode = [...(content?.childNodes ?? [])].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
-      const cardCopy = element.closest(".profile-hero-copy");
-      if (!content || !textNode || !cardCopy) throw new Error("Le bouton de connexion doit rester dans le contenu de la fiche.");
-      const range = document.createRange();
-      range.selectNodeContents(textNode);
-      return {
-        buttonRight: element.getBoundingClientRect().right,
-        contentRight: content.getBoundingClientRect().right,
-        availableRight: cardCopy.getBoundingClientRect().right,
-        textRight: range.getBoundingClientRect().right,
-        textLines: range.getClientRects().length
-      };
-    });
-    expect(favoriteLayout.buttonRight, `Le bouton de connexion reste dans la fiche en ${viewport.name}`).toBeLessThanOrEqual(favoriteLayout.availableRight + 1);
-    expect(favoriteLayout.contentRight, `Le contenu du bouton reste dans sa surface en ${viewport.name}`).toBeLessThanOrEqual(favoriteLayout.buttonRight + 1);
-    expect(favoriteLayout.textRight, `Le libellé du bouton reste visible en ${viewport.name}`).toBeLessThanOrEqual(favoriteLayout.buttonRight + 1);
+    const favoriteButton = page.getByRole("button", { name: "Ajouter aux favoris : Alice", exact: true });
+    await expect(favoriteButton).toBeVisible();
+    await expect(favoriteButton).toBeEnabled();
+    await expect(favoriteButton).not.toHaveAttribute("aria-pressed");
+    const favoriteLayout = await favoriteButton.evaluate((element) => ({
+      width: element.getBoundingClientRect().width,
+      height: element.getBoundingClientRect().height,
+      iconWidth: element.querySelector("svg")?.getBoundingClientRect().width,
+      iconHeight: element.querySelector("svg")?.getBoundingClientRect().height
+    }));
+    expect(favoriteLayout.width, `Cible IconButton en ${viewport.name}`).toBe(48);
+    expect(favoriteLayout.height, `Cible IconButton en ${viewport.name}`).toBe(48);
+    expect(favoriteLayout.iconWidth, `Icône du cœur en ${viewport.name}`).toBe(24);
+    expect(favoriteLayout.iconHeight, `Icône du cœur en ${viewport.name}`).toBe(24);
+
     if (viewport.name === "mobile-etroit") {
-      expect(favoriteLayout.textLines, "Le libellé long se replie dans le bouton à 320 px.").toBeGreaterThan(1);
+      await favoriteButton.click();
+      const loginSnackbar = page.getByRole("status").filter({ hasText: "Connectez-vous pour enregistrer ce prénom dans vos favoris." });
+      await expect(loginSnackbar).toBeVisible();
+      const loginAction = loginSnackbar.getByRole("link", { name: "Se connecter", exact: true });
+      await expect(loginAction).toHaveAttribute("href", "/compte?redirect=%2Fprenoms%2Falice");
+      await expect(loginSnackbar).toHaveCSS("position", "fixed");
+      if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+        await page.screenshot({ path: testInfo.outputPath("fiche-alice-favori-snackbar-mobile-etroit.png") });
+      }
     }
 
     const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
@@ -201,15 +204,15 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/prenoms/alice", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  const favoriteButton = page.getByRole("button", { name: "Ajouter aux favoris : Alice", exact: true });
+  await expect(favoriteButton).toBeVisible();
+  await favoriteButton.click();
+  const loginSnackbar = page.getByRole("status").filter({ hasText: "Connectez-vous pour enregistrer ce prénom dans vos favoris." });
+  await expect(loginSnackbar).toBeVisible();
+  await expect(loginSnackbar.getByRole("link", { name: "Se connecter", exact: true })).toHaveAttribute("href", "/compte?redirect=%2Fprenoms%2Falice");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await captureFullPageWithoutNavigationBar(page, testInfo.outputPath("fiche-alice-mobile-sombre.png"));
   }
-
-  const favoriteLink = page.getByRole("link", { name: "Se connecter pour enregistrer" });
-  await expect(favoriteLink).toBeVisible();
-  await expect(favoriteLink).toBeEnabled();
-  await expect(favoriteLink).toHaveAttribute("href", "/compte?redirect=%2Fprenoms%2Falice");
-  await expect(page.getByText("Les favoris sont conservés dans votre compte et synchronisés entre vos appareils.")).toBeVisible();
 });
 
 
