@@ -52,8 +52,8 @@ Artefact [15303714303](https://github.com/Nabouna32/Namesia/actions/runs/4624603
 
 Aucune capture ni preuve d'assistance technique n'est validée par la création de cette fiche. Ajouter les captures réellement inspectées, les scénarios clavier/zoom, le viewport, le thème, le SHA Namesia, le run CI et Preview.
 
-- **SHA audité :** eb3eeb4a9b96ca052ef0889731bd827ae4f9f3190 (artefact inspecté ; défaut paysage trouvé)
-- **CI / Preview :** CI et sécurité réussies sur eb3eeb4a9b96ca052ef0889731bd827ae4f9f3190 ; Preview #46246030261 réussie, Playwright 14/14 ; correctif paysage suivant non validé
+- **SHA audité :** eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f (artefact inspecté ; défaut paysage trouvé)
+- **CI / Preview :** CI et sécurité réussies sur eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f ; Preview #46246030261 réussie, Playwright 14/14 ; correctif paysage suivant non validé
 - **Captures inspectées :** artefact 15303714303 ; 320, 600, 1280 et 768 × 420 px, thèmes clair/sombre
 
 Le statut reste `partiel`. Une source citée ou une CI verte ne suffit pas à déclarer la fondation conforme.
