@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-27 20:17:25 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-29 20:48:38 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -33,7 +33,7 @@ La clé publishable est destinée au navigateur et n'est pas une clé de service
 
 Le SMTP Supabase par défaut est conservé pour le développement. Il est limité à deux e-mails par heure et aux destinataires membres de l'équipe du projet. Il ne convient pas à l'ouverture publique des confirmations et récupérations.
 
-Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas disponible. Le choix du domaine, la vérification DNS, la configuration SMTP, les URL de redirection et les essais de délivrabilité sont suivis dans [l'issue #402](https://github.com/Nabouna32/Namesia/issues/402). Aucun abonnement payant ne doit être activé sans accord explicite.
+Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas disponible. Les formulaires doivent indiquer que les inscriptions et récupérations par adresses externes ne sont pas encore prises en charge ; ne jamais annoncer l'envoi effectif d'un e-mail externe. Le choix du domaine, la vérification DNS, la configuration SMTP, les URL de redirection et les essais de délivrabilité sont suivis dans [l'issue #402](https://github.com/Nabouna32/Namesia/issues/402). Aucun abonnement payant ne doit être activé sans accord explicite.
 
 ## Données et sécurité
 
