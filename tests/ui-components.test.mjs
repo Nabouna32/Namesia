@@ -87,10 +87,12 @@ test("les composants Material 3 gardent leur focus natif sans contour navigateur
   assert.match(globalStyles, /a\.navigation-item:focus-visible\s*\{\s*outline:\s*none;/);
 });
 test("les fonctions métier composent les composants Material 3 sans réimplémenter les boutons", () => {
-  assert.match(favoriteButton, /import \{ Button \} from "@\/components\/material3\/Button"/);
-  assert.match(favoriteButton, /<Button/);
-  assert.match(favoriteButton, /aria-label=\{label\}/);
-  assert.match(favoriteButton, /aria-pressed=\{selected\}/);
+  assert.match(favoriteButton, /import \\{ IconButton \\} from/);
+  assert.match(favoriteButton, /<IconButton/);
+  assert.match(favoriteButton, /<IconToggleButton/);
+  assert.match(favoriteButton, /label=\\{label\\}/);
+  assert.match(favoriteButton, /<Snackbar/);
+  assert.doesNotMatch(favoriteButton, /Se connecter pour enregistrer/);
   assert.match(discovery, /<Button/);
   assert.doesNotMatch(featured, /<FavoriteButton/);
   assert.match(featured, /<GenderIcon/);
