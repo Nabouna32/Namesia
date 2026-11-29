@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.50
-- **Mis à jour le :** 2026-11-29 07:41:14 (Europe/Paris)
+- **Version :** 3.51
+- **Mis à jour le :** 2026-11-29 07:45:04 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -147,3 +147,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Artefact [15299123407](https://github.com/Nabouna32/Namesia/actions/runs/46234314174/artifacts/15299123407) inspecté : la route de fixture fonctionne ; Checkbox checked/unchecked expose le ripple centré sur une cible de 48 × 48 px, disabled n'expose aucune couche. Le diamètre visible est d'environ 40 px, cohérent avec le rayon fixe 20 dp AndroidX. L'audit Checkbox reste partiel tant que les thèmes, viewports, timings et comparaison directe ne sont pas examinés.
 - La revue des captures de fiche confirme le retour catalogue et son chevron alignés au bas de page, y compris à 320 px. Les images fullPage avaient un artefact de positionnement fixe : la NavigationBar apparaissait au milieu du document. Le protocole de capture masque désormais cette barre uniquement pendant la capture fullPage ; les captures viewport et bas de page conservent la navigation visible. Le nouveau HEAD doit valider ce protocole.
 - Les documents Checkbox, Mouvement/ripple, registre JSON et état projet sont synchronisés. Aucun merge ni déploiement production.
+
+
+## Ajustement du protocole de capture pleine page — 2026-11-29 07:45:04 (Europe/Paris)
+
+- L'artefact [15298994617](https://github.com/Nabouna32/Namesia/actions/runs/46234632663/artifacts/15298994617) a été inspecté après le run réussi #46234632663. La NavigationBar était encore visible dans les captures fullPage malgré l'option screenshot style ; la première tentative n'a donc pas corrigé le problème visuel.
+- Le helper Playwright utilise maintenant page.addStyleTag, vérifie la propriété calculée visibility:hidden, capture la page, puis retire la feuille dans finally. Les captures premier écran et bas de page restent inchangées.
+- La CI/Preview du nouveau HEAD et l'inspection de son artefact sont nécessaires avant de déclarer les captures pleine page fiables. Aucun merge ni déploiement production.
