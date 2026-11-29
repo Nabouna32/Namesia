@@ -40,6 +40,7 @@ export function FavoriteButton({ slug, name }: Props) {
         {ready ? (
           <Button
             variant="outlined"
+            className={styles.loginButton}
             href={`/compte?redirect=${encodeURIComponent(pathname || "/")}`}
           >
             <Icon name="favorite" size={18} />
