@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-28 23:42:00 Europe/Paris",
+  "recordedAt": "2026-11-29 07:30:01 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Artefact 15283584570 : capture FilterChip plus précoce, mais contraste insuffisant sur la puce sélectionnée. Le scénario vise désormais une FilterChip non sélectionnée pour rendre le front d'onde discernable sans changer les tokens AndroidX. Valider le prochain artefact. Continuer ripple autonome Checkbox, annulation, drag, reduced motion, InputChip et navigation.",
+      "nextAudit": "Les captures de l'artefact 15298948246 ont été inspectées : ripple InputChip et destinations visibles, FilterChip en expansion/relâchement à revoir à taille native et ripple autonome Checkbox non prouvé. Le test Checkbox échouait sur une 404 structurelle Next.js (route sous app/__tests__, dossier privé), pas sur le composant ; la route est déplacée vers /test-fixtures/material3/checkbox. Valider le nouveau SHA puis inspecter les captures Checkbox et poursuivre annulation, drag, reduced motion, thèmes et matrice des composants.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -319,7 +319,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Focus par couche d'opacité inspecté visuellement sur checkbox-focus-visible.png (artefact 15282889543). Le ripple autonome non borné n'est pas exercé dans l'application actuelle : le comparateur désactive le ripple interne pour conserver une onde unique sur la ligne parente. Produire une preuve dédiée sans modifier cette composition ; comparer checked/unchecked/disabled, clair/sombre et cible 48 dp.",
+      "nextAudit": "Le run Preview #46233658834 a échoué car la fixture était placée sous app/__tests__, dossier privé Next.js exclu du routage. La route est déplacée vers /test-fixtures/material3/checkbox, protégée par MATERIAL3_TEST_FIXTURES=true uniquement au build des PR. Valider sur le nouveau SHA le rendu de la route, puis comparer ripple checked/unchecked/disabled, clair/sombre et cible 48 dp.",
       "auditDocument": "docs/design/material3/CHECKBOX.md"
     },
     {
