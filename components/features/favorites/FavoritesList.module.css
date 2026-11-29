@@ -143,3 +143,9 @@ margin: 0;
 gap: 12px;
   }
 }
+
+
+.emptyHint {
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
