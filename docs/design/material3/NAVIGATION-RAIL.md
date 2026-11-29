@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -114,3 +114,12 @@ Preview [#46246030261](https://github.com/Nabouna32/Namesia/actions/runs/4624603
 - À 768 × 420 px, le rail est masqué et la NavigationBar compacte prend le relais. Le défaut de recouvrement du lien catalogue par cette barre est suivi dans ADAPTIVE-LAYOUT.md ; le correctif attend sa propre Preview.
 
 Les captures valident la composition statique de ces viewports, pas la trajectoire du ripple ni l'équivalence physique du spring. Le statut reste non-audité jusqu'à inspection de l'artefact du HEAD corrigé et des états clavier/thèmes.
+
+
+## Validation du nouvel artefact — 29 novembre 2026
+
+Preview [#46246540713](https://github.com/Nabouna32/Namesia/actions/runs/46246540713) réussie sur le SHA eb9bc9fc37a8447b617101faf54ce9ea07471652 : Playwright 14/14 sans retry. Artefact inspecté : [15303988113](https://github.com/Nabouna32/Namesia/actions/runs/46246540713/artifacts/15303988113).
+
+Les captures medium/expanded et sombre confirment la stabilité du rail de 80 px, la lisibilité des libellés et la distinction entre rail et contenu. La correction paysage concerne la NavigationBar de remplacement ; à 768 × 420 px, le rail est masqué et la barre compacte prend le relais.
+
+Les assertions partagées vérifient maintenant la couche de focus et le reduced motion. Le statut NavigationRail reste non-audité : il reste à inspecter la trajectoire ripple complète et les transitions spring interrompues dans les différents thèmes et états.
