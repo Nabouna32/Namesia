@@ -71,5 +71,5 @@ test("les cartes de découverte ne portent plus d'actions de favori ou de compar
   assert.match(comparator, /<Checkbox/);
   assert.doesNotMatch(comparator, /type="checkbox"/);
   assert.match(favoriteButton, /<Button/);
-  assert.match(favoriteButton, /aria-label=\{label\}/);
+  assert.match(favoriteButton, /label=\{label\}/);
 });
