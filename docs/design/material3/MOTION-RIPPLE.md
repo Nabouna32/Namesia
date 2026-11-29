@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.3
-- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
+- **Version :** 3.4
+- **Mis à jour le :** 2026-11-29 11:46:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -276,3 +276,17 @@ Sur le SHA eb9bc9fc37a8447b617101faf54ce9ea07471652 :
 - Le test de focus confirme une couche d'état non transparente et le test reduced motion confirme des durées ramenées à 0,01 ms.
 
 Ces validations prouvent les états CSS et le parcours, pas la trajectoire temporelle complète du ripple ni l'équivalence du spring lors d'interruptions rapides. La fondation Mouvement/ripple reste partielle jusqu'à une inspection vidéo ou une séquence de captures temporelles et une matrice complète des états.
+
+
+## Revue de l'artefact du HEAD b0400a8 — 29 novembre 2026
+
+Preview [#46253547434](https://github.com/Nabouna32/Namesia/actions/runs/46253547434) réussie sur le SHA `b0400a8a10a360c82a223a06505fe23263720e7d`, avec Playwright terminé sans échec. Artefact [15307251373](https://github.com/Nabouna32/Namesia/actions/runs/46253547434/artifacts/15307251373) téléchargé et inspecté.
+
+- La NavigationBar compacte affiche l'indicateur sélectionné dans sa cible et conserve les quatre destinations lisibles sur mobile.
+- La NavigationRail à 1280 × 900 px conserve son indicateur dans la destination Comparer ; la capture pressée montre le ripple contenu dans l'indicateur.
+- À 768 × 420 px, la NavigationBar paysage compacte affiche l'indicateur 48 × 40 px et laisse le lien de tendances visible au-dessus de la barre.
+- Les captures d'accueil, catalogue, fiche, comparateur, favoris et compte ne montrent pas de chevauchement manifeste avec la navigation fixe dans les viewports inspectés.
+
+**Limite de preuve inchangée :** ces captures sont des images statiques. Elles ne démontrent ni la trajectoire complète du ripple, ni son alpha au cours du temps, ni la conservation de la vitesse lors d'une interruption spring. Le scénario Playwright de sélection mesure une transition CSS après mutation de classes dans le shell ; il vérifie la courbe CSS déclarée et sa continuité géométrique, mais ne constitue pas à lui seul une preuve du comportement React réel ni une comparaison physique avec Compose. Il faut donc conserver les statuts NavigationBar/NavigationRail à `non-audité` et Mouvement/ripple à `partiel`.
+
+La suite doit remplacer cette preuve indirecte par des scénarios de parcours réels et une capture temporelle exploitable, puis comparer les états pressé, relâché, interrompu, focus, hover et reduced motion en clair/sombre. Aucun composant n'est déclaré conforme sur ce lot.
