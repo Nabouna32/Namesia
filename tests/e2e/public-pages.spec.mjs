@@ -18,6 +18,20 @@ const responsiveViewports = [
   { name: "bureau-large", width: 1280, height: 900 }
 ];
 
+async function captureFullPageWithoutNavigationBar(page, path) {
+  const styleTag = await page.addStyleTag({
+    content: ".navigation-bar { visibility: hidden !important; }"
+  });
+
+  try {
+    await expect(page.locator(".navigation-bar")).toHaveCSS("visibility", "hidden");
+    await page.screenshot({ path, fullPage: true });
+  } finally {
+    await styleTag.evaluate((element) => element.remove());
+  }
+}
+
+
 test("les quatre parcours publics essentiels sont disponibles sur bureau", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -73,11 +87,7 @@ test("l’accueil reste utilisable sur les classes de fenêtre Material et en ha
     expect(hasHorizontalOverflow, `Débordement horizontal en ${viewport.name}`).toBe(false);
 
     if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-      await page.screenshot({
-        path: testInfo.outputPath(`accueil-${viewport.name}.png`),
-        fullPage: true,
-        style: ".navigation-bar { visibility: hidden !important; }"
-      });
+      await captureFullPageWithoutNavigationBar(page, testInfo.outputPath(`accueil-${viewport.name}.png`));
       if (viewport.name === "mobile" || viewport.name === "mobile-etroit") {
         const suffix = viewport.name === "mobile" ? "mobile" : "mobile-etroit";
         await page.screenshot({
@@ -149,11 +159,7 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
     const readingColumnWidth = await page.locator(".profile-sections").evaluate((element) => element.getBoundingClientRect().width);
     expect(readingColumnWidth, `Largeur de lecture en ${viewport.name}`).toBeGreaterThan(viewport.width < 600 ? viewport.width - 80 : 300);
     if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-      await page.screenshot({
-        path: testInfo.outputPath(`fiche-alice-${viewport.name}-clair.png`),
-        fullPage: true,
-        style: ".navigation-bar { visibility: hidden !important; }"
-      });
+      await captureFullPageWithoutNavigationBar(page, testInfo.outputPath(`fiche-alice-${viewport.name}-clair.png`));
       if (viewport.name === "mobile" || viewport.name === "mobile-etroit") {
         const suffix = viewport.name === "mobile" ? "mobile" : "mobile-etroit";
         await page.screenshot({
@@ -171,11 +177,7 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/prenoms/alice", { waitUntil: "domcontentloaded", timeout: 30_000 });
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await page.screenshot({
-      path: testInfo.outputPath("fiche-alice-mobile-sombre.png"),
-      fullPage: true,
-        style: ".navigation-bar { visibility: hidden !important; }"
-    });
+    await captureFullPageWithoutNavigationBar(page, testInfo.outputPath("fiche-alice-mobile-sombre.png"));
   }
 
   const favoriteLink = page.getByRole("link", { name: "Se connecter pour enregistrer" });
@@ -237,11 +239,7 @@ test("les parcours secondaires disposent de captures diagnostiques pleine page",
         await page.screenshot({
           path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-premier-ecran.png`)
         });
-        await page.screenshot({
-          path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-pleine-page.png`),
-          fullPage: true,
-        style: ".navigation-bar { visibility: hidden !important; }"
-        });
+        await captureFullPageWithoutNavigationBar(page, testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-pleine-page.png`));
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.screenshot({
           path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-bas-de-page.png`)
@@ -259,9 +257,5 @@ test("l’accueil dispose d’une capture pleine page en thème sombre", async (
   const response = await page.goto("/", { waitUntil: "domcontentloaded", timeout: 30_000 });
   expect(response?.status(), "HTTP accueil sombre").toBeLessThan(400);
   await expect(page.locator("main h1").first()).toBeVisible();
-  await page.screenshot({
-    path: testInfo.outputPath("accueil-mobile-sombre.png"),
-    fullPage: true,
-        style: ".navigation-bar { visibility: hidden !important; }"
-  });
+  await captureFullPageWithoutNavigationBar(page, testInfo.outputPath("accueil-mobile-sombre.png"));
 });
