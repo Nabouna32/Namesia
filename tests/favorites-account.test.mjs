@@ -24,7 +24,7 @@ test("une fiche reste consultable sans compte et propose une connexion au clic s
   assert.ok(button.includes("window.location.pathname + window.location.search"));
   assert.ok(!button.includes("Se connecter pour enregistrer"));
   assert.ok(list.includes("if (!authenticated)"));
-  assert.match(list, /Connectez-vous pour retrouver votre sélection sur tous vos appareils, ou créez un compte pour commencer/);
+  assert.match(list, /Connectez-vous pour retrouver vos favoris sur tous vos appareils/);
 });
 
 test("aucune migration des anciens favoris locaux n’est proposée", () => {
