@@ -277,6 +277,30 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
 });
 
+test("Checkbox expose son ripple autonome non borné dans une fixture isolée", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/__tests/material3/checkbox", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const unchecked = page.getByRole("checkbox", { name: "Checkbox interactive" });
+  const uncheckedRoot = unchecked.locator("xpath=..");
+  await expect(unchecked).toBeVisible();
+  await expect(uncheckedRoot).toHaveCSS("width", "48px");
+  await expect(uncheckedRoot).toHaveCSS("height", "48px");
+  await pressAndInspectRipple(page, uncheckedRoot, testInfo, "checkbox-ripple-unchecked", true);
+  await expect(unchecked).toBeChecked();
+
+  const checked = page.getByRole("checkbox", { name: "Checkbox sélectionnée" });
+  const checkedRoot = checked.locator("xpath=..");
+  await expect(checked).toBeChecked();
+  await pressAndInspectRipple(page, checkedRoot, testInfo, "checkbox-ripple-checked", true);
+
+  const disabled = page.getByRole("checkbox", { name: "Checkbox désactivée" });
+  const disabledRoot = disabled.locator("xpath=..");
+  await expect(disabled).toBeDisabled();
+  await expect(disabledRoot.locator(":scope > .m3-ripple-layer")).toHaveCount(0);
+});
+
 test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
