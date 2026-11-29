@@ -1,7 +1,7 @@
 .container { display: inline-flex; min-width: 48px; align-items: center; }
 .error { margin: 0; color: var(--md-sys-color-error); font-size: var(--md-sys-typescale-body-small-size); }
 
-.snackbar {
+.container .snackbar {
   position: fixed;
   z-index: 60;
   right: 16px;
@@ -12,7 +12,7 @@
 }
 
 @media (min-width: 600px) {
-  .snackbar {
+  .container .snackbar {
     right: auto;
     bottom: 24px;
     left: calc(50% + 40px);
@@ -22,7 +22,7 @@
 }
 
 @media (min-width: 600px) and (max-height: 480px) {
-  .snackbar {
+  .container .snackbar {
     bottom: calc(96px + env(safe-area-inset-bottom));
     left: 50%;
   }
