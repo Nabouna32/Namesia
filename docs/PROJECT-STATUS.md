@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.70
-- **Mis à jour le :** 2026-11-29 20:47:02 (Europe/Paris)
+- **Version :** 3.71
+- **Mis à jour le :** 2026-11-29 20:48:38 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -263,5 +263,5 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le composant partagé `IconToggleButton` est ajouté, sourcé dans AndroidX 1.5.0 (`IconButton.kt`, `IconButtonDefaults.kt`, `IconButtonTokens.kt`) et indexé dans le registre d'audit. Les fiches IconButton, IconToggleButton, Snackbar et la bibliothèque M3 sont actualisées.
 - La Snackbar est temporaire (10 secondes avec une action, 4 secondes sans action) et positionnée au-dessus de la NavigationBar sur compact ; sur medium/expanded, elle est centrée dans la zone de contenu. Cette gestion reste locale au parcours Favoris : aucun hôte Snackbar global n'est inventé.
 - Contrats statiques et scénario Playwright mis à jour : cible 48 px, glyphe 24 px, message et action de connexion, conservation du retour. **Validation CI/Preview et inspection des nouvelles captures en attente sur le HEAD courant.**
-- Les libellés de connexion et d'inscription existants (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») sont déjà des formulations usuelles ; leur hiérarchie, les états d'erreur, les confirmations e-mail et l'accessibilité restent à auditer séparément. La disponibilité réelle des e-mails externes demeure contrainte par l'arbitrage SMTP [#402](https://github.com/Nabouna32/Namesia/issues/402) ; aucun texte ne doit laisser croire que l'inscription publique est pleinement opérationnelle tant que cette limite existe.
+- Les libellés de connexion et d'inscription (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») restent volontairement directs. Le CTA de récupération est précisé en « Envoyer le lien de récupération ». Les confirmations d'inscription et de récupération indiquent maintenant explicitement que les adresses externes ne sont pas encore prises en charge par le SMTP de test ; elles ne prétendent plus qu'un e-mail externe vient d'être envoyé. Leur hiérarchie et leur accessibilité restent à auditer séparément. La disponibilité réelle des e-mails externes demeure contrainte par l'arbitrage SMTP [#402](https://github.com/Nabouna32/Namesia/issues/402) ; aucun texte ne doit laisser croire que l'inscription publique est pleinement opérationnelle tant que cette limite existe.
 - Aucun merge ni déploiement de production.
