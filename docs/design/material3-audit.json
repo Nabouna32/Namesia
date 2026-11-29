@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 20:43:31 Europe/Paris",
+  "recordedAt": "2026-11-29 20:47:02 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -478,7 +478,7 @@
       ],
       "e2eChecks": [],
       "auditStatus": "non-audité",
-      "nextAudit": "La Snackbar est utilisée avec action et fermeture dans le parcours Favoris ; la durée de 4 secondes et le positionnement au-dessus de la navigation sont pilotés par le composant métier. Auditer encore le cycle de vie, les annonces, l'ancrage, les thèmes, une/deux lignes et les états.",
+      "nextAudit": "La Snackbar est utilisée avec action et fermeture dans le parcours Favoris ; la durée Web est de 10 secondes avec action et 4 secondes sans action, le positionnement respecte la NavigationBar sur compact et la zone de contenu sur medium/expanded. Auditer encore le cycle de vie, les annonces, l'ancrage, les thèmes, une/deux lignes et les états.",
       "auditDocument": "docs/design/material3/SNACKBAR.md"
     },
     {
@@ -564,5 +564,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-29T20:43:31+01:00"
+  "updatedAt": "2026-11-29T20:47:02+01:00"
 }
