@@ -1,8 +1,8 @@
 # Audit de fondation Material 3 — Adaptation et fenêtres
 
 - **Statut :** partiel
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -80,3 +80,12 @@ L'artefact Playwright du HEAD `7618b6f4904c9477987c2f9f04df73404f64b270` a été
 La correction ajoute le retour à la ligne dans le contenu du bouton partagé lorsque la largeur disponible l'impose et plafonne sa largeur ; le conteneur Favoris accepte désormais de rétrécir. Le scénario Playwright contrôle explicitement les limites géométriques du bouton, de son contenu et du libellé sur les largeurs de fiche, avec retour à la ligne attendu à 320 px.
 
 Les captures 390 px et les parcours catalogue/comparateur 320 px ne montrent pas de défaut comparable dans les éléments examinés. Le résultat de la correction reste à confirmer sur le nouvel artefact du HEAD courant.
+
+## Revue visuelle responsive — 29 novembre 2026
+
+- Artefact [15319836982](https://github.com/Nabouna32/Namesia/actions/runs/46285351183/artifacts/15319836982), HEAD `b760797ed7934e81aba3159ce58555eb680c7689`, téléchargé et inspecté (191 fichiers).
+- À 320 × 740 px, le bouton de connexion de la fiche Alice revient à la ligne sans déborder de sa surface ni être coupé par la carte. La capture bas de page conserve le retour catalogue et le pied de page dans un ordre lisible.
+- À 768 × 420 px, la NavigationBar compacte paysage reste visible avec quatre destinations et libellés horizontaux. Cette capture valide le rendu de ce viewport, pas l'équivalence de son anatomie avec une NavigationBar Android en orientation paysage.
+- La CI Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) a réussi ; Playwright **15/15 sans retry**. Cela ne remplace pas l'audit du zoom, de la densité, des seuils intermédiaires, des préférences de mouvement et des technologies d'assistance.
+- Le statut adaptatif reste `partiel`.
+
