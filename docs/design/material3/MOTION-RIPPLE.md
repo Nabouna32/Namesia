@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.5
-- **Mis à jour le :** 2026-11-29 07:30:01 (Europe/Paris)
+- **Version :** 2.6
+- **Mis à jour le :** 2026-11-29 07:41:14 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -162,3 +162,21 @@ Constats visuels :
 - La correction doit encore être confirmée par le nouveau run CI/Preview sur le SHA résultant ; aucune validation Checkbox ni conformité globale n'est revendiquée.
 
 Le statut reste partiel. La revue des captures n'a pas révélé de preuve suffisante pour déclarer conforme le ripple Checkbox ou la fondation complète. Le prochain artefact doit contenir les deux états Checkbox actif, l'état désactivé sans onde, et des captures suffisamment cadrées pour inspecter le cercle non borné à sa taille native.
+
+
+## Validation du ripple autonome Checkbox — 2026-11-29 07:41:14 (Europe/Paris)
+
+Sur le HEAD `1863a7a233151697b4c7d2e58b6d97148c552953` :
+- CI [#46234314121](https://github.com/Nabouna32/Namesia/actions/runs/46234314121) : succès ;
+- sécurité [#46234314156](https://github.com/Nabouna32/Namesia/actions/runs/46234314156) : succès ;
+- Preview [#46234314174](https://github.com/Nabouna32/Namesia/actions/runs/46234314174) : succès ;
+- Playwright : **14/14 scénarios réussis sans retry** ;
+- artefact [15299123407](https://github.com/Nabouna32/Namesia/actions/runs/46234314174/artifacts/15299123407) téléchargé et inspecté.
+
+Les deux captures Checkbox actives sont cadrées sur la cible de 48 × 48 px. Le ripple est centré et son diamètre visuel est d'environ 40 px, cohérent avec le rayon fixe de 20 dp relevé dans AndroidX. Le scénario vérifie aussi la disparition du ripple après relâchement et l'absence de couche pour Checkbox désactivée. Cette preuve valide la fixture et les états testés, pas encore les thèmes, les autres viewports ou l'ensemble du comportement AndroidX.
+
+## Qualité des captures pleine page — 2026-11-29 07:41:14 (Europe/Paris)
+
+L'inspection des artefacts a révélé une limite du protocole : Playwright conserve les éléments positionnés en fixed à leur position de viewport dans une capture fullPage. La NavigationBar apparaissait donc au milieu du document capturé et pouvait être prise à tort pour un chevauchement du flux.
+
+Le scénario des pages publiques applique maintenant une feuille de style temporaire uniquement pendant les captures fullPage pour masquer visuellement la NavigationBar fixe. Les captures « premier écran » et « bas de page » restent inchangées et montrent toujours la navigation réelle. La NavigationRail n'est pas masquée. Cette amélioration rend les captures de flux éditorial plus lisibles sans modifier l'interface ni ses comportements. Le nouveau HEAD doit confirmer la prise en charge de l'option screenshot style par Playwright et régénérer les artefacts.
