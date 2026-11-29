@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.65
-- **Mis à jour le :** 2026-11-29 17:29:00 (Europe/Paris)
+- **Version :** 3.66
+- **Mis à jour le :** 2026-11-29 17:33:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -222,3 +222,15 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La fidélité visuelle est un critère d'exécution, pas une variante distincte nommée « Pixel Fidelity ». Les références Pixel peuvent compléter le contrôle visuel lorsqu'elles sont identifiées et sourcées ; elles ne remplacent pas le contrat AndroidX.
 - **Material 3 Expressive est reporté** à une étude ultérieure comme option distincte, avec son propre arbitrage, son périmètre, ses tokens, ses composants et ses preuves. Aucun choix Expressive n'entre dans le socle standard de cette PR.
 - Référentiel canonique : [MATERIAL-3-AUDIT.md](design/MATERIAL-3-AUDIT.md), section « Périmètre de fidélité de la PR #420 ».
+
+
+## Validation du cadrage Material 3 standard — 29 novembre 2026
+
+- Le cadrage « Material 3 standard maintenant ; Material 3 Expressive étudié séparément plus tard » est consigné dans le référentiel d'audit et dans la section précédente de cet état du projet.
+- HEAD de cadrage : `7618b6f4904c9477987c2f9f04df73404f64b270`.
+- Vérifications [#46284466730](https://github.com/Nabouna32/Namesia/actions/runs/46284466730) : 258/258 tests réussis, audit de production et audit complet réussis, TypeScript et build réussis. La première tentative a rencontré un HTTP 503 temporaire sur la source Google Chromium Google Blue ; la relance du job a réussi.
+- Sécurité [#46284466807](https://github.com/Nabouna32/Namesia/actions/runs/46284466807) : réussie.
+- Preview [#46284466754](https://github.com/Nabouna32/Namesia/actions/runs/46284466754) : build Cloudflare et vérification de Preview réussis ; Playwright 15/15 sans retry. Les étapes de déploiement et de vérification production ont été ignorées.
+- Artefact diagnostique [15320055472](https://github.com/Nabouna32/Namesia/actions/runs/46284466754/artifacts/15320055472) disponible. Il n'a pas été inspecté visuellement dans cette session : aucune conformité visuelle supplémentaire n'est revendiquée.
+- La PR reste en brouillon. Aucun merge ni déploiement production.
+- Ce commit documentaire doit recevoir sa propre CI sur le SHA exact avant toute fusion.
