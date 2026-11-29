@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.67
-- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
+- **Version :** 3.68
+- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -244,3 +244,12 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Correction engagée : contenu des boutons autorisé à revenir à la ligne sous contrainte, largeur maximale limitée à l'espace disponible, conteneur Favoris réductible et assertion Playwright dédiée à 320 px ainsi qu'aux autres largeurs de fiche.
 - Commits de code et test : `69942a54b9bd7bc23aa07a667b077ac2b7a7684f`, `2a2b51048325de39040afcb3a08c42e6d4b9161e`, `658bf6ee80e08f76c65b7314672c5b3a36797897`, `86063100a65cabf2b6c7505dc424770ffbe0e7a5`.
 - Les captures de l'artefact antérieur ne valident pas la correction. La CI et le nouvel artefact du HEAD courant doivent confirmer le résultat.
+
+## Revue visuelle responsive — 29 novembre 2026
+
+- PR [#420](https://github.com/Nabouna32/Namesia/pull/420) : correction du bouton de connexion dans la fiche à 320 px confirmée visuellement sur l'artefact [15319836982](https://github.com/Nabouna32/Namesia/actions/runs/46285351183/artifacts/15319836982), produit sur le HEAD `b760797ed7934e81aba3159ce58555eb680c7689`.
+- La capture `fiche-alice-mobile-etroit-premier-ecran.png` montre le libellé sur deux lignes, entièrement contenu dans le bouton et la fiche. La capture bas de page confirme le retour catalogue sans décalage vertical manifeste.
+- `navigation-bar-favoris-ripple-pressed.png` et `navigation-rail-comparer-ripple-pressed.png` montrent une indication pressée visible ; `navigation-bar-landscape-compact.png` confirme le rendu horizontal compact à 768 × 420 px. Les captures statiques ne valident pas les timings ni les interruptions du ripple/spring. NavigationBar et NavigationRail restent `non-audité` ; la fondation ripple et l'adaptation restent `partiel`.
+- Vérifications [#46285351133](https://github.com/Nabouna32/Namesia/actions/runs/46285351133) et sécurité [#46285351119](https://github.com/Nabouna32/Namesia/actions/runs/46285351119) réussies sur ce HEAD ; Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) réussie, Playwright **15/15 sans retry**. Build Cloudflare et contrôle HTTP Preview réussis. Les étapes de production ont été ignorées.
+- Aucun merge ni déploiement de production. L'issue [#424](https://github.com/Nabouna32/Namesia/issues/424) reste l'arbitrage humain ouvert sur l'historique de la PR ; aucune réécriture de branche n'a été tentée.
+
