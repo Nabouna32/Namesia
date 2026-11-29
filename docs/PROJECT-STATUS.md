@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.66
-- **Mis à jour le :** 2026-11-29 17:33:00 (Europe/Paris)
+- **Version :** 3.67
+- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -231,6 +231,16 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Vérifications [#46284466730](https://github.com/Nabouna32/Namesia/actions/runs/46284466730) : 258/258 tests réussis, audit de production et audit complet réussis, TypeScript et build réussis. La première tentative a rencontré un HTTP 503 temporaire sur la source Google Chromium Google Blue ; la relance du job a réussi.
 - Sécurité [#46284466807](https://github.com/Nabouna32/Namesia/actions/runs/46284466807) : réussie.
 - Preview [#46284466754](https://github.com/Nabouna32/Namesia/actions/runs/46284466754) : build Cloudflare et vérification de Preview réussis ; Playwright 15/15 sans retry. Les étapes de déploiement et de vérification production ont été ignorées.
-- Artefact diagnostique [15320055472](https://github.com/Nabouna32/Namesia/actions/runs/46284466754/artifacts/15320055472) disponible. Il n'a pas été inspecté visuellement dans cette session : aucune conformité visuelle supplémentaire n'est revendiquée.
+- Artefact diagnostique [15320055472](https://github.com/Nabouna32/Namesia/actions/runs/46284466754/artifacts/15320055472) téléchargé et inspecté sur ses captures représentatives avec Python ; les constats sont consignés dans les audits Button, NavigationBar, NavigationRail et Adaptive Layout.
 - La PR reste en brouillon. Aucun merge ni déploiement production.
 - Ce commit documentaire doit recevoir sa propre CI sur le SHA exact avant toute fusion.
+
+
+## Revue visuelle Playwright et correction responsive — 29 novembre 2026
+
+- Artefact [15320055472](https://github.com/Nabouna32/Namesia/actions/runs/46284466754/artifacts/15320055472), HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, téléchargé et extrait ; 191 fichiers présents. Les captures représentatives accueil, catalogue, fiche, comparateur, NavigationBar et NavigationRail ont été inspectées.
+- Défaut confirmé à 320 × 740 px : le libellé du bouton « Se connecter pour enregistrer » dépasse de la surface du bouton et est coupé par la carte de la fiche. Le test de débordement global ne le détectait pas, car le clipping de la carte empêche le document de déborder.
+- Le retour au catalogue en bas de fiche n'a pas de décalage de baseline : l'icône et le libellé sont alignés à moins de 2 px selon l'assertion Playwright. Le retrait horizontal est le padding AndroidX attendu pour un TextButton avec icône (12 dp au début, 16 dp à la fin) ; il est conservé.
+- Correction engagée : contenu des boutons autorisé à revenir à la ligne sous contrainte, largeur maximale limitée à l'espace disponible, conteneur Favoris réductible et assertion Playwright dédiée à 320 px ainsi qu'aux autres largeurs de fiche.
+- Commits de code et test : `69942a54b9bd7bc23aa07a667b077ac2b7a7684f`, `2a2b51048325de39040afcb3a08c42e6d4b9161e`, `658bf6ee80e08f76c65b7314672c5b3a36797897`, `86063100a65cabf2b6c7505dc424770ffbe0e7a5`.
+- Les captures de l'artefact antérieur ne valident pas la correction. La CI et le nouvel artefact du HEAD courant doivent confirmer le résultat.
