@@ -114,7 +114,7 @@ test("les fiches restent consultables sans compte et les favoris ouvrent une Sna
   ]) {
     await page.emulateMedia({ colorScheme: "light" });
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    const response = await page.goto("/prenoms/alice", {
+    const response = await page.goto(viewport.name === "mobile-etroit" ? "/prenoms/alice?retour_vue=catalogue&retour_q=ali" : "/prenoms/alice", {
       waitUntil: "domcontentloaded",
       timeout: 30_000
     });
@@ -144,7 +144,7 @@ test("les fiches restent consultables sans compte et les favoris ouvrent une Sna
       const loginSnackbar = page.getByRole("status").filter({ hasText: "Connectez-vous pour enregistrer ce prénom dans vos favoris." });
       await expect(loginSnackbar).toBeVisible();
       const loginAction = loginSnackbar.getByRole("link", { name: "Se connecter", exact: true });
-      await expect(loginAction).toHaveAttribute("href", "/compte?redirect=%2Fprenoms%2Falice");
+      await expect(loginAction).toHaveAttribute("href", viewport.name === "mobile-etroit" ? "/compte?redirect=%2Fprenoms%2Falice%3Fretour_vue%3Dcatalogue%26retour_q%3Dali" : "/compte?redirect=%2Fprenoms%2Falice");
       await expect(loginSnackbar).toHaveCSS("position", "fixed");
       if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
         await page.screenshot({ path: testInfo.outputPath("fiche-alice-favori-snackbar-mobile-etroit.png") });
