@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.9
-- **Mis à jour le :** 2026-11-29 07:51:08 (Europe/Paris)
+- **Version :** 2.0
+- **Mis à jour le :** 2026-11-29 07:53:51 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -100,4 +100,4 @@ Sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`, CI [#4619
 
 La capture mobile des favoris a révélé que le titre « Retrouvez vos favoris partout » héritait de la graisse native du navigateur : la règle locale ne définissait que margin. Le titre HTML h2 pouvait donc utiliser la graisse UA 700, au lieu du rôle M3 prévu.
 
-La classe .emptyTitle applique maintenant explicitement les cinq propriétés de Title Large (famille, taille, graisse, tracking, interligne) et la couleur on-surface. Le contrat statique vérifie chacune des cinq propriétés pour empêcher une régression. Le nouveau HEAD doit confirmer la CI et la revue visuelle de la capture.
+La classe .emptyTitle applique maintenant explicitement les cinq propriétés de Title Large (famille, taille, graisse, tracking, interligne) et la couleur on-surface. Le contrat statique vérifie chacune des cinq propriétés pour empêcher une régression. La correction est validée sur le HEAD `df0d95d2dfe9722d6d2b69af88703913b5f7cf65` : CI [#46235357549](https://github.com/Nabouna32/Namesia/actions/runs/46235357549), sécurité [#46235357573](https://github.com/Nabouna32/Namesia/actions/runs/46235357573), Preview [#46235357623](https://github.com/Nabouna32/Namesia/actions/runs/46235357623) réussies ; Playwright 14/14 sans retry. Artefact [15299716296](https://github.com/Nabouna32/Namesia/actions/runs/46235357623/artifacts/15299716296) inspecté : le titre apparaît désormais en graisse régulière Title Large, avec un interligne plus adapté. La fidélité de la typographie globale reste partielle.
