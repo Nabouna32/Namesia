@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.1
-- **Mis à jour le :** 2026-11-29 10:03:47 (Europe/Paris)
+- **Version :** 3.2
+- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -243,7 +243,7 @@ Le schéma standard AndroidX 1.5.0 fixe :
 - FastSpatial : damping 0,9 ; stiffness 1400. La progression pilote la largeur de l'indicateur, de 0 à 56 dp.
 - DefaultEffects : damping 1,0 ; stiffness 1600. La progression pilote l'alpha de l'indicateur et les couleurs d'icône/libellé.
 - Le ripple reste dans une cible distincte de 56 × 32 dp : AndroidX sépare explicitement la cible d'indication de la surface dont la largeur s'anime.
-- Lorsque alwaysShowLabel est vrai, la position du libellé et de l'icône ne se déplace pas. Namesia garde les libellés visibles ; seule la couleur change.
+- Lorsque alwaysShowLabel est vrai, la position du libellé et de l'icône ne se déplace pas. Namesia garde les libellés visibles ; seule la couleur change. Les variantes home/home-filled et favorite/favorite-filled sont des contenus d'icône fournis par Namesia ; AndroidX ne définit pas de transition de forme automatique, donc le changement de glyphe reste instantané.
 
 Le port Web utilise deux courbes CSS linear() échantillonnées depuis la réponse analytique des springs standards : 137 ms pour la progression spatiale et 166 ms pour les effets, jusqu'à environ 99 % de la réponse. La surface visuelle est un pseudo-élément centré dont la largeur passe de 0 à 56 px et l'alpha de 0 à 1 ; le wrapper de 56 × 32 px reste stable pour le ripple.
 
@@ -252,3 +252,14 @@ Le port Web utilise deux courbes CSS linear() échantillonnées depuis la répon
 La barre paysage à hauteur compacte (48 × 40 px, libellé horizontal) est une adaptation Web Namesia, distincte de la variante verticale AndroidX. Elle reste auditée séparément.
 
 Cette documentation décrit les sources et l'adaptation ; elle ne vaut pas validation visuelle. Les fiches NavigationBar et NavigationRail restent non auditées, et la fondation reste partielle tant que les captures du nouvel état animé et la matrice des états/thèmes/viewports n'ont pas été examinées.
+
+
+## Revue du nouvel artefact — 29 novembre 2026
+
+Preview [#46246030261](https://github.com/Nabouna32/Namesia/actions/runs/46246030261) réussie sur le HEAD eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f ; Playwright 14/14 sans retry. Artefact [15303714303](https://github.com/Nabouna32/Namesia/actions/runs/46246030261/artifacts/15303714303) inspecté :
+
+- Les captures pressées NavigationBar (92 × 64 px) et NavigationRail (80 × 56 px) montrent les couches ripple dans leur cible.
+- La capture paysage compacte 768 × 420 px montre l'indicateur 48 × 40 px ; le lien catalogue était partiellement recouvert par la barre, défaut suivi dans ADAPTIVE-LAYOUT.md.
+- Les captures sont statiques : elles ne démontrent pas la vitesse, le relâchement ni l'interruption des springs. Le nouveau HEAD doit fournir une nouvelle Preview après correction du recouvrement.
+
+La fondation reste partielle. Ne pas déclarer le ripple ou le mouvement conforme sur la seule présence d'une capture pressée ou d'une courbe CSS.
