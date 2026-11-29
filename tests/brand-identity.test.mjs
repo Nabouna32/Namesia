@@ -28,7 +28,7 @@ test("le logo partagé expose les variantes full et icon avec les tokens Fidelit
 test("la barre supérieure et le pied de page n’utilisent plus l’identité temporaire", () => {
   assert.match(topAppBar, /NamesiaLogo/);
   assert.match(layout, /NamesiaLogo/);
-  assert.match(notFound, /NamesiaLogo variant="icon" height={56} className="not-found-logo"/);
+  assert.match(notFound, /NamesiaLogo variant="icon" height=\{56\} className="not-found-logo"/);
   assert.match(styles, /\.not-found-logo\s*\{/);
   assert.match(notFound, /Cette page est/);
   assert.doesNotMatch(topAppBar, /brand-mark|>n\.<|>namesia</);
