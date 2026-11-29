@@ -1,8 +1,8 @@
 # Audit Material 3 — IconToggleButton
 
 - **Statut :** partiel
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-29 20:43:31 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-29 21:03:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `icon-toggle-button`
 - **Référentiel AndroidX :** Compose Material 3 1.5.0
@@ -29,7 +29,7 @@ La surcharge standard `IconToggleButton(checked, onCheckedChange, ...)` est dist
 | Conteneur sélectionné | Transparent |
 | Couleur non sélectionnée | Couleur héritée `LocalContentColor` |
 | Couleur sélectionnée | `StandardIconButtonTokens.SelectedColor = Primary` |
-| Contenu désactivé | Couleur héritée à 38 % |
+| Contenu désactivé | `LocalContentColor` hérité à 38 %, même lorsque `checked` est vrai |
 | Indication | Ripple Material 3 borné à la forme du bouton |
 | Interaction | Toggle avec état `checked`, non simple clic |
 
@@ -39,6 +39,7 @@ L'implémentation Compose standard utilise `toggleable` avec un rôle de case à
 
 - `components/material3/IconToggleButton.tsx` rend un élément HTML `button` avec `type="button"`, `aria-label`, `aria-pressed` et `disabled`.
 - Il partage avec `IconButton` la cible de 48 × 48 px, la surface circulaire de 40 × 40 px, l'icône de 24 × 24 px, le ripple borné et les couches hover/focus.
+- Le contenu désactivé revient à la couleur héritée puis applique le token `--md-comp-icon-button-disabled-content-opacity: 0.38` ; il ne conserve pas la couleur `Primary` sélectionnée pendant la désactivation.
 - L'état sélectionné utilise le rôle `--md-sys-color-primary`, correspondant à `StandardIconButtonTokens.SelectedColor`.
 - Le composant métier `FavoriteButton` utilise `IconToggleButton` uniquement lorsque le visiteur est connecté. Sans compte, le cœur est un `IconButton` simple : le clic ne simule pas un état sélectionné et ouvre une Snackbar proposant la connexion.
 
