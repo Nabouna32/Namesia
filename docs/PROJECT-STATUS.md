@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.48
-- **Mis à jour le :** 2026-11-28 23:42:00 (Europe/Paris)
+- **Version :** 3.49
+- **Mis à jour le :** 2026-11-29 07:30:01 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -129,3 +129,13 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - HEAD de code `9c37c2ece00a609ca0669d15664f3b9b9565e5c6` : CI [#46201006814](https://github.com/Nabouna32/Namesia/actions/runs/46201006814), sécurité [#46201006810](https://github.com/Nabouna32/Namesia/actions/runs/46201006810) et Preview [#46201006840](https://github.com/Nabouna32/Namesia/actions/runs/46201006840) réussies ; Playwright **12/12 sans retry**.
 - La preuve FilterChip couvre expansion, relâchement précoce, annulation, drag et reduced motion. Le ripple autonome non borné Checkbox, InputChip et navigation restent non audités.
 - La CI du HEAD documentaire résultant reste à confirmer. Aucun merge ni déploiement de production.
+
+
+## Reprise PR #420 — fixture Checkbox et revue des captures — 2026-11-29 07:30:01 (Europe/Paris)
+
+- Sur le HEAD `7343635310cb2cd303dd03f95ff037307d71b72a`, CI [#46233658842](https://github.com/Nabouna32/Namesia/actions/runs/46233658842) et sécurité [#46233658837](https://github.com/Nabouna32/Namesia/actions/runs/46233658837) ont réussi ; Preview [#46233658834](https://github.com/Nabouna32/Namesia/actions/runs/46233658834) a échoué avec 13/14 scénarios Playwright réussis. L'unique échec concernait la fixture Checkbox autonome, et non le composant de production.
+- L'Error Context et la capture d'échec montrent explicitement la page 404 Namesia. Cause racine : la route était sous `app/__tests__/`, dossier privé Next.js exclu du routage ; le drapeau de build ne pouvait pas rendre une route inexistante accessible.
+- Correction intégrée dans la PR : nouvelle route `app/test-fixtures/material3/checkbox/page.tsx`, suppression de l'ancienne route privée, mise à jour du scénario Playwright et du contrat statique. La garde `MATERIAL3_TEST_FIXTURES` est conservée et activée uniquement pour les builds de PR. CI/Preview du nouveau HEAD attendues ; aucun succès de cette correction n'est encore revendiqué.
+- L'artefact [15298948246](https://github.com/Nabouna32/Namesia/actions/runs/46233658834/artifacts/15298948246) a été téléchargé et inspecté. Checkbox focus montre la couche d'opacité sans anneau concurrent ; il ne montre pas le ripple non borné. Les captures InputChip et NavigationBar/NavigationRail montrent les surfaces de pression. FilterChip reste peu lisible à taille native. Les captures plein écran de pages mobiles placent la navigation fixe à son emplacement de viewport dans l'image pleine page ; ce rendu de capture ne prouve pas un décalage du flux. Les captures dédiées de bas de fiche montrent le retour catalogue aligné, sans décalage de ligne manifeste.
+- Les fiches [Checkbox](design/material3/CHECKBOX.md) et [Mouvement/ripple](design/material3/MOTION-RIPPLE.md), ainsi que le [registre](design/material3-audit.json), consignent la cause, la correction, les preuves observées et les validations encore attendues. Les statuts restent partiels.
+- Aucun merge ni déploiement de production.
