@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.6
-- **Mis à jour le :** 2026-11-29 07:41:14 (Europe/Paris)
+- **Version :** 2.7
+- **Mis à jour le :** 2026-11-29 07:45:04 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -179,4 +179,11 @@ Les deux captures Checkbox actives sont cadrées sur la cible de 48 × 48 px. Le
 
 L'inspection des artefacts a révélé une limite du protocole : Playwright conserve les éléments positionnés en fixed à leur position de viewport dans une capture fullPage. La NavigationBar apparaissait donc au milieu du document capturé et pouvait être prise à tort pour un chevauchement du flux.
 
-Le scénario des pages publiques applique maintenant une feuille de style temporaire uniquement pendant les captures fullPage pour masquer visuellement la NavigationBar fixe. Les captures « premier écran » et « bas de page » restent inchangées et montrent toujours la navigation réelle. La NavigationRail n'est pas masquée. Cette amélioration rend les captures de flux éditorial plus lisibles sans modifier l'interface ni ses comportements. Le nouveau HEAD doit confirmer la prise en charge de l'option screenshot style par Playwright et régénérer les artefacts.
+La première tentative utilisait l'option screenshot style de Playwright. L'artefact [15298994617](https://github.com/Nabouna32/Namesia/actions/runs/46234632663/artifacts/15298994617) a montré que la NavigationBar restait visible : cette option n'a donc pas produit l'effet attendu dans ce scénario. Le helper captureFullPageWithoutNavigationBar utilise maintenant page.addStyleTag, vérifie avec Playwright que la propriété calculée visibility vaut hidden, prend la capture, puis retire la feuille dans un finally. Les captures « premier écran » et « bas de page » restent inchangées et montrent toujours la navigation réelle. La NavigationRail n'est pas masquée. Le nouveau HEAD doit confirmer ce protocole par CI/Preview et l'inspection de l'artefact.
+
+
+## Correction du protocole fullPage après inspection — 2026-11-29 07:45:04 (Europe/Paris)
+
+La revue de l'artefact [15298994617](https://github.com/Nabouna32/Namesia/actions/runs/46234632663/artifacts/15298994617) a invalidé la première tentative de masquage : malgré l'option screenshot style, la NavigationBar restait visible dans les images pleine page. Le code ne doit donc pas déclarer ce problème résolu sur la seule base d'un test vert.
+
+Le helper de capture a été remplacé par une injection explicite via page.addStyleTag. Avant la capture, Playwright vérifie la valeur calculée visibility:hidden sur .navigation-bar ; la feuille est ensuite retirée dans un finally. La nouvelle méthode attend son propre résultat CI/Preview et une inspection des images avant d'être considérée fiable.
