@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -121,3 +121,15 @@ Preview [#46246030261](https://github.com/Nabouna32/Namesia/actions/runs/4624603
 - La capture 320 px confirme que le pied de page et la navigation restent distincts en bas de contenu ; les captures 600/1280 px et thème sombre confirment la lisibilité du rail et des contenus.
 
 Le nouvel artefact précède le correctif paysage. Il ne valide donc pas encore cette correction. Le statut reste non-audité jusqu'à CI/Preview sur le nouveau SHA, inspection de la nouvelle capture 768 × 420 px et vérification des états de focus/réduction des mouvements.
+
+
+### Validation après correction paysage — 29 novembre 2026
+
+Preview [#46246540713](https://github.com/Nabouna32/Namesia/actions/runs/46246540713) réussie sur le SHA eb9bc9fc37a8447b617101faf54ce9ea07471652 : 14/14 scénarios Playwright sans retry. Artefact inspecté : [15303988113](https://github.com/Nabouna32/Namesia/actions/runs/46246540713/artifacts/15303988113).
+
+- À 768 × 420 px, le lien « Voir les tendances 2025 » est maintenant entièrement au-dessus de la barre ; l'assertion de bounding box passe.
+- L'indicateur sélectionné conserve sa taille compacte 48 × 40 px et la disposition horizontale.
+- La couche de focus est vérifiée comme non transparente ; le reduced motion ramène les durées à 0,01 ms.
+- Le retour catalogue à 320 px reste aligné et non masqué en bas de fiche.
+
+Le correctif de recouvrement est validé. Le statut NavigationBar reste non-audité : les captures statiques et les assertions de configuration ne démontrent pas encore la trajectoire complète du ripple ni le comportement du spring lors de changements de cible répétés. Le glyph swap des icônes actives reste une décision de contenu Namesia, pas une animation fournie par AndroidX.
