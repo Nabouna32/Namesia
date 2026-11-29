@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.4
-- **Mis à jour le :** 2026-11-29 00:21:43 (Europe/Paris)
+- **Version :** 2.5
+- **Mis à jour le :** 2026-11-29 07:30:01 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -141,3 +141,24 @@ Ces contrôles ajoutent trois états pour FilterChip ; ils ne prouvent pas encor
 Le contrôle Playwright `locator.click({ trial: true })` peut faire défiler/recentrer une cible. Les coordonnées de pression sont donc recalculées depuis `boundingBox()` après ce contrôle, et non avant. Le point testé et le point réellement pressé restent identiques. Le hit-test natif est conservé.
 
 Sur le HEAD `9c37c2ece00a609ca0669d15664f3b9b9565e5c6` : CI [#46201006814](https://github.com/Nabouna32/Namesia/actions/runs/46201006814), sécurité [#46201006810](https://github.com/Nabouna32/Namesia/actions/runs/46201006810) et Preview [#46201006840](https://github.com/Nabouna32/Namesia/actions/runs/46201006840) réussies ; Playwright **12/12 sans retry**. Les trois scénarios annulation, drag et reduced motion sont donc confirmés sur ce HEAD.
+
+## Revue visuelle des captures Playwright — 2026-11-29 07:30:01 (Europe/Paris)
+
+L'artefact [15298948246](https://github.com/Nabouna32/Namesia/actions/runs/46233658834/artifacts/15298948246) du run Preview #46233658834 a été téléchargé et inspecté en images réelles, notamment les captures Checkbox focus, FilterChip, InputChip, NavigationBar, NavigationRail, TextButton, Card, fiche Alice, accueil et Tendances.
+
+Constats visuels :
+- Checkbox focus : la couche d'opacité est visible et l'anneau navigateur concurrent est absent. Cette capture ne montre pas le ripple non borné.
+- InputChip et destinations NavigationBar/NavigationRail : les captures de pression existent ; la couche de pression est visible, mais les captures seules ne suffisent pas à comparer précisément la trajectoire, le rayon et l'alpha à AndroidX.
+- FilterChip : les captures d'expansion et de relâchement montrent une variation de surface, mais le front circulaire reste très discret à la taille native de 43 × 48 px. Le statut ne doit pas être élevé sur la seule présence des fichiers.
+- La capture pleine page mobile de la fiche Alice place la NavigationBar fixe à sa position de viewport initiale au milieu du document capturé. C'est un effet de la capture pleine page Playwright avec un élément fixe, pas une preuve d'un décalage de contenu dans le rendu réel. Les captures dédiées de bas de page montrent le lien « Retour au catalogue » aligné avec son chevron ; aucun décalage de ligne manifeste n'est observé sur ces artefacts.
+- À 320 px, la barre fixe recouvre visuellement une partie du premier écran de la fiche, mais elle reste en position viewport ; le document complet permet de faire défiler le contenu. Il faut distinguer ce comportement de superposition normal d'un défaut de réserve de scroll en fin de page, qui doit être contrôlé séparément.
+- Les captures Tendances et accueil restent lisibles sur mobile ; la capture pleine page conserve également la NavigationBar fixe à son emplacement viewport, ce qui doit être pris en compte avant d'interpréter les espacements.
+
+Échec Playwright du run #46233658834 :
+- 13 scénarios sur 14 réussissent.
+- Le scénario Checkbox autonome reçoit une page 404 Namesia ; l'Error Context confirme que le document est la page not-found, et non une page de fixture dont le contrôle serait mal nommé.
+- Cause racine : le fichier était situé sous app/__tests__/. Next.js traite les dossiers commençant par un underscore comme des dossiers privés exclus du routage. L'activation de MATERIAL3_TEST_FIXTURES ne pouvait donc pas rendre cette route accessible.
+- Correction intégrée : route déplacée vers app/test-fixtures/material3/checkbox/page.tsx, ancien fichier supprimé, scénario Playwright et contrat statique redirigés vers /test-fixtures/material3/checkbox. La garde de build MATERIAL3_TEST_FIXTURES est conservée pour que la fixture n'existe pas dans le build de production.
+- La correction doit encore être confirmée par le nouveau run CI/Preview sur le SHA résultant ; aucune validation Checkbox ni conformité globale n'est revendiquée.
+
+Le statut reste partiel. La revue des captures n'a pas révélé de preuve suffisante pour déclarer conforme le ripple Checkbox ou la fondation complète. Le prochain artefact doit contenir les deux états Checkbox actif, l'état désactivé sans onde, et des captures suffisamment cadrées pour inspecter le cercle non borné à sa taille native.
