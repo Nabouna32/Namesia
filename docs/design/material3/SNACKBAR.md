@@ -1,8 +1,8 @@
 # Audit Material 3 — Snackbar
 
 - **Statut :** non-audité
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 20:56:13 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -55,3 +55,12 @@ Aucune capture n'est validée par la création de cette fiche. Ajouter uniquemen
 Le statut reste `non-audité`. Une source citée ou une CI verte ne suffit pas à déclarer le composant conforme.
 
 **Action suivante :** Auditer une/deux lignes, action, dismiss, couleurs, élévation, durée et annonce accessible.
+
+
+## Validation Preview — 29 novembre 2026
+
+- Artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), HEAD `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61`.
+- Capture `fiche-alice-favori-snackbar-mobile-etroit.png` : message lisible sur deux lignes, action unique « Se connecter », sans bouton de fermeture supplémentaire, au-dessus de la NavigationBar.
+- La Snackbar ne provoque pas de déplacement de la fiche ; son recouvrement temporaire du contenu inférieur correspond à son ancrage flottant. L'action et la présence du message sont couvertes par Playwright.
+- Limites : le délai de disparition, le focus prolongé, les annonces des technologies d'assistance et les interruptions restent à auditer. Statut `partiel`.
+
