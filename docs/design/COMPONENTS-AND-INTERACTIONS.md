@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.10
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 3.11
+- **Mis à jour le :** 2026-11-29 20:51:31 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) ; le suivi de conformité par composant et fondation est tenu dans le [référentiel d'audit](MATERIAL-3-AUDIT.md).
@@ -78,6 +78,39 @@ La fidélité ne se limite pas aux couleurs. Les interactions doivent reproduire
 - Les barres de navigation compactes et les rails medium/expanded sont des modèles de navigation de page ; ce ne sont ni des onglets ni une imitation des barres système Android.
 
 La fidélité est évaluée sur l'ensemble des parcours (accueil, catalogue, fiche, comparateur, favoris et administration), en clair/sombre, à 320 px, 600 px, 840 px et sur grand écran. Une simple conformité des tokens ne suffit pas si les composants visibles conservent des styles concurrents.
+
+## 11. Hiérarchie des pages et microcopy
+
+Material 3 définit des composants, des rôles, des états et des interactions ; il ne prescrit pas à lui seul l'architecture éditoriale de Namesia ni les phrases exactes d'une application. Nous reprenons les conventions Android et les formulations d'interface éprouvées, sans copier la voix ou les textes d'une marque tierce.
+
+### Hiérarchie commune
+
+1. **Shell** — TopAppBar et navigation primaire stables ; une page ne recrée pas une seconde navigation concurrente.
+2. **En-tête de page** — un seul H1 qui nomme la destination, suivi d'une introduction courte uniquement si elle aide à comprendre l'usage.
+3. **Action principale** — placée au plus près de l'objet ou de la tâche ; une action secondaire ne doit pas prendre visuellement le dessus.
+4. **Contenu** — sections H2 ordonnées selon la tâche réelle ; H3 pour les sous-parties. Les Cards regroupent un contenu ou une action cohérente, elles ne servent pas à encadrer chaque paragraphe.
+5. **Compléments** — sources, précautions, suggestions et liens de retour restent visibles sans concurrencer l'action principale.
+
+### Hiérarchie par parcours
+
+- **Accueil** — recherche en premier, puis découverte éditoriale ; les cartes de découverte restent des liens entiers et n'embarquent pas d'actions de compte.
+- **Catalogue** — SearchBar et filtres avant les résultats ; la liste garde la priorité, sans boutons de favoris ou de comparaison dans chaque carte.
+- **Fiche prénom** — fil d'Ariane, nom et introduction, actions contextuelles (cœur, comparaison), partage secondaire, puis données et rubriques éditoriales. Le cœur ne devient pas un appel permanent à la connexion.
+- **Comparateur** — sélection d'abord, comparaison ensuite ; les précautions éditoriales ne bloquent pas la tâche.
+- **Favoris** — titre et état de session explicites, puis recherche/filtres/tri et liste ; l'état vide explique comment retrouver ou commencer une sélection.
+- **Compte** — H1 « Votre compte », introduction sur le caractère facultatif, Card avec H2 propre au mode (« Connexion », « Créer un compte », « Mot de passe oublié »), champs dans l'ordre de saisie, bouton principal, puis actions secondaires. Les erreurs et confirmations de formulaire restent dans la Card, proches du formulaire.
+- **Tendances** — titre et période/statut du classement avant la liste ; la provenance et les limites statistiques restent proches des chiffres.
+
+### Règles de microcopy
+
+- Préférer des verbes d'action courts et explicites : « Se connecter », « Créer un compte », « Envoyer le lien de récupération », « Comparer ce prénom ».
+- Nommer l'objet de l'action lorsque le contexte seul ne suffit pas : « Ajouter aux favoris » et « Retirer des favoris ». Le libellé accessible peut inclure le prénom ; le texte visible n'a pas à répéter l'action.
+- Ne pas afficher un CTA de connexion en permanence à la place d'une action produit. Pour un favori sans session, conserver le cœur comme IconButton ; au clic, une Snackbar explique la condition et propose une seule action « Se connecter ». Après connexion, le retour vers la fiche et son contexte de navigation sont conservés.
+- Réserver la Snackbar aux événements temporaires et aux actions réversibles ; les erreurs de formulaire, les confirmations durables et les explications nécessaires à la saisie restent en ligne.
+- Une Snackbar avec action reste visible 10 secondes dans le port Web ; sans action, 4 secondes. Son action doit rester concise et accessible ; la fermeture explicite est proposée lorsqu'elle est utile.
+- Formuler les erreurs sans blâme et donner une prochaine étape. Les erreurs de connexion et de récupération restent génériques pour ne pas révéler l'existence d'un compte.
+- Ne jamais annoncer l'envoi d'un e-mail à une adresse externe tant que le SMTP transactionnel n'est pas configuré et vérifié. Les libellés doivent décrire la disponibilité réelle, pas le succès supposé de l'API.
+- Éviter les slogans, les explications longues dans les boutons, les doubles CTA concurrents et les formulations qui donnent l'impression que le compte est nécessaire pour consulter le contenu public.
 
 ## Tableau comparatif
 
