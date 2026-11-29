@@ -270,6 +270,9 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(inputChip).toHaveCount(0);
 
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const activeCompactDestination = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
+  const secondaryColor = await page.locator("html").evaluate((element) => getComputedStyle(element).getPropertyValue("--md-sys-color-secondary").trim());
+  await expect(activeCompactDestination.locator(".navigation-item-label")).toHaveCSS("color", secondaryColor);
   const compactDestination = page.locator(".navigation-bar a.navigation-item[href='/favoris']");
   await expect(compactDestination).toBeVisible();
   await expect(compactDestination).toHaveCSS("row-gap", "6px");
@@ -279,6 +282,8 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+  const activeRailDestination = page.locator(".navigation-rail a.navigation-item[href='/prenoms']");
+  await expect(activeRailDestination.locator(".navigation-item-label")).toHaveCSS("color", secondaryColor);
   const railDestination = page.locator(".navigation-rail a.navigation-item[href='/comparer']");
   await expect(railDestination).toBeVisible();
   await expect(railDestination).toHaveCSS("row-gap", "4px");
