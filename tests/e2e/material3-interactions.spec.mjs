@@ -351,6 +351,13 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   const landscapeIndicator = landscapeNavigation.locator(".navigation-item-indicator");
   await expect(page.locator(".navigation-bar")).toBeVisible();
   await expect(page.locator(".navigation-rail")).toHaveCSS("display", "none");
+  const trendsLink = page.getByRole("link", { name: /Voir les tendances 2025/ });
+  const trendsLinkBox = await trendsLink.boundingBox();
+  const navigationBarBox = await page.locator(".navigation-bar").boundingBox();
+  expect(trendsLinkBox).not.toBeNull();
+  expect(navigationBarBox).not.toBeNull();
+  expect(trendsLinkBox.y + trendsLinkBox.height)
+    .toBeLessThan(navigationBarBox.y);
   await expect(landscapeNavigation).toHaveCSS("flex-direction", "row");
   await expect(landscapeNavigation).toHaveCSS("gap", "8px");
   await expect(landscapeIndicator).toHaveCSS("width", "48px");
