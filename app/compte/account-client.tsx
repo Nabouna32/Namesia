@@ -279,8 +279,8 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
     <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
       <div className={styles.formHeading}>
         <h2>{title}</h2>
-        {mode === "register" && <p className={styles.availabilityNotice}>La création de compte est réservée aux adresses de test autorisées. Les inscriptions externes ne sont pas encore ouvertes.</p>}
-        {mode === "forgot" && <p className={styles.availabilityNotice}>La récupération par e-mail est réservée aux adresses de test autorisées. Les adresses externes ne sont pas encore prises en charge.</p>}
+        {mode === "register" && <p className={styles.availabilityNotice}>La confirmation par e-mail est réservée aux adresses de test autorisées. L'inscription publique n'est pas encore ouverte.</p>}
+        {mode === "forgot" && <p className={styles.availabilityNotice}>La récupération par e-mail est réservée aux adresses de test autorisées.</p>}
       </div>
       <form className={styles.form} onSubmit={submit}>
         <TextField id="account-email" label="Adresse e-mail" variant="outlined" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
