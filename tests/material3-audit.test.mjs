@@ -9,7 +9,7 @@ const auditTemplate = await readFile(new URL("../docs/design/COMPONENT-AUDIT-TEM
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 
 const expectedComponents = [
-  "AlertDialog", "Button", "Card", "Checkbox", "IconButton", "SearchBar", "TextField",
+  "AlertDialog", "Button", "Card", "Checkbox", "IconButton", "IconToggleButton", "SearchBar", "TextField",
   "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"
 ];
 
