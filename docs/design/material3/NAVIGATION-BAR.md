@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 09:34:00 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-29 10:03:47 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -13,6 +13,9 @@
 - [`NavigationBarVerticalItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarVerticalItemTokens.kt)
 - [`MappedInteractionSource.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt)
 - [`StateTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt)
+- [MotionScheme.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt)
+- [StandardMotionTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt)
+- [MotionSchemeKeyTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt)
 
 ## Implémentation Namesia
 
@@ -77,9 +80,32 @@ Namesia applique maintenant ces géométries dans la composition verticale : ind
 
 Deux écarts restent ouverts et ne doivent pas être masqués par cette correction :
 
-- AndroidX anime la largeur et l'alpha de l'indicateur avec les spécifications spring `FastSpatial` et `DefaultEffects`. Namesia utilise encore une transition de couleur de fond ; cette animation n'est pas équivalente.
+- Le port Web anime maintenant la largeur de l'indicateur (0 → 56 px) avec une courbe CSS issue de FastSpatial et son alpha avec DefaultEffects. Les couleurs icône/libellé suivent aussi DefaultEffects. La courbe CSS est une approximation documentée : elle ne conserve pas toute la vitesse du spring lors d'un changement de cible pendant l'animation.
 - La barre paysage à hauteur compacte conserve une adaptation Web distincte (indicateur 48 × 40 et espacement 8 px), qui doit être auditée séparément plutôt que présentée comme la composition verticale AndroidX.
 
 Sur le HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2`, CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900), sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) et Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) réussies ; 258/258 tests et Playwright 14/14 sans retry. Artefact de diagnostics [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré. Il n'a pas encore été inspecté visuellement dans cette session : il ne constitue donc pas une preuve de conformité visuelle.
 
 Le statut reste `non-audité`.
+
+
+## Revue visuelle et animation — 2026-11-29 10:03:47 (Europe/Paris)
+
+### Artefact précédent inspecté
+
+L'artefact [15303081353](https://github.com/Nabouna32/Namesia/actions/runs/46243437722/artifacts/15303081353), produit sur le HEAD e008cd1247b69743c78021731bd827ae4f9f3190, a été téléchargé et inspecté en captures réelles :
+
+- NavigationBar à 390 × 844 : ripple pressé cadré sur 92 × 64 px ; la couche est visible, sans preuve suffisante de sa trajectoire complète.
+- NavigationRail à 1280 × 900 : ripple pressé cadré sur 64 × 64 px ; la couche est visible, sans preuve suffisante de sa trajectoire complète.
+- Accueil à 320 px, 600 px et 1280 px : composition responsive lisible ; le rail apparaît à partir du mode medium.
+- Accueil sombre à 390 px : contraste des surfaces, hiérarchie et cartes lisibles.
+- Bas de fiche Alice à 320 px : le lien « Retour au catalogue » et son chevron sont alignés ; le pied de page et la NavigationBar restent distincts en fin de contenu.
+
+La capture 320 px du premier écran montre la NavigationBar fixe au bord inférieur du viewport, avec une partie du contenu qui continue sous cette limite. Le bas de page confirme que le document défile et que la navigation ne masque pas le retour catalogue ni le pied de page. Ce constat ne justifie pas de déplacer la barre dans le flux.
+
+### Contrat de mouvement AndroidX
+
+Les sources épinglées montrent que NavigationBar.kt utilise FastSpatial pour la largeur de l'indicateur et DefaultEffects pour son alpha et les couleurs icône/libellé. StandardMotionTokens.kt fixe respectivement (damping 0,9 ; stiffness 1400) et (damping 1,0 ; stiffness 1600). Le ripple conserve une cible indépendante de 56 × 32 px pendant l'animation de la surface.
+
+Le port Web utilise une surface pseudo-élémentaire animée dans un wrapper stable qui garde la cible du ripple. Les courbes linear() sont échantillonnées depuis ces paramètres ; la limite liée à la vitesse lors d'une interruption est documentée dans MOTION-RIPPLE.md.
+
+**Preuve encore attendue :** les captures de l'artefact précédent ne peuvent pas valider le nouveau mouvement, puisqu'elles précèdent cette implémentation. Le statut reste non-audité jusqu'à inspection de l'artefact du nouveau SHA, des changements de sélection, du thème sombre, du focus et de l'adaptation paysage compacte.
