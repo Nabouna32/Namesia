@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.74
-- **Mis à jour le :** 2026-11-29 20:56:40 (Europe/Paris)
+- **Version :** 3.75
+- **Mis à jour le :** 2026-11-29 21:03:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -258,6 +258,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## Recomposition de l'action Favoris — 29 novembre 2026
 
 - Le CTA « Se connecter pour enregistrer » dans la fiche a été supprimé : il occupait trop de place et transformait une action secondaire en appel à l'inscription permanent.
+- Les captures 320 px ont révélé un placeholder de recherche tronqué ; il est raccourci en « Rechercher un prénom ». L'état vide Favoris est raccourci et distingue clairement la connexion, la création de compte et l'accès public sans compte.
+- L'état désactivé des IconButton/IconToggleButton suit désormais la couleur de contenu héritée à 38 % d'opacité, même lorsque le toggle est sélectionné ; le token est centralisé et sourcé dans `StandardIconButtonTokens.DisabledOpacity`.
 - Sans session, le visiteur voit un cœur seul dans un `IconButton`. Le clic affiche une Snackbar Material 3 : « Connectez-vous pour enregistrer ce prénom dans vos favoris. », avec l'action « Se connecter ». L'URL de retour conserve le chemin et les paramètres de la fiche.
 - Avec une session, le cœur devient un vrai `IconToggleButton` AndroidX standard : état `aria-pressed`, icône pleine/contour, couleur Primary sélectionnée et mutation Supabase. L'API Expressive n'est pas utilisée.
 - Le composant partagé `IconToggleButton` est ajouté, sourcé dans AndroidX 1.5.0 (`IconButton.kt`, `IconButtonDefaults.kt`, `IconButtonTokens.kt`) et indexé dans le registre d'audit. Les fiches IconButton, IconToggleButton, Snackbar et la bibliothèque M3 sont actualisées.
