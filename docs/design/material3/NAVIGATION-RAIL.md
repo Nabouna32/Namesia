@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 10:03:47 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -14,6 +14,9 @@
 - [`NavigationRailBaselineItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailBaselineItemTokens.kt)
 - [`NavigationRailVerticalItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt)
 - [`MappedInteractionSource.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt)
+- [MotionScheme.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt)
+- [StandardMotionTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt)
+- [MotionSchemeKeyTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt)
 
 ## Implémentation Namesia
 
@@ -76,8 +79,26 @@ La lecture de `NavigationRail.kt`, `NavigationRailCollapsedTokens.kt`, `Navigati
 
 Namesia applique maintenant une largeur de rail et de destination de 80 px, une hauteur de destination de 56 px, un indicateur de 56 × 32 px, 4 px entre indicateur et libellé, 4 px entre destinations, 4 px de padding vertical du conteneur et la surface `surface`. Les tests statiques et Playwright vérifient ces dimensions et l'alignement réel de l'indicateur avec le haut de la destination.
 
-L'ancrage du rail sous la barre supérieure reste une adaptation du shell Web. L'animation spring de largeur/alpha de l'indicateur et les transitions de position ne sont pas encore reproduites ; le composant n'est donc pas déclaré conforme.
+L'ancrage du rail sous la barre supérieure reste une adaptation du shell Web. Le port anime maintenant la largeur/alpha de l'indicateur et les couleurs icône/libellé avec les courbes CSS dérivées de FastSpatial et DefaultEffects. L'approximation et sa limite lors d'une interruption sont documentées dans MOTION-RIPPLE.md ; le composant n'est donc pas déclaré conforme.
 
 Sur le HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2`, CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900), sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) et Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) réussies ; 258/258 tests et Playwright 14/14 sans retry. Artefact [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré, mais non inspecté visuellement dans cette session.
 
 Le statut reste `non-audité`.
+
+
+## Revue visuelle et animation — 2026-11-29 10:03:47 (Europe/Paris)
+
+L'artefact [15303081353](https://github.com/Nabouna32/Namesia/actions/runs/46243437722/artifacts/15303081353), produit sur le HEAD e008cd1247b69743c78021731bd827ae4f9f3190, a été téléchargé et inspecté :
+
+- NavigationRail à 1280 × 900 : le rail de 80 px est stable, les quatre destinations sont lisibles et l'indicateur sélectionné est centré.
+- Accueil medium à 600 px : le rail reste distinct du contenu, les libellés ne débordent pas et la composition conserve une colonne de lecture claire.
+- Ripple « Comparer » : capture pressée de 64 × 64 px ; la couche est visible, mais cette image statique ne prouve ni le rayon complet ni la trajectoire.
+- Accueil sombre et captures mobiles : la NavigationRail n'est pas applicable sous 600 px ; la NavigationBar compacte prend le relais.
+
+### Contrat de mouvement AndroidX
+
+NavigationRail.kt utilise les mêmes tokens FastSpatial (damping 0,9 ; stiffness 1400) pour la largeur de l'indicateur et DefaultEffects (damping 1,0 ; stiffness 1600) pour son alpha et les couleurs icône/libellé. La cible du ripple reste indépendante de la surface animée. Avec les libellés toujours visibles dans Namesia, leur position ne se déplace pas ; seule leur couleur change.
+
+Le port Web utilise le wrapper stable 56 × 32 px pour le ripple et une surface interne animée de 0 à 56 px. Les courbes CSS sont une approximation échantillonnée des springs standards ; elles ne préservent pas toute la vitesse du spring lors d'un changement de cible pendant l'animation.
+
+**Preuve encore attendue :** l'artefact précédent précède cette implémentation et ne valide pas le nouveau mouvement. Le statut reste non-audité jusqu'à inspection du nouvel artefact, du focus clavier, du thème sombre, des transitions de sélection et des viewports medium/expanded.
