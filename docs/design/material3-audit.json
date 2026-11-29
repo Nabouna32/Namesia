@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 07:48:02 Europe/Paris",
+  "recordedAt": "2026-11-29 07:53:51 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -35,7 +35,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Le token runtime Headline Large vaut 0px ; CSSOM renvoie normal par sérialisation normative. Contrats et Preview verts ; poursuivre l'inspection visuelle des quinze rôles, retours à la ligne, densités et métriques.",
+      "nextAudit": "Le titre de l'état vide Favoris est maintenant explicitement aligné sur Title Large (5 propriétés) et vérifié par contrat. Validation CI/Preview sur le HEAD df0d95d2dfe9722d6d2b69af88703913b5f7cf65, Playwright 14/14 sans retry ; artefact 15299716296 inspecté. Continuer l'audit visuel des rôles et usages dans toutes les pages, thèmes et classes de fenêtre ; ne pas généraliser cette preuve locale à la typographie complète.",
       "auditDocument": "docs/design/material3/TYPOGRAPHY.md"
     },
     {
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Ripple autonome Checkbox validé dans la fixture sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 (Playwright 14/14 sans retry) ; artefact 15299123407 inspecté. Continuer l'audit de fidélité visuelle des timings/alpha, la matrice clair/sombre et les viewports, les composants InputChip/navigation et la comparaison directe AndroidX. Les tentatives screenshot style et visibility:hidden n'ont pas retiré la NavigationBar des captures fullPage (artefacts 15298994617 et 15299074716). Le helper utilise maintenant display:none !important avec assertion calculée ; nouveau SHA à valider.",
+      "nextAudit": "Ripple autonome Checkbox validé dans la fixture sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 (Playwright 14/14 sans retry) ; artefact 15299123407 inspecté. Le protocole de capture fullPage sans NavigationBar est maintenant validé sur le HEAD df0d95d2dfe9722d6d2b69af88703913b5f7cf65, artefact 15299716296 : display:none, assertion, capture, suppression finally. Continuer l'audit de fidélité des timings/alpha, la matrice clair/sombre et viewports, InputChip/navigation et comparaison directe AndroidX.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
