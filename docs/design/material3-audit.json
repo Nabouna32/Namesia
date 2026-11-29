@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 07:41:14 Europe/Paris",
+  "recordedAt": "2026-11-29 07:45:04 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Ripple autonome Checkbox validé dans la fixture sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 (Playwright 14/14 sans retry) ; artefact 15299123407 inspecté. Continuer l'audit de fidélité visuelle des timings/alpha, la matrice clair/sombre et les viewports, les composants InputChip/navigation et la comparaison directe AndroidX. Les captures fullPage masquent désormais la NavigationBar fixe uniquement pendant la capture ; validation du nouveau SHA requise.",
+      "nextAudit": "Ripple autonome Checkbox validé dans la fixture sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 (Playwright 14/14 sans retry) ; artefact 15299123407 inspecté. Continuer l'audit de fidélité visuelle des timings/alpha, la matrice clair/sombre et les viewports, les composants InputChip/navigation et la comparaison directe AndroidX. La première tentative de masquage de NavigationBar en fullPage via l'option screenshot style n'a pas fonctionné (artefact 15298994617) ; un helper page.addStyleTag vérifie maintenant visibility:hidden avant capture et retire la feuille dans finally. Nouveau SHA à valider.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
