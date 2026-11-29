@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.52
-- **Mis à jour le :** 2026-11-29 07:48:02 (Europe/Paris)
+- **Version :** 3.53
+- **Mis à jour le :** 2026-11-29 07:51:08 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -161,3 +161,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - L'artefact [15299074716](https://github.com/Nabouna32/Namesia/actions/runs/46234913162/artifacts/15299074716) montre que la NavigationBar restait visible dans les captures pleine page malgré visibility:hidden et l'assertion de style calculé.
 - Le helper de capture applique désormais display:none !important via une feuille temporaire, vérifie display:none, prend la capture puis retire la feuille dans finally. Les captures premier écran et bas de page restent inchangées.
 - La CI/Preview du nouveau HEAD et l'inspection de l'artefact doivent confirmer le résultat. Aucun merge ni déploiement production.
+
+
+## Correction typographique de l'état vide des favoris — 2026-11-29 07:51:08 (Europe/Paris)
+
+- La capture mobile du parcours Favoris a révélé que le titre « Retrouvez vos favoris partout » héritait de la graisse native du navigateur : .emptyTitle ne définissait que margin. Le h2 pouvait donc utiliser la graisse UA 700, non conforme au rôle M3 attendu.
+- La classe applique désormais explicitement les cinq propriétés du rôle Title Large et la couleur on-surface. Le contrat statique vérifie chacune des cinq propriétés.
+- La fiche Typographie a été mise à jour. Validation CI/Preview et inspection de la nouvelle capture attendues ; aucun merge ni déploiement production.
