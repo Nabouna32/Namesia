@@ -219,7 +219,7 @@
         "tests/design-contract.test.mjs",
         "tests/ui-components.test.mjs"
       ],
-      "nextAudit": "Vérifier seuils compact/medium/expanded, navigation, densité, orientation, zoom et largeurs intermédiaires.",
+      "nextAudit": "Valider sur le nouvel artefact que le lien « Voir les tendances 2025 » reste entièrement au-dessus de la NavigationBar à 768 × 420 px ; compléter la matrice compact/medium/expanded, zoom, densité, orientation, focus et reduced motion. Le statut reste partiel.",
       "auditDocument": "docs/design/material3/ADAPTIVE-LAYOUT.md"
     }
   ],
@@ -541,5 +541,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-29T10:03:47+01:00"
+  "updatedAt": "2026-11-29T10:14:42+01:00"
 }
