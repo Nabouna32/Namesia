@@ -1,7 +1,7 @@
 # Fondations visuelles — Namesia
 
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-29 22:30:15 (Europe/Paris)
 
 
 Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) et le [référentiel d'audit des fondations et composants](MATERIAL-3-AUDIT.md).
@@ -13,6 +13,16 @@ Namesia adopte **Material 3**, avec une palette générale **Fidelity** et une p
 Ce choix est une référence de conception et de comportement, pas une prétention à reproduire le système Android natif ou ses barres système. Le navigateur conserve ses conventions, ses capacités et ses limites.
 
 Les composants de `components/material3/` sont des ports Web React/HTML des contrats AndroidX, pas des composants Compose importés dans Next.js. Material Web (`@material/web`) a été évalué comme alternative officielle ; son état source épinglé confirme une maintenance sans nouvelles fonctionnalités planifiées et une couverture stable incomplète pour le shell et les composants utilisés par Namesia. Le projet conserve donc une seule pile React/HTML, avec les noms et contrats AndroidX vérifiés ; aucun mélange de bibliothèques ni composant de laboratoire n'est introduit. Voir [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
+
+### Identité de marque
+
+L'identité retenue est le **N en ruban**, accompagné du wordmark « Namesia ». Le tracé est un dessin propriétaire de Namesia : il ne provient pas de Material Symbols et ne doit pas être remplacé par un pictogramme fonctionnel.
+
+- Le logo complet utilise un conteneur `primary-container`, un tracé `on-primary-container` et le wordmark Roboto 500 en `on-surface`.
+- La variante icône reprend le même tracé, recentré optiquement dans un carré de 48 × 48 ; elle n'est pas une identité indépendante.
+- Le composant partagé est `components/brand/NamesiaLogo.tsx`, avec les variantes `full` et `icon`. Le tracé est centralisé dans `components/brand/namesia-mark-paths.ts`.
+- Les SVG inline consomment les tokens CSS M3. Les icônes autonomes et les rendus raster consomment les rôles produits par `getMaterialThemeTokens(false)` ; ils ne dépendent pas des variables du DOM et ne maintiennent pas de palette hexadécimale parallèle.
+- La famille de marque reste Roboto. Le wordmark d'interface utilise la graisse 500 réellement chargée par le site ; les aperçus raster utilisent la graisse locale effectivement disponible.
 
 La marque Namesia utilise les rôles Fidelity, y compris pour son monogramme. Les couleurs Rainbow générées par Material Color Utilities servent uniquement aux catégories éditoriales identifiées (notamment les associations symboliques) : elles ne sont jamais attribuées selon l'ordre, la position, le hasard ou le prénom lui-même. Elles ne remplacent ni les rôles fonctionnels Fidelity ni les couleurs sémantiques success/warning/info. Les titres, les actions, les surfaces générales et les repères de navigation restent Fidelity ; Rainbow n'est pas un dégradé décoratif appliqué aux textes ou aux fonds de page. Les états de succès, d'avertissement et d'information conservent leurs couleurs sémantiques comme couleurs personnalisées M3 distinctes des rôles système.
 

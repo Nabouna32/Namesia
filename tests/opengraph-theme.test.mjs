@@ -2,22 +2,32 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const chemins = [
-  new URL("../app/opengraph-image.tsx", import.meta.url)
-];
+const rootOg = await readFile(new URL("../app/opengraph-image.tsx", import.meta.url), "utf8");
+const icon = await readFile(new URL("../app/icon.tsx", import.meta.url), "utf8");
+const appleIcon = await readFile(new URL("../app/apple-icon.tsx", import.meta.url), "utf8");
+const iconAny = await readFile(new URL("../app/icons/icon-any/route.tsx", import.meta.url), "utf8");
+const iconMaskable = await readFile(new URL("../app/icons/icon-maskable/route.tsx", import.meta.url), "utf8");
+const manifest = await readFile(new URL("../app/manifest.ts", import.meta.url), "utf8");
 
-test("les aperçus Open Graph utilisent exclusivement les rôles Material 3 Fidelity", async () => {
-  for (const chemin of chemins) {
-    const source = await readFile(chemin, "utf8");
+test("les rendus de marque raster utilisent les rôles générés Material 3 Fidelity", () => {
+  for (const source of [rootOg, icon, appleIcon, iconAny, iconMaskable, manifest]) {
     assert.match(source, /getMaterialThemeTokens\(false\)/);
-    assert.match(source, /--md-sys-color-background/);
-    assert.match(source, /--md-sys-color-primary/);
-    assert.match(source, /--md-sys-color-surface-container-lowest/);
     assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b/i);
     assert.doesNotMatch(source, /linear-gradient\s*\(/i);
   }
-});
 
+  for (const source of [icon, appleIcon, iconAny, iconMaskable]) {
+    assert.match(source, /primary-container/);
+    assert.match(source, /on-primary-container/);
+  }
+
+  assert.match(rootOg, /--md-sys-color-background/);
+  assert.match(rootOg, /--md-sys-color-primary/);
+  assert.match(rootOg, /--md-sys-color-primary-container/);
+  assert.match(rootOg, /--md-sys-color-surface-container-lowest/);
+  assert.match(manifest, /--md-sys-color-background/);
+  assert.match(manifest, /--md-sys-color-primary/);
+});
 
 test("la police Open Graph est incluse dans le système de fichiers virtuel du Worker", async () => {
   const wrangler = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
@@ -29,7 +39,6 @@ test("la police Open Graph est incluse dans le système de fichiers virtuel du W
   ));
   await readFile(new URL("../assets/fonts/Roboto-Regular.ttf.base64", import.meta.url), "utf8");
 });
-
 
 test("les fiches héritent de l’image Open Graph statique commune", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
