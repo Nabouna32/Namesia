@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { Icon } from "@/components/material3/Icon";
 import { useRipple } from "./useRipple";
 
@@ -24,7 +25,8 @@ function isActive(pathname: string, destination: Destination) {
 
 function NavigationDestination({ destination, active }: { destination: Destination; active: boolean }) {
   const icon = active && "activeIcon" in destination ? destination.activeIcon : destination.icon;
-  const { rippleLayer, rippleHandlers } = useRipple(["Enter"]);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const { rippleLayer, rippleHandlers } = useRipple(["Enter"], "span", 0, 0, true, undefined, indicatorRef);
 
   return (
     <li>
@@ -34,8 +36,8 @@ function NavigationDestination({ destination, active }: { destination: Destinati
         aria-current={active ? "page" : undefined}
         {...rippleHandlers}
       >
-        {rippleLayer}
-        <span className="navigation-item-indicator">
+        <span ref={indicatorRef} className="navigation-item-indicator">
+          {rippleLayer}
           <Icon name={icon} size={24} />
         </span>
         <span className="navigation-item-label">{destination.label}</span>
