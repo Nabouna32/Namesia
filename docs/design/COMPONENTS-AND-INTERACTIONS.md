@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.12
-- **Mis à jour le :** 2026-11-29 20:56:13 (Europe/Paris)
+- **Version :** 3.13
+- **Mis à jour le :** 2026-11-29 21:03:00 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) ; le suivi de conformité par composant et fondation est tenu dans le [référentiel d'audit](MATERIAL-3-AUDIT.md).
@@ -94,10 +94,10 @@ Material 3 définit des composants, des rôles, des états et des interactions ;
 ### Hiérarchie par parcours
 
 - **Accueil** — recherche en premier, puis découverte éditoriale ; les cartes de découverte restent des liens entiers et n'embarquent pas d'actions de compte.
-- **Catalogue** — SearchBar et filtres avant les résultats ; la liste garde la priorité, sans boutons de favoris ou de comparaison dans chaque carte.
+- **Catalogue** — SearchBar et filtres avant les résultats ; la liste garde la priorité, sans boutons de favoris ou de comparaison dans chaque carte. Le placeholder reste court (« Rechercher un prénom ») pour ne pas être tronqué sur compact étroit.
 - **Fiche prénom** — fil d'Ariane, nom et introduction, actions contextuelles (cœur, comparaison), partage secondaire, puis données et rubriques éditoriales. Le cœur ne devient pas un appel permanent à la connexion.
 - **Comparateur** — sélection d'abord, comparaison ensuite ; les précautions éditoriales ne bloquent pas la tâche.
-- **Favoris** — titre et état de session explicites, puis recherche/filtres/tri et liste ; l'état vide explique comment retrouver ou commencer une sélection.
+- **Favoris** — titre et état de session explicites, puis recherche/filtres/tri et liste ; l'état vide propose « Connectez-vous pour retrouver vos favoris sur tous vos appareils », puis « Créer un compte », tout en rappelant que le catalogue et les fiches restent accessibles sans compte.
 - **Compte** — H1 « Votre compte », introduction sur le caractère facultatif, Card avec H2 propre au mode (« Connexion », « Créer un compte », « Mot de passe oublié »), champs dans l'ordre de saisie, bouton principal, puis actions secondaires. Les erreurs et confirmations de formulaire restent dans la Card, proches du formulaire. Les modes inscription et récupération affichent avant saisie la disponibilité réelle des e-mails de test ; aucune confirmation externe n'est promise.
 - **Tendances** — titre et période/statut du classement avant la liste ; la provenance et les limites statistiques restent proches des chiffres.
 
