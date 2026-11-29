@@ -293,6 +293,10 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(activeRailDestination.locator(".navigation-item-label")).toHaveCSS("color", secondaryColor);
   const railDestination = page.locator(".navigation-rail a.navigation-item[href='/comparer']");
   await expect(railDestination).toBeVisible();
+  await expect(railDestination).toHaveCSS("width", "80px");
+  await expect(railDestination).toHaveCSS("min-height", "56px");
+  await expect(railDestination).toHaveCSS("padding-top", "0px");
+  await expect(railDestination).toHaveCSS("justify-content", "flex-start");
   await expect(railDestination).toHaveCSS("row-gap", "4px");
   await expect(railDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
   await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false, ".navigation-item-indicator > .m3-ripple-layer");
