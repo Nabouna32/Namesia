@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const button = await readFile(new URL("../components/material3/Button.tsx", import.meta.url), "utf8");
 const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
 const iconButton = await readFile(new URL("../components/material3/IconButton.tsx", import.meta.url), "utf8");
+const iconToggleButton = await readFile(new URL("../components/material3/IconToggleButton.tsx", import.meta.url), "utf8");
 const iconButtonStyles = await readFile(new URL("../components/material3/IconButton.module.css", import.meta.url), "utf8");
 const filterChipStyles = await readFile(new URL("../components/material3/FilterChip.module.css", import.meta.url), "utf8");
 const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
@@ -829,4 +830,24 @@ test("la fixture Checkbox utilise une route Next.js publique uniquement dans les
     readFile(new URL("../app/__tests__/material3/checkbox/page.tsx", import.meta.url), "utf8"),
     { code: "ENOENT" }
   );
+});
+
+
+test("IconToggleButton suit l’API toggle AndroidX standard sans variante expressive", () => {
+  assert.match(iconToggleButton, /export function IconToggleButton/);
+  assert.match(iconToggleButton, /aria-pressed={checked}/);
+  assert.match(iconToggleButton, /onCheckedChange\(!checked\)/);
+  assert.match(iconToggleButton, /useRipple\(\["Enter", " "\], "span", 4, 4\)/);
+  assert.match(iconToggleButton, /styles\.selected/);
+  assert.match(iconButtonStyles, /\.selected \{/);
+  assert.match(iconButtonStyles, /color: var\(--md-sys-color-primary\)/);
+  assert.match(iconToggleButton, /disabled={disabled}/);
+});
+
+test("l’ajout de favori sans compte reste une action iconique et passe par une Snackbar", () => {
+  assert.match(favoriteButton, /<IconButton/);
+  assert.match(favoriteButton, /<IconToggleButton/);
+  assert.match(favoriteButton, /<Snackbar/);
+  assert.match(favoriteButton, /actionOnNewLine/);
+  assert.doesNotMatch(favoriteButton, /Se connecter pour enregistrer/);
 });
