@@ -170,16 +170,10 @@ gap: 4px;
   transition: color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
-.navigation-item > .m3-ripple-layer {
-  z-index: 0;
-}
-
-.navigation-item > :not(.m3-ripple-layer) {
-  position: relative;
-  z-index: 1;
-}
-
 .navigation-item-indicator {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   width: 64px;
   height: 32px;
@@ -189,6 +183,15 @@ gap: 4px;
   background: transparent;
   color: inherit;
   transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.navigation-item-indicator > .m3-ripple-layer {
+  z-index: 0;
+}
+
+.navigation-item-indicator > :not(.m3-ripple-layer) {
+  position: relative;
+  z-index: 1;
 }
 
 .navigation-icon {
