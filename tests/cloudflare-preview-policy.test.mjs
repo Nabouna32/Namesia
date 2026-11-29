@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const wrangler = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
 const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
 test("les previews Cloudflare ont un environnement distinct de la production", () => {
@@ -13,11 +14,16 @@ test("les previews Cloudflare ont un environnement distinct de la production", (
   assert.deepEqual(Object.keys(wrangler.previews).sort(), ["observability", "vars"]);
 });
 
-test("les previews ne peuvent pas accéder aux opérations d'administration", () => {
-  assert.match(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
-  assert.match(adminPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+test("les previews utilisent les comptes et l'administration avec les protections de production", () => {
+  assert.doesNotMatch(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.doesNotMatch(adminPage, /Administration indisponible/);
+  assert.doesNotMatch(accountPage, /Comptes indisponibles/);
+  assert.match(adminPage, /projet Supabase de production/);
+  assert.match(accountPage, /comptes créés depuis cette Preview sont enregistrés dans le projet Supabase de production/);
   assert.match(adminPage, /dynamic = "force-dynamic"/);
-  assert.match(adminPage, /Administration indisponible/);
+  assert.match(adminAuth, /origin !== new URL\\(request.url\\)\\.origin/);
+  assert.match(adminAuth, /auth.getUser\\(\\)/);
+  assert.match(adminAuth, /is_namesia_admin/);
 });
 
 test("les previews sont déployées uniquement pour les PR internes humaines et supprimées à leur fermeture", () => {
@@ -29,8 +35,12 @@ test("les previews sont déployées uniquement pour les PR internes humaines et 
   assert.match(workflow, /wrangler preview delete --name "pr-/);
   assert.match(workflow, /x-robots-tag:.*noindex/);
   assert.match(workflow, /sed -n '\/\^\{/);
-  assert.match(workflow, /Administration indisponible/);
-  assert.match(workflow, /test "\$admin_status" = "403"/);
+  assert.match(workflow, /PREVIEW_URL\\/compte/);
+  assert.match(workflow, /Votre compte/);
+  assert.match(workflow, /Importer une fiche JSON/);
+  assert.match(workflow, /test "\$preview_get_status" = "401"/);
+  assert.match(workflow, /test "\$preview_post_without_origin_status" = "403"/);
+  assert.match(workflow, /test "\$preview_post_with_origin_status" = "401"/);
   assert.match(workflow, /gh pr comment/);
 });
 
