@@ -336,8 +336,9 @@ test("les textes utilisent les interlignes de leur rôle Material 3", () => {
 test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées", () => {
   assert.doesNotMatch(allCss.replace(checkboxStyles, ""), /border-radius:\s*(?:\d+(?:\.\d+)?px|\d+%)/);
   assert.match(checkboxStyles, /border-radius:\s*2px/);
-  assert.match(globalCss, /\.navigation-item\s*\{[^}]*gap:\s*6px/s);
-  const spacingCss = allCss.replace(/\.navigation-item\s*\{[^}]*\}/s, "");
+  const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
+  assert.match(navigationItemRule, /gap:\s*6px/);
+  const spacingCss = allCss.replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
   const spacingPattern = /^\s*((?:margin|padding)(?:-(?:top|right|bottom|left|block|inline))?|gap|row-gap|column-gap)\s*:\s*([^;]+);/gm;
   for (const match of spacingCss.matchAll(spacingPattern)) {
     for (const pixel of match[2].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
