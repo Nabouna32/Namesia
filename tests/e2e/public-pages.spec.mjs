@@ -123,6 +123,31 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
     await expect(page.locator("main h1").first()).toBeVisible();
     const relatedChevron = page.locator(".profile-discovery .card-arrow svg").first();
     await expect(relatedChevron).toBeVisible();
+
+    const favoriteLink = page.getByRole("link", { name: "Se connecter pour enregistrer", exact: true });
+    await expect(favoriteLink).toBeVisible();
+    const favoriteLayout = await favoriteLink.evaluate((element) => {
+      const content = element.lastElementChild;
+      const textNode = [...(content?.childNodes ?? [])].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      const cardCopy = element.closest(".profile-hero-copy");
+      if (!content || !textNode || !cardCopy) throw new Error("Le bouton de connexion doit rester dans le contenu de la fiche.");
+      const range = document.createRange();
+      range.selectNodeContents(textNode);
+      return {
+        buttonRight: element.getBoundingClientRect().right,
+        contentRight: content.getBoundingClientRect().right,
+        availableRight: cardCopy.getBoundingClientRect().right,
+        textRight: range.getBoundingClientRect().right,
+        textLines: range.getClientRects().length
+      };
+    });
+    expect(favoriteLayout.buttonRight, `Le bouton de connexion reste dans la fiche en ${viewport.name}`).toBeLessThanOrEqual(favoriteLayout.availableRight + 1);
+    expect(favoriteLayout.contentRight, `Le contenu du bouton reste dans sa surface en ${viewport.name}`).toBeLessThanOrEqual(favoriteLayout.buttonRight + 1);
+    expect(favoriteLayout.textRight, `Le libellé du bouton reste visible en ${viewport.name}`).toBeLessThanOrEqual(favoriteLayout.buttonRight + 1);
+    if (viewport.name === "mobile-etroit") {
+      expect(favoriteLayout.textLines, "Le libellé long se replie dans le bouton à 320 px.").toBeGreaterThan(1);
+    }
+
     const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
     const returnLinkLayout = await returnLink.evaluate((element) => {
       const content = element.firstElementChild;
