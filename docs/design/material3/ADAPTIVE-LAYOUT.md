@@ -1,8 +1,8 @@
 # Audit de fondation Material 3 — Adaptation et fenêtres
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -24,7 +24,7 @@
 
 ## Contrat et vérifications à mener
 
-**Prochaine vérification :** Vérifier le correctif de recouvrement du lien de tendances à 768 × 420 px sur le nouvel artefact, puis auditer les seuils compact/medium/expanded, navigation, densité, orientation, zoom et largeurs intermédiaires.
+**Prochaine vérification :** Compléter la matrice compact/medium/expanded, zoom, densité, orientation, focus et reduced motion ; vérifier le comportement au défilement et les seuils intermédiaires. Le recouvrement du lien de tendances à 768 × 420 px est corrigé et vérifié.
 
 Comparer le contrat officiel et le port Web : sémantique HTML, noms accessibles, ordre clavier, focus visible, cibles tactiles, zoom, préférences de mouvement, classes de fenêtres et comportements de navigateur. Décrire toute adaptation Web et sa justification sans attribuer à AndroidX un comportement qu'il ne spécifie pas.
 
@@ -36,7 +36,7 @@ Artefact [15303714303](https://github.com/Nabouna32/Namesia/actions/runs/4624603
 - 600 px et 1280 px : NavigationRail visible, libellés lisibles et colonne de lecture conservée.
 - 600 px sombre : surfaces, contraste et navigation cohérents.
 - 768 × 420 px : NavigationBar paysage compacte, indicateur actif 48 × 40 px, destinations horizontales. Défaut détecté : le lien « Voir les tendances 2025 » de la page catalogue passe sous la barre fixe à la limite du viewport.
-- Le défaut est corrigé dans le HEAD suivant en réduisant les espacements verticaux de .page-main en hauteur compacte et en ajoutant une assertion Playwright qui exige que le bas du lien reste au-dessus de la barre. Cette correction attend encore CI et une nouvelle capture.
+- Le correctif réduit les espacements verticaux de .page-main en hauteur compacte et ajoute une assertion Playwright qui exige que le bas du lien reste au-dessus de la barre. Il est validé sur le nouvel artefact 15303988113 : le lien reste entièrement visible avec une marge avant la NavigationBar.
 
 ## Matrice de preuve
 
@@ -52,10 +52,22 @@ Artefact [15303714303](https://github.com/Nabouna32/Namesia/actions/runs/4624603
 
 Aucune capture ni preuve d'assistance technique n'est validée par la création de cette fiche. Ajouter les captures réellement inspectées, les scénarios clavier/zoom, le viewport, le thème, le SHA Namesia, le run CI et Preview.
 
-- **SHA audité :** eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f (artefact inspecté ; défaut paysage trouvé)
-- **CI / Preview :** CI et sécurité réussies sur eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f ; Preview #46246030261 réussie, Playwright 14/14 ; correctif paysage suivant non validé
-- **Captures inspectées :** artefact 15303714303 ; 320, 600, 1280 et 768 × 420 px, thèmes clair/sombre
+- **SHA audité :** eb9bc9fc37a8447b617101faf54ce9ea07471652
+- **CI / Preview :** vérifications 258/258, audit, typage et build réussis ; sécurité réussie ; Preview #46246540713 réussie, Playwright 14/14 sans retry ; déploiement production ignoré
+- **Captures inspectées :** artefacts 15303714303 et 15303988113 ; 320, 600, 1280 et 768 × 420 px, thèmes clair/sombre
 
 Le statut reste `partiel`. Une source citée ou une CI verte ne suffit pas à déclarer la fondation conforme.
 
 **Action suivante :** Vérifier seuils compact/medium/expanded, navigation, densité, orientation, zoom et largeurs intermédiaires.
+
+
+## Validation du correctif paysage compact — 2026-11-29 10:19:31
+
+Le nouvel artefact [15303988113](https://github.com/Nabouna32/Namesia/actions/runs/46246540713/artifacts/15303988113), produit sur le SHA eb9bc9fc37a8447b617101faf54ce9ea07471652, confirme :
+
+- À 768 × 420 px, le lien « Voir les tendances 2025 » se termine au-dessus de la NavigationBar ; il n'est plus recouvert.
+- La barre conserve ses destinations horizontales et l'indicateur sélectionné de 48 × 40 px.
+- L'assertion Playwright de non-chevauchement passe.
+- Les assertions de couche de focus et de reduced motion passent également.
+
+Le correctif ponctuel est validé. La fondation adaptive-layout reste partielle : les captures ne couvrent pas encore toute la matrice de largeur, hauteur, zoom, densité et orientation.
