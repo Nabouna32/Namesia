@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.62
-- **Mis à jour le :** 2026-11-29 13:42:00 (Europe/Paris)
+- **Version :** 3.63
+- **Mis à jour le :** 2026-11-29 13:43:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -203,7 +203,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le défaut de recouvrement découvert sur l'artefact précédent a été corrigé par des espacements compacts de page-main et une assertion Playwright de bounding box. Les tests vérifient également la couche de focus et reduced motion.
 - Les sources AndroidX épinglées couvrent 68 fichiers. FastSpatial (damping 0,9 / stiffness 1400) pilote la largeur ; DefaultEffects (damping 1,0 / stiffness 1600) pilote l'alpha et les couleurs. L'adaptation CSS linear() est documentée comme approximation qui ne conserve pas toute la vitesse du spring lors d'interruptions.
 - NavigationBar et NavigationRail restent `non-audité` ; Mouvement/ripple et adaptive-layout restent `partiel`. Les captures statiques ne prouvent pas la trajectoire complète du ripple ni l'équivalence temporelle des springs. Prochaine preuve : séquence temporelle, interruptions répétées, matrice des états et thèmes.
-- L'issue [#423](https://github.com/Nabouna32/Namesia/issues/423) demande l'arbitrage humain sur la divergence entre la politique d'outils locaux du document et le cadre d'exécution de cette session.
+- L'issue [#423](https://github.com/Nabouna32/Namesia/issues/423), qui clarifiait l'autorisation des outils d'inspection d'artefacts disponibles, est clôturée ; ses constats et la clarification d'usage sont conservés dans le fil.
 - Le présent commit actualise uniquement ce statut ; la CI sur son SHA exact est requise avant toute fusion.
 - Aucun test, build ou contrôle local n'a été utilisé comme preuve ; seule la CI GitHub Actions valide les SHA cités ci-dessus.
 
