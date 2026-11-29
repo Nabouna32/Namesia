@@ -373,6 +373,81 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   }
 });
 
+test("l'indicateur de navigation suit sa courbe et reste continu lors d'une interruption", async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844, shell: ".navigation-bar" }, { width: 1280, height: 900, shell: ".navigation-rail" }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+    const destination = (href) => page.locator(`${viewport.shell} a.navigation-item[href="${href}"]`);
+    const explorer = destination("/prenoms");
+    const favorites = destination("/favoris");
+    const compare = destination("/comparer");
+    const favoritesIndicator = favorites.locator(".navigation-item-indicator");
+    const compareIndicator = compare.locator(".navigation-item-indicator");
+
+    await expect(explorer).toHaveClass(/is-active/);
+    await expect(favoritesIndicator).toHaveCSS("width", "56px");
+    const initial = await favoritesIndicator.evaluate((element) => {
+      const indicator = getComputedStyle(element, "::before");
+      return { width: indicator.width, opacity: Number(indicator.opacity) };
+    });
+    expect(initial.width).toBe("0px");
+    expect(initial.opacity).toBe(0);
+
+    const transitionStarted = favoritesIndicator.evaluate((element) => new Promise((resolve) => {
+      element.addEventListener("transitionrun", (event) => {
+        if (event.propertyName === "width") resolve(true);
+      }, { once: true });
+    }));
+    await page.evaluate(() => {
+      document.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
+      document.querySelector(`.navigation-item[href="/favoris"]`)?.classList.add("is-active");
+    });
+    await transitionStarted;
+
+    const transition = await favoritesIndicator.evaluate((element) => {
+      const animation = element.getAnimations().find((item) => item.effect?.pseudoElement === "::before" && item.transitionProperty === "width");
+      if (!animation) throw new Error("La transition réelle de largeur du pseudo-élément ::before doit être observable.");
+      return { duration: animation.effect.getTiming().duration, property: animation.transitionProperty };
+    });
+    expect(transition.property).toBe("width");
+    expect(transition.duration).toBe(137);
+
+    await page.waitForTimeout(40);
+    const intermediate = await favoritesIndicator.evaluate((element) => {
+      const indicator = getComputedStyle(element, "::before");
+      return { width: Number.parseFloat(indicator.width), opacity: Number(indicator.opacity) };
+    });
+    expect(intermediate.width).toBeGreaterThan(0);
+    expect(intermediate.width).toBeLessThan(56);
+    expect(intermediate.opacity).toBeGreaterThan(0);
+    expect(intermediate.opacity).toBeLessThan(1);
+
+    const continuity = await page.evaluate(() => {
+      const previous = document.querySelector(`.navigation-item[href="/favoris"] .navigation-item-indicator`);
+      const next = document.querySelector(`.navigation-item[href="/comparer"] .navigation-item-indicator`);
+      if (!previous || !next) throw new Error("Les indicateurs à interrompre doivent être présents.");
+      const before = Number.parseFloat(getComputedStyle(previous, "::before").width);
+      document.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
+      next.closest(".navigation-item")?.classList.add("is-active");
+      const after = Number.parseFloat(getComputedStyle(previous, "::before").width);
+      return { before, after, difference: Math.abs(after - before) };
+    });
+    expect(continuity.before).toBeGreaterThan(0);
+    expect(continuity.before).toBeLessThan(56);
+    expect(continuity.difference, "Un changement de destination ne doit pas provoquer de saut géométrique de l'indicateur interrompu.")
+      .toBeLessThan(2);
+
+    await expect.poll(() => compareIndicator.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element, "::before").width)
+    ), { timeout: 1_000 }).toBe(56);
+    await expect.poll(() => favoritesIndicator.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element, "::before").width)
+    ), { timeout: 1_000 }).toBe(0);
+  }
+});
+
 test("Checkbox expose son ripple autonome non borné dans une fixture isolée", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
