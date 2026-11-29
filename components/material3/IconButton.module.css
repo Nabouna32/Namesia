@@ -65,7 +65,8 @@
 }
 
 .button:disabled {
-  color: color-mix(in srgb, currentColor 38%, transparent);
+  color: inherit;
+  opacity: var(--md-comp-icon-button-disabled-content-opacity);
   cursor: not-allowed;
 }
 
