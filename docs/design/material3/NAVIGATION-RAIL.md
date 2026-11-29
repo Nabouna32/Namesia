@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-29 07:16:58 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -13,6 +13,7 @@
 - [`NavigationRailColorTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailColorTokens.kt)
 - [`NavigationRailBaselineItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailBaselineItemTokens.kt)
 - [`NavigationRailVerticalItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt)
+- [`MappedInteractionSource.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt)
 
 ## Implémentation Namesia
 
@@ -53,7 +54,7 @@ Aucune capture n'est validée par la création de cette fiche. Ajouter uniquemen
 
 Le statut reste `non-audité`. Une source citée ou une CI verte ne suffit pas à déclarer le composant conforme.
 
-**Action suivante :** Auditer largeur, alignement, destinations, indicateur, labels, positionnement medium/expanded et navigation clavier.
+**Action suivante :** Auditer les animations spring de l'indicateur, les états désactivés, le thème sombre, les positions intermédiaires et la comparaison visuelle des captures. Le statut reste non-audité tant que ces points ne sont pas validés.
 
 
 ## Preuve du ripple — Preview PR #420
@@ -61,3 +62,22 @@ Le statut reste `non-audité`. Une source citée ou une CI verte ne suffit pas �
 Sur le HEAD `630130447e9dcca604c999aa87278dba2c45c896`, Playwright presse la destination « Comparer » à 1280 × 900 px. La capture `navigation-rail-comparer-ripple-pressed.png` (64 × 64 px), issue de l'artefact [15295868511](https://github.com/Nabouna32/Namesia/actions/runs/46226017039/artifacts/15295868511), a été inspectée : la surface circulaire de pression apparaît autour de l'icône. Le parcours vérifie ensuite la navigation vers `/comparer`.
 
 Cette preuve couvre la présence de l'indication pendant la pression, pas sa trajectoire complète ni les autres états, thèmes et largeurs. Le statut reste `non-audité` pour l'ensemble du composant.
+
+
+## Vérification source et corrections — 2026-11-29 09:28:27 (Europe/Paris)
+
+La lecture de `NavigationRail.kt`, `NavigationRailCollapsedTokens.kt`, `NavigationRailColorTokens.kt` et `NavigationRailBaselineItemTokens.kt` confirme :
+
+- Rail étroit : largeur 80 dp (`NarrowContainerWidth`), surface `Surface`, élévation `Level0`.
+- Destination : largeur minimale 80 dp et hauteur 56 dp (`NavigationRailItemHeight`).
+- Indicateur : 56 × 32 dp, centré sur l'icône ; libellé placé 4 dp après le bas de l'indicateur ; espacement vertical entre destinations 4 dp.
+- Libellé sélectionné : `Secondary` ; icône sélectionnée : `OnSecondaryContainer`.
+- Le ripple est limité à l'indicateur et reçoit les interactions recalées par `MappedInteractionSource`.
+
+Namesia applique maintenant une largeur de rail et de destination de 80 px, une hauteur de destination de 56 px, un indicateur de 56 × 32 px, 4 px entre indicateur et libellé, 4 px entre destinations, 4 px de padding vertical du conteneur et la surface `surface`. Les tests statiques et Playwright vérifient ces dimensions et l'alignement réel de l'indicateur avec le haut de la destination.
+
+L'ancrage du rail sous la barre supérieure reste une adaptation du shell Web. L'animation spring de largeur/alpha de l'indicateur et les transitions de position ne sont pas encore reproduites ; le composant n'est donc pas déclaré conforme.
+
+Sur le HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2`, CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900), sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) et Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) réussies ; 258/258 tests et Playwright 14/14 sans retry. Artefact [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré, mais non inspecté visuellement dans cette session.
+
+Le statut reste `non-audité`.
