@@ -1,8 +1,8 @@
 # Audit de fondation Material 3 — Adaptation et fenêtres
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -71,3 +71,12 @@ Le nouvel artefact [15303988113](https://github.com/Nabouna32/Namesia/actions/ru
 - Les assertions de couche de focus et de reduced motion passent également.
 
 Le correctif ponctuel est validé. La fondation adaptive-layout reste partielle : les captures ne couvrent pas encore toute la matrice de largeur, hauteur, zoom, densité et orientation.
+
+
+## Revue visuelle étroite — artefact 15320055472
+
+L'artefact Playwright du HEAD `7618b6f4904c9477987c2f9f04df73404f64b270` a été téléchargé et inspecté. À 320 × 740 px, la fiche Alice présente un débordement horizontal interne du bouton de connexion aux favoris : son libellé est coupé par la carte. Le document ne déborde pas horizontalement, ce qui explique pourquoi le contrôle global existant ne le détectait pas.
+
+La correction ajoute le retour à la ligne dans le contenu du bouton partagé lorsque la largeur disponible l'impose et plafonne sa largeur ; le conteneur Favoris accepte désormais de rétrécir. Le scénario Playwright contrôle explicitement les limites géométriques du bouton, de son contenu et du libellé sur les largeurs de fiche, avec retour à la ligne attendu à 320 px.
+
+Les captures 390 px et les parcours catalogue/comparateur 320 px ne montrent pas de défaut comparable dans les éléments examinés. Le résultat de la correction reste à confirmer sur le nouvel artefact du HEAD courant.
