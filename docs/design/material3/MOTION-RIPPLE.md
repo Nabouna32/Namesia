@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.2
-- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
+- **Version :** 3.3
+- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -263,3 +263,16 @@ Preview [#46246030261](https://github.com/Nabouna32/Namesia/actions/runs/4624603
 - Les captures sont statiques : elles ne démontrent pas la vitesse, le relâchement ni l'interruption des springs. Le nouveau HEAD doit fournir une nouvelle Preview après correction du recouvrement.
 
 La fondation reste partielle. Ne pas déclarer le ripple ou le mouvement conforme sur la seule présence d'une capture pressée ou d'une courbe CSS.
+
+
+## Validation CI/Preview après correctif — 29 novembre 2026
+
+Sur le SHA eb9bc9fc37a8447b617101faf54ce9ea07471652 :
+
+- Vérifications CI : 258/258 tests réussis, audit, typage et build réussis.
+- Sécurité des workflows : réussie.
+- Preview [#46246540713](https://github.com/Nabouna32/Namesia/actions/runs/46246540713) : réussie, Playwright 14/14 sans retry ; déploiement production ignoré.
+- Artefact [15303988113](https://github.com/Nabouna32/Namesia/actions/runs/46246540713/artifacts/15303988113) téléchargé et inspecté. Les captures ripple NavigationBar/NavigationRail montrent la couche dans sa cible ; la capture paysage confirme le lien catalogue non recouvert après correction.
+- Le test de focus confirme une couche d'état non transparente et le test reduced motion confirme des durées ramenées à 0,01 ms.
+
+Ces validations prouvent les états CSS et le parcours, pas la trajectoire temporelle complète du ripple ni l'équivalence du spring lors d'interruptions rapides. La fondation Mouvement/ripple reste partielle jusqu'à une inspection vidéo ou une séquence de captures temporelles et une matrice complète des états.
