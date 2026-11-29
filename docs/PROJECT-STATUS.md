@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.77
-- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
+- **Version :** 3.78
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -22,6 +22,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
+- Les Previews Cloudflare utilisent le projet Supabase de production : comptes créés, favoris et opérations administrateur sont réels. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; import/publication modifient le catalogue de production. L'interface affiche un avertissement explicite. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
 
 ## Données personnelles
 
