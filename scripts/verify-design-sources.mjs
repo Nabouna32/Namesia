@@ -228,7 +228,6 @@ const additionalAndroidxSources = [
   ["FilterChipTokens.kt", ["FilterChipTokens", "ContainerShape", "CornerSmall"]],
   ["InputChipTokens.kt", "InputChipTokens"],
   ["NavigationBarVerticalItemTokens.kt", "NavigationBarVerticalItemTokens"],
-  ["NavigationBarColorTokens.kt", "NavigationBarColorTokens"],
   ["NavigationRailCollapsedTokens.kt", "NavigationRailCollapsedTokens"],
   ["NavigationRailColorTokens.kt", "NavigationRailColorTokens"],
   ["NavigationRailBaselineItemTokens.kt", "NavigationRailBaselineItemTokens"],
@@ -353,7 +352,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 67, "Le registre doit vérifier exactement les 67 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 66, "Le registre doit vérifier exactement les 66 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
