@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.63
-- **Mis à jour le :** 2026-11-29 13:43:00 (Europe/Paris)
+- **Version :** 3.64
+- **Mis à jour le :** 2026-11-29 14:38:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -214,3 +214,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La règle globale `h1 em, h2 em` neutralise maintenant l'italique natif, rétablit l'héritage de couleur et de graisse du rôle typographique et n'ajoute plus de couleur primaire ni de graisse 500.
 - Le contrat de test verrouille ces trois propriétés. La fiche Typographie documente la décision et sa portée.
 - Validation CI/Preview du nouveau SHA requise ; aucun merge ni déploiement production.
+
+
+## Cadrage M3 Pixel Fidelity — 29 novembre 2026
+
+- La cible de la PR #420 est **M3 Pixel Fidelity** : fidélité au rendu Pixel de référence, en s'appuyant sur les contrats AndroidX Compose Material 3 1.5.0 épinglés et en sourçant séparément toute divergence propre à Pixel.
+- « Pixel Fidelity » est un objectif de fidélité du projet, pas le nom d'une variante officielle AndroidX. La PR ne doit pas introduire de choix M3 Expressive.
+- **M3 Expressive est reporté** à une étude ultérieure comme option distincte, avec décision, périmètre, tokens, composants et preuves dédiés. Il ne doit pas être mélangé au socle Pixel Fidelity.
+- Référentiel canonique : [MATERIAL-3-AUDIT.md](design/MATERIAL-3-AUDIT.md), section « Périmètre de fidélité de la PR #420 ».
