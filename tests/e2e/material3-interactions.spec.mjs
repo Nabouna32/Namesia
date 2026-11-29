@@ -271,7 +271,14 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
 
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
   const activeCompactDestination = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
-  const secondaryColor = await page.locator("html").evaluate((element) => getComputedStyle(element).getPropertyValue("--md-sys-color-secondary").trim());
+  const secondaryColor = await page.locator("body").evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--md-sys-color-secondary)";
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
   await expect(activeCompactDestination.locator(".navigation-item-label")).toHaveCSS("color", secondaryColor);
   const compactDestination = page.locator(".navigation-bar a.navigation-item[href='/favoris']");
   await expect(compactDestination).toBeVisible();
