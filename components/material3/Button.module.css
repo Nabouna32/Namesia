@@ -2,6 +2,7 @@
   position: relative;
   isolation: isolate;
   display: inline-flex;
+  max-width: 100%;
   min-width: 58px;
   min-height: 48px;
   align-items: center;
@@ -35,7 +36,7 @@
   flex-direction: row;
   flex-wrap: nowrap;
   gap: 8px;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .button::before {
