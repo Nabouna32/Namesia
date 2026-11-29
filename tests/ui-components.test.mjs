@@ -338,7 +338,7 @@ test("le partage réutilise le bouton commun et ne garde pas un style concurrent
 });
 
 
-test("la navigation applique des couches d'état Material, pas des surfaces opaques au survol", () => {
+test("la navigation applique les couches d’état et les springs AndroidX", () => {
   const navigationStyles = globalStyles.slice(
     globalStyles.indexOf(".navigation-item {"),
     globalStyles.indexOf(".navigation-rail .navigation-items")
@@ -350,6 +350,16 @@ test("la navigation applique des couches d'état Material, pas des surfaces opaq
   assert.doesNotMatch(navigationStyles, /pressed-state-layer-opacity/);
   assert.match(navigation, /useRipple/);
   assert.doesNotMatch(navigationStyles, /\.navigation-item:hover[^}]*surface-container-high/);
+  assert.match(navigationStyles, /\.navigation-item-indicator::before/);
+  assert.match(navigationStyles, /\.navigation-item-indicator::after/);
+  assert.match(navigationStyles, /width 137ms linear\(/);
+  assert.match(navigationStyles, /opacity 166ms linear\(/);
+  assert.match(navigationStyles, /color 166ms linear\(/);
+  assert.match(navigationStyles, /\.navigation-item\.is-active \.navigation-item-indicator::before/);
+  assert.match(navigationStyles, /width: 56px/);
+  assert.match(navigationStyles, /corner-full/);
+  assert.match(navigationStyles, /z-index: 2/);
+  assert.match(navigationStyles, /z-index: 3/);
   assert.doesNotMatch(navigationStyles, /transition:[^;]*(?:180|250)ms/);
 });
 
