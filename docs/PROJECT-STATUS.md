@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.61
-- **Mis à jour le :** 2026-11-29 10:23:23 (Europe/Paris)
+- **Version :** 3.62
+- **Mis à jour le :** 2026-11-29 13:42:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -206,3 +206,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - L'issue [#423](https://github.com/Nabouna32/Namesia/issues/423) demande l'arbitrage humain sur la divergence entre la politique d'outils locaux du document et le cadre d'exécution de cette session.
 - Le présent commit actualise uniquement ce statut ; la CI sur son SHA exact est requise avant toute fusion.
 - Aucun test, build ou contrôle local n'a été utilisé comme preuve ; seule la CI GitHub Actions valide les SHA cités ci-dessus.
+
+
+## Arbitrage de fidélité typographique — 29 novembre 2026
+
+- Benjamin a explicitement validé l'option A de l'issue [#422](https://github.com/Nabouna32/Namesia/issues/422) : fidélité Material 3 stricte, sans emphase italique/colorée ajoutée aux titres.
+- La règle globale `h1 em, h2 em` neutralise maintenant l'italique natif, rétablit l'héritage de couleur et de graisse du rôle typographique et n'ajoute plus de couleur primaire ni de graisse 500.
+- Le contrat de test verrouille ces trois propriétés. La fiche Typographie documente la décision et sa portée.
+- Validation CI/Preview du nouveau SHA requise ; aucun merge ni déploiement production.
