@@ -50,14 +50,6 @@ function getInitialMode(value: string): AccountMode {
 }
 
 export default async function AccountPage({ searchParams }: Props) {
-  if (process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
-    return <main id="contenu" tabIndex={-1} className="page-main"><div className="container">
-      <span className="eyebrow">Environnement de test</span>
-      <h1>Comptes indisponibles</h1>
-      <p className="page-intro">Les opérations de compte sont désactivées dans les previews Cloudflare pour éviter de créer des utilisateurs dans le projet Supabase de production.</p>
-    </div></main>;
-  }
-
   const params = await searchParams;
   const redirectTo = getRedirectTo(firstParam(params.redirect));
   const initialMode = getInitialMode(firstParam(params.mode));
@@ -68,6 +60,9 @@ export default async function AccountPage({ searchParams }: Props) {
         <span className="eyebrow">Espace personnel</span>
         <h1>Votre compte</h1>
         <p className="page-intro">Un compte Namesia reste facultatif : le catalogue et toutes les fiches publiques restent accessibles sans inscription.</p>
+        {process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview" ? (
+          <p className="page-intro">Les comptes créés depuis cette Preview sont enregistrés dans le projet Supabase de production.</p>
+        ) : null}
         <AccountClient
           redirectTo={redirectTo}
           initialMode={initialMode}
