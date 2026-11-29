@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 20:48:38 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -28,6 +28,8 @@ La clé publishable est destinée au navigateur et n'est pas une clé de service
 - Les formulaires Namesia exigent huit caractères minimum, une majuscule et un chiffre, sans symbole obligatoire. Les préréglages serveur Supabase ne permettent pas d'exprimer exactement cette règle ; la composition peut être contournée par un appel direct à l'API Auth.
 - La limite technique du mot de passe est de 72 octets UTF-8.
 - La protection HIBP n'est pas activée ; ce compromis ne doit pas être présenté comme une conformité complète au NIST.
+
+Les Previews Cloudflare utilisent le même projet Supabase de production que le site principal. Un compte créé depuis une Preview existe donc en production. Une session reste attachée à l'origine du Worker Preview par ses cookies, mais l'identité et les données Auth sont celles du projet partagé. Les URL de confirmation et de récupération utilisent l'origine courante de la Preview ; celle-ci doit figurer dans les URL de redirection autorisées du projet Supabase pour que le parcours e-mail puisse revenir correctement. L'administration est disponible depuis une Preview pour le rôle autorisé ; ses imports et publications modifient les données réelles de production. La sécurité reste fondée sur `auth.getUser()`, la vérification du rôle privé et le contrôle CSRF par `Origin`, pas sur le caractère privé de l'URL Preview.
 
 ## E-mails et SMTP
 
