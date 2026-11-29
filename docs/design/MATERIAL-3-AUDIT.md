@@ -1,8 +1,8 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 2.0
-- **Mis à jour le :** 2026-11-29 17:29:00 (Europe/Paris)
+- **Version :** 2.1
+- **Mis à jour le :** 2026-11-29 20:47:02 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
@@ -33,8 +33,8 @@ Le fichier JSON est le registre structuré unique : il relie les composants et f
 
 ## 2. Périmètre suivi
 
-Le registre couvre les 13 composants présents dans `components/material3/` :
-- AlertDialog, Button, Card, Checkbox, IconButton ;
+Le registre couvre les 14 composants présents dans `components/material3/` :
+- AlertDialog, Button, Card, Checkbox, IconButton, IconToggleButton ;
 - SearchBar, TextField, FilterChip, InputChip, Snackbar ;
 - TopAppBar, NavigationBar, NavigationRail.
 
@@ -127,7 +127,7 @@ La cadence mensuelle automatise la répétition des contrôles connus. Elle ne p
 
 ## 9. État initial du registre
 
-À la création du dispositif, les 13 composants sont classés `non-audité` : leurs sources et tests existants sont référencés, mais aucune revue exhaustive variante × état × thème × viewport n'est encore attestée. Les fondations ont des niveaux `partiel` ou `non-audité`. Le ripple est documenté et ses sources sont vérifiées. Playwright a ensuite révélé que la phase de relâchement du FilterChip restait en expansion. Une première correction n'a pas suffi : CSS Modules renomme les keyframes, donc comparer `event.animationName` aux noms source était incorrect. L'implémentation sépare maintenant le cercle géométrique et sa couche d'opacité, chacun avec son propre événement de fin, sans dépendre des noms transformés. La CI/Preview doivent confirmer ce correctif et les captures.
+À la création du dispositif, les 14 composants sont classés `non-audité` : leurs sources et tests existants sont référencés, mais aucune revue exhaustive variante × état × thème × viewport n'est encore attestée. Les fondations ont des niveaux `partiel` ou `non-audité`. Le ripple est documenté et ses sources sont vérifiées. Playwright a ensuite révélé que la phase de relâchement du FilterChip restait en expansion. Une première correction n'a pas suffi : CSS Modules renomme les keyframes, donc comparer `event.animationName` aux noms source était incorrect. L'implémentation sépare maintenant le cercle géométrique et sa couche d'opacité, chacun avec son propre événement de fin, sans dépendre des noms transformés. La CI/Preview doivent confirmer ce correctif et les captures.
 
 Cet état initial est volontairement strict : il évite de confondre documentation existante et conformité démontrée.
 
