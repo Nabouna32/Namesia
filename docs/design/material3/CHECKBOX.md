@@ -1,8 +1,8 @@
 # Audit Material 3 — Checkbox
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-29 07:16:58 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-29 07:30:01 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `checkbox`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -70,12 +70,13 @@ Correction intégrée dans cette PR :
 - `tests/ui-components.test.mjs` — dimensions, géométrie, tokens, état focus par opacité et absence d'anneau.
 - `tests/design-source-pins.test.mjs` — sources AndroidX épinglées.
 - `tests/e2e/material3-interactions.spec.mjs` — focus clavier Checkbox et scénario de ripple autonome.
-- Fixture isolée : `app/__tests__/material3/checkbox/page.tsx` et `tests/fixtures/CheckboxRippleFixture.tsx`. Elle monte le composant partagé avec son ripple par défaut, dans les états non sélectionné, sélectionné et désactivé.
-- La route est conditionnée par `MATERIAL3_TEST_FIXTURES=true`, injecté uniquement dans la construction Cloudflare des PR. La construction de `main` reçoit `false` ; la fixture n'est pas une page produit ni une surface de production.
+- Fixture isolée : `app/test-fixtures/material3/checkbox/page.tsx` et `tests/fixtures/CheckboxRippleFixture.tsx`. Elle monte le composant partagé avec son ripple par défaut, dans les états non sélectionné, sélectionné et désactivé.
+- La route `/test-fixtures/material3/checkbox` est conditionnée par `MATERIAL3_TEST_FIXTURES=true`, injecté uniquement dans la construction Cloudflare des PR. La construction de `main` reçoit `false` ; la fixture n'est pas une page produit ni une surface de production. Le dossier `app/__tests__/` a été abandonné : Next.js traite les dossiers commençant par `_` comme des dossiers privés exclus du routage, ce qui rendait l'ancienne URL structurellement inexistante, indépendamment de la variable d'environnement.
 - Le scénario mesure la cible 48 × 48 px, vérifie l'apparition et la disparition du ripple pour les états sélectionné et non sélectionné et l'absence de couche pour l'état désactivé.
 - Sur le HEAD précédent `630130447e9dcca604c999aa87278dba2c45c896), CI [#46226016984](https://github.com/Nabouna32/Namesia/actions/runs/46226016984), sécurité [#46226017051](https://github.com/Nabouna32/Namesia/actions/runs/46226017051) et Preview [#46226017039](https://github.com/Nabouna32/Namesia/actions/runs/46226017039) réussies. L'artefact [#15295868511](https://github.com/Nabouna32/Namesia/actions/runs/46226017039/artifacts/15295868511) a été inspecté ; il confirme le focus par opacité sur la capture existante, sans anneau alternatif.
-- **SHA Namesia de la fixture :** `26363ccdfcd4e5bcb91b4d10e5d73d6d26653a39` ; validation CI/Preview et inspection des nouvelles captures en attente à la date de cette mise à jour.
+- Le run Preview #46233658834 sur le SHA `7343635310cb2cd303dd03f95ff037307d71b72a` a échoué sur la fixture : Playwright recevait la page 404 Namesia, pas le composant Checkbox. La cause n'était pas le ripple ni son nom accessible, mais le dossier Next.js privé `__tests__`.
+- Correction intégrée : route déplacée vers `app/test-fixtures/material3/checkbox/page.tsx`, garde de build conservée, ancien fichier supprimé, scénario Playwright et contrat statique redirigés vers le nouveau chemin. Le nouveau SHA doit confirmer le rendu effectif et la fermeture de la route sur un build non-PR.
 
 ## 7. Conclusion et suivi
 
-Le statut reste `partiel`. La fixture rend enfin testable le ripple autonome du vrai composant, sans altérer la composition du comparateur. La preuve visuelle et la CI du scénario isolé doivent encore être confirmées. La comparaison clair/sombre, les autres viewports, les timings et la trajectoire AndroidX restent à auditer.
+Le statut reste `partiel`. La fixture utilise désormais une route reconnue par Next.js et rend testable le ripple autonome du vrai composant, sans altérer la composition du comparateur. La correction de routage n'est pas encore validée par la CI/Preview du nouveau SHA. La preuve visuelle du cercle non borné, la comparaison clair/sombre, les autres viewports, les timings et la trajectoire AndroidX restent à auditer.
