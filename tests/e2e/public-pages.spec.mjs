@@ -75,7 +75,8 @@ test("l’accueil reste utilisable sur les classes de fenêtre Material et en ha
     if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
       await page.screenshot({
         path: testInfo.outputPath(`accueil-${viewport.name}.png`),
-        fullPage: true
+        fullPage: true,
+        style: ".navigation-bar { visibility: hidden !important; }"
       });
       if (viewport.name === "mobile" || viewport.name === "mobile-etroit") {
         const suffix = viewport.name === "mobile" ? "mobile" : "mobile-etroit";
@@ -150,7 +151,8 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
     if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
       await page.screenshot({
         path: testInfo.outputPath(`fiche-alice-${viewport.name}-clair.png`),
-        fullPage: true
+        fullPage: true,
+        style: ".navigation-bar { visibility: hidden !important; }"
       });
       if (viewport.name === "mobile" || viewport.name === "mobile-etroit") {
         const suffix = viewport.name === "mobile" ? "mobile" : "mobile-etroit";
@@ -171,7 +173,8 @@ test("les fiches restent consultables sans compte et les favoris renvoient vers 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({
       path: testInfo.outputPath("fiche-alice-mobile-sombre.png"),
-      fullPage: true
+      fullPage: true,
+        style: ".navigation-bar { visibility: hidden !important; }"
     });
   }
 
@@ -236,7 +239,8 @@ test("les parcours secondaires disposent de captures diagnostiques pleine page",
         });
         await page.screenshot({
           path: testInfo.outputPath(`${route.name}-${viewport.name}-${theme}-pleine-page.png`),
-          fullPage: true
+          fullPage: true,
+        style: ".navigation-bar { visibility: hidden !important; }"
         });
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.screenshot({
@@ -257,6 +261,7 @@ test("l’accueil dispose d’une capture pleine page en thème sombre", async (
   await expect(page.locator("main h1").first()).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("accueil-mobile-sombre.png"),
-    fullPage: true
+    fullPage: true,
+        style: ".navigation-bar { visibility: hidden !important; }"
   });
 });
