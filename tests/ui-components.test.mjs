@@ -849,7 +849,7 @@ test("IconToggleButton suit l’API toggle AndroidX standard sans variante expre
 });
 
 test("la recherche utilise un libellé court qui tient sur les petits écrans", () => {
-  assert.match(nameSearch, /placeholder="Rechercher un prénom"/);
+  assert.ok(nameSearch.includes('placeholder={compact ? "Rechercher" : "Rechercher un prénom"}'));
 });
 
 test("l’ajout de favori sans compte reste une action iconique et passe par une Snackbar", () => {
