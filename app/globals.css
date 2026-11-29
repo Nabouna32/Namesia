@@ -1052,8 +1052,8 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
     width: 80px;
     align-items: center;
     flex-direction: column;
-padding: 12px 0 24px;
-    background: var(--md-sys-color-surface-container-low);
+padding: 4px 0;
+    background: var(--md-sys-color-surface);
     
   }
   .app-content { margin-left: 80px; }
