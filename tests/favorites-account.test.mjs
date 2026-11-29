@@ -18,12 +18,12 @@ test("les favoris courants sont chargés depuis Supabase et jamais depuis le sto
 });
 
 test("une fiche reste consultable sans compte et propose une connexion au clic sur le cœur", () => {
-  assert.match(button, /<IconButton/);
-  assert.match(button, /Connectez-vous pour enregistrer ce prénom dans vos favoris/);
-  assert.match(button, /href={loginHref}/);
-  assert.match(button, /window\\.location\\.pathname/);
-  assert.doesNotMatch(button, /Se connecter pour enregistrer/);
-  assert.match(list, /if \\(!authenticated\\)/);
+  assert.ok(button.includes("<IconButton"));
+  assert.ok(button.includes("Connectez-vous pour enregistrer ce prénom dans vos favoris."));
+  assert.ok(button.includes("href={loginHref}"));
+  assert.ok(button.includes("window.location.pathname + window.location.search"));
+  assert.ok(!button.includes("Se connecter pour enregistrer"));
+  assert.ok(list.includes("if (!authenticated)"));
   assert.match(list, /Connectez-vous pour retrouver votre sélection sur tous vos appareils, ou créez un compte pour commencer/);
 });
 
