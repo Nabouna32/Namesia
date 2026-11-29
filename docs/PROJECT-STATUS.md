@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.51
-- **Mis à jour le :** 2026-11-29 07:45:04 (Europe/Paris)
+- **Version :** 3.52
+- **Mis à jour le :** 2026-11-29 07:48:02 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -154,3 +154,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - L'artefact [15298994617](https://github.com/Nabouna32/Namesia/actions/runs/46234632663/artifacts/15298994617) a été inspecté après le run réussi #46234632663. La NavigationBar était encore visible dans les captures fullPage malgré l'option screenshot style ; la première tentative n'a donc pas corrigé le problème visuel.
 - Le helper Playwright utilise maintenant page.addStyleTag, vérifie la propriété calculée visibility:hidden, capture la page, puis retire la feuille dans finally. Les captures premier écran et bas de page restent inchangées.
 - La CI/Preview du nouveau HEAD et l'inspection de son artefact sont nécessaires avant de déclarer les captures pleine page fiables. Aucun merge ni déploiement production.
+
+
+## Renforcement du masquage de navigation dans les captures — 2026-11-29 07:48:02 (Europe/Paris)
+
+- L'artefact [15299074716](https://github.com/Nabouna32/Namesia/actions/runs/46234913162/artifacts/15299074716) montre que la NavigationBar restait visible dans les captures pleine page malgré visibility:hidden et l'assertion de style calculé.
+- Le helper de capture applique désormais display:none !important via une feuille temporaire, vérifie display:none, prend la capture puis retire la feuille dans finally. Les captures premier écran et bas de page restent inchangées.
+- La CI/Preview du nouveau HEAD et l'inspection de l'artefact doivent confirmer le résultat. Aucun merge ni déploiement production.
