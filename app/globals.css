@@ -158,7 +158,7 @@ padding: 12px 16px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-gap: 6px;
+  gap: 6px;
   border-radius: var(--md-sys-shape-corner-large);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-medium-size);
@@ -167,7 +167,7 @@ gap: 6px;
   letter-spacing: var(--md-sys-typescale-label-medium-tracking);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+  transition: color 166ms linear(0 0%, 0.1079 8.33%, 0.3065 16.67%, 0.4992 25%, 0.6552 33.33%, 0.7709 41.67%, 0.8523 50%, 0.9078 58.33%, 0.9446 66.67%, 0.9686 75%, 0.984 83.33%, 0.9938 91.67%, 1 100%);
 }
 
 .navigation-item-indicator {
@@ -182,16 +182,44 @@ gap: 6px;
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
   color: inherit;
-  transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+  transition: color 166ms linear(0 0%, 0.1079 8.33%, 0.3065 16.67%, 0.4992 25%, 0.6552 33.33%, 0.7709 41.67%, 0.8523 50%, 0.9078 58.33%, 0.9446 66.67%, 0.9686 75%, 0.984 83.33%, 0.9938 91.67%, 1 100%);
+}
+
+.navigation-item-indicator::before,
+.navigation-item-indicator::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.navigation-item-indicator::before {
+  z-index: 0;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 100%;
+  transform: translateX(-50%);
+  background: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  transition:
+    width 137ms linear(0 0%, 0.0715 8.33%, 0.2225 16.67%, 0.3913 25%, 0.5472 33.33%, 0.6776 41.67%, 0.7797 50%, 0.8559 58.33%, 0.9106 66.67%, 0.9484 75%, 0.9737 83.33%, 0.9899 91.67%, 1 100%),
+    opacity 166ms linear(0 0%, 0.1079 8.33%, 0.3065 16.67%, 0.4992 25%, 0.6552 33.33%, 0.7709 41.67%, 0.8523 50%, 0.9078 58.33%, 0.9446 66.67%, 0.9686 75%, 0.984 83.33%, 0.9938 91.67%, 1 100%);
+}
+
+.navigation-item-indicator::after {
+  z-index: 1;
+  inset: 0;
+  background: transparent;
 }
 
 .navigation-item-indicator > .m3-ripple-layer {
-  z-index: 0;
+  z-index: 2;
 }
 
 .navigation-item-indicator > :not(.m3-ripple-layer) {
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
 
 .navigation-icon {
@@ -203,17 +231,22 @@ gap: 6px;
 .navigation-item.is-active {
   color: var(--md-sys-color-secondary);
 }
+
 .navigation-item.is-active .navigation-item-indicator {
-  background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
+.navigation-item.is-active .navigation-item-indicator::before {
+  width: 56px;
+  opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .navigation-item:not(.is-active):hover .navigation-item-indicator {
+  .navigation-item:not(.is-active):hover .navigation-item-indicator::after {
     background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-hover-state-layer-opacity), transparent);
   }
 
-  .navigation-item.is-active:hover .navigation-item-indicator {
+  .navigation-item.is-active:hover .navigation-item-indicator::after {
     background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-hover-state-layer-opacity), var(--md-sys-color-secondary-container));
   }
 }
@@ -222,11 +255,11 @@ a.navigation-item:focus-visible {
   outline: none;
 }
 
-.navigation-item:focus-visible .navigation-item-indicator {
+.navigation-item:focus-visible .navigation-item-indicator::after {
   background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-focus-state-layer-opacity), transparent);
 }
 
-.navigation-item.is-active:focus-visible .navigation-item-indicator {
+.navigation-item.is-active:focus-visible .navigation-item-indicator::after {
   background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-secondary-container));
 }
 
@@ -1099,6 +1132,7 @@ padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   .navigation-bar .navigation-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
   .navigation-bar .navigation-item { min-height: 64px; flex-direction: row; gap: 8px; }
   .navigation-bar .navigation-item-indicator { width: 48px; height: 40px; }
+  .navigation-bar .navigation-item.is-active .navigation-item-indicator::before { width: 48px; }
   .app-content { margin-left: 0; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .top-app-bar { margin-left: 0; }
 }
