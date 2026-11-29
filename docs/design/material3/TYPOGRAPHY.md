@@ -1,8 +1,8 @@
 # Audit de fondation — Typographie Material 3
 
 - **Statut :** partiel
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-28 22:47:34 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-29 07:51:08 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `styles/material3/tokens.css`, `app/layout.tsx`
 
@@ -62,6 +62,7 @@ Les tokens déclarés ne suffisent pas : chaque usage doit sélectionner le bon 
 | Catégorie d'un nom | Body Small | `.name > span` | Corrigé |
 | Nombre de naissances | Body Medium | `.births` | Corrigé |
 | Source du classement | Body Small | `.source` | Corrigé |
+| Titre de l'état vide des favoris | Title Large | `.emptyTitle` | Corrigé : les cinq propriétés sont explicites, sans graisse native h2 |
 
 ### Défaut de poids HTML corrigé
 
@@ -93,3 +94,10 @@ Capturer et inspecter les rôles dans les composants qui les utilisent, vérifie
 ## Validation sur le HEAD courant
 
 Sur le HEAD de code testé `30aabee05436924cff77b8599fbe1af46448fa50`, CI [#46193177775](https://github.com/Nabouna32/Namesia/actions/runs/46193177775), sécurité [#46193177903](https://github.com/Nabouna32/Namesia/actions/runs/46193177903) et Preview [#46193177733](https://github.com/Nabouna32/Namesia/actions/runs/46193177733) sont réussies. Les 255 tests statiques et les 9 scénarios Playwright passent sans retry. L'artefact [#15282498495](https://github.com/Nabouna32/Namesia/actions/runs/46193177733/artifacts/15282498495) contient les captures diagnostiques générées. Leur inspection visuelle reste à faire : la fidélité des métriques, des glyphes, des retours à la ligne et des hauteurs de ligne n'est pas certifiée.
+
+
+## Correction du titre d'état vide des favoris — 2026-11-29 07:51:08 (Europe/Paris)
+
+La capture mobile des favoris a révélé que le titre « Retrouvez vos favoris partout » héritait de la graisse native du navigateur : la règle locale ne définissait que margin. Le titre HTML h2 pouvait donc utiliser la graisse UA 700, au lieu du rôle M3 prévu.
+
+La classe .emptyTitle applique maintenant explicitement les cinq propriétés de Title Large (famille, taille, graisse, tracking, interligne) et la couleur on-surface. Le contrat statique vérifie chacune des cinq propriétés pour empêcher une régression. Le nouveau HEAD doit confirmer la CI et la revue visuelle de la capture.
