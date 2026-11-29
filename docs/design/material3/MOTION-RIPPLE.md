@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.0
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 3.1
+- **Mis à jour le :** 2026-11-29 10:03:47 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -226,3 +226,29 @@ Les contrats actuels vérifient :
 La validation CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900), sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) et Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) est verte sur le HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2`. Playwright : 14/14 sans retry. Artefact [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré, revue visuelle encore en attente dans cette session.
 
 Écart restant : AndroidX anime également la largeur et l'alpha de l'indicateur et la position des éléments avec les springs `FastSpatial` et `DefaultEffects`. La transition CSS actuelle n'est pas équivalente. Le statut de cette fondation reste `partiel`.
+
+
+## Springs Material 3 — NavigationBar et NavigationRail
+
+Sources AndroidX épinglées au même commit :
+
+- [MotionScheme.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt)
+- [StandardMotionTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt)
+- [MotionSchemeKeyTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt)
+- [NavigationBar.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt)
+- [NavigationRail.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationRail.kt)
+
+Le schéma standard AndroidX 1.5.0 fixe :
+
+- FastSpatial : damping 0,9 ; stiffness 1400. La progression pilote la largeur de l'indicateur, de 0 à 56 dp.
+- DefaultEffects : damping 1,0 ; stiffness 1600. La progression pilote l'alpha de l'indicateur et les couleurs d'icône/libellé.
+- Le ripple reste dans une cible distincte de 56 × 32 dp : AndroidX sépare explicitement la cible d'indication de la surface dont la largeur s'anime.
+- Lorsque alwaysShowLabel est vrai, la position du libellé et de l'icône ne se déplace pas. Namesia garde les libellés visibles ; seule la couleur change.
+
+Le port Web utilise deux courbes CSS linear() échantillonnées depuis la réponse analytique des springs standards : 137 ms pour la progression spatiale et 166 ms pour les effets, jusqu'à environ 99 % de la réponse. La surface visuelle est un pseudo-élément centré dont la largeur passe de 0 à 56 px et l'alpha de 0 à 1 ; le wrapper de 56 × 32 px reste stable pour le ripple.
+
+**Limite explicite :** une transition CSS interrompue repart de sa valeur calculée sans conserver toute la vitesse instantanée du spring Compose. Le port reproduit la réponse standard au repos et au changement de sélection simple, mais ne revendique pas une équivalence physique exacte lors de changements de cible répétés pendant l'animation. prefers-reduced-motion réduit toujours les durées à 0,01 ms.
+
+La barre paysage à hauteur compacte (48 × 40 px, libellé horizontal) est une adaptation Web Namesia, distincte de la variante verticale AndroidX. Elle reste auditée séparément.
+
+Cette documentation décrit les sources et l'adaptation ; elle ne vaut pas validation visuelle. Les fiches NavigationBar et NavigationRail restent non auditées, et la fondation reste partielle tant que les captures du nouvel état animé et la matrice des états/thèmes/viewports n'ont pas été examinées.
