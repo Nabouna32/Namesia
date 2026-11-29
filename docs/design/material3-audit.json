@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 08:00:14 Europe/Paris",
+  "recordedAt": "2026-11-29 09:28:27 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -123,7 +123,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Ripple autonome Checkbox validé dans la fixture sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953 (Playwright 14/14 sans retry) ; artefact 15299123407 inspecté. Le protocole de capture fullPage sans NavigationBar est maintenant validé sur le HEAD df0d95d2dfe9722d6d2b69af88703913b5f7cf65, artefact 15299716296 : display:none, assertion, capture, suppression finally. Continuer l'audit de fidélité des timings/alpha, la matrice clair/sombre et viewports, InputChip/navigation et comparaison directe AndroidX.",
+      "nextAudit": "Le ripple Checkbox et les timings de base restent partiellement validés. NavigationBar/NavigationRail utilisent maintenant une cible d'indicateur distincte et un repère de coordonnées aligné sur MappedInteractionSource ; vérifier encore les états, thèmes, viewports et captures visuelles, puis auditer les springs d'animation de l'indicateur.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -487,15 +487,21 @@
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarTokens.kt",
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarVerticalItemTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarColorTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt"
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
-        "tests/design-source-pins.test.mjs"
+        "tests/design-source-pins.test.mjs",
+        "tests/design-contract.test.mjs"
       ],
-      "e2eChecks": [],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
       "auditStatus": "non-audité",
-      "nextAudit": "Auditer indicateur, destinations, icône/label, sélection, dimensions, cible, ripple et responsive.",
+      "nextAudit": "Terminer l'audit des springs FastSpatial/DefaultEffects, de l'animation largeur/alpha de l'indicateur, des transitions icône/libellé, du thème sombre et de l'adaptation paysage compacte 48 × 40. Inspecter visuellement les captures récentes avant tout statut conforme.",
       "auditDocument": "docs/design/material3/NAVIGATION-BAR.md"
     },
     {
@@ -511,17 +517,21 @@
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailCollapsedTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailColorTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailBaselineItemTokens.kt",
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt"
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
-        "tests/design-source-pins.test.mjs"
+        "tests/design-source-pins.test.mjs",
+        "tests/design-contract.test.mjs"
       ],
-      "e2eChecks": [],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
       "auditStatus": "non-audité",
-      "nextAudit": "Auditer largeur, alignement, destinations, indicateur, labels, positionnement medium/expanded et navigation clavier.",
+      "nextAudit": "Terminer l'audit des springs FastSpatial/DefaultEffects, des transitions de position icône/libellé, du thème sombre et des états clavier/désactivés. Inspecter visuellement les captures récentes avant tout statut conforme.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-28T23:42:00+01:00"
+  "updatedAt": "2026-11-29T09:28:27+01:00"
 }
