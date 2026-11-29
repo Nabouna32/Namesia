@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.53
-- **Mis à jour le :** 2026-11-29 07:51:08 (Europe/Paris)
+- **Version :** 3.54
+- **Mis à jour le :** 2026-11-29 07:53:51 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -168,3 +168,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La capture mobile du parcours Favoris a révélé que le titre « Retrouvez vos favoris partout » héritait de la graisse native du navigateur : .emptyTitle ne définissait que margin. Le h2 pouvait donc utiliser la graisse UA 700, non conforme au rôle M3 attendu.
 - La classe applique désormais explicitement les cinq propriétés du rôle Title Large et la couleur on-surface. Le contrat statique vérifie chacune des cinq propriétés.
 - La fiche Typographie a été mise à jour. Validation CI/Preview et inspection de la nouvelle capture attendues ; aucun merge ni déploiement production.
+
+
+## Validation des captures et du titre Favoris — 2026-11-29 07:53:51 (Europe/Paris)
+
+- Sur le HEAD `df0d95d2dfe9722d6d2b69af88703913b5f7cf65`, CI [#46235357549](https://github.com/Nabouna32/Namesia/actions/runs/46235357549), sécurité [#46235357573](https://github.com/Nabouna32/Namesia/actions/runs/46235357573) et Preview [#46235357623](https://github.com/Nabouna32/Namesia/actions/runs/46235357623) réussies ; Playwright **14/14 sans retry**.
+- Artefact [15299716296](https://github.com/Nabouna32/Namesia/actions/runs/46235357623/artifacts/15299716296) téléchargé et inspecté : la NavigationBar n'apparaît plus dans les captures fullPage ; elle reste visible dans les captures premier écran et bas de page. Le protocole est validé sur ce HEAD.
+- La capture Favoris 320 px confirme le titre « Retrouvez vos favoris partout » désormais en Title Large (graisse 400, métriques explicites) au lieu de la graisse native h2. Les cinq propriétés sont couvertes par contrat.
+- Les documents Typographie, Mouvement/ripple, registre JSON et état projet sont synchronisés. Les audits globaux restent partiels. Aucun merge ni déploiement production.
