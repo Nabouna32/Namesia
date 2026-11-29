@@ -1,8 +1,8 @@
 # Audit Material 3 — IconButton
 
 - **Statut :** partiel
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-29 21:03:00 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `icon-button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -82,3 +82,12 @@ Le statut reste `partiel` : anatomie, dimensions et sémantique standard sont so
 ### Focus clavier — suppression du contour générique
 
 La règle globale `button:focus-visible` ajoutait un contour de navigateur au-dessus de la couche M3 `::after`. `IconButton.module.css` neutralise maintenant uniquement ce contour pour ce composant ; l'indication de focus par opacité reste visible. Le test Playwright vérifie l'outline calculé et l'opacité du token.
+
+
+## Validation Preview — 29 novembre 2026
+
+- HEAD de code et documentation : `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61`.
+- Artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), 192 fichiers : le cœur IconButton non sélectionné est visible à 320 × 740 px dans la fiche Alice, sans libellé permanent. Le scénario vérifie une cible 48 px et un glyphe 24 px.
+- Le token d'opacité désactivée est maintenant centralisé et correspond à `StandardIconButtonTokens.DisabledOpacity` (0,38), appliqué à la couleur héritée.
+- Limite : la matrice visuelle complète focus/hover/pressed/disabled et les thèmes reste à terminer. Statut `partiel`.
+
