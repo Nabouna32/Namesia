@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.55
-- **Mis à jour le :** 2026-11-29 07:56:59 (Europe/Paris)
+- **Version :** 3.56
+- **Mis à jour le :** 2026-11-29 08:00:14 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -182,4 +182,12 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - Le contrat statique vérifie désormais les expressions exactes de configuration : Next.js n'intègre le drapeau que si la valeur de build vaut true ; le workflow Cloudflare ne passe true que pour l'événement pull_request et false pour tous les autres événements, notamment push sur main ; la route appelle notFound() si le drapeau n'est pas true.
 - Cette protection empêche une modification future du workflow d'exposer accidentellement la fixture en production sans faire échouer le contrat.
-- CI/Preview du nouveau HEAD attendues. Aucun merge ni déploiement production.
+- Sur le HEAD `21ab48a76f6c6c119ead29fa14b1b7557e3b85b9`, CI #46235778709, sécurité #46235778713 et Preview #46235778693 sont réussies ; Playwright 14/14 sans retry. Le contrat exact de désactivation est donc confirmé. Aucun merge ni déploiement production.
+
+
+## Confirmation du contrat de sécurité Checkbox — 2026-11-29 08:00:14 (Europe/Paris)
+
+- Sur le HEAD `21ab48a76f6c6c119ead29fa14b1b7557e3b85b9`, CI [#46235778709](https://github.com/Nabouna32/Namesia/actions/runs/46235778709), sécurité [#46235778713](https://github.com/Nabouna32/Namesia/actions/runs/46235778713) et Preview [#46235778693](https://github.com/Nabouna32/Namesia/actions/runs/46235778693) réussies ; Playwright **14/14 sans retry**.
+- Le contrat statique vérifie les expressions exactes : true uniquement pour pull_request, false pour main et tous les autres événements, et notFound() si le drapeau est désactivé.
+- Artefact [15299881424](https://github.com/Nabouna32/Namesia/actions/runs/46235778693/artifacts/15299881424) inspecté : NavigationBar absente des captures fullPage, navigation conservée dans les captures viewport ; titre Favoris en Title Large.
+- Aucun merge ni déploiement production.
