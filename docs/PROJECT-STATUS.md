@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.72
-- **Mis à jour le :** 2026-11-29 20:51:51 (Europe/Paris)
+- **Version :** 3.73
+- **Mis à jour le :** 2026-11-29 20:56:13 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -263,6 +263,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le composant partagé `IconToggleButton` est ajouté, sourcé dans AndroidX 1.5.0 (`IconButton.kt`, `IconButtonDefaults.kt`, `IconButtonTokens.kt`) et indexé dans le registre d'audit. Les fiches IconButton, IconToggleButton, Snackbar et la bibliothèque M3 sont actualisées.
 - La Snackbar est temporaire (10 secondes avec une action, 4 secondes sans action) et positionnée au-dessus de la NavigationBar sur compact ; sur medium/expanded, elle est centrée dans la zone de contenu. Cette gestion reste locale au parcours Favoris : aucun hôte Snackbar global n'est inventé.
 - Contrats statiques et scénario Playwright mis à jour : cible 48 px, glyphe 24 px, message et action de connexion, conservation du retour. **Validation CI/Preview et inspection des nouvelles captures en attente sur le HEAD courant.**
-- Les libellés de connexion et d'inscription (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») restent volontairement directs. Le CTA de récupération est précisé en « Envoyer le lien de récupération ». Les confirmations d'inscription et de récupération indiquent maintenant explicitement que les adresses externes ne sont pas encore prises en charge par le SMTP de test ; elles ne prétendent plus qu'un e-mail externe vient d'être envoyé. Leur hiérarchie et leur accessibilité restent à auditer séparément.
+- Les libellés de connexion et d'inscription (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») restent volontairement directs. Le CTA de récupération est précisé en « Envoyer le lien de récupération ». Les modes inscription et récupération affichent désormais cette limite SMTP avant la saisie ; les retours après envoi restent génériques et ne prétendent pas qu'un e-mail externe vient d'être envoyé. L'introduction de la page Compte est raccourcie et le CTA de récupération est explicite. Leur hiérarchie et leur accessibilité restent à auditer séparément.
 - Le guide [Composants et interactions](design/COMPONENTS-AND-INTERACTIONS.md) fixe maintenant la hiérarchie commune des pages, l'ordre des parcours et les règles de microcopy : action primaire proche de l'objet, Snackbar uniquement pour les événements temporaires, messages de formulaire en ligne, et aucune demande de compte permanente à la place d'une action produit. La disponibilité réelle des e-mails externes demeure contrainte par l'arbitrage SMTP [#402](https://github.com/Nabouna32/Namesia/issues/402) ; aucun texte ne doit laisser croire que l'inscription publique est pleinement opérationnelle tant que cette limite existe.
 - Aucun merge ni déploiement de production.
