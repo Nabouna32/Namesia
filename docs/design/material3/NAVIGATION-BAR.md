@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-29 10:19:31 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -133,3 +133,14 @@ Preview [#46246540713](https://github.com/Nabouna32/Namesia/actions/runs/4624654
 - Le retour catalogue à 320 px reste aligné et non masqué en bas de fiche.
 
 Le correctif de recouvrement est validé. Le statut NavigationBar reste non-audité : les captures statiques et les assertions de configuration ne démontrent pas encore la trajectoire complète du ripple ni le comportement du spring lors de changements de cible répétés. Le glyph swap des icônes actives reste une décision de contenu Namesia, pas une animation fournie par AndroidX.
+
+
+## Inspection de l'artefact Playwright 15320055472
+
+Artefact du HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, téléchargé et inspecté :
+
+- `navigation-bar-favoris-ripple-pressed.png` (92 × 64 px) : l'indication de pression est visible et reste découpée dans l'indicateur de la destination.
+- `navigation-bar-landscape-compact.png` (768 × 420 px) : les quatre destinations sont disposées horizontalement ; icônes et libellés restent visibles dans la capture.
+- `navigation-item-focus-visible.png` : la destination Explorer est sélectionnée et reçoit le focus clavier. La couche de focus se confond visuellement avec l'indicateur actif dans cette capture ; la preuve du niveau d'opacité reste fournie par l'assertion Playwright, pas par l'image seule.
+
+Ces captures confirment ces états ponctuels, pas la trajectoire temporelle du ripple, les interruptions du spring, ni la matrice complète de thème et de viewport. Le statut global reste `non-audité`.
