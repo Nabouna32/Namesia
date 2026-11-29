@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.9
-- **Mis à jour le :** 2026-11-29 07:53:51 (Europe/Paris)
+- **Version :** 3.0
+- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -201,3 +201,28 @@ Sur le HEAD `df0d95d2dfe9722d6d2b69af88703913b5f7cf65`, CI [#46235357549](https:
 La capture fullPage Tendances à 320 px et la fiche Alice à 390 px ne contiennent plus la NavigationBar flottante. Les captures premier écran et bas de page conservent la navigation. Le protocole est donc validé sur cette Preview : feuille temporaire display:none, assertion Playwright, capture, suppression dans finally. La correction concerne uniquement les artefacts de diagnostic, pas l'interface.
 
 La revue confirme également que les pages publiques restent lisibles en 320 px et que le retour catalogue est aligné dans les captures dédiées de bas de fiche. Les statuts ripple globaux restent partiels.
+
+
+## Ripple des destinations NavigationBar et NavigationRail — 2026-11-29 09:28:27 (Europe/Paris)
+
+Sources complémentaires :
+
+- [`NavigationBar.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt)
+- [`NavigationRail.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationRail.kt)
+- [`MappedInteractionSource.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/MappedInteractionSource.kt)
+- [`NavigationBarVerticalItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationBarVerticalItemTokens.kt)
+- [`NavigationRailVerticalItemTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailVerticalItemTokens.kt)
+
+AndroidX désactive l'indication générique sur la destination sélectionnable et dessine `indicatorRipple` dans la forme de l'indicateur. `MappedInteractionSource` transforme la position de pression en lui soustrayant le décalage entre la destination et l'indicateur. Le ripple est donc visuellement localisé sur la capsule, même lorsque l'utilisateur presse ailleurs dans la destination.
+
+L'ancienne implémentation Namesia plaçait la couche ripple sur tout le lien : la géométrie et le clipping étaient incorrects. La correction conserve les événements de pointeur/clavier sur le lien HTML, mais passe une référence distincte de l'indicateur à `useRipple`. L'origine est calculée dans le repère réel de l'indicateur, sans clamp artificiel ; la couche ripple est rendue à l'intérieur de celui-ci et découpée par sa forme.
+
+Les contrats actuels vérifient :
+- NavigationBar : indicateur 56 × 32 px, espacement indicateur/libellé 6 px.
+- NavigationRail : rail et destination 80 px, destination 56 px de haut, indicateur 56 × 32 px, padding vertical du rail 4 px et espacement entre destinations 4 px.
+- Libellé actif `secondary`, icône active `on-secondary-container`.
+- La géométrie du ripple correspond exactement à celle de l'indicateur.
+
+La validation CI [#46242560900](https://github.com/Nabouna32/Namesia/actions/runs/46242560900), sécurité [#46242560794](https://github.com/Nabouna32/Namesia/actions/runs/46242560794) et Preview [#46242560781](https://github.com/Nabouna32/Namesia/actions/runs/46242560781) est verte sur le HEAD de code `d9115710689afa1cbb8b9746cb93850f8d4d9ec2`. Playwright : 14/14 sans retry. Artefact [15302497951](https://github.com/Nabouna32/Namesia/actions/runs/46242560781/artifacts/15302497951) généré, revue visuelle encore en attente dans cette session.
+
+Écart restant : AndroidX anime également la largeur et l'alpha de l'indicateur et la position des éléments avec les springs `FastSpatial` et `DefaultEffects`. La transition CSS actuelle n'est pas équivalente. Le statut de cette fondation reste `partiel`.
