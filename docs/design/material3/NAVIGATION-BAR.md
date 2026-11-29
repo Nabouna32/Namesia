@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-29 07:16:58 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -52,3 +52,10 @@ Aucune capture n'est validée par la création de cette fiche. Ajouter uniquemen
 Le statut reste `non-audité`. Une source citée ou une CI verte ne suffit pas à déclarer le composant conforme.
 
 **Action suivante :** Auditer indicateur, destinations, icône/label, sélection, dimensions, cible, ripple et responsive.
+
+
+## Preuve du ripple — Preview PR #420
+
+Sur le HEAD `630130447e9dcca604c999aa87278dba2c45c896`, Playwright presse la destination « Favoris » à 390 × 844 px. La capture `navigation-bar-favoris-ripple-pressed.png` (92 × 64 px), issue de l'artefact [15295868511](https://github.com/Nabouna32/Namesia/actions/runs/46226017039/artifacts/15295868511), a été inspectée : la surface circulaire de pression apparaît autour de l'icône. Le parcours vérifie ensuite la navigation vers `/favoris`.
+
+Cette preuve couvre la présence de l'indication pendant la pression, pas sa trajectoire complète ni les autres états, thèmes et largeurs. Le statut reste `non-audité` pour l'ensemble du composant.
