@@ -1,8 +1,8 @@
 # Audit Material 3 — InputChip
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-29 07:16:58 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `input-chip`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -82,3 +82,10 @@ Le statut reste `non-audité` tant que tous les critères applicables ne sont pa
 Le composant expose déjà sa couche de focus dans `InputChip.module.css` via `::after`. La règle globale ajoutait un contour de navigateur de 3 px ; `.chip:focus-visible` neutralise désormais ce contour sans retirer la couche M3. Le contrat statique empêche le retour du contour. Les autres états, couleurs et dimensions restent à auditer.
 
 Le statut reste `partiel` : cette correction ne vaut pas audit complet du composant.
+
+
+## Preuve du ripple — Preview PR #420
+
+Sur le HEAD `630130447e9dcca604c999aa87278dba2c45c896`, le scénario Playwright presse l'InputChip de retrait Alice sur `/comparer?prenoms=alice,emma`. La capture locale au composant `input-chip-retrait-ripple-pressed.png` (84 × 48 px) de l'artefact [15295868511](https://github.com/Nabouna32/Namesia/actions/runs/46226017039/artifacts/15295868511) a été inspectée : l'état pressé et sa surface de ripple sont visibles. Le scénario vérifie aussi la suppression après relâchement.
+
+Cette preuve porte sur une pression réelle dans cette composition et sur ce viewport mobile ; elle ne valide pas toute la chronologie AndroidX, les thèmes, les états désactivés ni la matrice responsive. Le statut reste `partiel`.
