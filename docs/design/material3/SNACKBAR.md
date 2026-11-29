@@ -1,8 +1,8 @@
 # Audit Material 3 — Snackbar
 
 - **Statut :** non-audité
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-29 20:47:02 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 20:56:13 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -24,7 +24,7 @@
 
 ## Portée de la Snackbar dans le parcours Favoris
 
-La primitive `Snackbar` ne gère pas elle-même un hôte ni une durée de vie ; AndroidX Compose sépare le visuel `Snackbar` de `SnackbarHostState` et de `SnackbarHost`. Dans le parcours Favoris, le composant métier pilote l'affichage temporaire (10 secondes lorsqu'une action est proposée, 4 secondes sans action pour l'adaptation Web), la fermeture et l'action de connexion. La Snackbar est positionnée au-dessus de la NavigationBar sur compact et dans la zone de contenu sur medium/expanded. Cette gestion locale ne constitue pas encore un hôte global partagé ; ne pas la généraliser sans audit du cycle de vie, de la file de messages, de l'accessibilité et des ancrages.
+La primitive `Snackbar` ne gère pas elle-même un hôte ni une durée de vie ; AndroidX Compose sépare le visuel `Snackbar` de `SnackbarHostState` et de `SnackbarHost`. Dans le parcours Favoris, le composant métier pilote l'affichage temporaire (10 secondes lorsqu'une action est proposée, 4 secondes sans action pour l'adaptation Web), l'action de connexion unique, sans bouton de fermeture supplémentaire. La Snackbar est positionnée au-dessus de la NavigationBar sur compact et dans la zone de contenu sur medium/expanded. Cette gestion locale ne constitue pas encore un hôte global partagé ; ne pas la généraliser sans audit du cycle de vie, de la file de messages, de l'accessibilité et des ancrages.
 
 ## Contrat à auditer
 
