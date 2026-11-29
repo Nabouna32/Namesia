@@ -264,8 +264,10 @@ test("Rainbow ne colore plus les titres ou les surfaces générales", () => {
   const surfaceSymbolique = globalStyles.slice(globalStyles.lastIndexOf(".symbolic-card {"));
   assert.doesNotMatch(globalStyles, /\.hero::after\s*\{/);
   assert.doesNotMatch(globalStyles, /var\(--rainbow\)|color-rainbow-text/);
-  assert.match(globalStyles, /h1 em,\s*h2 em\s*\{[^}]*color:\s*var\(--md-sys-color-primary\)/s);
-  assert.doesNotMatch(globalStyles, /h1 em,\s*h2 em\s*\{[^}]*color:\s*var\(--namesia-color-category/);
+  assert.match(globalStyles, /h1 em,\s*h2 em\s*\{[^}]*color:\s*inherit/s);
+  assert.match(globalStyles, /h1 em,\s*h2 em\s*\{[^}]*font-style:\s*normal/s);
+  assert.match(globalStyles, /h1 em,\s*h2 em\s*\{[^}]*font-weight:\s*inherit/s);
+  assert.doesNotMatch(globalStyles, /h1 em,\s*h2 em\s*\{[^}]*color:\s*var\(--md-sys-color-primary\)/s);
   assert.doesNotMatch(profil.slice(0, profil.indexOf("\n}")), /color-rainbow/);
   assert.match(surfaceSymbolique, /var\(--namesia-color-category-container/);
   assert.match(surfaceSymbolique, /surface-container-low/);
