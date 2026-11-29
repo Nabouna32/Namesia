@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 10:03:47 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-29 10:14:42 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -99,6 +99,18 @@ L'artefact [15303081353](https://github.com/Nabouna32/Namesia/actions/runs/46243
 
 NavigationRail.kt utilise les mêmes tokens FastSpatial (damping 0,9 ; stiffness 1400) pour la largeur de l'indicateur et DefaultEffects (damping 1,0 ; stiffness 1600) pour son alpha et les couleurs icône/libellé. La cible du ripple reste indépendante de la surface animée. Avec les libellés toujours visibles dans Namesia, leur position ne se déplace pas ; seule leur couleur change.
 
-Le port Web utilise le wrapper stable 56 × 32 px pour le ripple et une surface interne animée de 0 à 56 px. Les courbes CSS sont une approximation échantillonnée des springs standards ; elles ne préservent pas toute la vitesse du spring lors d'un changement de cible pendant l'animation.
+Le port Web utilise le wrapper stable 56 × 32 px pour le ripple et une surface interne animée de 0 à 56 px. Les courbes CSS sont une approximation échantillonnée des springs standards ; elles ne préservent pas toute la vitesse du spring lors d'un changement de cible pendant l'animation. Les variantes home/home-filled et favorite/favorite-filled sont fournies par le contenu Namesia : AndroidX ne définit pas de transition de forme d'icône ; leur remplacement reste instantané.
 
 **Preuve encore attendue :** l'artefact précédent précède cette implémentation et ne valide pas le nouveau mouvement. Le statut reste non-audité jusqu'à inspection du nouvel artefact, du focus clavier, du thème sombre, des transitions de sélection et des viewports medium/expanded.
+
+
+## Revue du nouvel artefact — 29 novembre 2026
+
+Preview [#46246030261](https://github.com/Nabouna32/Namesia/actions/runs/46246030261) réussie sur le HEAD eb3eeb4a9b96ca052ef088973c1cb54f9b1aca3f : Playwright 14/14 sans retry. Artefact inspecté : [15303714303](https://github.com/Nabouna32/Namesia/actions/runs/46246030261/artifacts/15303714303).
+
+- Catalogue medium sombre 600 × 900 : rail de 80 px, libellés lisibles et sélection Explorer identifiable.
+- Catalogue expanded sombre 1280 × 900 : rail stable, contenu conservé dans une largeur de lecture maîtrisée.
+- Fiche Alice medium 600 px : rail et colonne éditoriale restent distincts ; retour catalogue aligné.
+- À 768 × 420 px, le rail est masqué et la NavigationBar compacte prend le relais. Le défaut de recouvrement du lien catalogue par cette barre est suivi dans ADAPTIVE-LAYOUT.md ; le correctif attend sa propre Preview.
+
+Les captures valident la composition statique de ces viewports, pas la trajectoire du ripple ni l'équivalence physique du spring. Le statut reste non-audité jusqu'à inspection de l'artefact du HEAD corrigé et des états clavier/thèmes.
