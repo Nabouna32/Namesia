@@ -71,7 +71,9 @@ test("IconButton conserve la sémantique d'une action M3, pas d'un contrôle tog
   assert.match(iconButtonStyles, /inset: 4px/);
   assert.match(iconButtonStyles, /corner-full/);
   assert.match(iconButtonStyles, /color: inherit/);
-  assert.match(iconButtonStyles, /currentColor 38%, transparent/);
+  assert.match(iconButtonStyles, /color: inherit/);
+  assert.match(iconButtonStyles, /opacity: var\\(--md-comp-icon-button-disabled-content-opacity\\)/);
+  assert.match(materialTokens, /--md-comp-icon-button-disabled-content-opacity: 0\\.38/);
   assert.match(iconButtonStyles, /hover-state-layer-opacity/);
   assert.match(iconButtonStyles, /focus-state-layer-opacity/);
   assert.doesNotMatch(iconButtonStyles, /pressed-state-layer-opacity/);
@@ -844,6 +846,10 @@ test("IconToggleButton suit l’API toggle AndroidX standard sans variante expre
   assert.ok(iconButtonStyles.includes(".selected {"));
   assert.ok(iconButtonStyles.includes("color: var(--md-sys-color-primary)"));
   assert.ok(iconToggleButton.includes("disabled={disabled}"));
+});
+
+test("la recherche utilise un libellé court qui tient sur les petits écrans", () => {
+  assert.match(nameSearch, /placeholder="Rechercher un prénom"/);
 });
 
 test("l’ajout de favori sans compte reste une action iconique et passe par une Snackbar", () => {
