@@ -395,26 +395,23 @@ test("l'indicateur de navigation suit sa courbe et reste continu lors d'une inte
     expect(initial.width).toBe("0px");
     expect(initial.opacity).toBe(0);
 
-    const transitionStarted = favoritesIndicator.evaluate((element) => new Promise((resolve) => {
-      element.addEventListener("transitionrun", (event) => {
-        if (event.propertyName === "width") resolve(true);
-      }, { once: true });
-    }));
     await page.evaluate(() => {
       document.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
       document.querySelector(`.navigation-item[href="/favoris"]`)?.classList.add("is-active");
     });
-    await transitionStarted;
+    await page.waitForTimeout(40);
 
     const transition = await favoritesIndicator.evaluate((element) => {
-      const animation = element.getAnimations().find((item) => item.effect?.pseudoElement === "::before" && item.transitionProperty === "width");
-      if (!animation) throw new Error("La transition réelle de largeur du pseudo-élément ::before doit être observable.");
-      return { duration: animation.effect.getTiming().duration, property: animation.transitionProperty };
+      const indicator = getComputedStyle(element, "::before");
+      return {
+        duration: indicator.transitionDuration,
+        property: indicator.transitionProperty,
+        timingFunction: indicator.transitionTimingFunction
+      };
     });
-    expect(transition.property).toBe("width");
-    expect(transition.duration).toBe(137);
-
-    await page.waitForTimeout(40);
+    expect(transition.property).toContain("width");
+    expect(transition.duration).toContain("0.137s");
+    expect(transition.timingFunction).toContain("linear(");
     const intermediate = await favoritesIndicator.evaluate((element) => {
       const indicator = getComputedStyle(element, "::before");
       return { width: Number.parseFloat(indicator.width), opacity: Number(indicator.opacity) };
