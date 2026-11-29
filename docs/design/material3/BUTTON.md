@@ -1,8 +1,8 @@
 # Audit Material 3 — Button
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `button`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -130,3 +130,22 @@ La capture `text-button-retour-catalogue-ripple-pressed.png` de l'artefact [1528
 La règle globale de focus du site ajoutait un contour Chromium de 3 px en plus de la couche de focus Material 3 du bouton. Le composant conserve maintenant uniquement sa couche d'opacité tokenisée via `::after` et supprime le contour générique dans `Button.module.css`. Le contour global reste actif pour les éléments sans indication M3 propre.
 
 Le scénario Playwright vérifie l'absence de contour et l'opacité de focus du TextButton de retour ; la validation CI/Preview du nouveau SHA est attendue.
+
+
+## Revue visuelle — artefact Playwright 15320055472
+
+Artefact produit sur le HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, téléchargé depuis GitHub Actions et inspecté sur ses captures représentatives (191 fichiers dans l'archive).
+
+- À 320 × 740 px, `fiche-alice-mobile-etroit-premier-ecran.png` montre le libellé du bouton « Se connecter pour enregistrer » qui dépasse la surface du bouton et est coupé par le bord de la fiche. La cause est identifiée : `Button.module.css` imposait `white-space: nowrap` au contenu et ne plafonnait pas la largeur du bouton. Le test de débordement horizontal du document ne détectait pas ce défaut interne, car la carte le clippe.
+- Le retour « Retour au catalogue » est visuellement aligné : le centre vertical de l'icône et celui du libellé sont contrôlés à moins de 2 px par Playwright. Son retrait par rapport au séparateur est le padding de contenu AndroidX TextButton avec icône (12 dp au début, 16 dp à la fin), pas un décalage de baseline. Ne pas supprimer ce padding pour aligner artificiellement le texte sur le séparateur.
+- À 390 px, le libellé de connexion tient sur une ligne. Les autres pages représentatives en 320 px restent lisibles ; aucune conclusion de conformité globale n'est tirée de ces seules captures.
+
+### Correction engagée dans la PR #420
+
+- Le contenu partagé des boutons peut désormais revenir à la ligne sous contrainte et le bouton est plafonné à la largeur disponible.
+- Le conteneur de la zone Favoris de la fiche autorise la réduction sans déborder.
+- Le test Playwright vérifie les limites du bouton et de son contenu sur les viewports de la fiche, et exige le retour à la ligne à 320 px.
+
+Commits de correction : `69942a54b9bd7bc23aa07a667b077ac2b7a7684f`, `2a2b51048325de39040afcb3a08c42e6d4b9161e`, `658bf6ee80e08f76c65b7314672c5b3a36797897`, `86063100a65cabf2b6c7505dc424770ffbe0e7a5`.
+
+La validation CI/Preview du nouveau HEAD et l'inspection de sa nouvelle capture restent nécessaires avant de déclarer le défaut corrigé.
