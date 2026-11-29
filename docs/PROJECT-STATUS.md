@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.76
-- **Mis à jour le :** 2026-11-29 21:06:23 (Europe/Paris)
+- **Version :** 3.77
+- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -268,3 +268,15 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Les libellés de connexion et d'inscription (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») restent volontairement directs. Le CTA de récupération est précisé en « Envoyer le lien de récupération ». Les modes inscription et récupération affichent désormais cette limite SMTP avant la saisie ; les retours après envoi restent génériques et ne prétendent pas qu'un e-mail externe vient d'être envoyé. L'introduction de la page Compte est raccourcie et le CTA de récupération est explicite. Leur hiérarchie et leur accessibilité restent à auditer séparément.
 - Le guide [Composants et interactions](design/COMPONENTS-AND-INTERACTIONS.md) fixe maintenant la hiérarchie commune des pages, l'ordre des parcours et les règles de microcopy : action primaire proche de l'objet, Snackbar uniquement pour les événements temporaires, messages de formulaire en ligne, et aucune demande de compte permanente à la place d'une action produit. La disponibilité réelle des e-mails externes demeure contrainte par l'arbitrage SMTP [#402](https://github.com/Nabouna32/Namesia/issues/402) ; aucun texte ne doit laisser croire que l'inscription publique est pleinement opérationnelle tant que cette limite existe.
 - Aucun merge ni déploiement de production.
+
+
+## Validation du parcours Favoris et de la microcopy — 29 novembre 2026
+
+- HEAD validé : `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61`.
+- Vérifications [#46304635546](https://github.com/Nabouna32/Namesia/actions/runs/46304635546) : audit production, audit complet, tests, TypeScript et build réussis.
+- Sécurité [#46304635541](https://github.com/Nabouna32/Namesia/actions/runs/46304635541) : réussie.
+- Preview [#46304635566](https://github.com/Nabouna32/Namesia/actions/runs/46304635566) : build Cloudflare, contrôle HTTP, Playwright **15/15** et publication de l'URL réussis. Les étapes de production ont été ignorées.
+- Artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), 192 fichiers, inspecté : cœur seul + Snackbar à 320 px, recherche compacte et catalogue sans texte tronqué, état vide Favoris simplifié, captures claires/sombres et desktop.
+- L'état sélectionné authentifié d'IconToggleButton, les formulaires de compte (désactivés en Preview), le timing de Snackbar et la matrice complète des états restent partiels/non audités.
+- PR #420 conservée en brouillon. Aucun merge ni déploiement de production.
+
