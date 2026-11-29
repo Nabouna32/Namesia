@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 2.8
-- **Mis à jour le :** 2026-11-29 07:48:02 (Europe/Paris)
+- **Version :** 2.9
+- **Mis à jour le :** 2026-11-29 07:53:51 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
 
@@ -192,3 +192,12 @@ Le helper de capture a été remplacé par une injection explicite via page.addS
 ## Retrait explicite de la NavigationBar pendant fullPage — 2026-11-29 07:48:02 (Europe/Paris)
 
 L'artefact [15299074716](https://github.com/Nabouna32/Namesia/actions/runs/46234913162/artifacts/15299074716) a montré que la règle visibility:hidden n'empêchait toujours pas la NavigationBar d'apparaître dans les captures fullPage, malgré l'assertion de style calculé. Le protocole est renforcé : la feuille temporaire applique maintenant display:none !important et l'assertion vérifie display:none avant la capture. La feuille est retirée dans finally ; les captures viewport et bas de page conservent le composant. Cette version attend son propre artefact inspecté.
+
+
+## Validation des captures pleine page sans NavigationBar — 2026-11-29 07:53:51 (Europe/Paris)
+
+Sur le HEAD `df0d95d2dfe9722d6d2b69af88703913b5f7cf65`, CI [#46235357549](https://github.com/Nabouna32/Namesia/actions/runs/46235357549), sécurité [#46235357573](https://github.com/Nabouna32/Namesia/actions/runs/46235357573) et Preview [#46235357623](https://github.com/Nabouna32/Namesia/actions/runs/46235357623) réussies ; Playwright **14/14 sans retry**. Artefact [15299716296](https://github.com/Nabouna32/Namesia/actions/runs/46235357623/artifacts/15299716296) téléchargé et inspecté.
+
+La capture fullPage Tendances à 320 px et la fiche Alice à 390 px ne contiennent plus la NavigationBar flottante. Les captures premier écran et bas de page conservent la navigation. Le protocole est donc validé sur cette Preview : feuille temporaire display:none, assertion Playwright, capture, suppression dans finally. La correction concerne uniquement les artefacts de diagnostic, pas l'interface.
+
+La revue confirme également que les pages publiques restent lisibles en 320 px et que le retour catalogue est aligné dans les captures dédiées de bas de fiche. Les statuts ripple globaux restent partiels.
