@@ -87,11 +87,11 @@ test("les composants Material 3 gardent leur focus natif sans contour navigateur
   assert.match(globalStyles, /a\.navigation-item:focus-visible\s*\{\s*outline:\s*none;/);
 });
 test("les fonctions métier composent les composants Material 3 sans réimplémenter les boutons", () => {
-  assert.match(favoriteButton, /import \\{ IconButton \\} from/);
-  assert.match(favoriteButton, /<IconButton/);
-  assert.match(favoriteButton, /<IconToggleButton/);
-  assert.match(favoriteButton, /label=\\{label\\}/);
-  assert.match(favoriteButton, /<Snackbar/);
+  assert.ok(favoriteButton.includes('import { IconButton } from "@/components/material3/IconButton"'));
+  assert.ok(favoriteButton.includes("<IconButton"));
+  assert.ok(favoriteButton.includes("<IconToggleButton"));
+  assert.ok(favoriteButton.includes("label={label}"));
+  assert.ok(favoriteButton.includes("<Snackbar"));
   assert.doesNotMatch(favoriteButton, /Se connecter pour enregistrer/);
   assert.match(discovery, /<Button/);
   assert.doesNotMatch(featured, /<FavoriteButton/);
@@ -836,20 +836,20 @@ test("la fixture Checkbox utilise une route Next.js publique uniquement dans les
 
 
 test("IconToggleButton suit l’API toggle AndroidX standard sans variante expressive", () => {
-  assert.match(iconToggleButton, /export function IconToggleButton/);
-  assert.match(iconToggleButton, /aria-pressed={checked}/);
-  assert.match(iconToggleButton, /onCheckedChange\(!checked\)/);
-  assert.match(iconToggleButton, /useRipple\(\["Enter", " "\], "span", 4, 4\)/);
-  assert.match(iconToggleButton, /styles\.selected/);
-  assert.match(iconButtonStyles, /\.selected \{/);
-  assert.match(iconButtonStyles, /color: var\(--md-sys-color-primary\)/);
-  assert.match(iconToggleButton, /disabled={disabled}/);
+  assert.ok(iconToggleButton.includes("export function IconToggleButton"));
+  assert.ok(iconToggleButton.includes("aria-pressed={checked}"));
+  assert.ok(iconToggleButton.includes("onCheckedChange(!checked)"));
+  assert.ok(iconToggleButton.includes('useRipple(["Enter", " "], "span", 4, 4)'));
+  assert.ok(iconToggleButton.includes("styles.selected"));
+  assert.ok(iconButtonStyles.includes(".selected {"));
+  assert.ok(iconButtonStyles.includes("color: var(--md-sys-color-primary)"));
+  assert.ok(iconToggleButton.includes("disabled={disabled}"));
 });
 
 test("l’ajout de favori sans compte reste une action iconique et passe par une Snackbar", () => {
-  assert.match(favoriteButton, /<IconButton/);
-  assert.match(favoriteButton, /<IconToggleButton/);
-  assert.match(favoriteButton, /<Snackbar/);
-  assert.match(favoriteButton, /actionOnNewLine/);
-  assert.doesNotMatch(favoriteButton, /Se connecter pour enregistrer/);
+  assert.ok(favoriteButton.includes("<IconButton"));
+  assert.ok(favoriteButton.includes("<IconToggleButton"));
+  assert.ok(favoriteButton.includes("<Snackbar"));
+  assert.ok(favoriteButton.includes("actionOnNewLine"));
+  assert.ok(!favoriteButton.includes("Se connecter pour enregistrer"));
 });
