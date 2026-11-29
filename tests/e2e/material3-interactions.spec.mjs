@@ -280,7 +280,7 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
 test("Checkbox expose son ripple autonome non borné dans une fixture isolée", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/__tests/material3/checkbox", { waitUntil: "networkidle", timeout: 30_000 });
+  await page.goto("/test-fixtures/material3/checkbox", { waitUntil: "networkidle", timeout: 30_000 });
 
   const unchecked = page.getByRole("checkbox", { name: "Checkbox interactive" });
   const uncheckedRoot = unchecked.locator("xpath=..");
