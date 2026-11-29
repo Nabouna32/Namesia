@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.58
-- **Mis à jour le :** 2026-11-29 09:36:27 (Europe/Paris)
+- **Version :** 3.59
+- **Mis à jour le :** 2026-11-29 10:07:41 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -193,12 +193,14 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun merge ni déploiement production.
 
 
-## Reprise de l'audit Material 3 — 2026-11-29 09:36:27 (Europe/Paris)
+## Reprise de l'audit Material 3 — 2026-11-29 10:07:41 (Europe/Paris)
 
-- PR [#420](https://github.com/Nabouna32/Namesia/pull/420), liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), maintenue ouverte en brouillon. Une seule PR de travail.
-- Sources AndroidX épinglées comparées : NavigationBar, NavigationRail, leurs tokens et `MappedInteractionSource`. Le vérificateur de sources contrôle désormais 66 fichiers AndroidX, dont les sources ajoutées pour la géométrie NavigationBar et le recalage des interactions.
-- Corrections : ripple limité à l'indicateur 56 × 32 et coordonnées recalées ; NavigationBar à 56 × 32, espacement 6 px et libellé actif Secondary ; NavigationRail largeur 80, destination 56 de haut, indicateur 56 × 32, surface Surface, padding vertical 4 px et espacement entre destinations 4 px.
-- Validation du HEAD `11fbe8930e5ecedd3893ec5cdfcac94fb79e99c6` : CI [#46243205244](https://github.com/Nabouna32/Namesia/actions/runs/46243205244) réussie, sécurité [#46243205296](https://github.com/Nabouna32/Namesia/actions/runs/46243205296) réussie, Preview [#46243205212](https://github.com/Nabouna32/Namesia/actions/runs/46243205212) réussie ; 258/258 tests et Playwright 14/14 sans retry. Vérification des 66 sources épinglées réussie. Déploiement production ignoré sur cette PR.
-- Artefact de diagnostics [15302771688](https://github.com/Nabouna32/Namesia/actions/runs/46243205212/artifacts/15302771688) généré. Il n'a pas été inspecté visuellement dans cette session : aucun navigateur connecté n'est disponible dans les outils actifs. Aucune conformité visuelle n'est revendiquée sur cette base.
-- Points restant ouverts : springs et transitions de largeur/alpha de l'indicateur, adaptation paysage compacte 48 × 40, audit complet des états/thèmes/viewports et inspection visuelle des captures. Les fiches NavigationBar/NavigationRail restent `non-audité`, la fondation ripple reste `partiel`.
+- PR [#420](https://github.com/Nabouna32/Namesia/pull/420), liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), reste ouverte en brouillon. Une seule PR de travail.
+- Le HEAD précédent `e008cd1247b69743c78021731bd827ae4f9f3190` avait une CI réussie : [run #46243437722](https://github.com/Nabouna32/Namesia/actions/runs/46243437722), 258/258 tests et Playwright 14/14 sans retry. Cette validation ne couvre pas les commits d'animation ajoutés ensuite.
+- L'artefact [15303081353](https://github.com/Nabouna32/Namesia/actions/runs/46243437722/artifacts/15303081353) a été téléchargé et inspecté : captures de ripple NavigationBar/NavigationRail, accueil 320/600/1280 px, accueil sombre 390 px et bas de fiche Alice à 320 px. Les deux ripples sont visibles, sans preuve suffisante de leur trajectoire complète. Le retour catalogue et son chevron sont alignés ; le pied de page et la navigation restent distincts en bas de fiche.
+- Les sources AndroidX épinglées au commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c` ont été relues : MotionScheme.kt, StandardMotionTokens.kt, MotionSchemeKeyTokens.kt, NavigationBar.kt et NavigationRail.kt. FastSpatial utilise damping 0,9 / stiffness 1400 pour la largeur ; DefaultEffects utilise damping 1,0 / stiffness 1600 pour l'alpha et les couleurs icône/libellé.
+- Le port Web anime maintenant la surface de l'indicateur de 0 à 56 px avec des courbes CSS linear() échantillonnées (137 ms / 166 ms), en conservant une cible ripple fixe de 56 × 32 px. La barre paysage compacte reste une adaptation Web distincte de 48 × 40 px. La limite CSS lors d'un changement de cible pendant l'animation est documentée ; aucune équivalence physique exacte n'est revendiquée.
+- Le vérificateur de sources et ses contrats couvrent désormais 68 fichiers AndroidX. Les fiches NavigationBar/NavigationRail restent `non-audité`, la fondation Mouvement/ripple reste `partiel`.
+- Les commits d'animation et de documentation n'ont pas encore reçu leur validation CI/Preview. Prochaine étape : attendre les workflows sur le HEAD exact, télécharger leur artefact et inspecter les transitions de sélection, l'adaptation paysage, les thèmes clair/sombre et le focus clavier.
+- L'issue [#423](https://github.com/Nabouna32/Namesia/issues/423) demande un arbitrage humain sur la divergence entre la politique d'outils locaux du document et le cadre d'exécution de cette session.
 - Aucun merge et aucun déploiement production.
