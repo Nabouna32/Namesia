@@ -64,4 +64,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountPage, /value === "\/admin" \|\| value === "\/favoris"/);
   assert.match(accountPage, /a-z0-9\]\+\(\?:-/);
   assert.match(accountClient, /router\.replace\(redirectTo\)/);
+  assert.match(accountClient, /Les inscriptions avec des adresses externes ne sont pas encore ouvertes/);
+  assert.match(accountClient, /Les adresses externes ne sont pas encore prises en charge/);
+  assert.match(accountClient, /Envoyer le lien de récupération/);
 });
