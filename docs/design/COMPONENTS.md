@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.3
-- **Mis à jour le :** 2026-11-28 20:38:00 (Europe/Paris)
+- **Version :** 3.4
+- **Mis à jour le :** 2026-11-29 20:43:31 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -22,6 +22,7 @@ components/
     Card.tsx
     Checkbox.tsx
     IconButton.tsx
+    IconToggleButton.tsx
     SearchBar.tsx
     TextField.tsx
     FilterChip.tsx
@@ -83,6 +84,7 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 | `Card` | `material3/Card.tsx` | Surfaces AndroidX `elevated`, `filled` et `outlined`. Une carte statique exige `as` (`div`, `section` ou `header`) et `interactive={false}` ; une carte navigable exige `href` et `interactive={true}`, rend une vraie ancre Next.js et reçoit le ripple borné. Ne jamais transmettre un composant React via `as={Link}`. |
 | `Checkbox` | `material3/Checkbox.tsx` | Port Web de Checkbox AndroidX : input natif contrôlé, indicateur de 18 dp, state layer circulaire de 40 dp, anneau de focus 40 dp (`RoundedCornerShape(25)`, `Secondary`), cible interactive de 48 dp, state layer et anneau de focus de 40 dp portés par le composant, et forme d'indicateur AndroidX `RoundedCornerShape(2.dp)`. Les couches hover/focus/drag utilisent les tokens AndroidX ; la pression est portée par le ripple. Le parent `label` fournit le nom accessible. Le ripple non borné est centré, de rayon fixe 20 dp, déclenché par la barre espace et jamais par Entrée. Si la pression est relâchée avant la fin de l'expansion, l'onde atteint son alpha final, termine son expansion, puis disparaît. La ligne de comparaison confie l'indication de pression à sa surface parente. `ripple={false}` est réservé aux compositions où une surface parente porte déjà la même interaction, afin d'éviter deux vagues superposées. |
 | `IconButton` | `material3/IconButton.tsx` et `IconButton.module.css` | Action iconique AndroidX distincte de Button : cible 48 dp, cercle visuel transparent de 40 dp, glyphe 24 dp, ripple borné et couches d'état dans le cercle. La couleur hérite du contexte (`LocalContentColor`) ; l'état désactivé applique 38 % de cette couleur. La variante AndroidX `iconButtonVibrantColors` utilise `on-surface-variant` et `on-surface` à 38 %. Son contrat est une action simple, pas un contrôle toggle ; le nom accessible est obligatoire. Le style est isolé et ne réutilise aucune variante de Button. |
+| `IconToggleButton` | `material3/IconToggleButton.tsx` et `IconButton.module.css` | Contrôle toggle AndroidX standard distinct d'IconButton : état `checked`, surface transparente 40 dp dans une cible de 48 dp, icône 24 dp, couleur `Primary` lorsque sélectionné, couleur héritée au repos, ripple borné. Le port Web rend un bouton natif avec `aria-pressed` ; l'API Expressive à formes morphologiques n'est pas exposée. |
 | `SearchBar` | `material3/SearchBar.tsx` | Champ replié de SearchBar AndroidX : `SearchBarTokens.ContainerHeight = 56.dp`, forme `full`, surface `surface-container-high`, saisie `body-large`, icônes et effacement accessibles. Le clavier mobile affiche l'action Search ; la capitalisation, la correction automatique et la vérification orthographique sont désactivées pour préserver les graphies des prénoms. Les résultats restent dans le flux de la page ; aucune fausse fenêtre d'expansion n'est dessinée. |
 | `TextField` | `material3/TextField.tsx` | Champ `filled` ou `outlined`, label flottant, supporting text, erreur, désactivation et focus selon l'anatomie AndroidX. En mode multiligne, le label reste aligné en haut du champ même lorsqu'il est vide et non focalisé. |
 | `FilterChip` | `material3/FilterChip.tsx` | Filtre sélectionnable avec `aria-pressed`, coche, `FilterChipTokens.ContainerHeight = 32 dp (32.dp)` dans une cible de 48 dp, forme `CornerSmall`, contour, ripple borné et couches d'état AndroidX. |
@@ -91,7 +93,7 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 | `TopAppBar` | `material3/TopAppBar.tsx` | Barre supérieure du shell, marque et titre secondaire ; dimensions et couleurs centralisées dans le système M3. |
 | `NavigationBar` | `material3/NavigationBar.tsx` | Navigation de premier niveau compacte, `NavigationBarTokens.TallContainerHeight = 80.dp`, destinations, indicateur, libellés `label-medium` et ripple borné sur chaque destination. |
 | `NavigationRail` | `material3/NavigationRail.tsx` | Même navigation de premier niveau sur fenêtres medium/expanded, `NavigationRail` de 80 dp et libellés `label-medium`. |
-| `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 13 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button` ou `IconButton`. |
+| `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 13 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button`, `IconButton` ou `IconToggleButton`. |
 
 ### Contrôles Web natifs
 
@@ -114,7 +116,7 @@ Les titres, paragraphes et libellés utilisent les éléments HTML sémantiques 
 | `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec pictogramme de genre accessible et lien vers la fiche. |
 | `NameComparator` | `features/comparison/NameComparator.tsx` | Recherche et comparaison de deux ou trois fiches. |
 | `ShareProfile` | `features/sharing/ShareLink.tsx` | Composition du partage d'une fiche de prénom. |
-| `FavoriteButton` | `features/favorites/FavoriteButton.tsx` | Ajout/retrait d'un favori depuis la fiche, état de chargement et erreur du stockage ; compose Button. |
+| `FavoriteButton` | `features/favorites/FavoriteButton.tsx` | Ajout/retrait d'un favori depuis la fiche : `IconToggleButton` lorsque le visiteur est connecté ; `IconButton` et Snackbar d'invitation à la connexion sinon. Conserve le retour vers la fiche après authentification. |
 | `ComparisonSelection` | `features/comparison/ComparisonSelection.tsx` | Liste des prénoms retenus ; compose InputChip pour le retrait individuel. |
 | `ShareLink` | `features/sharing/ShareLink.tsx` | Partage natif ou copie d'une URL reconstruite avec une liste explicite de paramètres autorisés. |
 
@@ -153,7 +155,7 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 |---|---|
 | Accueil | TopAppBar, NavigationBar/NavigationRail, SearchBar, Button et Card sémantique navigable |
 | Catalogue | Shell, SearchBar, FilterChip icon-only pour le genre et cartes de résultats navigables |
-| Fiche | Shell, titres et corps typographiques M3, GenderIcon, FavoriteButton, Button de comparaison, partage et cartes éditoriales sémantiques |
+| Fiche | Shell, titres et corps typographiques M3, GenderIcon, FavoriteButton (IconToggleButton connecté ; IconButton + Snackbar sinon), Button de comparaison, partage et cartes éditoriales sémantiques |
 | Comparateur | Shell, SearchBar, Checkbox, ComparisonSelection, Button et cartes de comparaison |
 | Favoris | Shell, SearchBar, FilterChip icon-only pour le genre, `select` natif pour le tri, Snackbar, états vides Card outlined et cartes navigables |
 | Compte | Shell, Card outlined pour chaque état, TextField, Button et Snackbar |
