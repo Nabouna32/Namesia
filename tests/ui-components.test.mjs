@@ -810,10 +810,9 @@ const checkboxFixturePage = await readFile(new URL("../app/test-fixtures/materia
 const cloudflareWorkflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
 test("la fixture Checkbox utilise une route Next.js publique uniquement dans les builds de PR", async () => {
-  assert.ok(nextConfigSource.includes("MATERIAL3_TEST_FIXTURES"));
-  assert.ok(nextConfigSource.includes("process.env.MATERIAL3_TEST_FIXTURES"));
-  assert.ok(checkboxFixturePage.includes('process.env.MATERIAL3_TEST_FIXTURES !== "true"'));
-  assert.ok(cloudflareWorkflow.includes("MATERIAL3_TEST_FIXTURES"));
+  assert.ok(nextConfigSource.includes('MATERIAL3_TEST_FIXTURES: process.env.MATERIAL3_TEST_FIXTURES === "true" ? "true" : "false"'));
+  assert.ok(checkboxFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
+  assert.ok(cloudflareWorkflow.includes("MATERIAL3_TEST_FIXTURES: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}"));
   await assert.rejects(
     readFile(new URL("../app/__tests__/material3/checkbox/page.tsx", import.meta.url), "utf8"),
     { code: "ENOENT" }
