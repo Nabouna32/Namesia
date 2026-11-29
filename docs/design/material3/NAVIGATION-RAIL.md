@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationRail
 
 - **Statut :** non-audité
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-29 17:38:58 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -133,3 +133,12 @@ Artefact du HEAD de code `7618b6f4904c9477987c2f9f04df73404f64b270`, télécharg
 - `accueil-bureau-large.png`, `catalogue-bureau-large-light-pleine-page.png` et `fiche-alice-bureau-large-clair.png` montrent le rail vertical à gauche, distinct du contenu et avec ses quatre destinations lisibles.
 
 Ces images valident uniquement la présence visuelle dans les états capturés. Elles ne démontrent pas le timing, le rayon complet du ripple, le comportement d'interruption ni toute la matrice adaptative. Le statut global reste `non-audité`.
+
+## Revue des captures — 29 novembre 2026
+
+- Artefact [15319836982](https://github.com/Nabouna32/Namesia/actions/runs/46285351183), HEAD `b760797ed7934e81aba3159ce58555eb680c7689`, téléchargé et inspecté.
+- `navigation-rail-comparer-ripple-pressed.png` montre une indication de pression visible dans l'indicateur de la destination Comparer. La capture confirme la présence de l'état, pas sa trajectoire temporelle ni sa correspondance exacte avec AndroidX.
+- `navigation-item-focus-visible.png` ne constitue pas une preuve visuelle isolable du focus sur le rail ; les assertions Playwright vérifient des propriétés calculées, mais la revue doit encore couvrir les états et thèmes de manière distincte.
+- Le run Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) a réussi, avec Playwright **15/15 sans retry**.
+- L'animation spring, les interruptions, la matrice complète thèmes × états × viewports et la comparaison directe à la source AndroidX restent à auditer. Statut conservé : `non-audité`.
+
