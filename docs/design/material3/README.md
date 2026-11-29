@@ -1,8 +1,8 @@
 # Fiches détaillées d'audit Material 3
 
 - **Statut :** fiches de preuve en cours
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-29 20:43:31 (Europe/Paris)
 
 Chaque fiche compare une fondation ou un composant à ses sources AndroidX épinglées, décrit le port Web, relie les tests et liste les écarts encore ouverts. Le statut global reste dans le [registre machine](../material3-audit.json).
 
@@ -15,6 +15,7 @@ Chaque composant possède sa fiche source, reliée au registre. Le statut initia
 - [Card](CARD.md)
 - [Checkbox](CHECKBOX.md)
 - [IconButton](ICON-BUTTON.md)
+- [IconToggleButton](ICON-TOGGLE-BUTTON.md)
 - [SearchBar](SEARCH-BAR.md)
 - [TextField](TEXT-FIELD.md)
 - [FilterChip](FILTER-CHIP.md)
