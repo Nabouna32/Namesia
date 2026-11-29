@@ -395,10 +395,12 @@ test("l'indicateur de navigation suit sa courbe et reste continu lors d'une inte
     expect(initial.width).toBe("0px");
     expect(initial.opacity).toBe(0);
 
-    await page.evaluate(() => {
-      document.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
-      document.querySelector(`.navigation-item[href="/favoris"]`)?.classList.add("is-active");
-    });
+    await page.evaluate((shell) => {
+      const root = document.querySelector(shell);
+      if (!root) throw new Error("Le shell de navigation testé doit être présent.");
+      root.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
+      root.querySelector(`.navigation-item[href="/favoris"]`)?.classList.add("is-active");
+    }, viewport.shell);
     await page.waitForTimeout(40);
 
     const transition = await favoritesIndicator.evaluate((element) => {
@@ -421,16 +423,17 @@ test("l'indicateur de navigation suit sa courbe et reste continu lors d'une inte
     expect(intermediate.opacity).toBeGreaterThan(0);
     expect(intermediate.opacity).toBeLessThan(1);
 
-    const continuity = await page.evaluate(() => {
-      const previous = document.querySelector(`.navigation-item[href="/favoris"] .navigation-item-indicator`);
-      const next = document.querySelector(`.navigation-item[href="/comparer"] .navigation-item-indicator`);
-      if (!previous || !next) throw new Error("Les indicateurs à interrompre doivent être présents.");
+    const continuity = await page.evaluate((shell) => {
+      const root = document.querySelector(shell);
+      const previous = root?.querySelector(`.navigation-item[href="/favoris"] .navigation-item-indicator`);
+      const next = root?.querySelector(`.navigation-item[href="/comparer"] .navigation-item-indicator`);
+      if (!root || !previous || !next) throw new Error("Les indicateurs à interrompre doivent être présents dans le shell visible.");
       const before = Number.parseFloat(getComputedStyle(previous, "::before").width);
-      document.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
+      root.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
       next.closest(".navigation-item")?.classList.add("is-active");
       const after = Number.parseFloat(getComputedStyle(previous, "::before").width);
       return { before, after, difference: Math.abs(after - before) };
-    });
+    }, viewport.shell);
     expect(continuity.before).toBeGreaterThan(0);
     expect(continuity.before).toBeLessThan(56);
     expect(continuity.difference, "Un changement de destination ne doit pas provoquer de saut géométrique de l'indicateur interrompu.")
