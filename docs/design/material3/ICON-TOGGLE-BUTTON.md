@@ -1,8 +1,8 @@
 # Audit Material 3 — IconToggleButton
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-29 21:03:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `icon-toggle-button`
 - **Référentiel AndroidX :** Compose Material 3 1.5.0
@@ -54,3 +54,12 @@ Les tests et captures du nouveau HEAD doivent encore confirmer le rendu en clair
 ## 5. Conclusion
 
 Le contrat source et l'implémentation initiale sont établis ; le statut reste `partiel` jusqu'à l'inspection visuelle des captures et la validation CI/Preview du SHA exact. L'API Expressive et ses formes morphologiques ne sont pas utilisées.
+
+
+## Validation Preview — 29 novembre 2026
+
+- HEAD : `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61` ; artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258).
+- Contrats locaux, TypeScript, build et vérification des sources AndroidX réussis. Le scénario public confirme le cœur non connecté en IconButton et la Snackbar d'invitation.
+- L'état sélectionné `IconToggleButton` n'est pas encore capturé visuellement : la Preview désactive les comptes et les favoris authentifiés. Les assertions vérifient `checked`, `aria-pressed`, le rôle Primary, le ripple partagé et le contenu désactivé à 38 %.
+- Statut conservé : `partiel` jusqu'à une capture authentifiée contrôlée et la matrice complète des états.
+
