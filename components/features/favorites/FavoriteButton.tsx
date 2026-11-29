@@ -71,7 +71,6 @@ export function FavoriteButton({ slug, name }: Props) {
           className={styles.snackbar}
           actionOnNewLine
           action={<Button variant="text" href={loginHref}>Se connecter</Button>}
-          dismissAction={<IconButton label="Fermer le message" onClick={() => setFeedback(null)}><Icon name="close" size={24} /></IconButton>}
         >
           Connectez-vous pour enregistrer ce prénom dans vos favoris.
         </Snackbar>
@@ -81,7 +80,6 @@ export function FavoriteButton({ slug, name }: Props) {
           severity="success"
           className={styles.snackbar}
           action={<Button variant="text" onClick={() => void annulerAjout()}>Annuler</Button>}
-          dismissAction={<IconButton label="Fermer le message" onClick={() => setFeedback(null)}><Icon name="close" size={24} /></IconButton>}
         >
           {name} ajouté aux favoris.
         </Snackbar>
