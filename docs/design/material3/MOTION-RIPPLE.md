@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.6
-- **Mis à jour le :** 2026-11-30 17:45:00 (Europe/Paris)
+- **Version :** 3.7
+- **Mis à jour le :** 2026-11-30 18:00:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `lib/material3-motion.mjs`
 
@@ -49,7 +49,7 @@ Contrats de composants relevés dans la révision épinglée :
 - **NavigationBar / NavigationRail** : couleurs d'icône et de libellé et alpha de l'indicateur utilisent DefaultEffects ; la progression de taille de l'indicateur utilise FastSpatial.
 - **TextField** : couleur du conteneur et de l'indicateur utilisent FastEffects ; largeur de l'indicateur utilise FastSpatial. Le mouvement du label doit être suivi séparément via la décoration commune.
 
-Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
+Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
 
 
 ## Configuration du focus par défaut
@@ -60,7 +60,9 @@ Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètr
 
 ## Implémentation Namesia
 
-- `useRipple` gère les pressions pointeur, les relâchements, l'annulation et les événements clavier.
+- `useRipple` gère les pressions pointeur, les relâchements, l'annulation, le focus clavier et expose l'état pressé.
+- `useMotionSpring` utilise le solveur analytique Material 3, conserve la vitesse à chaque retarget et applique l'état réduit-motion immédiatement.
+- Le Switch utilise FastSpatial pour la géométrie et SnapSpec pendant la pression ; le ripple non borné reste centré en pourcentage pendant l'expansion de la poignée.
 - Le Switch rend maintenant sa couche ripple à l'intérieur de la poignée, comme la navigation rend la sienne dans l'indicateur : cible géométrique et conteneur de la couche partagent le même repère.
 - `useMotionSpring` et `solveMotionSpring` implémentent les six paramètres AndroidX ; le Switch utilise FastSpatial/SnapSpec et le test mathématique vérifie la continuité position/vitesse lors d'une interruption.
 - `useRipple` expose l'état pressé ; le Switch utilise ce cycle pour appliquer SnapSpec à la géométrie. Les origines non bornées sont exprimées en 50 % afin de rester centrées lorsque la poignée change de taille.
@@ -72,7 +74,7 @@ Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètr
 
 ## Tests et preuves
 
-`tests/material3-motion.test.mjs` vérifie les ressorts FastSpatial/FastEffects, l'état initial, la convergence, la continuité de vitesse et le refus de paramètres invalides. `tests/e2e/material3-interactions.spec.mjs` exerce réellement :
+`tests/material3-motion.test.mjs` vérifie les ressorts FastSpatial/FastEffects, l'état initial, la convergence, la continuité de vitesse et le refus de paramètres invalides. La fixture `/test-fixtures/material3/controls` vérifie les états Switch et TextField, le centrage du ripple, les valeurs finales du spring et reduced motion. `tests/e2e/material3-interactions.spec.mjs` exerce réellement :
 
 1. le TextButton « Retour au catalogue » ;
 2. l'IconButton d'effacement de recherche ;
