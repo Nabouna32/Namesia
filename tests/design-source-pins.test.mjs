@@ -65,7 +65,7 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   assert.equal(verification.includes("\\n|"), false);
   assert.match(sourceVerifier, /const verifiedSources = \[\.\.\.sources, \.\.\.googleIconSources, \.\.\.additionalAndroidxSources, \.\.\.interactionAndroidxSources, apiCatalogSource\]/);
   assert.match(sourceVerifier, /assert\.equal\(googleIconSources\.length, 14/);
-  assert.match(sourceVerifier, /markers: \\[/);
+  assert.match(sourceVerifier, /markers: \[/);
   assert.match(sourceVerifier, /d="M720-80q-50 0-85-35t-35-85/);
   assert.match(sourceVerifier, /iconRegistry\.includes/);
   assert.match(sourceVerifier, /maybeFallbackSpecVersion/);
