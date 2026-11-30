@@ -1024,7 +1024,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
 
   const darkSwitch = page.getByRole("switch", { name: "Activer les notifications" });
   await darkSwitch.check();
-  const darkThumb = darkSwitch.locator("xpath=..").locator(".m3-ripple-layer").locator("xpath=..");
+  const darkThumb = darkSwitch.locator("xpath=following-sibling::span[1] > span");
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
   await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
