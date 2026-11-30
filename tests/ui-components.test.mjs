@@ -506,7 +506,7 @@ test("les cartes de contenu choisissent la variante M3 selon leur emphase", asyn
   assert.match(trendPage, /variant="filled" interactive className=\{styles\.entry\}/);
   assert.match(trendPage, /variant="filled" interactive=\{false\} className=\{styles\.entry\}/);
   assert.match(popularityCard, /<Card as="section" variant="filled"/);
-  assert.equal((favoritesList.match(/<Card as="section" variant="filled" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
+  assert.equal((favorites.match(/<Card as="section" variant="filled" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
   assert.equal((nameSearch.match(/<Card as="div" variant="filled" interactive=\{false\} className="empty-results">/g) ?? []).length, 2);
 });
 test("la fiche prénom applique Material 3 dans ses règles canoniques", async () => {
