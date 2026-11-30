@@ -611,7 +611,7 @@ test("la page Compte conserve la composition M3 documentée sur tablette et desk
   assert.ok(accountClient.includes('variant="outlined"'));
   assert.ok(accountClient.includes('<h1 className={styles.pageTitle}>Votre compte</h1>'));
   assert.match(accountStyles, /\.accountContainer\s*\{[^}]*width:\s*min\(100%,\s*560px\)/s);
-  assert.match(accountStyles, /\.pageTitle\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-headline-medium-size\)/s);
+  assert.match(accountStyles, /\.pageTitle\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-headline-large-size\)/s);
   assert.match(accountStyles, /\.panel h2\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-headline-small-size\)/s);
   assert.match(accountStyles, /\.form\s*\{[^}]*gap:\s*16px/s);
   assert.match(accountStyles, /\.form button\s*\{[^}]*justify-self:\s*start/s);

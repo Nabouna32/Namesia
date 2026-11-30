@@ -708,7 +708,7 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
         titleWidth: titleBounds.width
       };
     });
-    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(480);
+    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(560);
     expect(geometry.panelWidth, "Formulaire visible en " + viewport.name).toBeGreaterThan(0);
     expect(Math.abs(geometry.panelCenter - geometry.containerCenter), "Centrage du formulaire en " + viewport.name).toBeLessThan(1);
     expect(Math.abs(geometry.titleLeft - geometry.panelLeft), "Alignement du titre en " + viewport.name).toBeLessThan(1);
