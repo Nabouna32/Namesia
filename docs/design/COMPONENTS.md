@@ -131,7 +131,7 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 | `TopAppBar` | `material3/TopAppBar.tsx` | Barre supérieure du shell, marque et titre secondaire ; dimensions et couleurs centralisées dans le système M3. |
 | `NavigationBar` | `material3/NavigationBar.tsx` | Navigation de premier niveau compacte, `NavigationBarTokens.TallContainerHeight = 80.dp`, destinations, indicateur, libellés `label-medium` et ripple borné sur chaque destination. |
 | `NavigationRail` | `material3/NavigationRail.tsx` | Même navigation de premier niveau sur fenêtres medium/expanded, `NavigationRail` de 80 dp et libellés `label-medium`. |
-| `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 13 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button`, `IconButton` ou `IconToggleButton`. |
+| `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 14 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button`, `IconButton` ou `IconToggleButton`. |
 
 ### Contrôles Web natifs
 
@@ -151,12 +151,12 @@ Les titres, paragraphes et libellés utilisent les éléments HTML sémantiques 
 | `GenderLabel` | `features/names/GenderLabel.tsx` | Libellé textuel des catégories éditoriales de genre, avec typographie `label-medium`. Les quatre catégories restent explicites dans les fiches, cartes, filtres et comparateur ; aucun pictogramme de genre n'est ajouté. |
 | `FeaturedNames` | `features/catalog/FeaturedNames.tsx` | Présentation des prénoms mis en avant avec `ElevatedCard` navigables. |
 | `RelatedNames` | `features/catalog/RelatedNames.tsx` | Suggestions liées depuis une fiche avec `ElevatedCard` ; la section de découverte n'ajoute pas de Card englobante. |
-| `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec pictogramme de genre accessible et lien vers la fiche. |
+| `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec libellé textuel `GenderLabel` et lien vers la fiche. |
 | `NameComparator` | `features/comparison/NameComparator.tsx` | `OutlinedCard` pour le sélecteur et le tableau, `ListItem` label interactifs avec `Checkbox` trailing pour les choix, `FilledCard` pour le partage ; les associations symboliques sont une liste HTML avec label Rainbow, sans mini-cartes CSS. |
 | `ShareProfile` | `features/sharing/ShareLink.tsx` | Composition du partage d'une fiche de prénom. |
 | `FavoriteButton` | `features/favorites/FavoriteButton.tsx` | Ajout/retrait d'un favori depuis la fiche : `IconToggleButton` lorsque le visiteur est connecté ; `IconButton` et Snackbar d'invitation à la connexion sinon. Conserve le retour vers la fiche après authentification. |
 | `ComparisonSelection` | `features/comparison/ComparisonSelection.tsx` | Liste des prénoms retenus ; compose InputChip pour le retrait individuel. |
-| `ShareLink` | `features/sharing/ShareLink.tsx` | Partage natif ou copie d'une URL reconstruite avec une liste explicite de paramètres autorisés. |
+| `ShareLink` | `features/sharing/ShareLink.tsx` | Partage exclusivement via l'API native Web Share, avec erreurs explicites et URL reconstruite à partir d'une liste de paramètres autorisés. |
 | `NamePopularityCard` | `features/popularity/NamePopularityCard.tsx` | Synthèse de popularité présentée dans une `FilledCard`, sans surface CSS parallèle. |
 | `Tendances` | `app/tendances/page.tsx` | Classement composé de `FilledCard` navigables ou statiques, avec élévation au survol selon AndroidX. |
 | `AdminClient` | `app/admin/admin-client.tsx` | `ListItem` + `Switch` pour le réglage ; `OutlinedCard` pour accès et publication ; `FilledCard` pour l'aperçu ; sections HTML natives pour le contenu restant. |
