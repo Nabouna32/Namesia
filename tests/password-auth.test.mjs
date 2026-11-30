@@ -80,6 +80,7 @@ test("le contrôle des inscriptions est persistant et protégé côté serveur",
   const migration = await readFile(new URL("../supabase/migrations/20261130071356_public_signup_control.sql", import.meta.url), "utf8");
   const secureMigration = await readFile(new URL("../supabase/migrations/20261130072321_secure_signup_setting_updates.sql", import.meta.url), "utf8");
   const originMigration = await readFile(new URL("../supabase/migrations/20261130072507_restrict_admin_writes_to_production_origin.sql", import.meta.url), "utf8");
+  const legacyOriginMigration = await readFile(new URL("../supabase/migrations/20261130073837_preserve_legacy_server_admin_origin.sql", import.meta.url), "utf8");
   const sessionClient = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
   const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
   const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
@@ -98,6 +99,8 @@ test("le contrôle des inscriptions est persistant et protégé côté serveur",
   assert.ok(secureMigration.includes("production_origin"));
   assert.ok(originMigration.includes("private.is_namesia_production_origin"));
   assert.ok(originMigration.includes("alter policy"));
+  assert.ok(legacyOriginMigration.includes("request.headers"));
+  assert.ok(legacyOriginMigration.includes("is null"));
   assert.ok(sessionClient.includes("Origin: origin"));
   assert.match(accountPage, /notFound\(\)/);
   assert.match(accountPage, /signupEnabled=\{settings\.public_signup_enabled\}/);
