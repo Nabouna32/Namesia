@@ -715,3 +715,12 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
     expect(Math.abs(geometry.titleWidth - geometry.panelWidth), "Largeur commune du titre et du formulaire en " + viewport.name).toBeLessThan(1);
   }
 });
+
+
+test("l’inscription reste accessible sans exposer les contraintes techniques", async ({ page }) => {
+  const response = await page.goto("/compte?mode=register", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  expect(response?.status(), "HTTP inscription").toBeLessThan(400);
+  await expect(page.getByRole("heading", { name: "Créer un compte", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Créer mon compte", exact: true })).toBeEnabled();
+  await expect(page.getByText(/Supabase|SMTP|Preview|adresses de test|essais/)).toHaveCount(0);
+});
