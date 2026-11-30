@@ -32,6 +32,52 @@ async function captureFullPageWithoutNavigationBar(page, path) {
 }
 
 
+test("la barre supérieure occupe toute la fenêtre et le rail commence dessous", async ({ page }) => {
+  for (const viewport of [
+    { name: "medium", width: 600, height: 900, rail: true },
+    { name: "tablette", width: 768, height: 1024, rail: true },
+    { name: "expanded", width: 840, height: 900, rail: true },
+    { name: "bureau-large", width: 1280, height: 900, rail: true },
+    { name: "mobile", width: 390, height: 844, rail: false },
+    { name: "paysage-compact", width: 768, height: 420, rail: false }
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto("/", { waitUntil: "domcontentloaded", timeout: 30_000 });
+
+    const shell = await page.evaluate(() => {
+      const topBar = document.querySelector(".top-app-bar");
+      const rail = document.querySelector(".navigation-rail");
+      const navigationBar = document.querySelector(".navigation-bar");
+      if (!topBar || !rail || !navigationBar) throw new Error("Le shell de navigation est incomplet.");
+      const top = topBar.getBoundingClientRect();
+      const side = rail.getBoundingClientRect();
+      return {
+        topBar: { left: top.left, top: top.top, right: top.right, bottom: top.bottom },
+        rail: {
+          display: getComputedStyle(rail).display,
+          left: side.left,
+          top: side.top,
+          width: side.width
+        },
+        navigationBarDisplay: getComputedStyle(navigationBar).display
+      };
+    });
+
+    expect(shell.topBar.left, `Départ du TopAppBar en ${viewport.name}`).toBe(0);
+    expect(shell.topBar.right, `Largeur du TopAppBar en ${viewport.name}`).toBe(viewport.width);
+    if (viewport.rail) {
+      expect(shell.rail.display, `NavigationRail visible en ${viewport.name}`).toBe("flex");
+      expect(shell.rail.left, `Alignement du rail en ${viewport.name}`).toBe(0);
+      expect(shell.rail.top, `Le rail commence sous le TopAppBar en ${viewport.name}`).toBe(shell.topBar.bottom);
+      expect(shell.rail.width, `Largeur du rail en ${viewport.name}`).toBe(80);
+      expect(shell.navigationBarDisplay, `NavigationBar masquée en ${viewport.name}`).toBe("none");
+    } else {
+      expect(shell.rail.display, `NavigationRail masqué en ${viewport.name}`).toBe("none");
+      expect(shell.navigationBarDisplay, `NavigationBar visible en ${viewport.name}`).toBe("block");
+    }
+  }
+});
+
 test("les quatre parcours publics essentiels sont disponibles sur bureau", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
