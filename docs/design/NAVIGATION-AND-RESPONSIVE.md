@@ -21,7 +21,7 @@ Les seuils de largeur suivent les window size classes AndroidX : compact sous 60
 
 ## 7. Responsive, accessibilité et navigateur
 
-La page Compte suit une composition centrée dans la zone de contenu réellement disponible : le titre et la surface de formulaire partagent une colonne de 560 px maximum, sans s’étirer sur les fenêtres expanded ni rester collés au bord de départ après l’apparition du rail. Sur compact, la colonne utilise toute la largeur disponible avec les marges du conteneur. Les formulaires conservent leurs contrôles et actions dans le flux vertical. Les textes visibles restent centrés sur les actions du compte ; les détails de fournisseur, d’environnement Preview et de configuration e-mail appartiennent à la documentation d’exploitation, jamais à l’interface utilisateur.
+La page Compte suit une composition centrée dans la zone de contenu réellement disponible : le titre et la surface de formulaire partagent une colonne de 560 px maximum, sans s’étirer sur les fenêtres expanded ni rester collés au bord de départ après l’apparition du rail. Sur compact, la colonne utilise toute la largeur disponible avec les marges du conteneur. Les formulaires conservent leurs contrôles et actions dans le flux vertical. Les textes visibles restent limités aux actions et informations utiles du compte ; les détails de fournisseur, d’environnement Preview et de configuration e-mail appartiennent à la documentation d’exploitation, jamais à l’interface utilisateur.
 
 - Conception fluide à partir de 320 px, sans débordement horizontal.
 - Navigation du pouce en bas sur téléphone ; rail sur tablette et fenêtres larges.
