@@ -933,8 +933,30 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-focus-light.png"), fullPage: true });
   }
-  await page.keyboard.press("Space");
+  const switchRippleLayer = switchInput.locator("xpath=..").locator(".m3-ripple-layer");
+  await page.keyboard.down("Space");
+  await expect(switchRippleLayer, "Le ripple du Switch doit être rendu dans la poignée.").toBeVisible();
+  const switchThumb = switchRippleLayer.locator("xpath=..");
+  const [layerBounds, thumbBounds] = await Promise.all([
+    switchRippleLayer.boundingBox(),
+    switchThumb.boundingBox()
+  ]);
+  expect(layerBounds?.x).toBe(thumbBounds?.x);
+  expect(layerBounds?.y).toBe(thumbBounds?.y);
+  expect(layerBounds?.width).toBe(thumbBounds?.width);
+  expect(layerBounds?.height).toBe(thumbBounds?.height);
+  const switchWave = switchRippleLayer.locator("[data-released]");
+  const rippleOrigin = await switchWave.evaluate((element) => ({
+    x: getComputedStyle(element).getPropertyValue("--ripple-x").trim(),
+    y: getComputedStyle(element).getPropertyValue("--ripple-y").trim()
+  }));
+  expect(rippleOrigin).toEqual({ x: "8px", y: "8px" });
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-ripple-pressed.png"), fullPage: true });
+  }
+  await page.keyboard.up("Space");
   await expect(switchInput).toBeChecked();
+  await expect(switchRippleLayer).toHaveCount(0, { timeout: 1_000 });
 
   await expect(page.getByRole("switch", { name: "Préférence désactivée" })).toBeDisabled();
   await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeDisabled();
