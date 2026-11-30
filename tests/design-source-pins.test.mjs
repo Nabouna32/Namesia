@@ -21,7 +21,8 @@ test("les références de code du contrat M3 pointent vers des révisions immuab
   }
   assert.match(verification, /chromium\.googlesource\.com\/chromium\/src\/\+\/6ffe83723d5b4c60a15ae8c356d51e16a4951b24\/docs\/ui\/android\/dynamic_colors\.md/);
   assert.doesNotMatch(verification, /chromium\.googlesource\.com\/chromium\/src\/\+\/refs\/heads\//);
-  assert.match(verification, /CheckboxTokens\.kt/);\n  assert.match(verification, /SwitchTokens\.kt/);
+  assert.match(verification, /CheckboxTokens\.kt/);
+  assert.match(verification, /SwitchTokens\.kt/);
   assert.match(verification, /StateLayerShape/);
   assert.match(verification, /CornerFull/);
   assert.match(verification, /RoundedCornerShape\(25\)/);
