@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 08:25:13 Europe/Paris",
+  "recordedAt": "2026-11-30 15:19:42 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -57,7 +57,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Auditer l'ensemble des rôles clair/sombre, contrastes, mappings Fidelity, extensions Namesia et absence de couleurs codées.",
+      "nextAudit": "Le mapping Fidelity conserve les rôles background et surface à la même tonalité en clair/sombre conformément aux tokens AndroidX ; OutlinedCard se distingue par outline-variant, tandis que FilledCard et ElevatedCard apportent la séparation tonale. Ne pas inventer de fond de page. Poursuivre l'audit des contrastes, extensions Namesia et absence de couleurs codées.",
       "auditDocument": "docs/design/material3/COLOR-SCHEME.md"
     },
     {
@@ -84,7 +84,12 @@
       "implementationFiles": [
         "styles/material3/tokens.css",
         "components/material3/Card.module.css",
-        "components/material3/Button.module.css"
+        "components/material3/Button.module.css",
+        "app/tendances/page.tsx",
+        "components/features/popularity/NamePopularityCard.tsx",
+        "components/features/favorites/FavoritesList.tsx",
+        "components/features/catalog/NameSearch.tsx",
+        "app/admin/admin-client.tsx"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt",
@@ -96,7 +101,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Vérifier niveaux, tonal elevation, shadow, hover/pressed et absence d'ombres décoratives.",
+      "nextAudit": "La hiérarchie des Card suit maintenant les trois variantes AndroidX : Filled (surface-container-highest), Elevated (surface-container-low + élévation) et Outlined (surface + outline-variant). La fixture PR compare les variantes et thèmes ; vérifier les captures en pleine résolution, les ombres et transitions au survol/pression, puis contrôler l'absence de cartes imbriquées sur toutes les pages.",
       "auditDocument": "docs/design/material3/ELEVATION.md"
     },
     {
@@ -282,7 +287,16 @@
       "name": "Card",
       "implementationFiles": [
         "components/material3/Card.tsx",
-        "components/material3/Card.module.css"
+        "components/material3/Card.module.css",
+        "app/tendances/page.tsx",
+        "components/features/popularity/NamePopularityCard.tsx",
+        "components/features/favorites/FavoritesList.tsx",
+        "components/features/catalog/NameSearch.tsx",
+        "app/admin/admin-client.tsx",
+        "app/prenoms/[slug]/page.tsx",
+        "app/globals.css",
+        "components/features/catalog/FeaturedNames.tsx",
+        "components/features/catalog/RelatedNames.tsx"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Card.kt",
@@ -295,10 +309,11 @@
         "tests/design-source-pins.test.mjs"
       ],
       "e2eChecks": [
-        "tests/e2e/material3-interactions.spec.mjs"
+        "tests/e2e/material3-interactions.spec.mjs",
+        "tests/e2e/public-pages.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Artefact 15282889543 inspecté sur le HEAD aabf5e9 : focus ElevatedCard sans contour navigateur, OutlinedCard sans ombre au survol, ripple Card visible ; bas de fiche mobile sans chevauchement observé. Un test Playwright mesure les cibles de toutes les cartes du catalogue, des tendances et des suggestions à 320 et 390 px ; la capture de premier écran et de bas de page de l'accueil et de la fiche est étendue à 320 px. Attendre CI/Preview. Poursuivre la matrice des variantes, thèmes, élévations et transitions.",
+      "nextAudit": "La composition globale utilise désormais FilledCard pour les classements, synthèses et états vides ; ElevatedCard pour les destinations mises en avant ; OutlinedCard pour les groupes de contrôles et notes. La fiche de popularité et l'administration ne dessinent plus de surfaces CSS parallèles ; la section de découverte n'imbrique plus de Card. Une fixture réservée aux builds PR compare les trois variantes en clair/sombre et Playwright vérifie les rôles de surface, contour et élévation. Statut partiel jusqu'à l'inspection des captures de Preview, à la comparaison visuelle des transitions et à la vérification des usages sur toutes les pages.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -620,5 +635,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-11-30T09:45:44+01:00"
+  "updatedAt": "2026-11-30 15:19:42 Europe/Paris"
 }
