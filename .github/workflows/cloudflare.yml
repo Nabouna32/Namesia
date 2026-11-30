@@ -213,7 +213,7 @@ jobs:
     timeout-minutes: 5
     # Un seul commentaire persistant par PR ; les anciens doublons sont consolidés.
     permissions:
-      issues: write # Créer, mettre à jour et supprimer les commentaires de Preview.
+      pull-requests: write # Publier le commentaire unique de Preview sur la PR.
     steps:
       - name: Mettre à jour le commentaire unique de Preview
         env:
