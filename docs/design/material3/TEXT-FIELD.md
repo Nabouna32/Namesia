@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-30 17:30:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -77,16 +77,17 @@ Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas d
 
 ## 7. Preuves visuelles et validation
 
-Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
+L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/runs/46461711490/artifacts/15399706158), produit sur le SHA `b3926c92197919a2394ac0bfbe7c0b9dd740cda5`, a été extrait. La capture `textfield-outlined-focus-light.png` a été inspectée en pleine résolution : label flottant, contour primaire et supporting text sont visibles. La capture compacte `switch-textfield-compact.png` confirme l'absence de débordement horizontal à 320 px, mais révèle la poignée native du textarea ; la correction `resize: none` et son assertion Playwright sont ajoutées ensuite. La capture sombre de cette première fixture n'est pas retenue comme preuve de thème : le test n'avait pas rechargé la page après le changement de prefers-color-scheme, ce qui laissait des tokens de surface incohérents.
 
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** non renseigné
-- **Run Preview :** non renseigné
-- **Captures inspectées :** aucune pour cette fiche
+- **SHA Namesia audité :** `b3926c92197919a2394ac0bfbe7c0b9dd740cda5` (preuve antérieure aux dernières corrections de fixture).
+- **Run CI :** [46461712038](https://github.com/Nabouna32/Namesia/actions/runs/46461712038) — succès.
+- **Run sécurité :** [46461712539](https://github.com/Nabouna32/Namesia/actions/runs/46461712539) — succès.
+- **Run Preview :** [46461711490](https://github.com/Nabouna32/Namesia/actions/runs/46461711490) — succès, 22/22 scénarios Playwright.
+- **Captures inspectées :** `textfield-outlined-focus-light.png`, `switch-textfield-compact.png`.
 
 ## 8. Conclusion et suivi
 
-Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
+Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Les transitions CSS `short3` du conteneur/label ne reproduisent pas encore les ressorts AndroidX FastEffects (1,0 / 3800) pour les couleurs ni FastSpatial (0,9 / 1400) pour la largeur de l'indicateur.
 
 **Action suivante :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
 
