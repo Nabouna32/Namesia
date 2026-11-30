@@ -1,31 +1,30 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { Button } from "./Button";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./AlertDialog.module.css";
 
 type Props = {
   open: boolean;
-  title: string;
-  description: string;
-  confirmLabel: string;
-  dismissLabel: string;
-  onConfirm: () => void;
-  onDismiss: () => void;
+  onDismissRequest: () => void;
+  confirmButton: ReactNode;
+  dismissButton?: ReactNode;
+  icon?: ReactNode;
+  title?: ReactNode;
+  text?: ReactNode;
 };
 
 export function AlertDialog({
   open,
+  onDismissRequest,
+  confirmButton,
+  dismissButton,
+  icon,
   title,
-  description,
-  confirmLabel,
-  dismissLabel,
-  onConfirm,
-  onDismiss
+  text
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const descriptionId = useId();
+  const textId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -41,22 +40,23 @@ export function AlertDialog({
     <dialog
       ref={dialogRef}
       className={styles.dialog}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
+      aria-labelledby={title ? titleId : text ? textId : undefined}
+      aria-describedby={title && text ? textId : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        onDismiss();
+        onDismissRequest();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onDismiss();
+        if (event.target === event.currentTarget) onDismissRequest();
       }}
     >
       <section className={styles.content}>
-        <h2 id={titleId} className={styles.title}>{title}</h2>
-        <p id={descriptionId} className={styles.description}>{description}</p>
+        {icon && <div className={styles.icon}>{icon}</div>}
+        {title && <h2 id={titleId} className={styles.title}>{title}</h2>}
+        {text && <p id={textId} className={styles.description}>{text}</p>}
         <div className={styles.actions}>
-          <Button variant="text" onClick={onDismiss}>{dismissLabel}</Button>
-          <Button variant="text" onClick={onConfirm}>{confirmLabel}</Button>
+          {confirmButton}
+          {dismissButton}
         </div>
       </section>
     </dialog>

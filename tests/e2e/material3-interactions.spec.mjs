@@ -1059,3 +1059,100 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   }
   expect(pageErrors, "Aucune erreur runtime pendant les interactions Switch et TextField").toEqual([]);
 });
+
+test("AlertDialog suit le contrat AndroidX et le cycle modal natif", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 840, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/alert-dialog", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const trigger = page.getByRole("button", { name: "Ouvrir le dialogue" });
+  await trigger.focus();
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog", { name: "Supprimer le compte ?" });
+  const confirm = dialog.getByRole("button", { name: "Supprimer" });
+  const dismiss = dialog.getByRole("button", { name: "Annuler" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("aria-labelledby", /.+/);
+  await expect(dialog).toHaveAttribute("aria-describedby", /.+/);
+  await expect.poll(() => dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
+  await expect(dialog.getByText(/Cette action est irréversible/)).toBeVisible();
+  await expect(confirm).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(dismiss).toBeFocused();
+  await trigger.evaluate((element) => element.focus());
+  await expect(trigger).not.toBeFocused();
+  await expect.poll(() => dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
+
+  const desktopGeometry = await dialog.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
+  });
+  expect(desktopGeometry.width).toBeGreaterThanOrEqual(280);
+  expect(desktopGeometry.width).toBeLessThanOrEqual(560);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("alert-dialog-light-open.png") });
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByTestId("dialog-result")).toHaveText("Action annulée");
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(1, 1);
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByTestId("dialog-result")).toHaveText("Action annulée");
+
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await confirm.click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByTestId("dialog-result")).toHaveText("Action confirmée");
+
+  for (const viewport of [
+    { width: 320, height: 740 },
+    { width: 390, height: 844 },
+    { width: 600, height: 900 },
+    { width: 840, height: 900 },
+    { width: 1280, height: 900 }
+  ]) {
+    await page.setViewportSize(viewport);
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    const geometry = await dialog.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        width: bounds.width,
+        left: bounds.left,
+        right: bounds.right,
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth
+      };
+    });
+    expect(geometry.width).toBeGreaterThanOrEqual(Math.min(280, viewport.width - 32));
+    expect(geometry.width).toBeLessThanOrEqual(Math.min(560, viewport.width - 32));
+    expect(geometry.left).toBeGreaterThanOrEqual(0);
+    expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth);
+    expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+
+    if (viewport.width === 320 && process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+      await page.screenshot({ path: testInfo.outputPath("alert-dialog-compact-open.png") });
+    }
+
+    await dismiss.click();
+    await expect(dialog).not.toBeVisible();
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("alert-dialog-dark-open.png") });
+  }
+  await dismiss.click();
+  await expect(dialog).not.toBeVisible();
+});

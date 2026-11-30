@@ -436,14 +436,17 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       <AlertDialog
         open={publicationDialogOpen}
         title="Publier cette fiche ?"
-        description={"La version " + imported.version + " sera rendue publique. La version publiée précédente sera archivée."}
-        dismissLabel="Annuler"
-        confirmLabel="Publier"
-        onDismiss={() => setPublicationDialogOpen(false)}
-        onConfirm={() => {
-          setPublicationDialogOpen(false);
-          void publier();
-        }}
+        text={"La version " + imported.version + " sera rendue publique. La version publiée précédente sera archivée."}
+        onDismissRequest={() => setPublicationDialogOpen(false)}
+        confirmButton={
+          <Button variant="text" onClick={() => {
+            setPublicationDialogOpen(false);
+            void publier();
+          }}>Publier</Button>
+        }
+        dismissButton={
+          <Button variant="text" onClick={() => setPublicationDialogOpen(false)}>Annuler</Button>
+        }
       />
     )}
 
