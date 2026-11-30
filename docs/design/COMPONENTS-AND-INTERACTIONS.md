@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.21
-- **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
+- **Version :** 3.22
+- **Mis à jour le :** 2026-11-30 08:46:00 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) ; le suivi de conformité par composant et fondation est tenu dans le [référentiel d'audit](MATERIAL-3-AUDIT.md).
