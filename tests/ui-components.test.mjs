@@ -612,7 +612,7 @@ test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
   assert.match(listItem, /as\?: "div" \| "label"/);
   assert.match(listItem, /interactive\?: boolean/);
   assert.match(listItem, /if \(interactive && as !== "label"\)/);
-  assert.match(listItem, /useRipple(["Space"], "span", 0, 0, true, 20\)/);
+  assert.match(listItem, /useRipple\(\["Space"\], "span", 0, 0, true, 20\)/);
   assert.match(listItemStyles, /\.interactive\s*\{/);
   assert.match(listItemStyles, /\.interactive:focus-within/);
   assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?trailingContent=/);
@@ -848,9 +848,9 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleStyles, /opacity: var\(--md-sys-state-pressed-state-layer-opacity\)/);
   assert.match(rippleStyles, /\.wave\[data-phase="expanding"\]\[data-released="true"\] \.fill/);
   assert.match(button, /"span", 0, 4/);
-  assert.match(iconButton, /useRipple(["Enter", "Space"], "span", 4, 4\)/);
-  assert.match(filterChip, /useRipple(["Enter", "Space"], "span", 0, 8\)/);
-  assert.match(inputChip, /useRipple(["Enter", "Space"], "span", 0, 8\)/);
+  assert.match(iconButton, /useRipple\(\["Enter", "Space"\], "span", 4, 4\)/);
+  assert.match(filterChip, /useRipple\(\["Enter", "Space"\], "span", 0, 8\)/);
+  assert.match(inputChip, /useRipple\(\["Enter", "Space"\], "span", 0, 8\)/);
 
   for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, listItemRipple]) {
     assert.match(component, /useRipple/);
@@ -963,7 +963,7 @@ test("Switch reprend l'anatomie et les états du composant AndroidX Material 3",
   assert.match(materialSwitch, /aria-labelledby=\{labelledBy\}/);
   assert.match(materialSwitch, /aria-describedby=\{describedBy\}/);
   assert.match(materialSwitchStyles, /:focus-visible/);
-  assert.match(materialSwitch, /useRipple\(\[" "], "span", 0, 0, false, 20, thumbRef\)/);
+  assert.match(materialSwitch, /useRipple\(\["Space"\], "span", 0, 0, false, 20, thumbRef\)/);
   assert.match(materialSwitch, /motionSpecs\.fastSpatial/);
   assert.match(materialSwitch, /useMotionSpring/);
   assert.match(materialSwitch, /pressed \? 28/);
