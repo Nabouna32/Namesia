@@ -353,10 +353,10 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     afficherMessage("Déconnexion effectuée.", "info");
   }
 
-  if (checking) return <p className={styles.notice}>Vérification de la session…</p>;
+  if (checking) return <p className={styles.notice} role="status">Vérification de la session…</p>;
 
   if (!session) {
-    return <Card as="section" variant="outlined" interactive={false} className={styles.panel} data-testid="admin-panel">
+    return <Card as="section" variant="outlined" interactive={false} className={styles.accessCard} data-testid="admin-panel">
       <h2>Connexion à l'administration</h2>
       <p>Utilisez votre compte Namesia habituel. Les droits d'administration sont attribués séparément et ne sont pas accordés à la création du compte.</p>
       <Button href="/compte?redirect=%2Fadmin">Se connecter avec mon compte</Button>
@@ -365,7 +365,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   }
 
   if (!authorized) {
-    return <Card as="section" variant="outlined" interactive={false} className={styles.panel} data-testid="admin-panel">
+    return <Card as="section" variant="outlined" interactive={false} className={styles.accessCard} data-testid="admin-panel">
       <h2>Accès non autorisé</h2>
       <p>Ce compte est connecté, mais ne figure pas dans la liste des administrateurs Namesia.</p>
       {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
@@ -373,14 +373,14 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     </Card>;
   }
 
-  return <Card as="section" variant="outlined" interactive={false} className={styles.panel} data-testid="admin-panel">
+  return <div className={styles.adminContent}>
     <section className={styles.settings} aria-labelledby="signup-settings-title">
       <div className={styles.settingsHeading}>
         <h2 id="signup-settings-title">Paramètres des comptes</h2>
         {readOnly && <span className={styles.readOnlyStatus}>Lecture seule</span>}
       </div>
       {signupEnabled === null ? (
-        <p className={styles.notice}>{signupLoading ? "Chargement des paramètres…" : "Les paramètres sont indisponibles."}</p>
+        <p className={styles.notice} role="status">{signupLoading ? "Chargement des paramètres…" : "Les paramètres sont indisponibles."}</p>
       ) : (
         <ListItem
           className={styles.signupSetting}
@@ -416,7 +416,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       </div>
     </form>
 
-    {preview && <article className={styles.preview}>
+    {preview && <article><Card as="div" variant="filled" interactive={false} className={styles.preview}>
       <span className={styles.previewLabel}>Aperçu · {preview.identity.gender}</span>
       <h3>{preview.identity.display_name}</h3>
       <p>{preview.content.introduction}</p>
@@ -425,12 +425,12 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       {preview.content.usage && <section><h4>Variantes & usages</h4><p>{preview.content.usage}</p></section>}
       {preview.content.symbolic_associations.map((symbol) => <section key={`${symbol.category}-${symbol.value}`}><h4>{symbol.category} · {symbol.value}</h4><p>{symbol.context_note}</p></section>)}
       <Snackbar severity="warning" className={styles.previewWarning}>La validation porte sur la structure du JSON, pas sur la véracité des contenus générés.</Snackbar>
-    </article>}
+    </Card></article>}
 
-    {imported && !readOnly && <div className={styles.publish}>
+    {imported && !readOnly && <Card as="div" variant="outlined" interactive={false} className={styles.publish}>
       <p>La version {imported.version} est enregistrée en brouillon. Après vérification de l'aperçu, tu peux la publier.</p>
       <Button type="button" disabled={busy} onClick={() => setPublicationDialogOpen(true)}>Publier cette version</Button>
-    </div>}
+    </Card>}
 
     {imported && !readOnly && (
       <AlertDialog
@@ -450,8 +450,8 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     <section className={styles.library}>
       <h3>Fiches et versions enregistrées</h3>
       <p>{catalog.length} fiche{catalog.length > 1 ? "s" : ""} affichée{catalog.length > 1 ? "s" : ""} sur {catalogTotal}</p>
-      {catalogLoading && <p className={styles.notice}>Chargement du catalogue…</p>}
-      {!catalogLoading && catalog.length === 0 && <p className={styles.notice}>Aucune fiche enregistrée.</p>}
+      {catalogLoading && <p className={styles.notice} role="status">Chargement du catalogue…</p>}
+      {!catalogLoading && catalog.length === 0 && <p className={styles.notice} role="status">Aucune fiche enregistrée.</p>}
       {catalog.map((name) => <article className={styles.entry} key={name.id}>
         <div className={styles.entryHeading}>
           <strong>{name.display_name}</strong>
@@ -465,5 +465,5 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       {catalogNextOffset !== null && <Button variant="outlined" type="button" disabled={catalogLoading} onClick={() => setCatalogOffset(catalogNextOffset)}>Charger les fiches suivantes</Button>}
     </section>
     {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
-  </Card>;
+  </div>;
 }
