@@ -211,19 +211,19 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
   const pageTitle = session
     ? mode === "change" ? "Modifier le mot de passe" : mode === "recovery" ? "Choisir un nouveau mot de passe" : "Votre compte"
     : mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : mode === "recovery" ? "Réinitialiser le mot de passe" : "Connexion";
-  const pageDescription = mode === "change"
-    ? "Confirmez votre mot de passe actuel avant de choisir le suivant."
+  const pageDescription = session
+    ? mode === "change"
+      ? "Confirmez votre mot de passe actuel avant de choisir le suivant."
+      : mode === "recovery"
+        ? "Saisissez et confirmez votre nouveau mot de passe."
+        : "Retrouvez vos favoris et gérez les paramètres de votre compte."
     : mode === "register"
       ? "Créez un compte pour retrouver vos favoris sur tous vos appareils."
       : mode === "forgot"
         ? "Indiquez l’adresse e-mail associée à votre compte pour recevoir un lien de récupération."
         : mode === "recovery"
-          ? session
-            ? "Saisissez et confirmez votre nouveau mot de passe."
-            : "Ouvrez le lien reçu par e-mail pour accéder à cette étape. Si le formulaire ne s'active pas, demandez un nouveau lien de récupération."
-          : session
-            ? "Retrouvez vos favoris et gérez les paramètres de votre compte."
-            : "Connectez-vous pour retrouver vos favoris sur tous vos appareils.";
+          ? "Ouvrez le lien reçu par e-mail pour accéder à cette étape. Si le formulaire ne s'active pas, demandez un nouveau lien de récupération."
+          : "Connectez-vous pour retrouver vos favoris sur tous vos appareils.";
 
   return (
     <div className={styles.accountContainer}>
