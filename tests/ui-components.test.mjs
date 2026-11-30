@@ -890,13 +890,15 @@ test("OutlinedCard conserve l’élévation effective nulle d’AndroidX au surv
 const nextConfigSource = await readFile(new URL("../next.config.ts", import.meta.url), "utf8");
 const checkboxFixturePage = await readFile(new URL("../app/test-fixtures/material3/checkbox/page.tsx", import.meta.url), "utf8");
 const switchFixturePage = await readFile(new URL("../app/test-fixtures/material3/switch/page.tsx", import.meta.url), "utf8");
+const cardFixturePage = await readFile(new URL("../app/test-fixtures/material3/card/page.tsx", import.meta.url), "utf8");
 const switchFixtureComponent = await readFile(new URL("../tests/fixtures/SwitchFixture.tsx", import.meta.url), "utf8");
 const cloudflareWorkflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
-test("les fixtures Checkbox et Switch sont publiques uniquement dans les builds de PR", async () => {
+test("les fixtures Checkbox, Switch et Card sont publiques uniquement dans les builds de PR", async () => {
   assert.ok(nextConfigSource.includes('MATERIAL3_TEST_FIXTURES: process.env.MATERIAL3_TEST_FIXTURES === "true" ? "true" : "false"'));
   assert.ok(checkboxFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
   assert.ok(switchFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
+  assert.ok(cardFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
   assert.ok(switchFixturePage.includes("SwitchFixture"));
   assert.ok(switchFixtureComponent.includes("labelledBy="));
   assert.ok(switchFixtureComponent.includes("describedBy="));
