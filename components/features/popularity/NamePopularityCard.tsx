@@ -14,7 +14,7 @@ export function NamePopularityCard({ slug, name, gender }: { slug: string; name:
   const rankLabel = popularity.rank === 1 ? "1er" : `${popularity.rank}e`;
 
   return (
-    <Card as="section" variant="outlined" interactive={false} className={styles.card}>
+    <Card as="section" variant="filled" interactive={false} className={styles.card}>
       <div className={styles.heading}>
         <span className="eyebrow">France · 2025</span>
         <h2>Popularité du prénom</h2>
