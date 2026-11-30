@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-29 21:10:09 Europe/Paris",
+  "recordedAt": "2026-11-30 18:15:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -57,7 +57,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Auditer l'ensemble des rôles clair/sombre, contrastes, mappings Fidelity, extensions Namesia et absence de couleurs codées.",
+      "nextAudit": "Le mapping Fidelity conserve les rôles background et surface à la même tonalité en clair/sombre conformément aux tokens AndroidX ; OutlinedCard se distingue par outline-variant, tandis que FilledCard et ElevatedCard apportent la séparation tonale. Ne pas inventer de fond de page. Poursuivre l'audit des contrastes, extensions Namesia et absence de couleurs codées.",
       "auditDocument": "docs/design/material3/COLOR-SCHEME.md"
     },
     {
@@ -84,7 +84,12 @@
       "implementationFiles": [
         "styles/material3/tokens.css",
         "components/material3/Card.module.css",
-        "components/material3/Button.module.css"
+        "components/material3/Button.module.css",
+        "app/tendances/page.tsx",
+        "components/features/popularity/NamePopularityCard.tsx",
+        "components/features/favorites/FavoritesList.tsx",
+        "components/features/catalog/NameSearch.tsx",
+        "app/admin/admin-client.tsx"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt",
@@ -96,7 +101,7 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Vérifier niveaux, tonal elevation, shadow, hover/pressed et absence d'ombres décoratives.",
+      "nextAudit": "La hiérarchie des Card suit maintenant les trois variantes AndroidX : Filled (surface-container-highest), Elevated (surface-container-low + élévation) et Outlined (surface + outline-variant). La fixture PR compare les variantes et thèmes ; vérifier les captures en pleine résolution, les ombres et transitions au survol/pression, puis contrôler l'absence de cartes imbriquées sur toutes les pages.",
       "auditDocument": "docs/design/material3/ELEVATION.md"
     },
     {
@@ -106,7 +111,10 @@
       "implementationFiles": [
         "components/material3/useRipple.tsx",
         "components/material3/Ripple.module.css",
-        "styles/material3/tokens.css"
+        "styles/material3/tokens.css",
+        "components/material3/useMotionSpring.ts",
+        "lib/material3-motion.mjs",
+        "lib/material3-motion.d.mts"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Ripple.kt",
@@ -121,12 +129,13 @@
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
-        "tests/design-source-pins.test.mjs"
+        "tests/design-source-pins.test.mjs",
+        "tests/material3-motion.test.mjs"
       ],
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Produire une preuve temporelle du ripple complet (propagation, relâchement, clipping) et comparer les springs pendant des changements de cible répétés ; vérifier focus, hover, pressed, reduced motion et thèmes clair/sombre.",
+      "nextAudit": "Le solveur et le hook de ressort partagé couvrent les six clés AndroidX ; Switch utilise FastSpatial/SnapSpec et le reduced motion est testé. Poursuivre l'application de FastEffects à TextField et NavigationBar/Rail, puis produire une preuve temporelle du ripple complet (propagation, relâchement, clipping), des interruptions et de la navigation clavier.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -282,7 +291,16 @@
       "name": "Card",
       "implementationFiles": [
         "components/material3/Card.tsx",
-        "components/material3/Card.module.css"
+        "components/material3/Card.module.css",
+        "app/tendances/page.tsx",
+        "components/features/popularity/NamePopularityCard.tsx",
+        "components/features/favorites/FavoritesList.tsx",
+        "components/features/catalog/NameSearch.tsx",
+        "app/admin/admin-client.tsx",
+        "app/prenoms/[slug]/page.tsx",
+        "app/globals.css",
+        "components/features/catalog/FeaturedNames.tsx",
+        "components/features/catalog/RelatedNames.tsx"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Card.kt",
@@ -295,10 +313,11 @@
         "tests/design-source-pins.test.mjs"
       ],
       "e2eChecks": [
-        "tests/e2e/material3-interactions.spec.mjs"
+        "tests/e2e/material3-interactions.spec.mjs",
+        "tests/e2e/public-pages.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Artefact 15282889543 inspecté sur le HEAD aabf5e9 : focus ElevatedCard sans contour navigateur, OutlinedCard sans ombre au survol, ripple Card visible ; bas de fiche mobile sans chevauchement observé. Un test Playwright mesure les cibles de toutes les cartes du catalogue, des tendances et des suggestions à 320 et 390 px ; la capture de premier écran et de bas de page de l'accueil et de la fiche est étendue à 320 px. Attendre CI/Preview. Poursuivre la matrice des variantes, thèmes, élévations et transitions.",
+      "nextAudit": "La composition globale utilise désormais FilledCard pour les classements, synthèses et états vides ; ElevatedCard pour les destinations mises en avant ; OutlinedCard pour les groupes de contrôles et notes. La fiche de popularité et l'administration ne dessinent plus de surfaces CSS parallèles ; la section de découverte n'imbrique plus de Card. Une fixture réservée aux builds PR compare les trois variantes en clair/sombre et Playwright vérifie les rôles de surface, contour et élévation. Statut partiel jusqu'à l'inspection des captures de Preview, à la comparaison visuelle des transitions et à la vérification des usages sur toutes les pages.",
       "auditDocument": "docs/design/material3/CARD.md"
     },
     {
@@ -324,6 +343,41 @@
       "auditStatus": "partiel",
       "nextAudit": "Ripple autonome Checkbox validé sur cible 48 × 48 px, checked/unchecked avec onde centrée d'environ 40 px, disabled sans couche ; Playwright 14/14 sur le HEAD 1863a7a233151697b4c7d2e58b6d97148c552953. Contrat de sécurité exact validé sur le HEAD 21ab48a76f6c6c119ead29fa14b1b7557e3b85b9 : drapeau true uniquement pour pull_request, false pour main et autres événements, notFound si désactivé ; CI, sécurité, Preview réussies. Poursuivre la comparaison AndroidX des timings, alpha, thèmes et viewports ; statut partiel.",
       "auditDocument": "docs/design/material3/CHECKBOX.md"
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "implementationFiles": [
+        "components/material3/Switch.tsx",
+        "components/material3/Switch.module.css",
+        "components/material3/useRipple.tsx",
+        "components/material3/useMotionSpring.ts",
+        "lib/material3-motion.mjs",
+        "lib/material3-motion.d.mts"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Switch.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SwitchTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt",
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItem.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItemDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs",
+        "tests/material3-motion.test.mjs"
+      ],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
+      "auditStatus": "partiel",
+      "nextAudit": "Le Switch utilise maintenant le ressort FastSpatial (0,9 / 1400), préserve position/vitesse lors d'un changement de cible et applique SnapSpec pendant la pression. Le ripple est ancré dans la poignée avec une origine 50 % qui reste centrée pendant le redimensionnement. Comparer les trajectoires et les couleurs d'état en clair/sombre avant toute promotion.",
+      "auditDocument": "docs/design/material3/SWITCH.md"
     },
     {
       "id": "icon-button",
@@ -405,6 +459,8 @@
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedTextFieldTokens.kt"
@@ -413,9 +469,11 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "e2eChecks": [],
+      "e2eChecks": [
+        "tests/e2e/material3-interactions.spec.mjs"
+      ],
       "auditStatus": "partiel",
-      "nextAudit": "Le focus repose sur la bordure et le label du conteneur ; le contour générique input:focus-visible est neutralisé avec un sélecteur plus spécifique. Le contrat statique protège la règle ; inspecter un formulaire réel, puis filled/outlined, erreur, disabled, multiline, thèmes et saisie.",
+      "nextAudit": "La fixture contrôlée vérifie Filled/Outlined, focus, erreur, disabled, saisie, multiline et responsive. Le textarea n'affiche plus de poignée native de redimensionnement. Vérifier les thèmes après rechargement et comparer les transitions CSS short3 aux ressorts FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour l'indicateur ; le statut reste partiel.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
@@ -564,7 +622,28 @@
       "auditStatus": "non-audité",
       "nextAudit": "Inspecter une séquence temporelle de FastSpatial/DefaultEffects lors de changements simples et interrompus, puis la trajectoire ripple complète en medium/expanded, clair/sombre et avec focus/hover/pressed.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
+    },
+    {
+      "id": "list-item",
+      "name": "ListItem",
+      "implementationFiles": [
+        "components/material3/ListItem.tsx",
+        "components/material3/ListItem.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItem.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItemDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "partiel",
+      "nextAudit": "Le port couvre les lignes 1/2/3 et les slots leading/trailing/supporting/overline. Vérifier la mesure du texte multiline, les états disabled, le comportement des slots interactifs, la densité et les captures clair/sombre face à AndroidX avant de passer conforme.",
+      "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-11-29T21:10:09+01:00"
+  "updatedAt": "2026-11-30 18:15:00 Europe/Paris"
 }

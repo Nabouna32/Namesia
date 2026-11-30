@@ -21,7 +21,7 @@ export function IconToggleButton({
   className,
   onCheckedChange
 }: Props) {
-  const { rippleLayer, rippleHandlers } = useRipple(["Enter", " "], "span", 4, 4);
+  const { rippleLayer, rippleHandlers } = useRipple(["Enter", "Space"], "span", 4, 4);
 
   return (
     <button

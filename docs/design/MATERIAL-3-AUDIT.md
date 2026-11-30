@@ -1,8 +1,8 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 2.1
-- **Mis à jour le :** 2026-11-29 20:47:02 (Europe/Paris)
+- **Version :** 2.5
+- **Mis à jour le :** 2026-11-30 20:20:48 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
@@ -20,6 +20,8 @@ Cette clarification ne modifie pas rétroactivement les preuves déjà collecté
 
 Ce référentiel remplace les validations ponctuelles et les impressions visuelles par un suivi vérifiable des fondations et de chaque composant Material 3 utilisé par Namesia.
 
+La procédure d'exécution obligatoire est [la chaîne de fidélité Material 3](MATERIAL-3-FIDELITY-PIPELINE.md) : sources primaires, extraction des contrats, matrice d'états, preuves navigateur, revue des captures et validation du SHA exact. Le présent document reste la source canonique des statuts et du registre ; la procédure ne duplique pas ses données.
+
 Il ne certifie pas une parité Android/Web absolue. Il distingue :
 - le contrat officiel Material 3 ;
 - son implémentation concrète dans AndroidX Compose Material 3 ;
@@ -33,10 +35,12 @@ Le fichier JSON est le registre structuré unique : il relie les composants et f
 
 ## 2. Périmètre suivi
 
-Le registre couvre les 14 composants présents dans `components/material3/` :
-- AlertDialog, Button, Card, Checkbox, IconButton, IconToggleButton ;
+Le registre couvre les 16 composants présents dans `components/material3/` :
+- AlertDialog, Button, Card, Checkbox, Switch, IconButton, IconToggleButton ;
 - SearchBar, TextField, FilterChip, InputChip, Snackbar ;
 - TopAppBar, NavigationBar, NavigationRail.
+
+Le catalogue amont [MATERIAL-3-COMPONENT-CATALOG.md](MATERIAL-3-COMPONENT-CATALOG.md) inventorie séparément les 157 fonctions composables publiques de rendu à retour `Unit` du module AndroidX `material3` épinglé, y compris les variantes et API non utilisées. Il ne crée aucune obligation d'implémentation : le registre de conformité reste limité aux composants réellement portés dans Namesia. Le catalogue machine est `material3-upstream-catalog.json` et sa couverture est vérifiée en CI contre le snapshot API officiel.
 
 Il suit également les fondations transversales qui peuvent rendre tous ces composants faux même si leur CSS local paraît correct :
 - typographie et échelle complète ;
@@ -127,7 +131,7 @@ La cadence mensuelle automatise la répétition des contrôles connus. Elle ne p
 
 ## 9. État initial du registre
 
-À la création du dispositif, les 14 composants sont classés `non-audité` : leurs sources et tests existants sont référencés, mais aucune revue exhaustive variante × état × thème × viewport n'est encore attestée. Les fondations ont des niveaux `partiel` ou `non-audité`. Le ripple est documenté et ses sources sont vérifiées. Playwright a ensuite révélé que la phase de relâchement du FilterChip restait en expansion. Une première correction n'a pas suffi : CSS Modules renomme les keyframes, donc comparer `event.animationName` aux noms source était incorrect. L'implémentation sépare maintenant le cercle géométrique et sa couche d'opacité, chacun avec son propre événement de fin, sans dépendre des noms transformés. La CI/Preview doivent confirmer ce correctif et les captures.
+À la création du dispositif, les 14 composants initiaux étaient classés `non-audité` ; le Switch ajouté depuis est classé `partiel` jusqu'à sa revue visuelle complète : leurs sources et tests existants sont référencés, mais aucune revue exhaustive variante × état × thème × viewport n'est encore attestée. Les fondations ont des niveaux `partiel` ou `non-audité`. Le ripple est documenté et ses sources sont vérifiées. Playwright a ensuite révélé que la phase de relâchement du FilterChip restait en expansion. Une première correction n'a pas suffi : CSS Modules renomme les keyframes, donc comparer `event.animationName` aux noms source était incorrect. L'implémentation sépare maintenant le cercle géométrique et sa couche d'opacité, chacun avec son propre événement de fin, sans dépendre des noms transformés. La CI/Preview doivent confirmer ce correctif et les captures.
 
 Cet état initial est volontairement strict : il évite de confondre documentation existante et conformité démontrée.
 

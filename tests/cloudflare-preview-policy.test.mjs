@@ -5,6 +5,8 @@ import { readFile } from "node:fs/promises";
 const wrangler = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
 const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
+const sessionClient = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
 const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
@@ -15,11 +17,18 @@ test("les previews Cloudflare ont un environnement distinct de la production", (
 });
 
 test("les previews utilisent les comptes et l'administration avec les protections de production", () => {
-  assert.doesNotMatch(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(adminAuth, /mode lecture seule/);
+  assert.ok(sessionClient.includes("Origin: origin"));
   assert.doesNotMatch(adminPage, /Administration indisponible/);
   assert.doesNotMatch(accountPage, /Comptes indisponibles/);
-  assert.match(adminPage, /projet Supabase de production/);
-  assert.match(accountPage, /comptes créés depuis cette Preview sont enregistrés dans le projet Supabase de production/);
+  assert.doesNotMatch(adminPage, /Supabase|Preview|Attention/);
+  assert.match(adminPage, /AdminClient readOnly=\{readOnly\}/);
+  assert.match(adminClient, /<Switch/);
+  assert.match(adminClient, /Lecture seule/);
+  assert.match(adminClient, /readOnly \|\| busy/);
+  assert.doesNotMatch(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT|Preview/);
+  assert.match(accountPage, /Mon compte/);
   assert.match(adminPage, /dynamic = "force-dynamic"/);
   assert.ok(adminAuth.includes("origin !== new URL(request.url).origin"));
   assert.ok(adminAuth.includes("auth.getUser()"));
@@ -37,11 +46,20 @@ test("les previews sont déployées uniquement pour les PR internes humaines et 
   assert.match(workflow, /sed -n '\/\^\{/);
   assert.ok(workflow.includes("$PREVIEW_URL/compte"));
   assert.match(workflow, /Votre compte/);
-  assert.match(workflow, /Importer une fiche JSON/);
+  assert.match(workflow, /grep -q 'Administration'/);
+  assert.match(workflow, /Supabase\\|Preview\\|Attention/);
   assert.match(workflow, /test "\$preview_get_status" = "401"/);
   assert.match(workflow, /test "\$preview_post_without_origin_status" = "403"/);
   assert.match(workflow, /test "\$preview_post_with_origin_status" = "401"/);
-  assert.match(workflow, /gh pr comment/);
+  assert.match(workflow, /issues: write/);
+  assert.match(workflow, /gh api --paginate "repos\/\$GITHUB_REPOSITORY\/issues\/\$PR_NUMBER\/comments\?per_page=100"/);
+  assert.match(workflow, /\.user\.login == "github-actions\[bot\]"/);
+  assert.match(workflow, /startswith\("Preview Cloudflare —"\)/);
+  assert.match(workflow, /gh api --method POST .*issues\/\$PR_NUMBER\/comments/);
+  assert.match(workflow, /gh api --method PATCH .*issues\/comments\/\$canonical_id/);
+  assert.match(workflow, /gh api --method DELETE .*issues\/comments\/\$duplicate_id/);
+  assert.match(workflow, /namesia-cloudflare-preview/);
+  assert.doesNotMatch(workflow, /gh pr comment/);
 });
 
 test("la production vérifie SSR, catalogue, SEO, Open Graph et refuse l'administration sans jeton", () => {

@@ -1,3 +1,7 @@
+ .field[data-variant="outlined"] {
+  padding-top: 8px;
+}
+
 .field {
   display: grid;
   width: 100%;
@@ -16,12 +20,16 @@
 
 .outlined {
   border: 1px solid var(--md-sys-color-outline);
-  background: var(--md-sys-color-surface);
+  background: transparent;
 }
 
 .multiline .label {
   top: 8px;
   transform: none;
+}
+
+.multiline .control {
+  resize: none;
 }
 
 .filled {
@@ -45,6 +53,7 @@
   font: inherit;
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
 }
 
 .label {
@@ -56,21 +65,26 @@
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
   text-overflow: ellipsis;
   white-space: nowrap;
   transform: translateY(-50%);
   transition: top var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     font-size var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+    letter-spacing var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
   pointer-events: none;
+  z-index: 1;
 }
 
 .control:focus + .label,
 .control:not(:placeholder-shown) + .label {
   top: 8px;
-  font-size: var(--md-sys-typescale-label-small-size);
-  line-height: var(--md-sys-typescale-label-small-line-height);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
   transform: none;
 }
 
@@ -78,9 +92,34 @@
   outline: none;
 }
 
+.outlined .control:focus + .label,
+.outlined .control:not(:placeholder-shown) + .label {
+  top: 0;
+  left: 12px;
+  padding: 0 4px;
+  background: var(--md-sys-color-surface);
+  transform: translateY(-50%);
+}
+
+.field[data-label-container-surface="surface-container-low"] .outlined .control:focus + .label,
+.field[data-label-container-surface="surface-container-low"] .outlined .control:not(:placeholder-shown) + .label {
+  background: var(--md-sys-color-surface-container-low);
+}
+
 .container:focus-within.outlined {
   border-color: var(--md-sys-color-primary);
   box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.container.invalid:focus-within.outlined {
+  border-color: var(--md-sys-color-error);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-error);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .container.outlined:hover:not(:focus-within):not(.disabled):not(.invalid) {
+    border-color: var(--md-sys-color-on-surface);
+  }
 }
 
 .container:focus-within.filled {
@@ -111,7 +150,7 @@
 
 .disabled.outlined {
   border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-  background: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+  background: transparent;
 }
 
 .disabled.filled {
@@ -128,6 +167,7 @@
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
 }
 
 .errorText {

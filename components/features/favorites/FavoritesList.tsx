@@ -39,6 +39,7 @@ export function FavoritesList({
   const [messageCopie, setMessageCopie] = useState("");
   const [erreurCopie, setErreurCopie] = useState("");
   const generationCopie = useRef(0);
+  const inputImportRef = useRef<HTMLInputElement | null>(null);
   const [recherche, setRecherche] = useState(initialSearch);
   const [genreActif, setGenreActif] = useState(initialGender);
   const [triActif, setTriActif] = useState<TriFavoris>(initialSort);
@@ -52,7 +53,7 @@ export function FavoritesList({
   if (!ready) return <p role="status" className="empty-state">Chargement de vos favoris…</p>;
   if (!authenticated) {
     return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.empty}>
+      <Card as="section" variant="filled" interactive={false} className={styles.empty}>
         <h2 className={styles.emptyTitle}>Retrouvez vos favoris partout</h2>
         <p>Connectez-vous pour retrouver vos favoris sur tous vos appareils.</p>
         <p className={styles.emptyHint}>Le catalogue et les fiches restent accessibles sans compte.</p>
@@ -173,6 +174,12 @@ export function FavoritesList({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function ouvrirImport() {
+    const input = inputImportRef.current;
+    if (!input) throw new Error("Le sélecteur de sauvegarde est indisponible.");
+    input.click();
+  }
+
   async function importerFavoris(event: ChangeEvent<HTMLInputElement>) {
     const champ = event.currentTarget;
     const fichier = champ.files?.[0];
@@ -235,10 +242,8 @@ export function FavoritesList({
               ? `Copier les ${favorisFiltres.length} prénoms`
               : "Copier la liste filtrée"}
         </Button>
-        <label className={styles.importButton}>
-          Importer une sauvegarde
-          <input type="file" accept=".json,application/json" onChange={importerFavoris} />
-        </label>
+        <Button type="button" variant="outlined" onClick={ouvrirImport}>Importer une sauvegarde</Button>
+        <input ref={inputImportRef} className={styles.fileInput} type="file" accept=".json,application/json" tabIndex={-1} aria-hidden="true" onChange={importerFavoris} />
       </div>
       <p className={styles.help}>Vos favoris sont enregistrés dans votre compte, pas dans le stockage local du navigateur. Les sauvegardes JSON restent disponibles pour exporter ou importer votre sélection.</p>
       {messageCopie && <Snackbar severity="success">{messageCopie}</Snackbar>}
@@ -253,7 +258,7 @@ export function FavoritesList({
       )}
 
       {favoris.length === 0 ? (
-        <Card as="section" variant="outlined" interactive={false} className={styles.empty}>
+        <Card as="section" variant="filled" interactive={false} className={styles.empty}>
           <h2 className={styles.emptyTitle}>{error ? "Vos favoris sont indisponibles" : unavailableCount > 0 ? "Aucun favori disponible" : "Votre sélection est encore vide"}</h2>
           <p className={error ? styles.error : undefined} role={error ? "alert" : undefined}>{error
             ? "Vos favoris ne peuvent pas être lus pour le moment."
@@ -312,7 +317,7 @@ export function FavoritesList({
                 : nombreAffiche + " " + (nombreAffiche === 1 ? "favori affiché" : "favoris affichés") + " sur " + favoris.length + (favoris.length === 1 ? " favori enregistré" : " favoris enregistrés")}
           </p>
           {favorisFiltres.length === 0 && favorisProches.length === 0 ? (
-            <Card as="section" variant="outlined" interactive={false} className={styles.empty}>
+            <Card as="section" variant="filled" interactive={false} className={styles.empty}>
               <h2 className={styles.emptyTitle}>Aucun résultat</h2>
               <p>Aucun favori ne correspond à ces critères.</p>
               <Button variant="text"

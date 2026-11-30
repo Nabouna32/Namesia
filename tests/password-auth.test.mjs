@@ -41,7 +41,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(adminClient, /\/compte\?redirect=%2Fadmin/);
   assert.doesNotMatch(adminClient, /signInWithOtp/);
   assert.doesNotMatch(adminClient, /Authorization/);
-  assert.match(adminAuth, /createSupabaseSessionClient\(\)/);
+  assert.match(adminAuth, /createSupabaseSessionClient\(request\.method/);
   assert.match(adminAuth, /auth\.getUser\(\)/);
   assert.doesNotMatch(adminAuth, /Bearer/);
   assert.match(adminAuth, /Origine de requête non autorisée/);
@@ -56,7 +56,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(proxy, /supabase\.auth\.getUser\(\)/);
   assert.match(proxy, /Cache-Control/);
   assert.match(proxy, /\/api\/admin\/:path\*/);
-  assert.match(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.doesNotMatch(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT|Preview/);
   assert.match(accountPage, /function getRedirectTo/);
   assert.match(accountPage, /const allowed = \["retour_vue"/);
   assert.match(accountPage, /new URLSearchParams\(query\)/);
@@ -64,10 +64,54 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountPage, /value === "\/admin" \|\| value === "\/favoris"/);
   assert.match(accountPage, /a-z0-9\]\+\(\?:-/);
   assert.match(accountClient, /router\.replace\(redirectTo\)/);
-  assert.match(accountClient, /La confirmation par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /La récupération par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /La confirmation par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /La récupération par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /className=\{styles\.availabilityNotice\}/);
+  assert.doesNotMatch(accountClient, /adresses de test autorisées|inscription publique|availabilityNotice/);
+  assert.match(accountClient, /signupEnabled/);
+  assert.match(accountClient, /disabled>Créer un compte/);
+  assert.ok(accountClient.includes("error.status === 403"));
+  assert.match(accountClient, /variant="outlined"/);
+  assert.match(accountClient, /Consultez votre boîte e-mail pour confirmer votre compte/);
+  assert.match(accountClient, /Si un compte correspond à cette adresse, un lien de récupération sera envoyé/);
   assert.match(accountClient, /Envoyer le lien de récupération/);
+});
+
+
+test("le contrôle des inscriptions est persistant et protégé côté serveur", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261130071356_public_signup_control.sql", import.meta.url), "utf8");
+  const secureMigration = await readFile(new URL("../supabase/migrations/20261130072321_secure_signup_setting_updates.sql", import.meta.url), "utf8");
+  const originMigration = await readFile(new URL("../supabase/migrations/20261130072507_restrict_admin_writes_to_production_origin.sql", import.meta.url), "utf8");
+  const legacyOriginMigration = await readFile(new URL("../supabase/migrations/20261130073837_preserve_legacy_server_admin_origin.sql", import.meta.url), "utf8");
+  const sessionClient = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
+  const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
+  const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+  const settingsRoute = await readFile(new URL("../app/api/admin/settings/public-signup/route.ts", import.meta.url), "utf8");
+  const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
+  const adminPage = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+  const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
+
+  assert.match(migration, /public_signup_enabled boolean not null default true/);
+  assert.match(migration, /create or replace function private\.before_user_created\(event jsonb\)/);
+  assert.match(migration, /security invoker/);
+  assert.match(migration, /v_signup_enabled is distinct from true/);
+  assert.match(migration, /grant execute on function private\.before_user_created\(jsonb\) to supabase_auth_admin/);
+  assert.ok(secureMigration.includes("revoke update on table public.namesia_settings from authenticated"));
+  assert.ok(secureMigration.includes("current_setting('request.headers', true)"));
+  assert.ok(secureMigration.includes("production_origin"));
+  assert.ok(originMigration.includes("private.is_namesia_production_origin"));
+  assert.ok(originMigration.includes("alter policy"));
+  assert.ok(legacyOriginMigration.includes("request.headers"));
+  assert.ok(legacyOriginMigration.includes("is null"));
+  assert.ok(sessionClient.includes("Origin: origin"));
+  assert.match(accountPage, /notFound\(\)/);
+  assert.match(accountPage, /signupEnabled=\{settings\.public_signup_enabled\}/);
+  assert.ok(accountPage.includes('export const dynamic = "force-dynamic";'));
+  assert.match(accountClient, /disabled>Créer un compte/);
+  assert.match(settingsRoute, /export async function PATCH/);
+  assert.match(settingsRoute, /requireAdmin\(request\)/);
+  assert.ok(settingsRoute.includes('rpc("update_namesia_signup_enabled"'));
+  assert.ok(settingsRoute.includes("p_enabled: payload.publicSignupEnabled"));
+  assert.match(adminClient, /<Switch checked=\{signupEnabled\}/);
+  assert.match(adminClient, /readOnly \|\| signupLoading \|\| signupSaving/);
+  assert.match(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(adminPage, /AdminClient readOnly=\{readOnly\}/);
+  assert.doesNotMatch(adminPage, /Supabase|Preview|Attention/);
 });

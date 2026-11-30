@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { chargerPolicesOpenGraph } from "@/lib/polices-open-graph";
 import { getMaterialThemeTokens } from "@/lib/material-theme";
+import { namesiaMarkPaths } from "@/components/brand/namesia-mark-paths";
 
 export const runtime = "nodejs";
 export const alt = "Namesia — Le sens derrière chaque prénom";
@@ -23,18 +24,22 @@ export default async function Image() {
       fontFamily: "Roboto"
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="4" y="4" width="40" height="40" rx="14" fill={theme["--md-sys-color-primary-container"]} />
+          <path
+            d={namesiaMarkPaths.icon}
+            stroke={theme["--md-sys-color-on-primary-container"]}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
         <div style={{
-          width: 48,
-          height: 48,
-          borderRadius: 16,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: theme["--md-sys-color-primary"],
-          color: theme["--md-sys-color-on-primary"],
-          fontSize: 25
-        }}>n.</div>
-        <div style={{ fontSize: 25, letterSpacing: 0.2 }}>namesia</div>
+          color: theme["--md-sys-color-on-surface"],
+          fontSize: 25,
+          fontWeight: 400,
+          letterSpacing: -0.3
+        }}>Namesia</div>
       </div>
       <div style={{
         display: "flex",

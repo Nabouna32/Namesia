@@ -1,7 +1,7 @@
 # Fondations visuelles — Namesia
 
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 09:28:27 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
 
 
 Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) et le [référentiel d'audit des fondations et composants](MATERIAL-3-AUDIT.md).
@@ -12,7 +12,24 @@ Namesia adopte **Material 3**, avec une palette générale **Fidelity** et une p
 
 Ce choix est une référence de conception et de comportement, pas une prétention à reproduire le système Android natif ou ses barres système. Le navigateur conserve ses conventions, ses capacités et ses limites.
 
+### Surfaces et séparations du shell Web
+
+Le shell Web distingue ses zones structurelles avec le rôle `outline-variant` : séparateur inférieur du `TopAppBar`, séparateur droit de la `NavigationRail`, séparateur supérieur de la `NavigationBar` compacte (y compris le mode paysage qui la substitue au rail), et séparateur supérieur du pied de page. Sur les fenêtres où le rail est affiché, sa surface occupe toute la hauteur, y compris au-dessus des destinations, dans le coin supérieur gauche ; les destinations commencent sous le `TopAppBar` et conservent leur position et leur cible tactile. Le séparateur du rail est dessiné dans sa propre couche, sans réduire la largeur utile de 80 px des destinations. Ces traits discrets clarifient les limites lorsque les surfaces adjacentes (`surface` et `surface-container`) diffèrent ; ils relèvent de la composition du shell Namesia, pas d'une exigence universelle des composants AndroidX. Les surfaces et dimensions propres aux composants restent celles de leurs contrats M3.
+
+Dans la barre supérieure, l'identité reste à gauche et l'action « Mon compte » est poussée à l'extrémité droite par l'espacement flexible ; le slogan occupe l'espace intermédiaire lorsqu'il est affiché et disparaît aux largeurs où il gênerait la lecture. Le libellé et la cible tactile du bouton restent inchangés.
+
 Les composants de `components/material3/` sont des ports Web React/HTML des contrats AndroidX, pas des composants Compose importés dans Next.js. Material Web (`@material/web`) a été évalué comme alternative officielle ; son état source épinglé confirme une maintenance sans nouvelles fonctionnalités planifiées et une couverture stable incomplète pour le shell et les composants utilisés par Namesia. Le projet conserve donc une seule pile React/HTML, avec les noms et contrats AndroidX vérifiés ; aucun mélange de bibliothèques ni composant de laboratoire n'est introduit. Voir [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
+
+### Identité de marque
+
+L'identité retenue est le **N en ruban**, accompagné du wordmark « Namesia ». Le tracé est un dessin propriétaire de Namesia : il ne provient pas de Material Symbols et ne doit pas être remplacé par un pictogramme fonctionnel.
+
+- Le logo complet utilise un conteneur `primary-container`, un tracé `on-primary-container` et le wordmark Roboto 500 en `on-surface`.
+- La variante icône reprend le même tracé, recentré optiquement dans un carré de 48 × 48 ; elle n'est pas une identité indépendante.
+- Le composant partagé est `components/brand/NamesiaLogo.tsx`, avec les variantes `full` et `icon`. Le tracé est centralisé dans `components/brand/namesia-mark-paths.ts`.
+- Les SVG inline consomment les tokens CSS M3. Les icônes autonomes et les rendus raster consomment les rôles produits par `getMaterialThemeTokens(false)` ; ils ne dépendent pas des variables du DOM et ne maintiennent pas de palette hexadécimale parallèle.
+- Les compositions PWA standard et maskable reprennent leurs tracés SVG de référence dans un canevas 512 × 512 : le fond standard est inset de 32 px avec un rayon de 140 px ; le masque utilise un fond plein et le glyphe réduit dans sa zone de sécurité. Leurs géométries sont conservées explicitement dans les routes `app/icons/` ; seules les couleurs sont injectées depuis les rôles Fidelity.
+- La famille de marque reste Roboto. Le wordmark d'interface utilise la graisse 500 réellement chargée par le site ; les aperçus raster utilisent la graisse locale effectivement disponible.
 
 La marque Namesia utilise les rôles Fidelity, y compris pour son monogramme. Les couleurs Rainbow générées par Material Color Utilities servent uniquement aux catégories éditoriales identifiées (notamment les associations symboliques) : elles ne sont jamais attribuées selon l'ordre, la position, le hasard ou le prénom lui-même. Elles ne remplacent ni les rôles fonctionnels Fidelity ni les couleurs sémantiques success/warning/info. Les titres, les actions, les surfaces générales et les repères de navigation restent Fidelity ; Rainbow n'est pas un dégradé décoratif appliqué aux textes ou aux fonds de page. Les états de succès, d'avertissement et d'information conservent leurs couleurs sémantiques comme couleurs personnalisées M3 distinctes des rôles système.
 
@@ -43,6 +60,18 @@ Les composants consomment les rôles du schéma, jamais des couleurs arbitraires
 - `error` et ses conteneurs : erreurs.
 
 Les composants consomment directement les rôles `--md-sys-color-*` et, pour les seules extensions explicitement définies, `--namesia-color-*`. Aucun alias applicatif générique `--color-*`, `--ink`, `--muted` ou `--line` n'est admis. Material 3 ne définit pas `success`, `warning` et `info` parmi ses rôles système de base. Il prévoit toutefois l'extension d'un schéma par des couleurs personnalisées et leurs quatre rôles tonals. Namesia conserve les sources sémantiques éprouvées `success` (`#386A20`), `warning` (`#795900`) et `info` (`#005B9A`) ; `customColor` de Material Color Utilities génère pour chacune `color`, `onColor`, `colorContainer` et `onColorContainer` en clair et sombre. Ces extensions portent exclusivement le préfixe `--namesia-color-*` et ne sont jamais présentées comme des rôles système. Les erreurs utilisent les rôles M3 `error`. Aucune valeur de secours n'est autorisée dans `var()` : une donnée de thème absente doit rester visible comme défaut de contrat.
+
+### Hiérarchie des surfaces et des Card
+
+Dans le schéma Fidelity utilisé par Namesia, les rôles `background` et `surface` peuvent porter la même tonalité en clair comme en sombre ; cette correspondance vient des tokens AndroidX et n'est pas un défaut du générateur. `OutlinedCard` utilise volontairement `surface` avec `outline-variant` : son remplissage peut donc être identique au fond de page. Il ne faut pas inventer une couleur de fond, modifier la palette ou ajouter une quatrième variante pour forcer le contraste. La hiérarchie vient du choix sémantique de la variante :
+
+| Variante AndroidX | Surface et contour | Élévation au repos | Usage Namesia |
+|---|---|---:|---|
+| `FilledCard` | `surface-container-highest`, sans contour | 0 dp | Regroupements de contenu à faible emphase : lignes de tendances, synthèses de popularité et états vides |
+| `ElevatedCard` | `surface-container-low`, sans contour | 1 dp | Destinations et contenus mis en avant : cartes de prénoms, suggestions liées et héros de fiche |
+| `OutlinedCard` | `surface` + `outline-variant` à 1 dp | 0 dp | Groupes de contrôles, formulaires, notes de prudence, accès/publication Admin et associations symboliques |
+
+Les élévations par interaction restent celles des fabriques AndroidX `CardDefaults` ; ne pas déduire le comportement du seul nom d'un token. Une `Card` ne doit jamais en contenir une autre. Pour structurer une page, utiliser des sections HTML natives, `ListItem`, des séparateurs et l'espacement du flux plutôt qu'une carte englobante. Les cartes de suggestions restent des unités autonomes, sans panneau parent.
 
 ### Signature Rainbow
 

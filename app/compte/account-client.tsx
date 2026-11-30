@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
+import { Snackbar } from "@/components/material3/Snackbar";
 import { TextField } from "@/components/material3/TextField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { validatePassword } from "@/lib/auth-password";
@@ -16,13 +17,14 @@ type Props = {
   redirectTo: string;
   initialMode: AccountMode;
   emailConfirmed: boolean;
+  signupEnabled: boolean;
 };
 
 type Feedback = { text: string; type: "info" | "success" | "error" };
 
 const supabase = createSupabaseBrowserClient();
 
-export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props) {
+export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupEnabled }: Props) {
   const router = useRouter();
   const [mode, setMode] = useState<AccountMode>(initialMode);
   const [session, setSession] = useState<Session | null>(null);
@@ -101,9 +103,14 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
           }
         });
         if (error) {
-          setFeedback({ text: "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.", type: "error" });
+          setFeedback({
+            text: error.status === 403
+              ? "Les créations de compte sont temporairement indisponibles."
+              : "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.",
+            type: "error"
+          });
         } else {
-          setFeedback({ text: "Si cette adresse est autorisée pour les essais, vous recevrez un e-mail de confirmation.", type: "success" });
+          setFeedback({ text: "Consultez votre boîte e-mail pour confirmer votre compte.", type: "success" });
         }
         setPassword("");
         setConfirmation("");
@@ -132,7 +139,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
         setFeedback({
           text: error
             ? "La demande n'a pas pu être traitée pour le moment. Réessayez plus tard."
-            : "Si un compte correspond à cette adresse et est autorisé pour les essais, un lien de récupération sera envoyé.",
+            : "Si un compte correspond à cette adresse, un lien de récupération sera envoyé.",
           type: error ? "error" : "success"
         });
         return;
@@ -208,109 +215,106 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
     router.refresh();
   }
 
-  if (checking) return <Card as="div" variant="outlined" interactive={false} className={styles.panel}><p role="status">Vérification de votre session…</p></Card>;
-
-  if (session && mode === "change") {
-    return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
-        <h2>Modifier le mot de passe</h2>
-        <p className={styles.accountEmail}>{session.user.email}</p>
-        <form className={styles.form} onSubmit={changePassword}>
-          <TextField id="account-current-password" label="Mot de passe actuel" variant="outlined" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
-          <TextField id="account-new-password" label="Nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} supportingText="8 caractères minimum, avec au moins une majuscule et un chiffre." />
-          <TextField id="account-confirm-password" label="Confirmer le nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
-          <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer le mot de passe"}</Button>
-          <Button variant="text" type="button" disabled={busy} onClick={() => setMode("login")}>Annuler</Button>
-        </form>
-        {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-      </Card>
-    );
-  }
-
-  if (session && mode !== "recovery") {
-    return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
-        <h2>Vous êtes connecté</h2>
-        <p className={styles.accountEmail}>{session.user.email}</p>
-        <div className={styles.actions}>
-          <Button variant="outlined" type="button" onClick={() => {
-            setMode("change");
-            setPassword("");
-            setConfirmation("");
-            setCurrentPassword("");
-            setFeedback(null);
-          }}>Modifier le mot de passe</Button>
-          <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
-        </div>
-        {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-      </Card>
-    );
-  }
-
-  if (mode === "recovery") {
-    if (!session) {
-      return (
-        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
-          <h2>Réinitialiser le mot de passe</h2>
-          <p>Ouvrez le lien reçu par e-mail pour accéder à cette étape. Si le formulaire ne s'active pas, demandez un nouveau lien de récupération.</p>
-          {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-          <Button variant="outlined" href="/compte?mode=forgot">Demander un nouveau lien</Button>
-        </Card>
-      );
-    }
-
-    return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
-        <h2>Choisir un nouveau mot de passe</h2>
-        <form className={styles.form} onSubmit={submit}>
-          <TextField id="account-recovery-password" label="Nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} supportingText="8 caractères minimum, avec au moins une majuscule et un chiffre." />
-          <TextField id="account-recovery-confirm" label="Confirmer le nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
-          <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Réinitialiser le mot de passe"}</Button>
-        </form>
-        {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-      </Card>
-    );
-  }
-
-  const title = mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : "Connexion";
-  const submitLabel = mode === "register" ? "Créer mon compte" : mode === "forgot" ? "Envoyer le lien de récupération" : "Se connecter";
+  const pageTitle = session
+    ? mode === "change" ? "Modifier le mot de passe" : mode === "recovery" ? "Choisir un nouveau mot de passe" : "Vous êtes connecté"
+    : mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : mode === "recovery" ? "Réinitialiser le mot de passe" : "Connexion";
+  const pageDescription = mode === "register"
+    ? "Créez un compte pour retrouver vos favoris sur tous vos appareils."
+    : mode === "forgot"
+      ? "Recevez un lien pour réinitialiser votre mot de passe."
+      : mode === "recovery" || mode === "change"
+        ? "Choisissez un nouveau mot de passe pour votre compte."
+        : session
+          ? "Retrouvez vos favoris et gérez votre accès."
+          : "Connectez-vous pour retrouver vos favoris sur tous vos appareils. Les fiches restent accessibles sans compte.";
 
   return (
-    <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
-      <div className={styles.formHeading}>
-        <h2>{title}</h2>
-        {mode === "register" && <p className={styles.availabilityNotice}>La confirmation par e-mail est réservée aux adresses de test autorisées. L'inscription publique n'est pas encore ouverte.</p>}
-        {mode === "forgot" && <p className={styles.availabilityNotice}>La récupération par e-mail est réservée aux adresses de test autorisées.</p>}
-      </div>
-      <form className={styles.form} onSubmit={submit}>
-        <TextField id="account-email" label="Adresse e-mail" variant="outlined" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-        {mode !== "forgot" && <>
-          <TextField id="account-password" label="Mot de passe" variant="outlined" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} supportingText={mode === "login" ? undefined : "8 caractères minimum, avec au moins une majuscule et un chiffre."} />
-          {mode === "register" && <TextField id="account-password-confirm" label="Confirmer le mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />}
-        </>}
-        <Button type="submit" disabled={busy}>{busy ? "Veuillez patienter…" : submitLabel}</Button>
-      </form>
-      <div className={styles.actions}>
-        {mode !== "login" && <Button variant="text" type="button" disabled={busy} onClick={() => {
-          setMode("login");
-          setFeedback(null);
-          setPassword("");
-          setConfirmation("");
-        }}>Retour à la connexion</Button>}
-        {mode === "login" && <>
-          <Button variant="text" type="button" disabled={busy} onClick={() => {
-            setMode("register");
-            setFeedback(null);
-            setPassword("");
-          }}>Créer un compte</Button>
-          <Button variant="text" type="button" disabled={busy} onClick={() => {
-            setMode("forgot");
-            setFeedback(null);
-            setPassword("");
-          }}>Mot de passe oublié ?</Button>
-        </>}
-      </div>
-      {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-    </Card>
+    <div className={styles.accountContainer} data-testid="account-container">
+      <header className={styles.pageHeading}>
+        <h1 className={styles.pageTitle}>Votre compte</h1>
+        <p className={styles.pageDescription}>{pageDescription}</p>
+      </header>
+
+      {checking ? (
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}><p className={styles.loading} role="status">Vérification de votre session…</p></Card>
+      ) : session && mode === "change" ? (
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
+          <form className={styles.form} onSubmit={changePassword}>
+            <TextField id="account-current-password" label="Mot de passe actuel" variant="outlined" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+            <TextField id="account-new-password" label="Nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} supportingText="8 caractères minimum, avec au moins une majuscule et un chiffre." />
+            <TextField id="account-confirm-password" label="Confirmer le nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+            <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer le mot de passe"}</Button>
+          </form>
+          <div className={styles.actions}>
+            <Button variant="text" type="button" disabled={busy} onClick={() => setMode("login")}>Annuler</Button>
+          </div>
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
+        </Card>
+      ) : session && mode !== "recovery" ? (
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
+          <p className={styles.accountEmail}>{session.user.email}</p>
+          <div className={styles.actions}>
+            <Button type="button" onClick={() => {
+              setMode("change");
+              setPassword("");
+              setConfirmation("");
+              setCurrentPassword("");
+              setFeedback(null);
+            }}>Modifier le mot de passe</Button>
+            <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
+          </div>
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
+        </Card>
+      ) : mode === "recovery" && !session ? (
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
+          <div className={styles.actions}>
+            <Button variant="outlined" href="/compte?mode=forgot">Demander un nouveau lien</Button>
+          </div>
+        </Card>
+      ) : (
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
+          <form className={styles.form} onSubmit={submit}>
+            <TextField id="account-email" label="Adresse e-mail" variant="outlined" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            {mode !== "forgot" && <>
+              <TextField id="account-password" label="Mot de passe" variant="outlined" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} supportingText={mode === "register" ? "8 caractères minimum, avec au moins une majuscule et un chiffre." : undefined} />
+              {mode === "register" && <TextField id="account-password-confirm" label="Confirmer le mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />}
+            </>}
+            {mode === "login" && (
+              <div className={styles.forgotAction}>
+                <Button variant="text" type="button" disabled={busy} onClick={() => {
+                  setMode("forgot");
+                  setFeedback(null);
+                  setPassword("");
+                }}>Mot de passe oublié ?</Button>
+              </div>
+            )}
+            <Button type="submit" disabled={busy}>{busy ? "Veuillez patienter…" : mode === "register" ? "Créer mon compte" : mode === "forgot" ? "Envoyer le lien de récupération" : "Se connecter"}</Button>
+          </form>
+          <div className={styles.actions}>
+            {mode !== "login" && <Button variant="text" type="button" disabled={busy} onClick={() => {
+              setMode("login");
+              setFeedback(null);
+              setPassword("");
+              setConfirmation("");
+            }}>Retour à la connexion</Button>}
+            {mode === "login" && (
+              signupEnabled
+                ? <Button variant="text" type="button" disabled={busy} onClick={() => {
+                    setMode("register");
+                    setFeedback(null);
+                    setPassword("");
+                  }}>Créer un compte</Button>
+                : <Button variant="text" type="button" disabled>Créer un compte</Button>
+            )}
+          </div>
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
+        </Card>
+      )}
+    </div>
   );
 }

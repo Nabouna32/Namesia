@@ -6,6 +6,7 @@ const databaseTypes = await readFile(new URL("../lib/supabase/database.types.ts"
 const serverClient = await readFile(new URL("../lib/supabase/server.ts", import.meta.url), "utf8");
 const browserClient = await readFile(new URL("../lib/supabase/browser.ts", import.meta.url), "utf8");
 const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
+const sessionClient = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
 const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
 const namesSource = await readFile(new URL("../lib/names.ts", import.meta.url), "utf8");
 const publication = await readFile(new URL("../lib/publication-prenom.ts", import.meta.url), "utf8");
@@ -31,7 +32,9 @@ test("tous les clients Supabase utilisent le type Database généré", () => {
   assert.match(browserClient, /createBrowserClient<Database>/);
   assert.ok(browserClient.includes("database.types"));
   assert.match(adminClient, /createSupabaseBrowserClient\(\)/);
-  assert.match(adminAuth, /createSupabaseSessionClient\(\)/);
+  assert.match(adminAuth, /createSupabaseSessionClient\(request\.method/);
+  assert.match(sessionClient, /createSupabaseSessionClient\(origin: string \| null\)/);
+  assert.ok(sessionClient.includes("Origin: origin"));
   assert.match(adminAuth, /SupabaseClient<Database>/);
   assert.ok(adminAuth.includes("database.types"));
 });

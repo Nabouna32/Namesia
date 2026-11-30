@@ -1,5 +1,33 @@
+.accountContainer {
+  display: flex;
+  width: min(100%, 400px);
+  flex-direction: column;
+  margin-inline: auto;
+}
+
+.pageHeading {
+  display: grid;
+  gap: 8px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: var(--md-sys-typescale-headline-large-font);
+  font-size: var(--md-sys-typescale-headline-large-size);
+  font-weight: var(--md-sys-typescale-headline-large-weight);
+  line-height: var(--md-sys-typescale-headline-large-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+}
+
+.pageDescription {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+}
+
 .panel {
-  width: min(100%, 560px);
+  width: 100%;
   margin: 24px 0 48px;
   padding: clamp(20px, 3vw, 32px);
 }
@@ -19,7 +47,13 @@
 }
 
 .form button {
-  justify-self: start;
+  width: 100%;
+}
+
+.forgotAction {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
 }
 
 .actions {
@@ -30,23 +64,22 @@
   margin-top: 16px;
 }
 
+.actions > * {
+  min-width: 0;
+}
+
 .accountEmail {
   overflow-wrap: anywhere;
   color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
 }
 
-.feedback {
-  margin: 20px 0 0;
-  padding: 12px 16px;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
+.loading {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
-  overflow-wrap: anywhere;
-}
-
-.error {
-  color: var(--md-sys-color-error);
 }
 
 @media (max-width: 560px) {
@@ -63,25 +96,4 @@
     width: 100%;
   }
 
-  .form button {
-    width: 100%;
-  }
-}
-
-
-.formHeading {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.formHeading h2 {
-  margin: 0;
-}
-
-.availabilityNotice {
-  margin: 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  line-height: var(--md-sys-typescale-body-medium-line-height);
 }

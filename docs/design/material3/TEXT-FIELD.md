@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-30 17:40:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -13,7 +13,9 @@
 
 ### AndroidX
 
-- [`TextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt) — source épinglée à la révision AndroidX du registre.
+- [`TextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt) — implémentation de la variante filled.
+- [`OutlinedTextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt) — implémentation dédiée de la variante outlined, label `Cutout` par défaut et découpe du contour.
+- [`TextFieldImpl.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt) — ajoute une marge supérieure égale à la moitié de la hauteur `bodySmall` du label, soit 8 dp dans les tokens épinglés.
 - [`TextFieldDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt) — source épinglée à la révision AndroidX du registre.
 - [`FilledTextFieldTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt) — source épinglée à la révision AndroidX du registre.
 - [`OutlinedTextFieldTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedTextFieldTokens.kt) — source épinglée à la révision AndroidX du registre.
@@ -22,21 +24,34 @@
 
 Les liens AndroidX pointent vers le commit exact du registre. Toute mise à jour de version doit faire l'objet d'une comparaison de sources et d'une mise à jour atomique du registre, des contrôles et de cette fiche.
 
-## 2. Implémentation Namesia
+## 2. Contrat AndroidX vérifié
+
+La révision épinglée distingue deux composants, qui ne doivent pas être confondus :
+
+- **Filled `TextField`** : conteneur `surfaceContainerHighest`, forme `CornerExtraSmallTop`, indicateur inférieur `onSurfaceVariant` de 1 dp au repos puis `primary` de 2 dp au focus. Le label compact reste dans le conteneur ; ce n'est pas un champ entouré d'un contour bleu.
+- **Outlined `OutlinedTextField`** : conteneur transparent, forme `CornerExtraSmall`, hauteur minimale 56 dp, contour `outline` de 1 dp au repos puis `primary` de 2 dp au focus. Le label interpole de `bodyLarge` à `bodySmall` et utilise `TextFieldLabelPosition.Cutout` par défaut ; AndroidX retire réellement un segment du trait autour du label avec un retrait intérieur de 4 dp.
+- Pour les formulaires contenant plusieurs champs, le commentaire AndroidX décrit la variante outlined comme moins visuellement emphatique que filled et donc adaptée à ce type de composition.
+
+Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessus du contour pour reproduire `topPaddingForLabelCutout`. Le label compact reprend `bodySmall` (12/16 px, tracking 0,4) et non `labelSmall` : `TextFieldImpl.kt` interpole explicitement `bodyLarge` vers `bodySmall`. Le label flottant reçoit la couleur de la surface hôte et un retrait horizontal de 4 px : cette petite surface masque le trait sous le libellé et recrée visuellement la découpe AndroidX. Les parcours Compte utilisent `surface` ; le champ JSON d’administration utilise `surface-container-low`, identique à son panneau. Le conteneur reste transparent, y compris à l’état désactivé. Les états hover et erreur-focus reprennent les rôles `onSurface` et `error`. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
+
+## 3. Implémentation Namesia
 
 - `components/material3/TextField.tsx`
 - `components/material3/TextField.module.css`
 
-## 3. Contrôles existants
+Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété.
+
+## 4. Contrôles et preuves automatisées
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
+- `tests/e2e/material3-interactions.spec.mjs` — fixture contrôlée `/test-fixtures/material3/controls`, états réels du Switch et du TextField.
 
 Les contrôles listés sont des points de départ, pas une preuve de conformité complète.
 
-## 4. Périmètre de l'audit
+## 5. Périmètre de l'audit
 
-**Prochaine vérification requise :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
+**Prochaine vérification requise :** Inspecter le rendu réel du label découpé, les états hover/focus/error/disabled, les thèmes clair/sombre, multiline et la saisie.
 
 À renseigner pendant l'audit :
 - API publique et anatomie exacte du composant ;
@@ -50,36 +65,38 @@ Les contrôles listés sont des points de départ, pas une preuve de conformité
 
 Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas déduire une valeur depuis une capture lorsqu'une source de token existe.
 
-## 5. Comparaison et écarts
+## 6. Comparaison et écarts
 
 | Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
 |---|---|---|---|---|
 | Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
+| Variantes | Filled : surface + indicateur inférieur ; Outlined : contour | Les deux variantes sont disponibles ; les formulaires Compte utilisent Outlined | À vérifier visuellement | |
+| Géométrie et forme | 56 dp ; CornerExtraSmall / CornerExtraSmallTop ; contour 1/2 dp pour Outlined | 56 px ; label avec retrait de 4 px dans le contour Outlined | Adaptation Web à inspecter | |
+| Typographie et couleurs | BodyLarge / BodySmall ; rôles Filled et Outlined dédiés | Tokens M3 et rôles de couleur par état | Vérification visuelle claire/sombre requise | |
 | États et ripple | À relever | À relever | À auditer | |
+| Multiline | Hauteur et croissance gérées par le composant ; pas de poignée native | `textarea` avec `resize: none` | Vérifier croissance et défilement sur plusieurs navigateurs | |
 | Sémantique et accessibilité | À relever | À relever | À auditer | |
 | Responsive et thèmes | À relever | À relever | À auditer | |
 
-## 6. Preuves visuelles et validation
+## 7. Preuves visuelles et validation
 
-Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
+L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/runs/46461711490/artifacts/15399706158), produit sur le SHA `b3926c92197919a2394ac0bfbe7c0b9dd740cda5`, a été extrait. La capture `textfield-outlined-focus-light.png` a été inspectée en pleine résolution : label flottant, contour primaire et supporting text sont visibles. La capture compacte `switch-textfield-compact.png` confirme l'absence de débordement horizontal à 320 px, mais révèle la poignée native du textarea ; la correction `resize: none` et son assertion Playwright sont ajoutées ensuite. La capture sombre de cette première fixture n'est pas retenue comme preuve de thème : le test n'avait pas rechargé la page après le changement de prefers-color-scheme, ce qui laissait des tokens de surface incohérents.
 
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** non renseigné
-- **Run Preview :** non renseigné
-- **Captures inspectées :** aucune pour cette fiche
+- **SHA Namesia audité :** `b3926c92197919a2394ac0bfbe7c0b9dd740cda5` (preuve antérieure aux dernières corrections de fixture).
+- **Run CI :** [46461712038](https://github.com/Nabouna32/Namesia/actions/runs/46461712038) — succès.
+- **Run sécurité :** [46461712539](https://github.com/Nabouna32/Namesia/actions/runs/46461712539) — succès.
+- **Run Preview :** [46461711490](https://github.com/Nabouna32/Namesia/actions/runs/46461711490) — succès, 22/22 scénarios Playwright.
+- **Captures inspectées :** `textfield-outlined-focus-light.png`, `switch-textfield-compact.png`.
 
-## 7. Conclusion et suivi
+## 8. Conclusion et suivi
 
-Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
+Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Les transitions CSS `short3` du conteneur/label ne reproduisent pas encore les ressorts AndroidX FastEffects (1,0 / 3800) pour les couleurs ni FastSpatial (0,9 / 1400) pour la largeur de l'indicateur.
 
-**Action suivante :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
+**Action suivante :** comparer les transitions CSS short3 aux ressorts FastEffects/FastSpatial AndroidX, puis vérifier la croissance multiline, le défilement, les thèmes après rechargement et les états clavier sur plusieurs navigateurs.
 
 
 ## Constat transversal — focus Material 3
 
-Le champ matérialise déjà le focus par la bordure du conteneur et la couleur du label. La règle globale `input:focus-visible` était plus spécifique que `.control { outline: 0 }` et pouvait donc réintroduire un contour externe. `.container .control:focus-visible` neutralise maintenant ce contour sans toucher à la bordure M3. Le contrat statique vérifie cette règle ; un contrôle visuel réel du formulaire reste à faire.
+Le champ outlined matérialise le focus par un contour primaire de 2 dp et un label compact primaire. La variante filled conserve son indicateur inférieur de 2 dp : les deux rendus ne sont pas interchangeables. Le port Web neutralise le contour générique du navigateur et place le label outlined sur une surface de 4 px qui masque le trait sous le texte. Le rendu doit encore être inspecté sur un formulaire réel ; la CI statique ne prouve pas l’absence de défaut visuel.
 
 Le statut reste `partiel` : cette correction ne vaut pas audit complet du composant.

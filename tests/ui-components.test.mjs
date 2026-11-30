@@ -6,10 +6,17 @@ const button = await readFile(new URL("../components/material3/Button.tsx", impo
 const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
 const iconButton = await readFile(new URL("../components/material3/IconButton.tsx", import.meta.url), "utf8");
 const iconToggleButton = await readFile(new URL("../components/material3/IconToggleButton.tsx", import.meta.url), "utf8");
+const materialSwitch = await readFile(new URL("../components/material3/Switch.tsx", import.meta.url), "utf8");
+const materialSwitchStyles = await readFile(new URL("../components/material3/Switch.module.css", import.meta.url), "utf8");
 const iconButtonStyles = await readFile(new URL("../components/material3/IconButton.module.css", import.meta.url), "utf8");
 const filterChipStyles = await readFile(new URL("../components/material3/FilterChip.module.css", import.meta.url), "utf8");
 const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
 const textFieldStyles = await readFile(new URL("../components/material3/TextField.module.css", import.meta.url), "utf8");
+const textFieldComponent = await readFile(new URL("../components/material3/TextField.tsx", import.meta.url), "utf8");
+const listItem = await readFile(new URL("../components/material3/ListItem.tsx", import.meta.url), "utf8");
+const listItemStyles = await readFile(new URL("../components/material3/ListItem.module.css", import.meta.url), "utf8");
+const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
+const comparatorStyles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 const favoriteButton = await readFile(new URL("../components/features/favorites/FavoriteButton.tsx", import.meta.url), "utf8");
 const discovery = await readFile(new URL("../components/features/discovery/RandomDiscovery.tsx", import.meta.url), "utf8");
 const featured = await readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8");
@@ -129,8 +136,6 @@ test("la vitrine n'attribue aucune couleur selon l'index du prénom", () => {
 const searchBar = await readFile(new URL("../components/material3/SearchBar.tsx", import.meta.url), "utf8");
 const searchBarStyles = await readFile(new URL("../components/material3/SearchBar.module.css", import.meta.url), "utf8");
 const catalogue = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
-const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
-const comparatorStyles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 const favorites = await readFile(new URL("../components/features/favorites/FavoritesList.tsx", import.meta.url), "utf8");
 
 test("SearchBar applique le champ replié AndroidX et reste accessible dans les trois parcours", () => {
@@ -325,10 +330,13 @@ test("la flèche de découverte utilise le glyphe Material Symbols Rounded offic
   assert.match(iconNotice, /Apache License 2\.0/);
 });
 
-test("les formulaires administratifs utilisent les surfaces, formes et dimensions Fidelity", () => {
-  assert.match(adminFormStyles, /surface-container-low/);
+test("les formulaires administratifs délèguent leurs surfaces à Card et conservent les contrôles Fidelity", () => {
+  assert.match(adminFormStyles, /\.accessCard\s*\{[^}]*padding: var\(--admin-panel-padding\);/s);
+  assert.match(adminFormStyles, /\.publish\s*\{[^}]*padding: 20px;/s);
+  assert.match(adminFormStyles, /\.preview\s*\{[^}]*padding: 20px;/s);
+  assert.doesNotMatch(adminFormStyles, /\.(?:accessCard|publish|preview)\s*\{[^}]*border:|\.(?:accessCard|publish|preview)\s*\{[^}]*background:|\.(?:accessCard|publish|preview)\s*\{[^}]*border-radius:/s);
+  assert.doesNotMatch(adminFormStyles, /\.notice\s*\{[^}]*background:|\.notice\s*\{[^}]*border-radius:/s);
   assert.match(adminFormStyles, /outline-variant/);
-  assert.match(adminFormStyles, /corner-extra-large/);
   assert.match(adminFormStyles, /min-height: 56px/);
   assert.match(adminFormStyles, /:focus-visible/);
   assert.match(adminFormStyles, /::file-selector-button/);
@@ -455,26 +463,16 @@ test("les actions de catalogue, favoris et comparaison utilisent le bouton commu
   assert.match(globalStyles, /\.filter-action\s*\{[^}]*width: max-content/s);
 });
 
-test("les options de comparaison ont des états tactiles Material sans survol collant", async () => {
-  const checkbox = await readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8");
-  assert.match(comparatorStyles, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.compareOption:hover/);
-  assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
-  assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*min-height: 62px/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption:active/);
-  assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
-  assert.match(comparatorStyles, /\.compareOption > \*/);
-  assert.match(comparator, /function CompareOption/);
-  assert.match(comparator, /useRipple\(\[" "\]\)/);
+test("les options de comparaison utilisent ListItem et les interactions AndroidX", () => {
+  assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?disabled=\{disabled\}/);
   assert.match(comparator, /ripple=\{false\}/);
-  assert.match(checkbox, /useRipple\(\[" "\], "span", 0, 0, false, 20\)/);
-  assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\)\s*\{[^}]*primary-container/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOptionInitial\s*\{[^}]*on-primary/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+  assert.match(listItem, /useRipple/);
+  assert.match(listItemStyles, /@media \(hover: hover\) and \(pointer: fine\)/);
+  assert.match(listItemStyles, /\.interactive:hover/);
+  assert.match(listItemStyles, /\.interactive:focus-within/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
+  assert.match(checkbox, /ripple\?: boolean/);
 });
-
 
 test("les surfaces du catalogue et du comparateur ne dépendent plus de la couche Fidelity finale", () => {
   assert.match(nameSearch, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.filters\}>/);
@@ -482,15 +480,30 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.doesNotMatch(globalStyles, /\.catalogue-filters/);
   assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.compareSelector\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
-  assert.match(globalStyles, /\.empty-results\s*\{[^}]*outline-variant/s);
+  assert.match(nameSearch, /<Card as="div" variant="filled" interactive=\{false\} className="empty-results">/);
+  assert.match(globalStyles, /\.empty-results\s*\{[^}]*padding: 24px;/s);
+  assert.doesNotMatch(globalStyles, /\.empty-results\s*\{[^}]*border:|\.empty-results\s*\{[^}]*background:|\.empty-results\s*\{[^}]*border-radius:/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
-  assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*surface-container-low/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
+  assert.match(comparator, /<Card\s+as="div"\s+variant="outlined"\s+interactive=\{false\}\s+className=\{styles\.compareTableScroll\}/s);
+  assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
   assert.doesNotMatch(globalStyles, /\.profile-note\s*\{[^}]*surface-container/s);
   assert.doesNotMatch(globalStyles, /Couche Material 3 Fidelity/);
   assert.doesNotMatch(globalStyles, /linear-gradient\(135deg, var\(--color-surface/);
 });
 
+
+
+test("les cartes de contenu choisissent la variante M3 selon leur emphase", async () => {
+  const trendPage = await readFile(new URL("../app/tendances/page.tsx", import.meta.url), "utf8");
+  const popularityCard = await readFile(new URL("../components/features/popularity/NamePopularityCard.tsx", import.meta.url), "utf8");
+  assert.match(trendPage, /variant="filled" interactive className=\{styles\.entry\}/);
+  assert.match(trendPage, /variant="filled" interactive=\{false\} className=\{styles\.entry\}/);
+  assert.match(popularityCard, /<Card as="section" variant="filled"/);
+  assert.equal((favorites.match(/<Card as="section" variant="filled" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
+  assert.equal((nameSearch.match(/<Card as="div" variant="filled" interactive=\{false\} className="empty-results">/g) ?? []).length, 2);
+});
 test("la fiche prénom applique Material 3 dans ses règles canoniques", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
@@ -536,11 +549,14 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkboxStyles, /focus-visible/);
   assert.match(comparatorActions, /<Checkbox/);
   assert.match(comparatorActions, /ripple=\{false\}/);
-  assert.match(comparatorActions, /useRipple/);
+  assert.match(comparatorActions, /<ListItem/);
+  assert.match(comparatorActions, /as="label"/);
+  assert.match(comparatorActions, /ripple=\{false\}/);
+  assert.doesNotMatch(comparatorActions, /useRipple/);
   assert.doesNotMatch(comparatorActions, /type="checkbox"/);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
+  assert.match(listItemStyles, /\.root\[data-disabled="true"\]/);
+  assert.match(listItemStyles, /opacity: 0\.38/);
 });
 
 const card = await readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8");
@@ -575,7 +591,8 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(filterChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(inputChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(comparator, /function CompareOption/);
-  assert.match(comparator, /useRipple\(\[" "\]\)/);
+  assert.match(comparator, /<ListItem[\s\S]*?as="label"/);
+  assert.match(listItem, /useRipple/);
   assert.match(comparator, /ripple=\{false\}/);
   assert.match(cardStyles, /\.interactive > :global\(\.m3-ripple-layer\)/);
   assert.doesNotMatch(cardStyles, /\.interactive\.(?:elevated|filled|outlined):active/);
@@ -590,14 +607,63 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(checkboxStyles, /\.input:focus-visible \+ \.indicator\s*\{[^}]*md-sys-color-on-surface/s);
 });
 
+test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
+  assert.match(listItem, /export function ListItem/);
+  assert.match(listItem, /as\?: "div" \| "label"/);
+  assert.match(listItem, /interactive\?: boolean/);
+  assert.match(listItem, /if \(interactive && as !== "label"\)/);
+  assert.match(listItem, /useRipple\(\["Space"\], "span", 0, 0, true, 20\)/);
+  assert.match(listItemStyles, /\.interactive\s*\{/);
+  assert.match(listItemStyles, /\.interactive:focus-within/);
+  assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?trailingContent=/);
+  assert.match(comparator, /<Card\s+as="div"\s+variant="outlined"\s+interactive=\{false\}\s+className=\{styles\.compareTableScroll\}/s);
+  assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\} data-testid="compare-share-card">/);
+  assert.match(comparator, /<ul className=\{styles\.compareAssociations\}>/);
+  assert.doesNotMatch(comparator, /\?\?/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
+  assert.doesNotMatch(comparatorStyles, /\.compareTableScroll\s*\{[^}]*border:|\.compareTableScroll\s*\{[^}]*background:|\.compareTableScroll\s*\{[^}]*border-radius:/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareAssociation\s*\{[^}]*background:|\.compareAssociation\s*\{[^}]*border-radius:/s);
+  assert.match(listItem, /supportingContent\?: ReactNode/);
+  assert.match(listItemStyles, /min-height: 72px/);
+  assert.match(listItemStyles, /padding: 10px 16px/);
+  assert.match(listItemStyles, /padding-block: 12px/);
+  assert.match(listItemStyles, /md-sys-typescale-body-large-size/);
+  assert.match(listItemStyles, /md-sys-typescale-body-medium-size/);
+  assert.match(listItemStyles, /data-disabled="true"[\s\S]*?color: var\(--md-sys-color-on-surface\)[\s\S]*?opacity: 0\.38/);
+  assert.match(adminClient, /@\/components\/material3\/ListItem/);
+  assert.match(adminClient, /<ListItem[\s\S]*?trailingContent=\{<Switch/);
+  assert.doesNotMatch(adminStyles, /\.settingRow\s*\{/);
+  assert.equal((adminClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.accessCard\} data-testid="admin-panel">/g) ?? []).length, 2);
+  assert.match(adminClient, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.publish\}>/);
+  assert.match(adminClient, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.preview\}>/);
+  assert.doesNotMatch(adminStyles, /\.(?:accessCard|publish|preview)\s*\{[^}]*border:|(?:accessCard|publish|preview)\s*\{[^}]*background:|(?:accessCard|publish|preview)\s*\{[^}]*border-radius:/s);
+});
+
 test("TextField reprend l’anatomie et les états AndroidX sans style local concurrent", () => {
   assert.match(textField, /export function TextField/);
   assert.match(textField, /variant: TextFieldVariant/);
   assert.match(textField, /aria-describedby/);
   assert.match(textField, /aria-invalid/);
   assert.match(textFieldStyles, /min-height: 56px/);
+  assert.match(textFieldStyles, /font-size: var\(--md-sys-typescale-body-small-size\)/);
+  assert.match(textFieldStyles, /letter-spacing: var\(--md-sys-typescale-body-small-tracking\)/);
+  assert.doesNotMatch(textFieldStyles, /md-sys-typescale-label-small-size/);
+  assert.ok(textFieldStyles.includes('.field[data-variant="outlined"] {\n  padding-top: 8px;'));
+  assert.ok(textFieldComponent.includes("data-variant={variant}"));
   assert.match(textFieldStyles, /placeholder-shown/);
   assert.match(textFieldStyles, /focus-within\.outlined/);
+  assert.ok(textFieldStyles.includes(".outlined .control:focus + .label"));
+  assert.ok(textFieldStyles.includes("left: 12px"));
+  assert.ok(textFieldStyles.includes("padding: 0 4px"));
+  assert.ok(textFieldStyles.includes("background: var(--md-sys-color-surface)"));
+  assert.ok(textFieldStyles.includes('data-label-container-surface="surface-container-low"'));
+  assert.ok(adminClient.includes('labelContainerSurface="surface-container-low"'));
+  assert.ok(textFieldStyles.includes("background: transparent"));
+  assert.ok(textFieldStyles.includes("border-color: var(--md-sys-color-on-surface)"));
+  assert.ok(textFieldStyles.includes(".container.invalid:focus-within.outlined"));
+  assert.ok(textFieldStyles.includes("box-shadow: inset 0 0 0 1px var(--md-sys-color-error)"));
+  assert.ok(textFieldStyles.includes("transform var(--md-sys-motion-duration-short3)"));
+  assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
   assert.match(textFieldStyles, /md-sys-color-error/);
   assert.match(adminClient, /@\/components\/material3\/TextField/);
   assert.match(adminClient, /@\/components\/material3\/Snackbar/);
@@ -662,9 +728,9 @@ test("les liens de la fiche utilisent les chevrons partagés pour avancer et rev
 });
 
 
-test("les états vides des favoris composent Card outlined sans surface CSS parallèle", async () => {
+test("les états vides des favoris composent FilledCard sans surface CSS parallèle", async () => {
   const favoritesPage = await readFile(new URL("../app/favoris/page.tsx", import.meta.url), "utf8");
-  assert.equal((favorites.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
+  assert.equal((favorites.match(/<Card as="section" variant="filled" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
   assert.match(favoritesStyles, /\.empty \{[^}]*display: grid;[^}]*gap: 16px;[^}]*padding: 24px;/s);
   const emptyTitleStyles = favoritesStyles.match(/\.emptyTitle\s*\{([^}]*)\}/s)?.[1] ?? "";
   for (const property of [
@@ -680,6 +746,10 @@ test("les états vides des favoris composent Card outlined sans surface CSS para
   assert.match(favorites, /error \? "Vos favoris sont indisponibles" : unavailableCount > 0 \? "Aucun favori disponible"/);
   assert.doesNotMatch(favoritesStyles, /\.empty \{[^}]*border:|\.empty \{[^}]*background:|\.empty \{[^}]*border-radius:/s);
   assert.match(favoritesPage, /Retrouvez ici les prénoms que vous avez enregistrés\./);
+  assert.match(favorites, /<Button type="button" variant="outlined" onClick=\{ouvrirImport\}>Importer une sauvegarde<\/Button>/);
+  assert.match(favorites, /ref=\{inputImportRef\} className=\{styles\.fileInput\} type="file"/);
+  assert.match(favorites, /if \(!input\) throw new Error\("Le sélecteur de sauvegarde est indisponible\."\)/);
+  assert.doesNotMatch(favoritesStyles, /\.importButton/);
   assert.doesNotMatch(favoritesPage, /Votre sélection reste privée et vous suit sur vos appareils/);
 });
 
@@ -687,7 +757,10 @@ test("les états vides des favoris composent Card outlined sans surface CSS para
 test("les surfaces de fiche utilisent Card outlined et le glyphe info officiel", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(profilePage, /<Card as="div" variant="outlined" interactive=\{false\} className="profile-note">/);
-  assert.match(profilePage, /<Card as="section" variant="outlined" interactive=\{false\} className="profile-discovery"/);
+  assert.match(profilePage, /<section className="profile-discovery" aria-labelledby="profile-discovery-title">/);
+  assert.doesNotMatch(profilePage, /<Card[^>]*className="profile-discovery"/);
+  assert.match(profilePage, /<Card as="div" variant="outlined" interactive=\{false\} className="symbolic-card"/);
+  assert.doesNotMatch(profilePage, /className="profile-tag"/);
   assert.match(profilePage, /<Icon name="info" size=\{24\} \/>/);
   assert.doesNotMatch(profilePage, /✳/);
   assert.match(globalStyles, /\.profile-note-heading \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 12px;/s);
@@ -696,12 +769,27 @@ test("les surfaces de fiche utilisent Card outlined et le glyphe info officiel",
 });
 
 
-test("les états du compte utilisent Card outlined sans surface CSS parallèle", async () => {
+test("les parcours Compte composent Card outlined et TextField outlined selon la recette Namesia", async () => {
+  const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
   const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
   const accountStyles = await readFile(new URL("../app/compte/account.module.css", import.meta.url), "utf8");
-  assert.equal((accountClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.panel\}>/g) ?? []).length, 5);
-  assert.match(accountClient, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.panel\}>/);
-  assert.doesNotMatch(accountClient, /<section className=\{styles\.panel\}>/);
+  assert.ok(accountClient.includes('import { Card } from "@/components/material3/Card"'));
+  assert.ok(accountClient.includes('import { Snackbar } from "@/components/material3/Snackbar"'));
+  assert.ok(accountClient.includes("<Snackbar severity={feedback.type}>"));
+  assert.doesNotMatch(accountClient, /styles\.feedback/);
+  assert.doesNotMatch(accountStyles, /\.feedback\s*\{/);
+  assert.ok(accountClient.includes('<h1 className={styles.pageTitle}>Votre compte</h1>'));
+  assert.ok(accountClient.includes('<Card as="section" variant="outlined" interactive={false}'));
+  assert.ok(accountClient.includes("<h2>{pageTitle}</h2>"));
+  assert.ok(accountClient.includes('variant="outlined"'));
+  assert.ok(!accountClient.includes('variant="filled"'));
+  assert.ok(accountClient.includes('className={styles.forgotAction}'));
+  assert.ok(accountClient.includes('disabled>Créer un compte'));
+  assert.ok(accountPage.includes("notFound()"));
+  assert.ok(accountStyles.includes("width: min(100%, 400px)"));
+  assert.ok(accountStyles.includes(".form button {\n  width: 100%;"));
+  assert.ok(accountStyles.includes("@media (max-width: 560px)"));
+  assert.ok(accountStyles.includes("width: 100%"));
   assert.doesNotMatch(accountStyles, /\.panel \{[^}]*border:|\.panel \{[^}]*background:|\.panel \{[^}]*border-radius:/s);
 });
 
@@ -728,7 +816,7 @@ test("l’initiale de la fiche reste décorative et n’est pas répétée comme
 
 
 test("les composants interactifs partagent le ripple AndroidX épinglé", async () => {
-  const [rippleHook, rippleStyles, card, button, iconButton, filterChip, inputChip, checkbox, navigation] = await Promise.all([
+  const [rippleHook, rippleStyles, card, button, iconButton, filterChip, inputChip, checkbox, navigation, listItemRipple] = await Promise.all([
     readFile(new URL("../components/material3/useRipple.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8"),
@@ -737,7 +825,8 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
     readFile(new URL("../components/material3/FilterChip.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/InputChip.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../components/material3/NavigationDestinations.tsx", import.meta.url), "utf8")
+    readFile(new URL("../components/material3/NavigationDestinations.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/ListItem.tsx", import.meta.url), "utf8")
   ]);
 
   assert.match(rippleHook, /const width = bounds\.width - insetX \* 2/);
@@ -759,11 +848,11 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleStyles, /opacity: var\(--md-sys-state-pressed-state-layer-opacity\)/);
   assert.match(rippleStyles, /\.wave\[data-phase="expanding"\]\[data-released="true"\] \.fill/);
   assert.match(button, /"span", 0, 4/);
-  assert.match(iconButton, /useRipple\(\["Enter", " "\], "span", 4, 4\)/);
-  assert.match(filterChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
-  assert.match(inputChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
+  assert.match(iconButton, /useRipple\(\["Enter", "Space"\], "span", 4, 4\)/);
+  assert.match(filterChip, /useRipple\(\["Enter", "Space"\], "span", 0, 8\)/);
+  assert.match(inputChip, /useRipple\(\["Enter", "Space"\], "span", 0, 8\)/);
 
-  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, comparator]) {
+  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, listItemRipple]) {
     assert.match(component, /useRipple/);
   }
 
@@ -824,11 +913,19 @@ test("OutlinedCard conserve l’élévation effective nulle d’AndroidX au surv
 
 const nextConfigSource = await readFile(new URL("../next.config.ts", import.meta.url), "utf8");
 const checkboxFixturePage = await readFile(new URL("../app/test-fixtures/material3/checkbox/page.tsx", import.meta.url), "utf8");
+const controlsFixturePage = await readFile(new URL("../app/test-fixtures/material3/controls/page.tsx", import.meta.url), "utf8");
+const cardFixturePage = await readFile(new URL("../app/test-fixtures/material3/card/page.tsx", import.meta.url), "utf8");
+const controlsFixtureComponent = await readFile(new URL("../app/test-fixtures/material3/controls/controls-fixture.tsx", import.meta.url), "utf8");
 const cloudflareWorkflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
-test("la fixture Checkbox utilise une route Next.js publique uniquement dans les builds de PR", async () => {
+test("les fixtures Checkbox, Card et controls sont publiques uniquement dans les builds de PR", async () => {
   assert.ok(nextConfigSource.includes('MATERIAL3_TEST_FIXTURES: process.env.MATERIAL3_TEST_FIXTURES === "true" ? "true" : "false"'));
   assert.ok(checkboxFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
+  assert.ok(controlsFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
+  assert.ok(cardFixturePage.includes('if (process.env.MATERIAL3_TEST_FIXTURES !== "true") notFound();'));
+  assert.ok(controlsFixtureComponent.includes("<Switch"));
+  assert.ok(controlsFixtureComponent.includes('labelledBy="notifications-label"'));
+  assert.ok(controlsFixtureComponent.includes('describedBy="notifications-description"'));
   assert.ok(cloudflareWorkflow.includes("MATERIAL3_TEST_FIXTURES: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}"));
   await assert.rejects(
     readFile(new URL("../app/__tests__/material3/checkbox/page.tsx", import.meta.url), "utf8"),
@@ -841,7 +938,7 @@ test("IconToggleButton suit l’API toggle AndroidX standard sans variante expre
   assert.ok(iconToggleButton.includes("export function IconToggleButton"));
   assert.ok(iconToggleButton.includes("aria-pressed={checked}"));
   assert.ok(iconToggleButton.includes("onCheckedChange(!checked)"));
-  assert.ok(iconToggleButton.includes('useRipple(["Enter", " "], "span", 4, 4)'));
+  assert.ok(iconToggleButton.includes('useRipple(["Enter", "Space"], "span", 4, 4)'));
   assert.ok(iconToggleButton.includes("styles.selected"));
   assert.ok(iconButtonStyles.includes(".selected {"));
   assert.ok(iconButtonStyles.includes("color: var(--md-sys-color-primary)"));
@@ -858,4 +955,25 @@ test("l’ajout de favori sans compte reste une action iconique et passe par une
   assert.ok(favoriteButton.includes("<Snackbar"));
   assert.ok(favoriteButton.includes("actionOnNewLine"));
   assert.ok(!favoriteButton.includes("Se connecter pour enregistrer"));
+});
+
+test("Switch reprend l'anatomie et les états du composant AndroidX Material 3", () => {
+  assert.match(materialSwitch, /type="checkbox"/);
+  assert.match(materialSwitch, /role="switch"/);
+  assert.match(materialSwitch, /aria-labelledby=\{labelledBy\}/);
+  assert.match(materialSwitch, /aria-describedby=\{describedBy\}/);
+  assert.match(materialSwitchStyles, /:focus-visible/);
+  assert.match(materialSwitch, /useRipple\(\["Space"\], "span", 0, 0, false, 20, thumbRef\)/);
+  assert.match(materialSwitch, /motionSpecs\.fastSpatial/);
+  assert.match(materialSwitch, /useMotionSpring/);
+  assert.match(materialSwitch, /onKeyDown=\{disabled \? undefined : handleKeyDown\}/);
+  assert.match(materialSwitch, /onKeyUp=\{disabled \? undefined : handleKeyUp\}/);
+  assert.match(materialSwitch, /pressed \? 28/);
+  assert.match(materialSwitch, /width: thumbSize, height: thumbSize/);
+  assert.match(materialSwitchStyles, /width: 52px/);
+  assert.match(materialSwitchStyles, /height: 32px/);
+  assert.match(materialSwitchStyles, /\.root\.pressed/);
+  assert.doesNotMatch(materialSwitchStyles, /transition:/);
+  assert.match(materialSwitchStyles, /--md-sys-color-secondary/);
+
 });

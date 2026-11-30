@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 
 const sources = [
   {
@@ -71,6 +72,16 @@ const sources = [
     name: "AndroidX FilterChip tokens",
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilterChipTokens.kt",
     markers: ["get() = 32.0.dp", "get() = TypographyKeyTokens.LabelLarge"],
+  },
+  {
+    name: "AndroidX TextFieldImpl",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt",
+    markers: ["topPaddingForLabelCutout", "minimizedLabelHalfHeight", "BodySmallLineHeight", ".padding(top = minimizedLabelHalfHeight())"],
+  },
+  {
+    name: "AndroidX OutlinedTextField",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt",
+    markers: ["OutlinedTextField", "TextFieldLabelPosition.Cutout", "topPaddingForLabelCutout", "outlineCutout"],
   },
   {
     name: "AndroidX TextFieldDefaults",
@@ -258,6 +269,12 @@ const additionalAndroidxSources = [
   markers: Array.isArray(marker) ? marker : [marker],
 }));
 
+const apiCatalogSource = {
+  name: "AndroidX API snapshot Material3",
+  url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/api/current.txt",
+  markers: ["// Signature format: 4.0", "package androidx.compose.material3 {", "public static void OutlinedTextField(", "public static void Switch("],
+};
+
 const interactionAndroidxSources = [
   {
     name: "AndroidX Material3 Surface interactions",
@@ -304,6 +321,31 @@ const interactionAndroidxSources = [
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
     markers: ["PressInteraction.Press", "val origin = if (config.isBounded) interaction.pressPosition else null", "RippleAnimation(origin = origin, radius = targetRadius, bounded = config.isBounded)"],
   },
+  {
+    name: "AndroidX Switch",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Switch.kt",
+    markers: ["public fun Switch(", "minimumInteractiveComponentSize()", "role = Role.Switch", "SwitchTokens.TrackWidth", "SwitchTokens.TrackHeight", "SwitchTokens.StateLayerSize / 2", "MotionSchemeKeyTokens.FastSpatial"],
+  },
+  {
+    name: "AndroidX Switch tokens",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SwitchTokens.kt",
+    markers: ["get() = 32.0.dp", "get() = 52.0.dp", "get() = 16.0.dp", "get() = 24.0.dp", "get() = 28.0.dp", "StateLayerSize", "FocusIndicatorColor", "DisabledTrackOpacity = 0.12f"],
+  },
+  {
+    name: "AndroidX ListItem",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItem.kt",
+    markers: ["private fun InteractiveListItem(", "ListTokens.ItemTwoLineContainerHeight", "ListItemDefaults.ContentPadding", "InteractiveListItemLayout("],
+  },
+  {
+    name: "AndroidX ListItem defaults",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItemDefaults.kt",
+    markers: ["public val ContentPadding: PaddingValues", "InteractiveListTopPadding", "InteractiveListBottomPadding", "12.dp", "ListTokens.ItemTopSpace"],
+  },
+  {
+    name: "AndroidX List tokens",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt",
+    markers: ["get() = 72.0.dp", "get() = 16.0.dp", "get() = 10.0.dp", "get() = 56.0.dp", "get() = 88.0.dp"],
+  },
 ];
 
 async function fetchSource(source) {
@@ -338,26 +380,54 @@ async function fetchSource(source) {
     assert.ok(content.includes(marker), `${source.name}: contenu inattendu, marqueur absent « ${marker} »`);
   }
   process.stdout.write(`Source vérifiée : ${source.name}\n`);
+  return content;
 }
 
 async function verifySourcesWithLimit(items, concurrency) {
   let nextIndex = 0;
+  const payloads = new Array(items.length);
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (nextIndex < items.length) {
       const index = nextIndex;
       nextIndex += 1;
-      await fetchSource(items[index]);
+      payloads[index] = await fetchSource(items[index]);
     }
   });
   await Promise.all(workers);
+  return payloads;
 }
 
-const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
+const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources, apiCatalogSource];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 68, "Le registre doit vérifier exactement les 68 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 76, "Le registre doit vérifier exactement les 76 fichiers AndroidX documentés, dont le snapshot API public");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
-await verifySourcesWithLimit(verifiedSources, 4);
+const verifiedContents = await verifySourcesWithLimit(verifiedSources, 4);
+
+const catalog = JSON.parse(await readFile(new URL("../docs/design/material3-upstream-catalog.json", import.meta.url), "utf8"));
+const apiSnapshotIndex = verifiedSources.findIndex(({ name }) => name === apiCatalogSource.name);
+assert.notEqual(apiSnapshotIndex, -1, "Le snapshot API AndroidX doit être vérifié.");
+const apiSnapshot = verifiedContents[apiSnapshotIndex];
+const apiBlobSha = createHash("sha1")
+  .update("blob " + Buffer.byteLength(apiSnapshot) + "\0" + apiSnapshot)
+  .digest("hex");
+assert.equal(apiBlobSha, catalog.source.gitBlobSha, "Le snapshot API AndroidX ne correspond plus au blob épinglé.");
+
+const upstreamComposableNames = [...new Set(
+  apiSnapshot
+    .split("\n")
+    .filter((line) => line.includes("@androidx.compose.runtime.Composable") && /method .*public static void [A-Za-z0-9_]+\(/.test(line))
+    .map((line) => line.match(/public static void ([A-Za-z0-9_]+)\(/)?.[1])
+    .filter(Boolean)
+)].sort();
+const catalogComposableNames = catalog.entries.map(({ name }) => name).sort();
+assert.deepEqual(
+  catalogComposableNames,
+  upstreamComposableNames,
+  "Le catalogue doit couvrir exactement les fonctions composables publiques de l'API AndroidX épinglée."
+);
+assert.equal(new Set(catalogComposableNames).size, catalogComposableNames.length, "Le catalogue ne doit pas contenir de doublons.");
+process.stdout.write("Catalogue AndroidX vérifié : " + catalogComposableNames.length + " fonctions composables publiques.\n");
 
 const iconRegistry = await readFile(new URL("../components/material3/Icon.tsx", import.meta.url), "utf8");
 for (const source of googleIconSources) {

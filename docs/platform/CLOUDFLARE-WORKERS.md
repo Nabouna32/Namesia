@@ -1,7 +1,7 @@
 # Cloudflare Workers — Hébergement et déploiement
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-30 08:38:37 (Europe/Paris)
 
 ## Source de vérité
 
@@ -29,7 +29,7 @@ Conditions actuelles :
 - variable GitHub `CLOUDFLARE_DEPLOY_ENABLED` égale à `true` ;
 - secrets Cloudflare disponibles dans le contexte autorisé.
 
-Les Previews sont accessibles publiquement sur `workers.dev` et portent l'en-tête `X-Robots-Tag: noindex` ; ce signal limite l'indexation mais ne constitue pas un contrôle d'accès. Elles utilisent la configuration publique du projet Supabase de production. Les comptes créés, connexions et récupérations utilisent donc le véritable projet Auth. L'administration est accessible uniquement à une session valide dont le rôle est confirmé côté serveur dans `private.admin_users`. Les imports et publications depuis une Preview écrivent dans la base de production : la page d'administration affiche explicitement cet avertissement. Les mutations exigent aussi un en-tête `Origin` identique à l'origine de la Preview. Aucun secret privilégié Supabase n'est fourni au Worker. La fermeture de la PR déclenche le nettoyage de la Preview.
+Les Previews sont accessibles publiquement sur `workers.dev` et portent l'en-tête `X-Robots-Tag: noindex` ; ce signal limite l'indexation mais ne constitue pas un contrôle d'accès. Elles utilisent la configuration publique du projet Supabase de production. Les comptes créés, connexions et récupérations utilisent donc le véritable projet Auth. L'administration est accessible uniquement à une session valide dont le rôle est confirmé côté serveur dans `private.admin_users`. Les mutations administrateur depuis une Preview sont refusées par `requireAdmin`. Les routes de la PR transmettent l'en-tête `Origin` à PostgREST ; les politiques RLS refusent toute origine navigateur non-production. Les requêtes serveur historiques sans `Origin` restent autorisées pendant la transition pour ne pas interrompre la version actuellement déployée. L'interface indique simplement « Lecture seule » ; aucun avertissement technique n'est affiché. Les lectures et prévisualisations restent disponibles. Aucun secret privilégié Supabase n'est fourni au Worker. La fermeture de la PR déclenche le nettoyage de la Preview.
 
 ## Production
 

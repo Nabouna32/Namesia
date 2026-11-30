@@ -1,10 +1,10 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.4
-- **Mis à jour le :** 2026-11-29 11:46:00 (Europe/Paris)
+- **Version :** 3.9
+- **Mis à jour le :** 2026-11-30 20:51:31 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
-- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`
+- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
 ## Sources épinglées
 
@@ -14,6 +14,8 @@
 - [RippleAnimation.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/RippleAnimation.kt)
 - [StateTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateTokens.kt)
 - Les sources de Button, IconButton, Card, Checkbox et Chip définissent la configuration propre à chaque composant.
+- [MotionScheme.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt), [MotionSchemeKeyTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt) et [StandardMotionTokens.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt).
+- [Switch.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Switch.kt), [NavigationBar.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationBar.kt), [NavigationRail.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationRail.kt), [TextField.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt) et [TextFieldDefaults.kt](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt).
 
 ## Contrat relevé
 
@@ -28,15 +30,47 @@
 
 Ces valeurs proviennent des sources AndroidX épinglées. Les composants peuvent modifier le bornage, le rayon et les insets ; le hook partagé ne doit pas uniformiser ces différences.
 
+## MotionScheme standard — contrat AndroidX
+
+Les valeurs du schéma standard sont des ressorts physiques (masse par défaut 1), pas des durées CSS ni des courbes easing choisies visuellement.
+
+| Clé AndroidX | Damping ratio | Stiffness |
+|---|---:|---:|
+| DefaultSpatial | 0.9 | 700 |
+| FastSpatial | 0.9 | 1400 |
+| SlowSpatial | 0.9 | 300 |
+| DefaultEffects | 1.0 | 1600 |
+| FastEffects | 1.0 | 3800 |
+| SlowEffects | 1.0 | 800 |
+
+Contrats de composants relevés dans la révision épinglée :
+
+- **Switch** : taille et décalage de la poignée utilisent FastSpatial ; pendant la pression, les deux passent à SnapSpec. Les couleurs sont des valeurs d'état, sans animation couleur ajoutée dans Switch.kt.
+- **NavigationBar / NavigationRail** : couleurs d'icône et de libellé et alpha de l'indicateur utilisent DefaultEffects ; la progression de taille de l'indicateur utilise FastSpatial.
+- **TextField** : couleur du conteneur et de l'indicateur utilisent FastEffects ; largeur de l'indicateur utilise FastSpatial. Le mouvement du label doit être suivi séparément via la décoration commune.
+
+Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
+
+
 ## Configuration du focus par défaut
 
 `RippleDefaults.ThemeConfiguration` est `OpacityFocusThemeConfiguration`, et `LocalRippleThemeConfiguration` reprend cette valeur par défaut. Le focus standard est donc une couche d'opacité. `InsetFocusRingThemeConfiguration` est une option explicite de thème : elle ne doit pas être supposée active simplement parce qu'un composant transmet `focusRingShape`.
 
 Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètre ne définit la forme d'un anneau que si le thème a choisi `Focus.InsetRing`. Dans la configuration par défaut, il n'ajoute aucun anneau. Le port Namesia a été aligné : la couche focus d'opacité reste, l'anneau CSS secondaire supplémentaire a été supprimé.
 
+## Incident de synchronisation des horloges — 30 novembre 2026
+
+La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a échoué sur le scénario Switch/TextField : 22/23 tests passaient, mais le relâchement clavier déclenchait `RangeError: Paramètres de ressort Material 3 invalides` et la poignée restait à 28 px au lieu de revenir à 24 px. La trace Playwright situe l'erreur dans le premier calcul du ressort après le relâchement. Le défaut provenait du mélange entre `performance.now()` (appelé dans l'effet) et le timestamp fourni par `requestAnimationFrame` ; le timestamp de frame peut être légèrement antérieur à cet appel. Le moteur utilise désormais le premier timestamp RAF comme origine. Le test E2E vérifie aussi l'absence d'erreur runtime. La nouvelle CI/Preview sur le HEAD corrigé reste requise avant de considérer le défaut clos.
+
 ## Implémentation Namesia
 
-- `useRipple` gère les pressions pointeur, les relâchements, l'annulation et les événements clavier.
+- `useRipple` gère les pressions pointeur, les relâchements, l'annulation, le focus clavier et expose l'état pressé. Les interactions clavier sont appariées par `KeyboardEvent.code` (Enter/Space), pas par le libellé dépendant du clavier ; blur relâche toutes les interactions actives.
+- `useMotionSpring` utilise le solveur analytique Material 3, conserve la vitesse à chaque retarget et applique l'état réduit-motion immédiatement.
+- Le Switch utilise FastSpatial pour la géométrie et SnapSpec pendant la pression ; le ripple non borné reste centré en pourcentage pendant l'expansion de la poignée.
+- Le Switch rend maintenant sa couche ripple à l'intérieur de la poignée, comme la navigation rend la sienne dans l'indicateur : cible géométrique et conteneur de la couche partagent le même repère.
+- `useMotionSpring` et `solveMotionSpring` implémentent les six paramètres AndroidX ; le Switch utilise FastSpatial/SnapSpec et le test mathématique vérifie la continuité position/vitesse lors d'une interruption.
+- `useRipple` expose l'état pressé ; le Switch utilise ce cycle pour appliquer SnapSpec à la géométrie. Les origines non bornées sont exprimées en 50 % afin de rester centrées lorsque la poignée change de taille.
+- TextField et NavigationBar/Rail conservent encore des transitions CSS pour certaines propriétés FastEffects/FastSpatial ; leur port reste à réaliser.
 - Les composants Button, IconButton, FilterChip, InputChip, Card, Checkbox et navigation réutilisent ce mécanisme avec leurs paramètres de bornage et d'insets.
 - Le port sépare la géométrie du cercle et l'opacité de remplissage : `.circle` porte l'expansion, `.fill` porte la disparition. Les événements de fin sont attachés à l'élément qui porte l'animation correspondante.
 - Cette séparation évite de comparer les noms de keyframes source avec les noms transformés par CSS Modules. Le cycle de vie ne dépend donc pas d'un nom de keyframe qui change à la compilation.
@@ -44,7 +78,7 @@ Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètr
 
 ## Tests et preuves
 
-`tests/e2e/material3-interactions.spec.mjs` exerce réellement :
+`tests/material3-motion.test.mjs` vérifie les ressorts FastSpatial/FastEffects, l'état initial, la convergence, la continuité de vitesse et le refus de paramètres invalides. La fixture `/test-fixtures/material3/controls` vérifie les états Switch et TextField, le centrage du ripple, les valeurs finales du spring et reduced motion. `tests/e2e/material3-interactions.spec.mjs` exerce réellement :
 
 1. le TextButton « Retour au catalogue » ;
 2. l'IconButton d'effacement de recherche ;

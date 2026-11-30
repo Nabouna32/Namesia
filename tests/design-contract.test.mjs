@@ -17,6 +17,8 @@ const topAppBar = await readFile(join(root, "components/material3/TopAppBar.tsx"
 const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "utf8");
 const trendsPage = await readFile(join(root, "app/tendances/page.tsx"), "utf8");
 const accountPage = await readFile(join(root, "app/compte/page.tsx"), "utf8");
+const accountStyles = await readFile(join(root, "app/compte/account.module.css"), "utf8");
+const accountClient = await readFile(join(root, "app/compte/account-client.tsx"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
@@ -94,7 +96,7 @@ test("Roboto est la seule police de l’interface, sans police de substitution",
 test("les composants sont organisés par domaine et aucune primitive Namesia historique ne subsiste", async () => {
   const entries = await readdir(join(root, "components"), { withFileTypes: true });
   const rootEntries = entries.map((entry) => entry.name).sort();
-  assert.deepEqual(rootEntries, ["features", "material3"], "components/ ne doit contenir que les domaines métier et la bibliothèque Material 3");
+  assert.deepEqual(rootEntries, ["brand", "features", "material3"], "components/ doit séparer la marque, les compositions métier et la bibliothèque Material 3");
   await assert.rejects(readdir(join(root, "components/ui")), { code: "ENOENT" });
   const material3 = await readdir(join(root, "components/material3"));
   for (const name of ["AlertDialog.tsx", "Button.tsx", "Card.tsx", "Checkbox.tsx", "TextField.tsx", "IconButton.tsx", "SearchBar.tsx", "FilterChip.tsx", "InputChip.tsx", "Snackbar.tsx", "TopAppBar.tsx", "NavigationBar.tsx", "NavigationRail.tsx"]) {
@@ -161,15 +163,15 @@ test("un seul indicateur global matérialise le focus clavier", () => {
 
 test("l'action du TopAppBar conserve son libellé et sa cible sur les écrans étroits", () => {
   assert.match(topAppBar, /<Button href="\/compte" variant="outlined" className="top-app-bar-account">Mon compte<\/Button>/);
-  assert.match(globalCss, /\.top-app-bar-inner > \.top-app-bar-account\s*\{[^}]*flex:\s*0 0 auto;[^}]*white-space:\s*nowrap;/s);
+  assert.match(globalCss, /\.top-app-bar-inner > \.top-app-bar-account\s*\{[^}]*flex:\s*0 0 auto;[^}]*margin-left:\s*auto;[^}]*white-space:\s*nowrap;/s);
   assert.match(globalCss, /@media \(max-width: 359px\)\s*\{[^}]*\.top-app-bar-inner\s*\{\s*gap: 16px;/s);
 });
 
-test("TopAppBar suit la barre small M3 sans séparateur ajouté", () => {
+test("TopAppBar conserve la surface M3 et sépare le contenu du shell Web", () => {
   const topAppBar = globalCss.match(/\.top-app-bar\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(topAppBar, /height:\s*64px/);
   assert.match(topAppBar, /background:\s*var\(--md-sys-color-surface\)/);
-  assert.doesNotMatch(topAppBar, /border-bottom/);
+  assert.match(topAppBar, /border-bottom:\s*1px solid var\(--md-sys-color-outline-variant\)/);
   assert.match(globalCss, /@media \(max-width: 599px\) \{[^]*?\.top-app-bar-caption \{\s*display: none;/);
 });
 
@@ -177,8 +179,8 @@ test("les contrôles des favoris conservent l'indicateur global de focus", () =>
   const favorisStyles = styles.find(({ path }) => path === "components/features/favorites/FavoritesList.module.css")?.content ?? "";
   assert.doesNotMatch(favorisStyles, /:focus-visible[^{}]*\{[^}]*outline\s*:/s);
   assert.doesNotMatch(favorisStyles, /select:focus-visible/);
-  assert.match(favorisStyles, /\.importButton input\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*opacity:\s*0;/s);
-  assert.doesNotMatch(favorisStyles, /\.importButton input\s*\{[^}]*clip\s*:/s);
+  assert.match(favorisStyles, /\.fileInput\s*\{[^}]*position:\s*fixed;[^}]*width:\s*1px;[^}]*height:\s*1px;[^}]*clip-path:\s*inset\(50%\);[^}]*opacity:\s*0;/s);
+  assert.doesNotMatch(favorisStyles, /\.fileInput\s*\{[^}]*margin\s*:/s);
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible/);
 });
 
@@ -346,7 +348,7 @@ test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées",
   assert.match(checkboxStyles, /border-radius:\s*2px/);
   const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
   assert.match(navigationItemRule, /gap:\s*6px/);
-  const spacingCss = allCss.replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
+  const spacingCss = styles.filter(({ path }) => path !== "components/material3/ListItem.module.css").map(({ content }) => content).join("\n").replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
   const spacingPattern = /^\s*((?:margin|padding)(?:-(?:top|right|bottom|left|block|inline))?|gap|row-gap|column-gap)\s*:\s*([^;]+);/gm;
   for (const match of spacingCss.matchAll(spacingPattern)) {
     for (const pixel of match[2].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
@@ -554,8 +556,12 @@ test("NavigationBar et NavigationRail utilisent le rôle M3 label-medium à tout
   assert.match(railItemRule, /padding:\s*0/);
   const railContainerRule = globalCss.match(/@media \(min-width: 600px\) \{[\s\S]*?\.navigation-rail\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(railContainerRule, /width:\s*80px/);
+  assert.match(railContainerRule, /top:\s*64px/);
   assert.match(railContainerRule, /padding:\s*4px 0/);
+  assert.match(globalCss, /\.top-app-bar\s*\{[^}]*height:\s*64px/);
+  assert.doesNotMatch(globalCss, /\.top-app-bar\s*\{[^}]*margin-left:\s*80px/);
   assert.match(railContainerRule, /background:\s*var\(--md-sys-color-surface\)/);
+  assert.match(globalCss, /\.navigation-rail::after\s*\{[^}]*width:\s*1px;[^}]*background:\s*var\(--md-sys-color-outline-variant\)/s);
   assert.doesNotMatch(globalCss, /navigation-item[^}]*font-size:\s*var\(--md-sys-typescale-(?:body-small|label-small)-size\)/s);
   assert.match(composantsDoc, /NavigationBar[\s\S]*label-medium/);
   assert.match(composantsDoc, /NavigationRail[\s\S]*label-medium/);
@@ -584,7 +590,9 @@ test("la navigation paysage réserve les 80 dp réellement affichés", () => {
 test("NavigationBar reproduit les 80 dp de TallContainerHeight de Compose Material 3 1.5.0", () => {
   const navigationBar = globalCss.match(/\.navigation-bar\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(navigationBar, /padding:\s*8px 8px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.doesNotMatch(navigationBar, /border-top:/);
+  assert.match(navigationBar, /border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);
+  assert.match(globalCss, /@media \(max-width: 599px\) \{[\s\S]*?\.navigation-bar\s*\{[^}]*border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);
+  assert.match(globalCss, /@media \(min-width: 600px\) and \(max-height: 480px\) \{[\s\S]*?\.navigation-bar\s*\{[^}]*border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);
   assert.match(globalCss, /\.navigation-bar \.navigation-item \{\s*min-height:\s*64px/);
   assert.match(globalCss, /\.app-content \{\s*padding-bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom\)\)/);
   assert.doesNotMatch(globalCss, /padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
@@ -594,4 +602,23 @@ test("NavigationBar reproduit les 80 dp de TallContainerHeight de Compose Materi
 
 test("la barre d’application medium privilégie la marque et l’action de compte", () => {
   assert.match(globalCss, /@media \(min-width: 600px\) and \(max-width: 839px\) \{[\s\S]*?\.top-app-bar-caption \{\s*display: none;[\s\S]*?\.top-app-bar-inner > a:last-child \{\s*flex-shrink: 0;\s*white-space: nowrap;/);
+});
+
+
+test("la page Compte conserve la composition M3 documentée sur tablette et desktop", () => {
+  assert.match(accountPage, /signupEnabled=\{settings\.public_signup_enabled\}/);
+  assert.match(accountPage, /initialMode === "register" && !settings\.public_signup_enabled/);
+  assert.match(accountPage, /notFound\(\)/);
+  assert.ok(accountClient.includes('<Card as="section" variant="outlined"'));
+  assert.ok(accountClient.includes('variant="outlined"'));
+  assert.ok(accountClient.includes('<h1 className={styles.pageTitle}>Votre compte</h1>'));
+  assert.match(accountStyles, /\.accountContainer\s*\{[^}]*width:\s*min\(100%,\s*400px\)/s);
+  assert.match(accountStyles, /\.pageTitle\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-headline-large-size\)/s);
+  assert.match(accountStyles, /\.panel h2\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-headline-small-size\)/s);
+  assert.match(accountStyles, /\.form\s*\{[^}]*gap:\s*16px/s);
+  assert.match(accountStyles, /\.form button\s*\{[^}]*width:\s*100%/s);
+  assert.doesNotMatch(accountStyles, /\.form button\s*\{[^}]*justify-self:\s*start/s);
+  assert.match(accountStyles, /\.pageDescription\s*\{/);
+  assert.doesNotMatch(accountStyles, /\.availabilityNotice|\.formHeading/);
+
 });

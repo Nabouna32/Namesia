@@ -6,8 +6,11 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { FICHE_SCHEMA_VERSION, parseFichePrenom, type FichePrenomImport } from "@/lib/fiche-prenom";
 import styles from "./admin.module.css";
 import { AlertDialog } from "@/components/material3/AlertDialog";
+import { Card } from "@/components/material3/Card";
 import { Button } from "@/components/material3/Button";
 import { TextField } from "@/components/material3/TextField";
+import { Switch } from "@/components/material3/Switch";
+import { ListItem } from "@/components/material3/ListItem";
 import { Snackbar, type SnackbarSeverity } from "@/components/material3/Snackbar";
 import { parseAdminCatalog, type AdminName, type AdminProfile } from "@/lib/admin-catalog";
 import { verifyAdminAccess } from "@/lib/admin-auth-core";
@@ -24,7 +27,7 @@ const statusLabels: Record<ProfileRow["status"], string> = {
   archive: "Archivé"
 };
 
-export function AdminClient() {
+export function AdminClient({ readOnly }: { readOnly: boolean }) {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [authorized, setAuthorized] = useState(false);
@@ -44,6 +47,9 @@ export function AdminClient() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [imported, setImported] = useState<ImportResult | null>(null);
   const [publicationDialogOpen, setPublicationDialogOpen] = useState(false);
+  const [signupEnabled, setSignupEnabled] = useState<boolean | null>(null);
+  const [signupLoading, setSignupLoading] = useState(false);
+  const [signupSaving, setSignupSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +63,7 @@ export function AdminClient() {
       if (!nextSession) {
         if (active && currentRevision === revision) {
           setAuthorized(false);
+          setSignupEnabled(null);
           setCatalog([]);
           setCatalogTotal(0);
           setCatalogOffset(0);
@@ -107,6 +114,46 @@ export function AdminClient() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!session || !authorized) return;
+    let active = true;
+
+    async function chargerReglageInscriptions() {
+      setSignupLoading(true);
+      try {
+        const response = await fetch("/api/admin/settings/public-signup", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          const errorMessage = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
+            ? payload.error
+            : "Lecture des paramètres impossible.";
+          throw new Error(errorMessage);
+        }
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          !("publicSignupEnabled" in payload) ||
+          typeof payload.publicSignupEnabled !== "boolean"
+        ) {
+          throw new Error("Le réglage des inscriptions est invalide.");
+        }
+        if (active) setSignupEnabled(payload.publicSignupEnabled);
+      } catch (error) {
+        if (active) afficherMessage(error instanceof Error ? error.message : "Lecture des paramètres impossible.", "error");
+      } finally {
+        if (active) setSignupLoading(false);
+      }
+    }
+
+    void chargerReglageInscriptions();
+    return () => {
+      active = false;
+    };
+  }, [session?.user.id, authorized]);
 
   useEffect(() => {
     if (!session || !authorized) return;
@@ -192,6 +239,43 @@ export function AdminClient() {
     }
   }
 
+  async function changerInscriptions(enabled: boolean) {
+    setSignupSaving(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/admin/settings/public-signup", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ publicSignupEnabled: enabled }),
+        credentials: "same-origin"
+      });
+      const payload: unknown = await response.json();
+      if (!response.ok) {
+        const errorMessage = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "Modification du réglage impossible.";
+        throw new Error(errorMessage);
+      }
+      if (
+        typeof payload !== "object" ||
+        payload === null ||
+        !("publicSignupEnabled" in payload) ||
+        typeof payload.publicSignupEnabled !== "boolean"
+      ) {
+        throw new Error("La réponse du réglage des inscriptions est invalide.");
+      }
+      setSignupEnabled(payload.publicSignupEnabled);
+      afficherMessage(
+        payload.publicSignupEnabled ? "La création de comptes est activée." : "La création de comptes est désactivée.",
+        "success"
+      );
+    } catch (error) {
+      afficherMessage(error instanceof Error ? error.message : "Modification du réglage impossible.", "error");
+    } finally {
+      setSignupSaving(false);
+    }
+  }
+
   function rechargerCatalogue() {
     setCatalog([]);
     setCatalogTotal(0);
@@ -202,7 +286,7 @@ export function AdminClient() {
 
   async function importer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!session) return;
+    if (!session || readOnly) return;
 
     let fiche: FichePrenomImport;
     try {
@@ -237,7 +321,7 @@ export function AdminClient() {
   }
 
   async function publier() {
-    if (!session || !imported) return;
+    if (!session || !imported || readOnly) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -269,34 +353,51 @@ export function AdminClient() {
     afficherMessage("Déconnexion effectuée.", "info");
   }
 
-  if (checking) return <p className={styles.notice}>Vérification de la session…</p>;
+  if (checking) return <p className={styles.notice} role="status">Vérification de la session…</p>;
 
   if (!session) {
-    return <section className={styles.panel}>
+    return <Card as="section" variant="outlined" interactive={false} className={styles.accessCard} data-testid="admin-panel">
       <h2>Connexion à l'administration</h2>
       <p>Utilisez votre compte Namesia habituel. Les droits d'administration sont attribués séparément et ne sont pas accordés à la création du compte.</p>
       <Button href="/compte?redirect=%2Fadmin">Se connecter avec mon compte</Button>
       {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
-    </section>;
+    </Card>;
   }
 
   if (!authorized) {
-    return <section className={styles.panel}>
+    return <Card as="section" variant="outlined" interactive={false} className={styles.accessCard} data-testid="admin-panel">
       <h2>Accès non autorisé</h2>
       <p>Ce compte est connecté, mais ne figure pas dans la liste des administrateurs Namesia.</p>
       {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
       <Button type="button" onClick={deconnecter}>Se déconnecter</Button>
-    </section>;
+    </Card>;
   }
 
-  return <section className={styles.panel}>
+  return <div className={styles.adminContent}>
+    <section className={styles.settings} aria-labelledby="signup-settings-title">
+      <div className={styles.settingsHeading}>
+        <h2 id="signup-settings-title">Paramètres des comptes</h2>
+        {readOnly && <span className={styles.readOnlyStatus}>Lecture seule</span>}
+      </div>
+      {signupEnabled === null ? (
+        <p className={styles.notice} role="status">{signupLoading ? "Chargement des paramètres…" : "Les paramètres sont indisponibles."}</p>
+      ) : (
+        <ListItem
+          className={styles.signupSetting}
+          headline={<span id="signup-switch-title">Autoriser la création de comptes</span>}
+          supportingContent={<span id="signup-switch-description">Lorsque cette option est désactivée, les nouveaux comptes ne peuvent plus être créés. Les comptes existants conservent leur accès.</span>}
+          trailingContent={<Switch checked={signupEnabled} disabled={readOnly || signupLoading || signupSaving} labelledBy="signup-switch-title" describedBy="signup-switch-description" onChange={(checked) => void changerInscriptions(checked)} />}
+          disabled={readOnly || signupLoading || signupSaving}
+        />
+      )}
+    </section>
     <div className={styles.heading}>
       <div><h2>Importer une fiche</h2><p>Connecté en tant que {session.user.email}</p></div>
       <Button variant="outlined" type="button" onClick={deconnecter}>Déconnexion</Button>
     </div>
     <form className={styles.form} onSubmit={importer}>
       <label htmlFor="fiche-fichier">Importer un fichier JSON</label>
-      <input id="fiche-fichier" type="file" accept="application/json,.json" disabled={busy} onChange={async (event) => {
+      <input id="fiche-fichier" type="file" accept="application/json,.json" disabled={readOnly || busy} onChange={async (event) => {
         const file = event.target.files?.[0];
         if (file) {
           setJson(await file.text());
@@ -304,18 +405,18 @@ export function AdminClient() {
           setImported(null);
         }
       }} />
-      <TextField id="fiche-json" label={`Fiche JSON (version ${FICHE_SCHEMA_VERSION})`} variant="outlined" multiline rows={18} spellCheck={false} required supportingText="Collez ou importez le JSON de la fiche générée en amont." value={json} disabled={busy} className={styles.jsonField} onChange={(event) => {
+      <TextField id="fiche-json" label={`Fiche JSON (version ${FICHE_SCHEMA_VERSION})`} variant="outlined" labelContainerSurface="surface-container-low" multiline rows={18} spellCheck={false} required supportingText="Collez ou importez le JSON de la fiche générée en amont." value={json} disabled={readOnly || busy} className={styles.jsonField} onChange={(event) => {
         setJson(event.target.value);
         setPreview(null);
         setImported(null);
       }} />
       <div className={styles.actions}>
-        <Button variant="outlined" type="button" disabled={busy || !json.trim()} onClick={previsualiser}>Prévisualiser</Button>
-        <Button type="submit" disabled={busy || !preview}>{busy ? "Import…" : "Enregistrer en brouillon"}</Button>
+        <Button variant="outlined" type="button" disabled={readOnly || busy || !json.trim()} onClick={previsualiser}>Prévisualiser</Button>
+        <Button type="submit" disabled={readOnly || busy || !preview}>{busy ? "Import…" : "Enregistrer en brouillon"}</Button>
       </div>
     </form>
 
-    {preview && <article className={styles.preview}>
+    {preview && <article><Card as="div" variant="filled" interactive={false} className={styles.preview}>
       <span className={styles.previewLabel}>Aperçu · {preview.identity.gender}</span>
       <h3>{preview.identity.display_name}</h3>
       <p>{preview.content.introduction}</p>
@@ -324,14 +425,14 @@ export function AdminClient() {
       {preview.content.usage && <section><h4>Variantes & usages</h4><p>{preview.content.usage}</p></section>}
       {preview.content.symbolic_associations.map((symbol) => <section key={`${symbol.category}-${symbol.value}`}><h4>{symbol.category} · {symbol.value}</h4><p>{symbol.context_note}</p></section>)}
       <Snackbar severity="warning" className={styles.previewWarning}>La validation porte sur la structure du JSON, pas sur la véracité des contenus générés.</Snackbar>
-    </article>}
+    </Card></article>}
 
-    {imported && <div className={styles.publish}>
+    {imported && !readOnly && <Card as="div" variant="outlined" interactive={false} className={styles.publish}>
       <p>La version {imported.version} est enregistrée en brouillon. Après vérification de l'aperçu, tu peux la publier.</p>
       <Button type="button" disabled={busy} onClick={() => setPublicationDialogOpen(true)}>Publier cette version</Button>
-    </div>}
+    </Card>}
 
-    {imported && (
+    {imported && !readOnly && (
       <AlertDialog
         open={publicationDialogOpen}
         title="Publier cette fiche ?"
@@ -349,8 +450,8 @@ export function AdminClient() {
     <section className={styles.library}>
       <h3>Fiches et versions enregistrées</h3>
       <p>{catalog.length} fiche{catalog.length > 1 ? "s" : ""} affichée{catalog.length > 1 ? "s" : ""} sur {catalogTotal}</p>
-      {catalogLoading && <p className={styles.notice}>Chargement du catalogue…</p>}
-      {!catalogLoading && catalog.length === 0 && <p className={styles.notice}>Aucune fiche enregistrée.</p>}
+      {catalogLoading && <p className={styles.notice} role="status">Chargement du catalogue…</p>}
+      {!catalogLoading && catalog.length === 0 && <p className={styles.notice} role="status">Aucune fiche enregistrée.</p>}
       {catalog.map((name) => <article className={styles.entry} key={name.id}>
         <div className={styles.entryHeading}>
           <strong>{name.display_name}</strong>
@@ -364,5 +465,5 @@ export function AdminClient() {
       {catalogNextOffset !== null && <Button variant="outlined" type="button" disabled={catalogLoading} onClick={() => setCatalogOffset(catalogNextOffset)}>Charger les fiches suivantes</Button>}
     </section>
     {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
-  </section>;
+  </div>;
 }

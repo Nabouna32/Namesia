@@ -6,8 +6,24 @@ const verification = await readFile(new URL("../docs/MATERIAL-3-VERIFICATION.md"
 const design = await readFile(new URL("../docs/design/FOUNDATIONS.md", import.meta.url), "utf8");
 const components = await readFile(new URL("../docs/design/COMPONENTS.md", import.meta.url), "utf8");
 const sourceVerifier = await readFile(new URL("../scripts/verify-design-sources.mjs", import.meta.url), "utf8");
+const upstreamCatalog = JSON.parse(await readFile(new URL("../docs/design/material3-upstream-catalog.json", import.meta.url), "utf8"));
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const lock = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url), "utf8"));
+
+test("le catalogue AndroidX couvre la surface composable publique épinglée sans imposer son intégration", () => {
+  assert.equal(upstreamCatalog.framework.version, "1.5.0");
+  assert.equal(upstreamCatalog.framework.revision, "919e948eaa351c590e7e6fc89d4014fad7a6e78c");
+  assert.equal(upstreamCatalog.source.gitBlobSha, "863fc32db157bdc803d2834899b8bbd00bd7de2b");
+  assert.equal(upstreamCatalog.entries.length, 157);
+  assert.equal(new Set(upstreamCatalog.entries.map(({ name }) => name)).size, 157);
+  assert.equal(upstreamCatalog.entries.filter(({ usageStatus }) => usageStatus === "utilisé").length, 17);
+  assert.ok(upstreamCatalog.entries.some(({ apiStatus }) => apiStatus === "experimental-expressive"));
+  assert.ok(upstreamCatalog.entries.some(({ apiStatus }) => apiStatus === "deprecated"));
+  assert.ok(upstreamCatalog.entries.some(({ usageStatus }) => usageStatus === "non-utilisé"));
+  assert.match(sourceVerifier, /material3-upstream-catalog\.json/);
+  assert.match(sourceVerifier, /createHash\("sha1"\)/);
+  assert.match(sourceVerifier, /Le catalogue doit couvrir exactement les fonctions composables publiques/);
+});
 
 test("les références de code du contrat M3 pointent vers des révisions immuables", () => {
   const documents = [verification, design, components];
@@ -22,6 +38,10 @@ test("les références de code du contrat M3 pointent vers des révisions immuab
   assert.match(verification, /chromium\.googlesource\.com\/chromium\/src\/\+\/6ffe83723d5b4c60a15ae8c356d51e16a4951b24\/docs\/ui\/android\/dynamic_colors\.md/);
   assert.doesNotMatch(verification, /chromium\.googlesource\.com\/chromium\/src\/\+\/refs\/heads\//);
   assert.match(verification, /CheckboxTokens\.kt/);
+  assert.match(verification, /SwitchTokens\.kt/);
+  assert.match(verification, /OutlinedTextField\.kt/);
+  assert.match(verification, /TextFieldImpl\.kt/);
+  assert.match(verification, /ListTokens\.kt/);
   assert.match(verification, /StateLayerShape/);
   assert.match(verification, /CornerFull/);
   assert.match(verification, /RoundedCornerShape\(25\)/);
@@ -43,22 +63,22 @@ test("les références de code du contrat M3 pointent vers des révisions immuab
 test("le registre M3 et ses sources de référence restent complets et lisibles", () => {
   assert.equal(components.includes("\\n|"), false);
   assert.equal(verification.includes("\\n|"), false);
-  assert.match(sourceVerifier, /const verifiedSources = \[\.\.\.sources, \.\.\.googleIconSources, \.\.\.additionalAndroidxSources, \.\.\.interactionAndroidxSources\]/);
+  assert.match(sourceVerifier, /const verifiedSources = \[\.\.\.sources, \.\.\.googleIconSources, \.\.\.additionalAndroidxSources, \.\.\.interactionAndroidxSources, apiCatalogSource\]/);
   assert.match(sourceVerifier, /assert\.equal\(googleIconSources\.length, 13/);
   assert.match(sourceVerifier, /iconRegistry\.includes/);
   assert.match(sourceVerifier, /maybeFallbackSpecVersion/);
   assert.doesNotMatch(verification, new RegExp("2025/2026"));
   assert.match(sourceVerifier, /filter\(\(\{ name \}\) => name\.startsWith\("AndroidX "\)\)/);
-  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 68/);
+  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 76/);
   assert.match(sourceVerifier, /verifySourcesWithLimit\(verifiedSources, 4\)/);
   assert.match(sourceVerifier, /attempt < 3/);
   assert.match(sourceVerifier, /AbortSignal\.timeout\(15_000\)/);
   assert.match(sourceVerifier, /lastError = error/);
   assert.match(sourceVerifier, /\[429, 500, 502, 503, 504\]/);
-  for (const source of ["AndroidX Button", "AndroidX Checkbox", "AndroidX Card", "AndroidX SearchBar", "AndroidX TextField", "AndroidX NavigationBar", "AndroidX NavigationRail", "AndroidX Chips", "AndroidX TopAppBar", "AndroidX Snackbar", "Material Color Utilities ColorSpec versions", "Material Color Utilities ColorSpec 2025", "Material Web README — état de maintenance", "Material Web roadmap — couverture stable"]) {
+  for (const source of ["AndroidX Button", "AndroidX Checkbox", "AndroidX Switch", "AndroidX Switch tokens", "AndroidX ListItem", "AndroidX ListItem defaults", "AndroidX List tokens", "AndroidX Card", "AndroidX SearchBar", "AndroidX TextField", "AndroidX OutlinedTextField", "AndroidX TextFieldImpl", "AndroidX NavigationBar", "AndroidX NavigationRail", "AndroidX Chips", "AndroidX TopAppBar", "AndroidX Snackbar", "Material Color Utilities ColorSpec versions", "Material Color Utilities ColorSpec 2025", "Material Web README — état de maintenance", "Material Web roadmap — couverture stable"]) {
     assert.ok(sourceVerifier.includes(source), "Source de référence non vérifiée : " + source);
   }
-  for (const file of ["Typography.kt", "ColorScheme.kt", "TypographyTokens.kt", "TypeScaleTokens.kt", "TypefaceTokens.kt", "ShapeTokens.kt", "ColorLightTokens.kt", "ColorDarkTokens.kt", "ElevatedButtonTokens.kt", "FilledButtonTokens.kt", "FilledTonalButtonTokens.kt", "ButtonXSmallTokens.kt", "ButtonMediumTokens.kt", "ButtonLargeTokens.kt", "ButtonXLargeTokens.kt", "MotionSchemeKeyTokens.kt", "MotionScheme.kt", "StandardMotionTokens.kt", "AlertDialog.kt", "DialogTokens.kt", "AppBarSmallTokens.kt", "ElevationTokens.kt", "PaletteTokens.kt", "BaselineButtonTokens.kt", "ButtonSmallTokens.kt", "OutlinedButtonTokens.kt", "TextButtonTokens.kt", "IconButton.kt", "IconButtonDefaults.kt", "IconButtonTokens.kt", "SmallIconButtonTokens.kt", "ElevatedCardTokens.kt", "FilledCardTokens.kt", "OutlinedCardTokens.kt", "TextFieldDefaults.kt", "FilledTextFieldTokens.kt", "OutlinedTextFieldTokens.kt", "InputChipTokens.kt", "NavigationRailCollapsedTokens.kt", "NavigationRailColorTokens.kt", "NavigationRailBaselineItemTokens.kt", "NavigationRailVerticalItemTokens.kt", "SnackbarTokens.kt", "CommonRipple.kt"]) {
+  for (const file of ["Typography.kt", "ColorScheme.kt", "TypographyTokens.kt", "TypeScaleTokens.kt", "TypefaceTokens.kt", "ShapeTokens.kt", "ColorLightTokens.kt", "ColorDarkTokens.kt", "ElevatedButtonTokens.kt", "FilledButtonTokens.kt", "FilledTonalButtonTokens.kt", "ButtonXSmallTokens.kt", "ButtonMediumTokens.kt", "ButtonLargeTokens.kt", "ButtonXLargeTokens.kt", "MotionSchemeKeyTokens.kt", "MotionScheme.kt", "StandardMotionTokens.kt", "AlertDialog.kt", "DialogTokens.kt", "AppBarSmallTokens.kt", "ElevationTokens.kt", "PaletteTokens.kt", "BaselineButtonTokens.kt", "ButtonSmallTokens.kt", "OutlinedButtonTokens.kt", "TextButtonTokens.kt", "IconButton.kt", "IconButtonDefaults.kt", "IconButtonTokens.kt", "SmallIconButtonTokens.kt", "ElevatedCardTokens.kt", "FilledCardTokens.kt", "OutlinedCardTokens.kt", "TextFieldDefaults.kt", "OutlinedTextField.kt", "TextFieldImpl.kt", "ListItem.kt", "ListItemDefaults.kt", "ListTokens.kt", "FilledTextFieldTokens.kt", "OutlinedTextFieldTokens.kt", "InputChipTokens.kt", "NavigationRailCollapsedTokens.kt", "NavigationRailColorTokens.kt", "NavigationRailBaselineItemTokens.kt", "NavigationRailVerticalItemTokens.kt", "SnackbarTokens.kt", "CommonRipple.kt"]) {
     assert.ok(sourceVerifier.includes(file), "Source AndroidX documentée non vérifiée : " + file);
   }
   assert.match(sourceVerifier, /actionOnNewLine/);
@@ -66,7 +86,7 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   assert.match(sourceVerifier, /ActionLabelTextColor/);
   assert.match(sourceVerifier, /SingleLineContainerHeight/);
   assert.match(sourceVerifier, /TwoLinesContainerHeight/);
-  for (const name of ["AlertDialog", "Button", "Card", "Checkbox", "IconButton", "SearchBar", "TextField", "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"]) {
+  for (const name of ["AlertDialog", "Button", "Card", "Checkbox", "Switch", "IconButton", "SearchBar", "TextField", "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"]) {
     assert.ok(components.includes("| `" + name + "` |"), "Composant absent du registre : " + name);
     assert.match(verification, new RegExp("\\| " + name + " \\|"));
   }

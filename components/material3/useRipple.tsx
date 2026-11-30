@@ -6,6 +6,7 @@ import {
   useState,
   type AnimationEvent,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode
@@ -40,15 +41,24 @@ type RippleHandlers = {
   onPointerCancel: (event: PointerEvent<HTMLElement>) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   onKeyUp: (event: KeyboardEvent<HTMLElement>) => void;
+  onBlur: (event: FocusEvent<HTMLElement>) => void;
 };
 
 type RippleTargetRef = { readonly current: HTMLElement | null };
 
-const defaultKeyboardKeys = ["Enter", " "] as const;
+const defaultKeyboardKeys = ["Enter", "Space"] as const;
 
 export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span", insetX = 0, insetY = 0, bounded = true, radius?: number, rippleTargetRef?: RippleTargetRef) {
   const [ripples, setRipples] = useState<RippleState[]>([]);
+  const [pressed, setPressed] = useState(false);
+  const activeInteractions = useRef(new Set<InteractionId>());
   const nextId = useRef(0);
+
+  const updatePressed = useCallback((interactionId: InteractionId, active: boolean) => {
+    if (active) activeInteractions.current.add(interactionId);
+    else activeInteractions.current.delete(interactionId);
+    setPressed(activeInteractions.current.size > 0);
+  }, []);
 
   const startRipple = useCallback((
     target: HTMLElement,
@@ -101,37 +111,56 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     const y = rippleTargetRef === undefined
       ? Math.max(0, Math.min(bounds.height - insetY * 2, event.clientY - bounds.top - insetY))
       : event.clientY - bounds.top - insetY;
+    updatePressed(event.pointerId, true);
     startRipple(target, x, y, event.pointerId);
-  }, [startRipple, rippleTargetRef, insetX, insetY]);
+  }, [startRipple, rippleTargetRef, insetX, insetY, updatePressed]);
 
   const onPointerUp = useCallback((event: PointerEvent<HTMLElement>) => {
+    updatePressed(event.pointerId, false);
     releaseRipple(event.pointerId);
-  }, [releaseRipple]);
+  }, [releaseRipple, updatePressed]);
 
   const onPointerLeave = useCallback((event: PointerEvent<HTMLElement>) => {
+    updatePressed(event.pointerId, false);
     releaseRipple(event.pointerId);
-  }, [releaseRipple]);
+  }, [releaseRipple, updatePressed]);
 
   const onPointerCancel = useCallback((event: PointerEvent<HTMLElement>) => {
+    updatePressed(event.pointerId, false);
     releaseRipple(event.pointerId);
-  }, [releaseRipple]);
+  }, [releaseRipple, updatePressed]);
 
   const onKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (!keyboardKeys.includes(event.key) || event.repeat) return;
+    if (!keyboardKeys.includes(event.code) || event.repeat) return;
     const target = rippleTargetRef === undefined ? event.currentTarget : rippleTargetRef.current;
     if (target === null) throw new Error("La cible du ripple Material 3 doit être montée.");
     const bounds = target.getBoundingClientRect();
+    const interactionId = `key:${event.code}`;
+    updatePressed(interactionId, true);
     startRipple(
       target,
       (bounds.width - insetX * 2) / 2,
       (bounds.height - insetY * 2) / 2,
-      `key:${event.key}`
+      interactionId
     );
-  }, [keyboardKeys, startRipple, rippleTargetRef, insetX, insetY]);
+  }, [keyboardKeys, startRipple, rippleTargetRef, insetX, insetY, updatePressed]);
 
   const onKeyUp = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    releaseRipple(`key:${event.key}`);
-  }, [releaseRipple]);
+    if (!keyboardKeys.includes(event.code)) return;
+    const interactionId = `key:${event.code}`;
+    updatePressed(interactionId, false);
+    releaseRipple(interactionId);
+  }, [keyboardKeys, releaseRipple, updatePressed]);
+
+  const onBlur = useCallback(() => {
+    activeInteractions.current.clear();
+    setPressed(false);
+    setRipples((current) => current.map((ripple) => (
+      ripple.released
+        ? ripple
+        : { ...ripple, released: true, phase: ripple.phase === "expanded" ? "releasing" : ripple.phase }
+    )));
+  }, []);
 
   const finishExpansion = useCallback((id: number, phase: RipplePhase, event: AnimationEvent<HTMLSpanElement>) => {
     if (phase !== "expanding" || event.target !== event.currentTarget) return;
@@ -149,8 +178,8 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
 
   const rippleContents = ripples.map((ripple) => {
     const style: RippleStyle = {
-      "--ripple-x": `${ripple.x}px`,
-      "--ripple-y": `${ripple.y}px`,
+      "--ripple-x": bounded ? `${ripple.x}px` : "50%",
+      "--ripple-y": bounded ? `${ripple.y}px` : "50%",
       "--ripple-start-radius": `${ripple.startRadius}px`,
       "--ripple-end-radius": `${ripple.endRadius}px`
     };
@@ -187,8 +216,9 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     onPointerLeave,
     onPointerCancel,
     onKeyDown,
-    onKeyUp
+    onKeyUp,
+    onBlur
   };
 
-  return { rippleLayer, rippleHandlers };
+  return { rippleLayer, rippleHandlers, pressed };
 }

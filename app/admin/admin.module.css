@@ -1,13 +1,17 @@
-.panel {
+.accessCard {
+  --admin-panel-padding: clamp(20px, 3vw, 32px);
   max-width: 840px;
-margin: 24px 0;
-padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-surface-container-low);
+  margin: 24px 0;
+  padding: var(--admin-panel-padding);
 }
 
-.panel h2 {
+.adminContent {
+  max-width: 840px;
+  margin: 24px 0;
+}
+
+.accessCard h2,
+.adminContent h2 {
 margin: 0 0 8px;
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-headline-small-font);
@@ -17,9 +21,41 @@ margin: 0 0 8px;
   letter-spacing: var(--md-sys-typescale-headline-small-tracking);
 }
 
-.panel p {
+.accessCard p,
+.adminContent p {
   color: var(--md-sys-color-on-surface-variant);
   line-height: var(--md-sys-typescale-body-large-line-height);
+}
+
+.settings {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.settingsHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+  padding-inline: 16px;
+}
+
+.settingsHeading h2 {
+  margin: 0;
+}
+
+.readOnlyStatus {
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.signupSetting {
+  width: 100%;
+  margin-inline: 0;
 }
 
 .form {
@@ -103,11 +139,8 @@ gap: 12px;
 }
 
 .publish {
-margin-top: 24px;
-padding: 20px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-large);
-  background: var(--md-sys-color-surface-container);
+  margin-top: 24px;
+  padding: 20px;
 }
 
 .publish p {
@@ -115,21 +148,15 @@ margin-top: 0;
 }
 
 .notice {
-margin-top: 16px;
-padding: 12px 16px;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container);
+  margin-top: 16px;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
 .preview {
-margin-top: 24px;
-padding: 20px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-large);
-  background: var(--md-sys-color-surface-container);
+  margin-top: 24px;
+  padding: 20px;
 }
 
 .previewLabel {

@@ -9,10 +9,10 @@ import { compareRelevance, normalizeSearchTerm, suggestSimilarNames } from "@/li
 import { categoryTone } from "@/lib/category-color";
 import { SearchBar } from "@/components/material3/SearchBar";
 import { Checkbox } from "@/components/material3/Checkbox";
-import { useRipple } from "@/components/material3/useRipple";
 import { ComparisonSelection } from "@/components/features/comparison/ComparisonSelection";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
+import { ListItem } from "@/components/material3/ListItem";
 import styles from "./NameComparator.module.css";
 
 type Props = { names: NameIndexEntry[]; initialSelection: string[] };
@@ -25,23 +25,22 @@ type CompareOptionProps = {
 };
 
 function CompareOption({ name, checked, disabled, onChange }: CompareOptionProps) {
-  const { rippleLayer, rippleHandlers } = useRipple([" "]);
-
   return (
-    <label className={styles.compareOption} {...(disabled ? {} : rippleHandlers)}>
-      {!disabled ? rippleLayer : null}
-      <Checkbox
-        checked={checked}
-        disabled={disabled}
-        ripple={false}
-        onChange={onChange}
-      />
-      <span className={styles.compareOptionInitial} aria-hidden="true">{name.initial}</span>
-      <span className={styles.compareOptionName}>
-        <strong>{name.name}</strong>
-        <GenderIcon gender={name.gender} />
-      </span>
-    </label>
+    <ListItem
+      as="label"
+      interactive={!disabled}
+      disabled={disabled}
+      headline={name.name}
+      supportingContent={<GenderIcon gender={name.gender} />}
+      trailingContent={
+        <Checkbox
+          checked={checked}
+          disabled={disabled}
+          ripple={false}
+          onChange={onChange}
+        />
+      }
+    />
   );
 }
 
@@ -224,8 +223,12 @@ export function NameComparator({ names, initialSelection }: Props) {
         <p className={styles.compareStatus} role="status">Une des fiches sélectionnées n’est plus publiée. Modifiez votre sélection pour continuer.</p>
       ) : (
         <section aria-label="Comparaison des prénoms">
-          <div
+          <Card
+            as="div"
+            variant="outlined"
+            interactive={false}
             className={styles.compareTableScroll}
+            data-testid="compare-table-card"
             role="region"
             tabIndex={0}
             aria-label="Tableau comparatif. Faites défiler horizontalement pour consulter toutes les colonnes."
@@ -241,7 +244,7 @@ export function NameComparator({ names, initialSelection }: Props) {
                     <th scope="col" key={name.slug}>
                       <strong className={styles.compareName}>{name.name}</strong>
                       <span className={styles.compareHeaderMeta}>
-                        <span className="profile-tag"><GenderIcon gender={name.gender} /></span>
+                        <GenderIcon gender={name.gender} />
                       </span>
                       <Button
                         className={styles.compareProfileLink}
@@ -264,9 +267,11 @@ export function NameComparator({ names, initialSelection }: Props) {
                   <th scope="row">Origine & signification</th>
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
-                      <p className={name.origin ? undefined : styles.compareMissing}>
-                        {name.origin ?? "Non renseignée dans cette fiche."}
-                      </p>
+                      {name.origin === undefined ? (
+                        <p className={styles.compareMissing}>Non renseignée dans cette fiche.</p>
+                      ) : (
+                        <p>{name.origin}</p>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -274,9 +279,11 @@ export function NameComparator({ names, initialSelection }: Props) {
                   <th scope="row">Histoire</th>
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
-                      <p className={name.history ? undefined : styles.compareMissing}>
-                        {name.history ?? "Non renseignée dans cette fiche."}
-                      </p>
+                      {name.history === undefined ? (
+                        <p className={styles.compareMissing}>Non renseignée dans cette fiche.</p>
+                      ) : (
+                        <p>{name.history}</p>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -284,9 +291,11 @@ export function NameComparator({ names, initialSelection }: Props) {
                   <th scope="row">Variantes & usages</th>
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
-                      <p className={name.usage ? undefined : styles.compareMissing}>
-                        {name.usage ?? "Non renseignés dans cette fiche."}
-                      </p>
+                      {name.usage === undefined ? (
+                        <p className={styles.compareMissing}>Non renseignés dans cette fiche.</p>
+                      ) : (
+                        <p>{name.usage}</p>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -295,29 +304,29 @@ export function NameComparator({ names, initialSelection }: Props) {
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
                       {name.symbolic_associations.length > 0 ? (
-                        <div className={styles.compareAssociations}>
+                        <ul className={styles.compareAssociations}>
                           {name.symbolic_associations.map((association) => (
-                            <div className={styles.compareAssociation} data-category-tone={categoryTone(association.category)} key={`${association.category}-${association.value}`}>
+                            <li className={styles.compareAssociation} data-category-tone={categoryTone(association.category)} key={`${association.category}-${association.value}`}>
                               <strong>{association.value}</strong>
                               <span>{association.category}</span>
                               <p>{association.context_note}</p>
-                            </div>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       ) : <p className={styles.compareMissing}>Aucune association publiée.</p>}
                     </td>
                   ))}
                 </tr>
               </tbody>
             </table>
-          </div>
+          </Card>
         </section>
       )}
 
       <p className={styles.compareDisclaimer}>Les fiches sont générées par IA et peuvent comporter des erreurs. Le comparateur organise les informations publiées sans les vérifier ; les associations symboliques sont des interprétations culturelles.</p>
 
       {selection.length >= 2 && selectionComplete && !chargement && !erreur && (
-        <div className={styles.compareShare}>
+        <Card as="div" variant="filled" interactive={false} className={styles.compareShare} data-testid="compare-share-card">
           <p>Cette sélection est enregistrée dans l’adresse de la page : vous pouvez partager la comparaison.</p>
           <ShareLink
             title={`Comparaison de ${selectedProfiles.length} prénoms · Namesia`}
@@ -325,7 +334,7 @@ export function NameComparator({ names, initialSelection }: Props) {
             label="Partager cette comparaison"
             queryParameters={["prenoms"]}
           />
-        </div>
+        </Card>
       )}
     </div>
   );

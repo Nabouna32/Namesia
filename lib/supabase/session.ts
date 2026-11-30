@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 
-export async function createSupabaseSessionClient() {
+export async function createSupabaseSessionClient(origin: string | null) {
   const { url, key } = getSupabasePublicConfig();
   const cookieStore = await cookies();
 
@@ -19,6 +19,7 @@ export async function createSupabaseSessionClient() {
         });
       }
     },
+    global: { headers: origin === null ? {} : { Origin: origin } },
     cookieOptions: {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

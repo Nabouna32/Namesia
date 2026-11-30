@@ -6,11 +6,17 @@ const registry = JSON.parse(await readFile(new URL("../docs/design/material3-aud
 const sourceVerifier = await readFile(new URL("../scripts/verify-design-sources.mjs", import.meta.url), "utf8");
 const auditGuide = await readFile(new URL("../docs/design/MATERIAL-3-AUDIT.md", import.meta.url), "utf8");
 const auditTemplate = await readFile(new URL("../docs/design/COMPONENT-AUDIT-TEMPLATE.md", import.meta.url), "utf8");
+const fidelityPipeline = await readFile(new URL("../docs/design/MATERIAL-3-FIDELITY-PIPELINE.md", import.meta.url), "utf8");
+const motionRipple = await readFile(new URL("../docs/design/material3/MOTION-RIPPLE.md", import.meta.url), "utf8");
+const motionSolver = await readFile(new URL("../lib/material3-motion.mjs", import.meta.url), "utf8");
+const motionHook = await readFile(new URL("../components/material3/useMotionSpring.ts", import.meta.url), "utf8");
+const switchComponent = await readFile(new URL("../components/material3/Switch.tsx", import.meta.url), "utf8");
+const rippleHook = await readFile(new URL("../components/material3/useRipple.tsx", import.meta.url), "utf8");
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 
 const expectedComponents = [
-  "AlertDialog", "Button", "Card", "Checkbox", "IconButton", "IconToggleButton", "SearchBar", "TextField",
-  "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"
+  "AlertDialog", "Button", "Card", "Checkbox", "Switch", "IconButton", "IconToggleButton", "SearchBar", "TextField",
+  "FilterChip", "InputChip", "ListItem", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"
 ];
 
 test("le registre d’audit couvre chaque composant M3 réellement disponible", async () => {
@@ -20,6 +26,8 @@ test("le registre d’audit couvre chaque composant M3 réellement disponible", 
   assert.equal(registry.framework.version, "1.5.0");
   assert.ok(registry.framework.sourceRoot.includes(registry.framework.revision));
   assert.ok(sourceVerifier.includes(registry.framework.revision));
+  assert.equal(registry.components.length, expectedComponents.length);
+  assert.match(auditGuide, new RegExp("Le registre couvre les " + expectedComponents.length + " composants présents"));
   assert.deepEqual(registry.components.map(({ name }) => name).sort(), [...expectedComponents].sort());
 
   const ids = registry.components.map(({ id }) => id);
@@ -88,7 +96,32 @@ test("le registre suit les fondations transversales qui conditionnent tous les c
   }
 });
 
+test("le port Web applique les ressorts AndroidX et conserve l’état d’interaction", () => {
+  assert.match(motionSolver, /fastSpatial: Object\.freeze\(\{ dampingRatio: 0\.9, stiffness: 1400, mass: 1 \}\)/);
+  assert.match(motionSolver, /fastEffects: Object\.freeze\(\{ dampingRatio: 1, stiffness: 3800, mass: 1 \}\)/);
+  assert.match(motionHook, /solveMotionSpring/);
+  assert.match(motionHook, /prefers-reduced-motion/);
+  assert.match(switchComponent, /motionSpecs\.fastSpatial/);
+  assert.match(switchComponent, /pressed \? 28/);
+  assert.match(rippleHook, /return \{ rippleLayer, rippleHandlers, pressed \}/);
+  assert.match(rippleHook, /keyboardKeys\.includes\(event\.code\)/);
+  assert.match(rippleHook, /defaultKeyboardKeys = \["Enter", "Space"\]/);
+  assert.match(rippleHook, /"--ripple-x": bounded \? .* : "50%"/);
+});
+
 test("aucune conformité n’est attribuée sans preuve et le protocole impose une revue visuelle", () => {
+  for (const heading of ["## 2. Chaîne obligatoire avant toute implémentation", "## 4. Matrice d'états et interactions", "## 5. Contrat spécifique au mouvement et au ripple", "## 6. Preuves visuelles et revue humaine", "## 7. Audit du site entier", "## 8. Critère de conformité"]) {
+    assert.ok(fidelityPipeline.includes(heading), "La procédure de fidélité doit contenir : " + heading);
+  }
+  assert.match(fidelityPipeline, /Une CI verte prouve uniquement/);
+  assert.match(fidelityPipeline, /Procédure d'inspection des artefacts/);
+  assert.match(fidelityPipeline, /Distinguer le nombre de fichiers extraits du nombre de captures réellement examinées/);
+  assert.match(fidelityPipeline, /planche-contact sert au tri, pas à valider les détails fins/);
+  assert.match(motionRipple, /FastSpatial \| 0\.9 \| 1400/);
+  assert.match(motionRipple, /FastEffects \| 1\.0 \| 3800/);
+  assert.match(motionRipple, /SnapSpec/);
+  assert.match(motionRipple, /StandardMotionTokens\.kt/);
+  assert.match(fidelityPipeline, /ne doit pas être présentée comme une reproduction exacte du spring Compose/);
   for (const item of [...registry.components, ...registry.foundations]) {
     if (item.auditStatus === "conforme") {
       assert.ok(item.auditDocument && item.lastAuditAt && item.proofSha && item.visualEvidence?.length > 0);

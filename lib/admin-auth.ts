@@ -17,7 +17,7 @@ export async function requireAdmin(request: Request): Promise<AdminAccess> {
 
   let supabase: SupabaseClient<Database>;
   try {
-    supabase = await createSupabaseSessionClient();
+    supabase = await createSupabaseSessionClient(request.method === "GET" || request.method === "HEAD" ? null : request.headers.get("origin"));
   } catch {
     console.error("Configuration Supabase invalide pour une route administrateur.");
     return { supabase: null, user: null, error: { message: "Service momentanément indisponible.", status: 503 } };
@@ -36,6 +36,10 @@ export async function requireAdmin(request: Request): Promise<AdminAccess> {
 
   if (authorized !== true) {
     return { supabase: null, user: null, error: { message: "Ce compte n'est pas autorisé à administrer Namesia.", status: 403 } };
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD" && process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
+    return { supabase: null, user: null, error: { message: "Cette action est indisponible en mode lecture seule.", status: 409 } };
   }
 
   return { supabase, user, error: null };

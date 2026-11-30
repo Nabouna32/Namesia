@@ -328,6 +328,7 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
     return color;
   });
   await expect(railContainer).toHaveCSS("width", "80px");
+  await expect(railContainer).toHaveCSS("top", "64px");
   await expect(railContainer).toHaveCSS("padding-top", "4px");
   await expect(railContainer).toHaveCSS("padding-bottom", "4px");
   await expect(railContainer).toHaveCSS("padding-left", "0px");
@@ -472,24 +473,146 @@ test("Checkbox expose son ripple autonome non borné dans une fixture isolée", 
   await expect(disabledRoot.locator(":scope > .m3-ripple-layer")).toHaveCount(0);
 });
 
-test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
+test("FilledCard applique son conteneur tonal et son élévation au survol", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
 
-  const outlinedCard = page.locator("main.page-main ol li a").first();
-  await expect(outlinedCard).toBeVisible();
-  await expect(outlinedCard).toHaveCSS("border-top-width", "1px");
-  const restingBackground = await outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor);
-  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
+  const filledCard = page.locator("main.page-main ol li a").first();
+  await expect(filledCard).toBeVisible();
+  await expect(filledCard).toHaveCSS("border-top-width", "0px");
+  const restingBackground = await filledCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(filledCard).toHaveCSS("box-shadow", "none");
 
-  await outlinedCard.hover();
-  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
-  await expect.poll(() => outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor))
+  await filledCard.hover();
+  await expect.poll(() => filledCard.evaluate((element) => getComputedStyle(element).boxShadow))
+    .not.toBe("none");
+  await expect.poll(() => filledCard.evaluate((element) => getComputedStyle(element).backgroundColor))
     .not.toBe(restingBackground);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await page.screenshot({ path: testInfo.outputPath("outlined-card-hover.png") });
+    await page.screenshot({ path: testInfo.outputPath("filled-card-hover.png") });
+  }
+});
+
+test("les trois variantes Card exposent la hiérarchie tonale AndroidX en clair et sombre", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/card", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const inspectSurfaces = () => page.evaluate(() => {
+    const resolve = (token) => {
+      const probe = document.createElement("span");
+      probe.style.setProperty("background-color", "var(" + token + ")");
+      document.body.append(probe);
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    };
+    const readCard = (id) => {
+      const element = document.querySelector('[data-testid="' + id + '"]');
+      if (!element) throw new Error("Carte de diagnostic absente : " + id);
+      const style = getComputedStyle(element);
+      return {
+        background: style.backgroundColor,
+        borderTopWidth: style.borderTopWidth,
+        boxShadow: style.boxShadow
+      };
+    };
+    return {
+      pageBackground: getComputedStyle(document.body).backgroundColor,
+      tokens: {
+        background: resolve("--md-sys-color-background"),
+        surface: resolve("--md-sys-color-surface"),
+        surfaceContainerLow: resolve("--md-sys-color-surface-container-low"),
+        surfaceContainerHighest: resolve("--md-sys-color-surface-container-highest")
+      },
+      filled: readCard("filled-card"),
+      elevated: readCard("elevated-card"),
+      outlined: readCard("outlined-card")
+    };
+  });
+
+  const light = await inspectSurfaces();
+  expect(light.pageBackground).toBe(light.tokens.background);
+  expect(light.tokens.background).toBe(light.tokens.surface);
+  expect(light.filled.background).toBe(light.tokens.surfaceContainerHighest);
+  expect(light.elevated.background).toBe(light.tokens.surfaceContainerLow);
+  expect(light.outlined.background).toBe(light.tokens.surface);
+  expect(light.filled.borderTopWidth).toBe("0px");
+  expect(light.elevated.boxShadow).not.toBe("none");
+  expect(light.outlined.borderTopWidth).toBe("1px");
+  expect(light.outlined.boxShadow).toBe("none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("card-variants-light.png"), fullPage: true });
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+  const dark = await inspectSurfaces();
+  expect(dark.pageBackground).toBe(dark.tokens.background);
+  expect(dark.tokens.background).toBe(dark.tokens.surface);
+  expect(dark.filled.background).toBe(dark.tokens.surfaceContainerHighest);
+  expect(dark.elevated.background).toBe(dark.tokens.surfaceContainerLow);
+  expect(dark.outlined.background).toBe(dark.tokens.surface);
+  expect(dark.filled.background).not.toBe(light.filled.background);
+  expect(dark.elevated.background).not.toBe(light.elevated.background);
+  expect(dark.outlined.background).not.toBe(light.outlined.background);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("card-variants-dark.png"), fullPage: true });
+  }
+});
+
+test("le panneau de connexion Admin utilise Card Outlined en clair et sombre", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/admin", { waitUntil: "domcontentloaded", timeout: 30_000 });
+
+  await expect(page.getByRole("heading", { name: "Connexion à l'administration" })).toBeVisible({ timeout: 15_000 });
+  const panel = page.getByTestId("admin-panel");
+  await expect(panel).toBeVisible({ timeout: 15_000 });
+  await expect(panel).toHaveCSS("border-top-width", "1px");
+  await expect(panel).toHaveCSS("box-shadow", "none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("admin-login-light.png"), fullPage: true });
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await expect(panel).toBeVisible();
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("admin-login-dark.png"), fullPage: true });
+  }
+});
+
+test("ListItem label du comparateur active la Checkbox avec ripple borné", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/comparer", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const row = page.locator('fieldset label[data-lines="two"]').first();
+  const checkbox = row.locator('input[type="checkbox"]');
+  await expect(row).toBeVisible();
+  await expect(checkbox).not.toBeChecked();
+  const restingBackground = await row.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  await row.hover();
+  await expect.poll(() => row.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(restingBackground);
+
+  await page.mouse.down();
+  const ripple = row.locator(".m3-ripple-layer");
+  const wave = ripple.locator("[data-phase]");
+  await expect(wave).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
+  await page.mouse.up();
+  await expect(checkbox).toBeChecked();
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("compare-list-item-selected.png"), fullPage: true });
   }
 });
 
@@ -673,4 +796,266 @@ test("les titres de page et la hiérarchie Tendances rendent les rôles M3 atten
   await expect(accountTitle).toHaveCSS("font-size", "32px");
   await expect(accountTitle).toHaveCSS("font-weight", "400");
   await expect(accountTitle).toHaveCSS("line-height", "40px");
+});
+
+
+test("la page Compte centre son formulaire dans la largeur réellement disponible", async ({ page }) => {
+  for (const viewport of [
+    { name: "mobile-etroit", width: 320, height: 740 },
+    { name: "mobile", width: 390, height: 844 },
+    { name: "medium", width: 600, height: 900 },
+    { name: "expanded", width: 840, height: 900 },
+    { name: "desktop", width: 1280, height: 900 }
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const response = await page.goto("/compte", { waitUntil: "domcontentloaded", timeout: 30_000 });
+    expect(response?.status(), "HTTP Compte en " + viewport.name).toBeLessThan(400);
+    const container = page.getByTestId("account-container");
+    const panel = container.locator("section").first();
+    await expect(panel).toBeVisible();
+    const geometry = await page.evaluate(() => {
+      const containerElement = document.querySelector('[data-testid="account-container"]');
+      const panelElement = containerElement?.querySelector("section");
+      const titleElement = containerElement?.querySelector(":scope > header > h1");
+      if (!containerElement || !panelElement || !titleElement) throw new Error("Composition de compte incomplète.");
+      const containerBounds = containerElement.getBoundingClientRect();
+      const panelBounds = panelElement.getBoundingClientRect();
+      const titleBounds = titleElement.getBoundingClientRect();
+      return {
+        panelWidth: panelBounds.width,
+        formWidth: panelElement.querySelector("form")?.getBoundingClientRect().width ?? 0,
+        submitWidth: panelElement.querySelector("form button[type='submit']")?.getBoundingClientRect().width ?? 0,
+        panelCenter: panelBounds.left + panelBounds.width / 2,
+        containerCenter: containerBounds.left + containerBounds.width / 2,
+        titleLeft: titleBounds.left,
+        panelLeft: panelBounds.left,
+        titleWidth: titleBounds.width
+      };
+    });
+    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(400);
+    expect(geometry.panelWidth, "Formulaire visible en " + viewport.name).toBeGreaterThan(0);
+    expect(Math.abs(geometry.formWidth - geometry.submitWidth), "Action principale pleine largeur en " + viewport.name).toBeLessThan(1);
+    expect(Math.abs(geometry.panelCenter - geometry.containerCenter), "Centrage du formulaire en " + viewport.name).toBeLessThan(1);
+    expect(Math.abs(geometry.titleLeft - geometry.panelLeft), "Alignement du titre en " + viewport.name).toBeLessThan(1);
+    expect(Math.abs(geometry.titleWidth - geometry.panelWidth), "Largeur commune du titre et du formulaire en " + viewport.name).toBeLessThan(1);
+  }
+});
+
+
+test("l’inscription reste accessible sans exposer les contraintes techniques", async ({ page }) => {
+  const response = await page.goto("/compte?mode=register", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  expect(response?.status(), "HTTP inscription").toBeLessThan(400);
+  await expect(page.getByRole("heading", { name: "Créer un compte", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Créer mon compte", exact: true })).toBeEnabled();
+  await expect(page.getByText(/Supabase|SMTP|Preview|adresses de test|essais/)).toHaveCount(0);
+});
+
+
+test("Switch Material 3 expose ses états, sa cible tactile et son nom accessible", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 840, height: 900 });
+  const response = await page.goto("/test-fixtures/material3/controls", { waitUntil: "networkidle", timeout: 30_000 });
+  expect(response?.status(), "HTTP fixture Switch").toBeLessThan(400);
+  await expect(page.getByRole("heading", { name: "Switch et TextField", exact: true })).toBeVisible();
+
+  const interactive = page.getByRole("switch", { name: "Activer les notifications" });
+  await expect(interactive).toBeVisible();
+  await expect(interactive).not.toBeChecked();
+  await expect(interactive).toHaveAccessibleDescription("Recevoir les alertes de suivi");
+
+  const bounds = await interactive.boundingBox();
+  expect(bounds?.width, "Largeur interactive du Switch").toBe(52);
+  expect(bounds?.height, "Cible interactive minimale du Switch").toBe(48);
+
+  const track = interactive.locator("xpath=following-sibling::span[1]");
+  const thumb = track.locator(":scope > span");
+  await interactive.focus();
+  await interactive.press("Space");
+  await expect(interactive).toBeFocused();
+  await expect(interactive).toBeChecked();
+
+  const pressedBounds = await interactive.boundingBox();
+  if (!pressedBounds) throw new Error("La cible du Switch n'a pas de géométrie.");
+  await page.mouse.move(pressedBounds.x + pressedBounds.width / 2, pressedBounds.y + pressedBounds.height / 2);
+  await page.mouse.down();
+  await expect(thumb).toHaveCSS("width", "28px");
+  await page.mouse.up();
+  await expect(interactive).not.toBeChecked();
+  await expect.poll(() => thumb.evaluate((element) => getComputedStyle(element).width)).toBe("16px");
+  await expect.poll(() => thumb.evaluate((element) => getComputedStyle(element).left)).toBe("8px");
+
+  const disabledUnchecked = page.getByRole("switch", { name: "Préférence désactivée" });
+  const disabledChecked = page.getByRole("switch", { name: "Préférence verrouillée" });
+  await expect(disabledUnchecked).toBeDisabled();
+  await expect(disabledUnchecked).not.toBeChecked();
+  await expect(disabledChecked).toBeDisabled();
+  await expect(disabledChecked).toBeChecked();
+
+  for (const width of [320, 390, 600, 840, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/test-fixtures/material3/controls", { waitUntil: "networkidle", timeout: 30_000 });
+    await page.evaluate(() => window.scrollTo({ left: 0, top: 0 }));
+    const overflow = await page.evaluate(() => {
+      const hasOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      const elements = hasOverflow ? Array.from(document.querySelectorAll("*")).map((element) => {
+        const bounds = element.getBoundingClientRect();
+        return { tag: element.tagName, className: typeof element.className === "string" ? element.className : "", right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: element.scrollWidth };
+      }).filter((element) => element.right > window.innerWidth + 1) : [];
+      return {
+        hasOverflow,
+        scrollX: window.scrollX,
+        clientWidth: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        elements
+      };
+    });
+    expect(overflow.hasOverflow, "Débordement à " + width + " px : " + JSON.stringify(overflow)).toBe(false);
+    const target = await interactive.boundingBox();
+    expect(target?.width, "Largeur Switch à " + width + " px").toBe(52);
+    expect(target?.height, "Cible Switch à " + width + " px").toBe(48);
+  }
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: light)").matches)).toBe(true);
+  const lightScreenshot = await page.screenshot({ fullPage: true });
+  await testInfo.attach("switch-material3-light", { body: lightScreenshot, contentType: "image/png" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+  const darkScreenshot = await page.screenshot({ fullPage: true });
+  await testInfo.attach("switch-material3-dark", { body: darkScreenshot, contentType: "image/png" });
+});
+
+test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", async ({ page }, testInfo) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.setViewportSize({ width: 840, height: 1000 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/controls", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const switchInput = page.getByRole("switch", { name: "Activer les notifications" });
+  await expect(switchInput).not.toBeChecked();
+  await switchInput.focus();
+  await expect(switchInput).toBeFocused();
+  const switchTrack = switchInput.locator("xpath=following-sibling::span[1]");
+  await expect.poll(() => switchTrack.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-focus-light.png"), fullPage: true });
+  }
+  const switchRippleLayer = switchInput.locator("xpath=..").locator(".m3-ripple-layer");
+  await page.keyboard.down("Space");
+  await expect(switchRippleLayer, "Le ripple du Switch doit être rendu dans la poignée.").toBeVisible();
+  const switchThumb = switchInput.locator("xpath=following-sibling::span[1]/span");
+  const [layerBounds, thumbBounds] = await Promise.all([
+    switchRippleLayer.boundingBox(),
+    switchThumb.boundingBox()
+  ]);
+  expect(layerBounds?.x).toBe(thumbBounds?.x);
+  expect(layerBounds?.y).toBe(thumbBounds?.y);
+  expect(layerBounds?.width).toBe(thumbBounds?.width);
+  expect(layerBounds?.height).toBe(thumbBounds?.height);
+  const pressedThumbColor = await switchThumb.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const expectedPressedColor = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.setProperty("background-color", "var(--md-sys-color-on-surface-variant)");
+    document.body.append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  });
+  expect(pressedThumbColor).toBe(expectedPressedColor);
+  const switchWave = switchRippleLayer.locator("[data-released]");
+  const rippleOrigin = await switchWave.evaluate((element) => ({
+    x: getComputedStyle(element).getPropertyValue("--ripple-x").trim(),
+    y: getComputedStyle(element).getPropertyValue("--ripple-y").trim()
+  }));
+  expect(rippleOrigin).toEqual({ x: "50%", y: "50%" });
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-ripple-pressed.png"), fullPage: true });
+  }
+  await page.keyboard.up("Space");
+  await expect(switchInput).toBeChecked();
+  await expect.poll(() => switchThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
+  await expect.poll(() => switchThumb.evaluate((element) => getComputedStyle(element).left)).toBe("24px");
+  await expect(switchRippleLayer).toHaveCount(0, { timeout: 1_000 });
+
+  await expect(page.getByRole("switch", { name: "Préférence désactivée" })).toBeDisabled();
+  await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeDisabled();
+  await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeChecked();
+
+  const filled = page.getByRole("textbox", { name: "Nom du prénom" });
+  await filled.focus();
+  await expect(filled).toBeFocused();
+  await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
+    .toBe("2px");
+  await filled.fill("Alice");
+
+  const outlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  await outlined.focus();
+  await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
+  const outlinedShadow = await outlined.evaluate((element) => getComputedStyle(element.parentElement).boxShadow);
+  expect(outlinedShadow).not.toBe("none");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("textfield-outlined-focus-light.png"), fullPage: true });
+  }
+  await outlined.fill("benjamin@example.com");
+
+  const invalid = page.getByRole("textbox", { name: "Adresse invalide" });
+  await expect(invalid).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#outlined-error-supporting-text")).toHaveText("Saisissez une adresse e-mail valide.");
+  await expect(page.getByRole("textbox", { name: "Champ désactivé" })).toBeDisabled();
+  const multiline = page.getByRole("textbox", { name: "Description" });
+  await expect(multiline).toBeVisible();
+  await expect(multiline).toHaveCSS("resize", "none");
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+  const darkSurfaces = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.setProperty("background-color", "var(--md-sys-color-surface)");
+    document.body.append(probe);
+    const surface = getComputedStyle(probe).backgroundColor;
+    probe.style.setProperty("background-color", "var(--md-sys-color-surface-container-highest)");
+    const surfaceContainerHighest = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const card = document.querySelector('[data-testid="textfield-fixture"]');
+    const filledContainer = document.querySelector("#filled-name")?.parentElement;
+    if (!card || !filledContainer) throw new Error("Les surfaces TextField du diagnostic sont absentes.");
+    return {
+      surface,
+      surfaceContainerHighest,
+      card: getComputedStyle(card).backgroundColor,
+      filled: getComputedStyle(filledContainer).backgroundColor
+    };
+  });
+  expect(darkSurfaces.card).toBe(darkSurfaces.surface);
+  expect(darkSurfaces.filled).toBe(darkSurfaces.surfaceContainerHighest);
+
+  const darkSwitch = page.getByRole("switch", { name: "Activer les notifications" });
+  await darkSwitch.check();
+  const darkThumb = darkSwitch.locator("xpath=following-sibling::span[1]/span");
+  await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
+  await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
+  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-textfield-dark.png"), fullPage: true });
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await darkSwitch.uncheck();
+  await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("16px");
+  await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).left)).toBe("8px");
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(320);
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-textfield-compact.png"), fullPage: true });
+  }
+  expect(pageErrors, "Aucune erreur runtime pendant les interactions Switch et TextField").toEqual([]);
 });

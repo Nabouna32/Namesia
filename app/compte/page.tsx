@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AccountClient, type AccountMode } from "./account-client";
 
 export const dynamic = "force-dynamic";
@@ -53,20 +55,29 @@ export default async function AccountPage({ searchParams }: Props) {
   const params = await searchParams;
   const redirectTo = getRedirectTo(firstParam(params.redirect));
   const initialMode = getInitialMode(firstParam(params.mode));
+  const supabase = createSupabaseServerClient();
+  const { data: settings, error } = await supabase
+    .from("namesia_settings")
+    .select("public_signup_enabled")
+    .eq("id", 1)
+    .single();
+
+  if (error || !settings) {
+    throw new Error("Impossible de lire la disponibilité des inscriptions.");
+  }
+
+  if (initialMode === "register" && !settings.public_signup_enabled) {
+    notFound();
+  }
 
   return (
     <main id="contenu" tabIndex={-1} className="page-main">
       <div className="container">
-        <span className="eyebrow">Espace personnel</span>
-        <h1>Votre compte</h1>
-        <p className="page-intro">Un compte Namesia reste facultatif : le catalogue et toutes les fiches publiques restent accessibles sans inscription.</p>
-        {process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview" ? (
-          <p className="page-intro">Les comptes créés depuis cette Preview sont enregistrés dans le projet Supabase de production.</p>
-        ) : null}
         <AccountClient
           redirectTo={redirectTo}
           initialMode={initialMode}
           emailConfirmed={firstParam(params.confirmed) === "1"}
+          signupEnabled={settings.public_signup_enabled}
         />
       </div>
     </main>
