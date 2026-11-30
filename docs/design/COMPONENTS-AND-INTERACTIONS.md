@@ -1,6 +1,6 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.19
+- **Version :** 3.20
 - **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
 
 
@@ -99,6 +99,7 @@ Material 3 définit des composants, des rôles, des états et des interactions ;
 - **Comparateur** — sélection d'abord, comparaison ensuite ; les précautions éditoriales ne bloquent pas la tâche.
 - **Favoris** — titre et état de session explicites, puis recherche/filtres/tri et liste ; l'état vide propose « Connectez-vous pour retrouver vos favoris sur tous vos appareils », puis « Créer un compte », tout en rappelant que le catalogue et les fiches restent accessibles sans compte.
 - **Compte** — H1 contextuel (« Connexion », « Créer un compte », « Mot de passe oublié », « Votre compte ») suivi d’une description utile au parcours. Une colonne de formulaire de 480 px maximum est centrée dans la zone de contenu et reste fluide sur compact. Les champs TextField sont filled, pleine largeur, espacés de 16 dp ; le lien de récupération est placé sous le champ mot de passe, l’action principale vient ensuite et les actions secondaires restent en dessous. Aucun détail d’architecture ou de fournisseur n’est visible. Une inscription désactivée retire l’accès direct au mode register et présente l’action « Créer un compte » comme désactivée.
+- **Administration** — Les paramètres des comptes précèdent les outils de catalogue. Le réglage « Autoriser la création de comptes » est une ligne de préférence avec libellé, description secondaire et Switch M3 trailing. L’état désactivé conserve les comptes existants, désactive l’action publique de création et rend le parcours register inaccessible. En Preview, le Switch est consultable mais désactivé ; l’interface indique « Lecture seule » sans mentionner l’infrastructure.
 - **Tendances** — titre et période/statut du classement avant la liste ; la provenance et les limites statistiques restent proches des chiffres.
 
 ### Règles de microcopy
