@@ -22,8 +22,10 @@ export function SearchBar({ id, label, value, placeholder, onChange, className }
   }
 
   function clear() {
+    const input = inputRef.current;
+    if (input === null) throw new Error("Le champ SearchBar doit être monté avant son effacement.");
     onChange("");
-    inputRef.current?.focus();
+    input.focus();
   }
 
   return (
