@@ -703,18 +703,16 @@ margin-right: 8px;
   margin-top: 0;
 }
 
-.share-feedback,
-.share-error {
+.share-feedback {
+  color: var(--md-sys-color-primary);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.share-feedback {
-  color: var(--md-sys-color-primary);
-}
-
 .share-error {
   color: var(--md-sys-color-error);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
 .profile-toc {
