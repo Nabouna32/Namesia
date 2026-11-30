@@ -56,7 +56,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(proxy, /supabase\.auth\.getUser\(\)/);
   assert.match(proxy, /Cache-Control/);
   assert.match(proxy, /\/api\/admin\/:path\*/);
-  assert.match(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.doesNotMatch(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT|Supabase/);
   assert.match(accountPage, /function getRedirectTo/);
   assert.match(accountPage, /const allowed = \["retour_vue"/);
   assert.match(accountPage, /new URLSearchParams\(query\)/);
@@ -64,10 +64,8 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountPage, /value === "\/admin" \|\| value === "\/favoris"/);
   assert.match(accountPage, /a-z0-9\]\+\(\?:-/);
   assert.match(accountClient, /router\.replace\(redirectTo\)/);
-  assert.match(accountClient, /La confirmation par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /La récupération par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /La confirmation par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /La récupération par e-mail est réservée aux adresses de test autorisées/);
-  assert.match(accountClient, /className=\{styles\.availabilityNotice\}/);
+  assert.doesNotMatch(accountClient, /adresses de test autorisées|inscription publique|availabilityNotice/);
+  assert.match(accountClient, /Si cette adresse peut recevoir nos messages, vous recevrez un e-mail de confirmation/);
+  assert.match(accountClient, /Si un compte correspond à cette adresse, un lien de récupération sera envoyé/);
   assert.match(accountClient, /Envoyer le lien de récupération/);
 });
