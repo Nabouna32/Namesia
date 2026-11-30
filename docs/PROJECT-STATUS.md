@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.0
-- **Mis à jour le :** 2026-11-30 20:25:45 (Europe/Paris)
+- **Version :** 5.1
+- **Mis à jour le :** 2026-11-30 20:39:02 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -288,9 +288,11 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Reprise de la PR #426 — 30 novembre 2026
 
-- PR [#426 — Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426), branche `feat/issue-425-identite-n-en-ruban`, ouverte et non fusionnée. HEAD observé avant cette mise à jour documentaire : `40618531a310b282b0dd43eee2477d7aa6fe1e50`.
-- La chaîne de fidélité Material 3 est décrite dans [MATERIAL-3-FIDELITY-PIPELINE.md](design/MATERIAL-3-FIDELITY-PIPELINE.md). Le registre de conformité suit les composants réellement portés ; le catalogue amont inventorie 157 fonctions composables publiques de rendu à retour `Unit` de l’artefact AndroidX `material3` 1.5.0, y compris les symboles non utilisés. La CI vérifie l’empreinte Git du snapshot et l’exhaustivité des noms. Ce catalogue n’est pas une liste de composants à intégrer.
-- La PR comptait 382 commits et 99 fichiers modifiés à ce contrôle. L’arbitrage de stratégie de fusion est suivi dans l’issue [#429](https://github.com/Nabouna32/Namesia/issues/429) ; aucun merge, rebase ou réécriture de branche n’est effectué sans autorisation.
-- Les captures de l’artefact Preview [15411054541](https://github.com/Nabouna32/Namesia/actions/runs/46491564574/artifacts/15411054541), produites sur le SHA antérieur `251bdc8b61b08a7d9836cdfe78e1f6e2361ccc39`, ont été extraites (202 PNG) et les vues Card, Switch, connexion Admin et états ripple représentatifs inspectées. Elles ne constituent pas une preuve visuelle du HEAD actuel.
-- Sur le SHA `251bdc8b61b08a7d9836cdfe78e1f6e2361ccc39`, vérifications [46491564629](https://github.com/Nabouna32/Namesia/actions/runs/46491564629), sécurité [46491564599](https://github.com/Nabouna32/Namesia/actions/runs/46491564599) et Preview [46491564574](https://github.com/Nabouna32/Namesia/actions/runs/46491564574) ont réussi ; un seul commentaire Preview du bot reste visible. Les runs déclenchés sur les SHA intermédiaires suivants ont été annulés lors de nouveaux pushes. La validation du HEAD courant reste à obtenir.
-- Le contrat permanent reste suivi dans l’issue [#428](https://github.com/Nabouna32/Namesia/issues/428). Ripple, animations et plusieurs composants restent partiels/non audités ; une CI verte ne suffira pas à les déclarer conformes.
+- PR [#426 — Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426), branche `feat/issue-425-identite-n-en-ruban`, ouverte et non fusionnée. HEAD inspecté avant les corrections du shell : `a41a4e324cd86c8bdcd616baaca91e1e3d1676a7`.
+- La PR comptait 384 commits et 99 fichiers modifiés avant les corrections décrites ci-dessous. L'arbitrage de stratégie de fusion est suivi dans l'issue [#429](https://github.com/Nabouna32/Namesia/issues/429) ; aucun merge, rebase ou réécriture de branche n'est effectué sans autorisation.
+- L'artefact Preview [15415310047](https://github.com/Nabouna32/Namesia/actions/runs/46495369025/artifacts/15415310047), produit sur le HEAD ci-dessus, a été téléchargé, extrait avec Python et inventorié : 202 captures PNG. Une planche-contact de 11 captures et les vues pleine résolution de l'accueil, du compte, des favoris, des tendances et de l'accès Admin ont été examinées.
+- Constat visuel confirmé : sur medium/expanded, le header était décalé de 80 px tandis que le rail remontait au sommet de la fenêtre, laissant une zone vide de 80 × 64 px en haut à gauche. Les captures de l'accueil, du compte, des favoris, des tendances et de l'administration ne montrent pas de débordement horizontal manifeste. Les pages Compte et Favoris ont une composition centrée et cohérente ; le classement Tendances reste dense mais lisible sur bureau et s'allonge naturellement sur mobile.
+- Correction engagée dans cette PR : le TopAppBar s'étend sur toute la largeur ; le NavigationRail commence sous la barre de 64 px et conserve son décalage de contenu de 80 px. Le choix de shell est documenté dans [Navigation et responsive](design/NAVIGATION-AND-RESPONSIVE.md). Un test Playwright vérifie les géométries sur medium, tablette, expanded, desktop, mobile et paysage compact.
+- La correction CSS, le test E2E et la documentation sont poussés sur la branche. **La CI du nouveau HEAD reste à confirmer** ; les 22 tests Playwright, l'audit, le build et la sécurité précédemment réussis sur le SHA antérieur ne valident pas ces nouveaux commits.
+- Le contrat permanent reste suivi dans l'issue [#428](https://github.com/Nabouna32/Namesia/issues/428). Ripple, animations et plusieurs composants restent partiels/non audités ; une CI verte ne suffira pas à les déclarer conformes.
+- L'issue [#418](https://github.com/Nabouna32/Namesia/issues/418) reste ouverte comme audit visuel itératif. Les prochaines priorités sont l'inspection des vues fiche/catalogue/comparateur en clair/sombre et la poursuite des preuves de mouvement, d'accessibilité et de responsive. Aucune refonte générale ni changement de promesse produit n'est engagé.
