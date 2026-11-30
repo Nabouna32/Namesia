@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 20:10:00 Europe/Paris",
+  "recordedAt": "2026-11-30 20:20:23 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -11,11 +11,11 @@
     "path": "compose/material3/material3/api/current.txt",
     "gitBlobSha": "863fc32db157bdc803d2834899b8bbd00bd7de2b",
     "format": "AndroidX API signature file 4.0",
-    "scope": "Fonctions composables publiques exposées par l’artefact material3 core au commit épinglé. Les API d’autres artefacts (material3-adaptive, navigation-suite, material3-ripple) sont suivies séparément."
+    "scope": "Fonctions composables publiques de rendu à retour Unit exposées par l’artefact material3 core au commit épinglé. Les API qui retournent un état/objet, les propriétés, les types et les API d’autres artefacts (material3-adaptive, navigation-suite, material3-ripple) ne sont pas inclus."
   },
   "classification": {
     "usage": "utilisé = symbole précis relié à un composant du registre ; famille-utilisée = fichier/famille portée dans Namesia mais symbole exact à vérifier ; non-utilisé = aucune implémentation Namesia reliée.",
-    "apiStatus": "stable/experimental/deprecated sont extraits des annotations de signature ; experimental-expressive est explicitement hors cible M3 standard. Une API stable n’est pas automatiquement un composant visuel ou pertinente pour Namesia.",
+    "apiStatus": "stable/experimental/deprecated sont extraits des annotations de signature des surcharges ; experimental-expressive est explicitement hors cible M3 standard. Les annotations portées uniquement par une classe doivent être vérifiées dans la source Kotlin. Une API stable n’est pas automatiquement un composant visuel ou pertinente pour Namesia.",
     "warning": "Cet inventaire décrit la surface publique @Composable, pas 157 composants à intégrer. Les fonctions de soutien, variantes, API expérimentales, Expressive et helpers doivent être qualifiés avant toute décision d’implémentation."
   },
   "entries": [
