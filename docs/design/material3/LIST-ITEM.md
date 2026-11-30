@@ -1,8 +1,8 @@
 # Audit Material 3 — ListItem
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-30 09:45:44 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `list-item`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -30,19 +30,20 @@
 
 ## Port Web
 
-`components/material3/ListItem.tsx` expose les slots headline, overline, supporting, leading et trailing. Le port conserve les rôles de couleur et les tokens typographiques. Le réglage d'inscription de l'administration utilise le gabarit deux lignes avec Switch trailing.
+`components/material3/ListItem.tsx` expose les slots headline, overline, supporting, leading et trailing. Le port conserve les rôles de couleur et les tokens typographiques. Le réglage d'inscription de l'administration utilise le gabarit deux lignes statique avec Switch trailing. Le comparateur utilise le même ListItem en `as="label"` avec Checkbox trailing : l'élément natif label rend toute la ligne activable sans rôle ARIA simulé.
 
 En état désactivé, le texte et le contenu leading utilisent OnSurface à 38 %, conformément aux tokens AndroidX ; le contenu trailing interactif conserve les états propres de son composant (par exemple Switch disabled).
 
-Le composant reste partiel : la mesure Compose des contenus multiline, les variantes interactives/sélectionnées et les formes expressives ne sont pas encore portées. Le port n'ajoute aucun rôle ARIA ou interaction de ligne lorsqu'aucune interaction n'est définie.
+Le port propose une adaptation Web ciblée pour les lignes de cases à cocher : `as="label"` avec `interactive` active un ripple borné et les couches hover/focus AndroidX ; le Checkbox reste l'unique contrôle natif. Le ListItem par défaut reste statique et n'ajoute aucune interaction ou rôle ARIA. Le composant reste partiel pour la mesure Compose des contenus multilignes complexes, les états sélectionnés autonomes et les formes expressives.
 
 ## Contrôles
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
+- `tests/e2e/material3-interactions.spec.mjs`
 
 **Preuve visuelle :** aucune capture inspectée pour cette fiche. Ne pas déclarer conforme sur la seule base de la CI.
 
 ## Suite de l'audit
 
-Comparer le rendu réel aux captures AndroidX en clair/sombre, vérifier les slots interactifs, les contenus multilignes, les états disabled, la largeur disponible et les adaptations compact/medium/expanded. Étendre l'API uniquement si une composition réelle le nécessite.
+Comparer le rendu réel aux captures AndroidX en clair/sombre, vérifier le ripple borné et les couches d'état du ListItem label dans le comparateur, les slots Switch/Checkbox, les contenus multilignes, les états disabled, la largeur disponible et les adaptations compact/medium/expanded. Étendre l'API uniquement si une composition réelle le nécessite.
