@@ -4,7 +4,7 @@
   align-items: center;
 }
 
-.pageTitle {
+.accountContainer .pageTitle {
   width: min(100%, 560px);
   margin: 0;
 }
