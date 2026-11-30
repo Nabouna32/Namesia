@@ -104,6 +104,7 @@ test("le port Web applique les ressorts AndroidX et conserve l’état d’inter
   assert.match(switchComponent, /motionSpecs\.fastSpatial/);
   assert.match(switchComponent, /pressed \? 28/);
   assert.match(rippleHook, /return \{ rippleLayer, rippleHandlers, pressed \}/);
+  assert.match(rippleHook, /keyboardKeys\.includes\(event\.code\)/);
   assert.match(rippleHook, /"--ripple-x": bounded \? .* : "50%"/);
 });
 
