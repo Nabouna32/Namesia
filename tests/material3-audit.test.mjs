@@ -94,6 +94,9 @@ test("aucune conformité n’est attribuée sans preuve et le protocole impose u
     assert.ok(fidelityPipeline.includes(heading), "La procédure de fidélité doit contenir : " + heading);
   }
   assert.match(fidelityPipeline, /Une CI verte prouve uniquement/);
+  assert.match(fidelityPipeline, /Procédure d'inspection des artefacts/);
+  assert.match(fidelityPipeline, /Distinguer le nombre de fichiers extraits du nombre de captures réellement examinées/);
+  assert.match(fidelityPipeline, /planche-contact sert au tri, pas à valider les détails fins/);
   assert.match(fidelityPipeline, /ne doit pas être présentée comme une reproduction exacte du spring Compose/);
   for (const item of [...registry.components, ...registry.foundations]) {
     if (item.auditStatus === "conforme") {
