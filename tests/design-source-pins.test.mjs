@@ -66,7 +66,7 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   assert.match(sourceVerifier, /ActionLabelTextColor/);
   assert.match(sourceVerifier, /SingleLineContainerHeight/);
   assert.match(sourceVerifier, /TwoLinesContainerHeight/);
-  for (const name of ["AlertDialog", "Button", "Card", "Checkbox", "IconButton", "SearchBar", "TextField", "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"]) {
+  for (const name of ["AlertDialog", "Button", "Card", "Checkbox", "Switch", "IconButton", "SearchBar", "TextField", "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"]) {
     assert.ok(components.includes("| `" + name + "` |"), "Composant absent du registre : " + name);
     assert.match(verification, new RegExp("\\| " + name + " \\|"));
   }
