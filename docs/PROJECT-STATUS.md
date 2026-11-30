@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.83
-- **Mis à jour le :** 2026-11-30 07:51:00 (Europe/Paris)
+- **Version :** 3.84
+- **Mis à jour le :** 2026-11-30 07:56:20 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -22,7 +22,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
-- Les Previews Cloudflare utilisent le projet Supabase de production : comptes créés, favoris et opérations administrateur sont réels. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; import/publication modifient le catalogue de production. L'interface affiche un avertissement explicite. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
+- Les Previews Cloudflare utilisent le projet Supabase de production : comptes créés, favoris et opérations administrateur sont réels. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; import/publication modifient le catalogue de production. L'interface d'administration affiche un avertissement explicite. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
 
 ## Données personnelles
 
@@ -268,7 +268,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le composant partagé `IconToggleButton` est ajouté, sourcé dans AndroidX 1.5.0 (`IconButton.kt`, `IconButtonDefaults.kt`, `IconButtonTokens.kt`) et indexé dans le registre d'audit. Les fiches IconButton, IconToggleButton, Snackbar et la bibliothèque M3 sont actualisées.
 - La Snackbar est temporaire (10 secondes avec une action, 4 secondes sans action) et positionnée au-dessus de la NavigationBar sur compact ; sur medium/expanded, elle est centrée dans la zone de contenu. Cette gestion reste locale au parcours Favoris : aucun hôte Snackbar global n'est inventé.
 - Contrats statiques et scénario Playwright mis à jour : cible 48 px, glyphe 24 px, message et action de connexion, conservation du retour. **Validation CI/Preview et inspection des nouvelles captures en attente sur le HEAD courant.**
-- Les libellés de connexion et d'inscription (« Connexion », « Se connecter », « Créer un compte », « Mot de passe oublié ? ») restent volontairement directs. Le CTA de récupération est précisé en « Envoyer le lien de récupération ». Les modes inscription et récupération affichent désormais cette limite SMTP avant la saisie ; les retours après envoi restent génériques et ne prétendent pas qu'un e-mail externe vient d'être envoyé. L'introduction de la page Compte est raccourcie et le CTA de récupération est explicite. Leur hiérarchie et leur accessibilité restent à auditer séparément.
+- La page Compte ne montre plus les limites SMTP, les adresses de test, le fournisseur d'authentification ni les informations d'environnement Preview. Les parcours d'inscription et de récupération conservent une présentation standard et des messages conditionnels. Sur tablette et desktop, le titre et le formulaire sont centrés dans une colonne de 560 px maximum, mesurée dans la zone de contenu après déduction du rail ; sur mobile, la colonne utilise la largeur disponible. La délivrabilité des e-mails externes reste un sujet d'exploitation suivi dans [#402](https://github.com/Nabouna32/Namesia/issues/402), sans exposer cette dette technique aux visiteurs.
 - Le guide [Composants et interactions](design/COMPONENTS-AND-INTERACTIONS.md) fixe maintenant la hiérarchie commune des pages, l'ordre des parcours et les règles de microcopy : action primaire proche de l'objet, Snackbar uniquement pour les événements temporaires, messages de formulaire en ligne, et aucune demande de compte permanente à la place d'une action produit. La disponibilité réelle des e-mails externes demeure contrainte par l'arbitrage SMTP [#402](https://github.com/Nabouna32/Namesia/issues/402) ; aucun texte ne doit laisser croire que l'inscription publique est pleinement opérationnelle tant que cette limite existe.
 - Aucun merge ni déploiement de production.
 
