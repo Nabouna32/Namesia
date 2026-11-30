@@ -39,6 +39,7 @@ export function FavoritesList({
   const [messageCopie, setMessageCopie] = useState("");
   const [erreurCopie, setErreurCopie] = useState("");
   const generationCopie = useRef(0);
+  const inputImportRef = useRef<HTMLInputElement | null>(null);
   const [recherche, setRecherche] = useState(initialSearch);
   const [genreActif, setGenreActif] = useState(initialGender);
   const [triActif, setTriActif] = useState<TriFavoris>(initialSort);
@@ -173,6 +174,12 @@ export function FavoritesList({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function ouvrirImport() {
+    const input = inputImportRef.current;
+    if (!input) throw new Error("Le sélecteur de sauvegarde est indisponible.");
+    input.click();
+  }
+
   async function importerFavoris(event: ChangeEvent<HTMLInputElement>) {
     const champ = event.currentTarget;
     const fichier = champ.files?.[0];
@@ -235,10 +242,8 @@ export function FavoritesList({
               ? `Copier les ${favorisFiltres.length} prénoms`
               : "Copier la liste filtrée"}
         </Button>
-        <label className={styles.importButton}>
-          Importer une sauvegarde
-          <input type="file" accept=".json,application/json" onChange={importerFavoris} />
-        </label>
+        <Button type="button" variant="outlined" onClick={ouvrirImport}>Importer une sauvegarde</Button>
+        <input ref={inputImportRef} className={styles.fileInput} type="file" accept=".json,application/json" tabIndex={-1} aria-hidden="true" onChange={importerFavoris} />
       </div>
       <p className={styles.help}>Vos favoris sont enregistrés dans votre compte, pas dans le stockage local du navigateur. Les sauvegardes JSON restent disponibles pour exporter ou importer votre sélection.</p>
       {messageCopie && <Snackbar severity="success">{messageCopie}</Snackbar>}
