@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-30 17:30:00 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-30 17:45:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -39,11 +39,13 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 - `components/material3/Switch.tsx`
 - `components/material3/Switch.module.css`
 - `components/material3/useRipple.tsx`
+- `components/material3/useMotionSpring.ts`
+- `lib/material3-motion.mjs`
 - Sources de composition de la ligne : `ListItem.kt`, `ListItemDefaults.kt`, `ListTokens.kt`
 
 API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le Switch est placé dans le slot trailing du `ListItem`. `aria-labelledby` et `aria-describedby` relient son input natif au headline et au supporting content ; seule la cible du Switch est interactive, le ListItem reste une ligne de présentation statique. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
-Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripple réutilise le moteur partagé avec la poignée comme cible et comme conteneur de couche : `rippleLayer` est rendu à l'intérieur de la poignée, de sorte que son repère, sa taille et son origine correspondent réellement à sa géométrie. Le rayon non borné reste de 20 px. Le scénario Playwright contrôle que les limites de la couche correspondent à celles de la poignée et que l'origine est centrée. L'animation CSS actuelle `medium1` n'est pas le ressort AndroidX `FastSpatial` (damping ratio 0,9 ; stiffness 1400 ; masse 1). AndroidX utilise aussi `SnapSpec` pour la taille et le décalage pendant la pression. Le port Web ne reproduit pas encore ces deux contrats ; le statut reste `partiel`.
+Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise maintenant `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Le scénario Playwright contrôle la géométrie, le centre, les valeurs finales du ressort et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle de la trajectoire et des états clair/sombre.
 
 ## 4. Contrôles
 
@@ -61,7 +63,7 @@ Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripp
 | Couleurs | Rôles AndroidX et opacités compositées sur Surface | Variables Material 3 Fidelity et `color-mix` sur Surface | À inspecter en clair/sombre |
 | Focus | Indication de focus liée à la piste, couleur Secondary | Contour interne Secondary | Équivalence visuelle à confirmer |
 | Pression | Ripple non borné, centré sur la poignée, rayon 20 dp | Couche partagée rendue dans la poignée, rayon 20 px ; géométrie et origine contrôlées par Playwright | Durées et trajectoire à comparer |
-| Mouvement | Ressort `FastSpatial` (0,9 / 1400) ; `SnapSpec` pendant la pression | Transition CSS `medium1` et états CSS `:active` | Non équivalent ; moteur de ressort et SnapSpec à porter |
+| Mouvement | Ressort `FastSpatial` (0,9 / 1400) ; `SnapSpec` pendant la pression | `useMotionSpring` analytique, continuité de vitesse, SnapSpec | Comparaison temporelle Compose/Web et interruption réelle à valider |
 | Sémantique | Rôle Switch et état checked | Input natif checkbox avec rôle switch | Label parent obligatoire |
 
 ## 6. Preuves visuelles et validation
@@ -80,4 +82,4 @@ La validation devra couvrir checked/unchecked, hover, focus clavier, pressed, di
 
 Le statut reste `partiel`. La source AndroidX et les tokens sont épinglés et vérifiés par CI, mais la fidélité visuelle et le mouvement FastSpatial ne sont pas encore validés sur Preview.
 
-**Action suivante :** porter le ressort FastSpatial avec continuité de vitesse et SnapSpec, puis comparer les trajectoires et les états clair/sombre avant toute promotion du statut.
+**Action suivante :** comparer la trajectoire FastSpatial à des captures temporelles AndroidX, vérifier l'interruption rapide et les couleurs pressées en clair/sombre, puis porter FastEffects aux autres composants.
