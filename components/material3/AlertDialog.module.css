@@ -68,8 +68,8 @@
   }
 
   .title {
-    font-size: 20px;
-    line-height: 26px;
+    font-size: var(--namesia-comp-alert-dialog-precision-title-size);
+    line-height: var(--namesia-comp-alert-dialog-precision-title-line-height);
   }
 
   .description {
