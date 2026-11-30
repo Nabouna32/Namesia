@@ -599,8 +599,8 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.match(textField, /aria-describedby/);
   assert.match(textField, /aria-invalid/);
   assert.match(textFieldStyles, /min-height: 56px/);
-  assert.match(textFieldStyles, /font-size: var\\(--md-sys-typescale-body-small-size\\)/);
-  assert.match(textFieldStyles, /letter-spacing: var\\(--md-sys-typescale-body-small-tracking\\)/);
+  assert.match(textFieldStyles, /font-size: var\(--md-sys-typescale-body-small-size\)/);
+  assert.match(textFieldStyles, /letter-spacing: var\(--md-sys-typescale-body-small-tracking\)/);
   assert.doesNotMatch(textFieldStyles, /md-sys-typescale-label-small-size/);
   assert.ok(textFieldStyles.includes('.field[data-variant="outlined"] {\n  padding-top: 8px;'));
   assert.ok(textFieldComponent.includes("data-variant={variant}"));
