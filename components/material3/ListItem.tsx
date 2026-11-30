@@ -1,7 +1,12 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useRipple } from "./useRipple";
 import styles from "./ListItem.module.css";
 
 type ListItemProps = {
+  as?: "div" | "label";
+  interactive?: boolean;
   headline: ReactNode;
   overlineContent?: ReactNode;
   supportingContent?: ReactNode;
@@ -12,6 +17,8 @@ type ListItemProps = {
 };
 
 export function ListItem({
+  as = "div",
+  interactive = false,
   headline,
   overlineContent,
   supportingContent,
@@ -20,16 +27,29 @@ export function ListItem({
   disabled = false,
   className
 }: ListItemProps) {
+  if (interactive && as !== "label") {
+    throw new Error("Un ListItem interactif doit être rendu comme label pour conserver la sémantique du contrôle natif.");
+  }
+
+  const Root = as;
+  const { rippleLayer, rippleHandlers } = useRipple([" "], "span", 0, 0, false, 20);
   const hasOverline = overlineContent !== undefined && overlineContent !== null;
   const hasSupporting = supportingContent !== undefined && supportingContent !== null;
   const lineCount = hasOverline && hasSupporting ? "three" : hasSupporting || hasOverline ? "two" : "one";
+  const rootClassName = [
+    styles.root,
+    interactive && !disabled ? styles.interactive : "",
+    className
+  ].filter(Boolean).join(" ");
 
   return (
-    <div
-      className={[styles.root, className].filter(Boolean).join(" ")}
+    <Root
+      className={rootClassName}
       data-lines={lineCount}
       data-disabled={disabled ? "true" : undefined}
+      {...(interactive && !disabled ? rippleHandlers : {})}
     >
+      {interactive && !disabled ? rippleLayer : null}
       {leadingContent !== undefined && leadingContent !== null && (
         <span className={styles.leading}>{leadingContent}</span>
       )}
@@ -41,6 +61,6 @@ export function ListItem({
       {trailingContent !== undefined && trailingContent !== null && (
         <span className={styles.trailing}>{trailingContent}</span>
       )}
-    </div>
+    </Root>
   );
 }
