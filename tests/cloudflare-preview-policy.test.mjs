@@ -6,6 +6,7 @@ const wrangler = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.m
 const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
 const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
+const sessionClient = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
 const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
@@ -18,6 +19,7 @@ test("les previews Cloudflare ont un environnement distinct de la production", (
 test("les previews utilisent les comptes et l'administration avec les protections de production", () => {
   assert.match(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
   assert.match(adminAuth, /mode lecture seule/);
+  assert.ok(sessionClient.includes("Origin: origin"));
   assert.doesNotMatch(adminPage, /Administration indisponible/);
   assert.doesNotMatch(accountPage, /Comptes indisponibles/);
   assert.doesNotMatch(adminPage, /Supabase|Preview|Attention/);
@@ -43,7 +45,7 @@ test("les previews sont déployées uniquement pour les PR internes humaines et 
   assert.match(workflow, /x-robots-tag:.*noindex/);
   assert.match(workflow, /sed -n '\/\^\{/);
   assert.ok(workflow.includes("$PREVIEW_URL/compte"));
-  assert.match(workflow, /Mon compte/);
+  assert.match(workflow, /Connexion/);
   assert.match(workflow, /Importer une fiche JSON/);
   assert.match(workflow, /test "\$preview_get_status" = "401"/);
   assert.match(workflow, /test "\$preview_post_without_origin_status" = "403"/);
