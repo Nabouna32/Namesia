@@ -64,6 +64,7 @@
     font-size var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
   pointer-events: none;
+  z-index: 1;
 }
 
 .control:focus + .label,
@@ -76,6 +77,15 @@
 
 .container .control:focus-visible {
   outline: none;
+}
+
+.outlined .control:focus + .label,
+.outlined .control:not(:placeholder-shown) + .label {
+  top: 0;
+  left: 12px;
+  padding: 0 4px;
+  background: var(--md-sys-color-surface);
+  transform: translateY(-50%);
 }
 
 .container:focus-within.outlined {

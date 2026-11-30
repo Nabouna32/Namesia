@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 23:29:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-30 08:50:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -13,7 +13,8 @@
 
 ### AndroidX
 
-- [`TextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt) — source épinglée à la révision AndroidX du registre.
+- [`TextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt) — implémentation de la variante filled.
+- [`OutlinedTextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt) — implémentation dédiée de la variante outlined, label `Cutout` par défaut et découpe du contour.
 - [`TextFieldDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt) — source épinglée à la révision AndroidX du registre.
 - [`FilledTextFieldTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt) — source épinglée à la révision AndroidX du registre.
 - [`OutlinedTextFieldTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedTextFieldTokens.kt) — source épinglée à la révision AndroidX du registre.
@@ -21,6 +22,16 @@
 
 
 Les liens AndroidX pointent vers le commit exact du registre. Toute mise à jour de version doit faire l'objet d'une comparaison de sources et d'une mise à jour atomique du registre, des contrôles et de cette fiche.
+
+## 2. Contrat AndroidX vérifié
+
+La révision épinglée distingue deux composants, qui ne doivent pas être confondus :
+
+- **Filled `TextField`** : conteneur `surfaceContainerHighest`, forme `CornerExtraSmallTop`, indicateur inférieur `onSurfaceVariant` de 1 dp au repos puis `primary` de 2 dp au focus. Le label compact reste dans le conteneur ; ce n'est pas un champ entouré d'un contour bleu.
+- **Outlined `OutlinedTextField`** : conteneur transparent, forme `CornerExtraSmall`, hauteur minimale 56 dp, contour `outline` de 1 dp au repos puis `primary` de 2 dp au focus. Le label passe de `bodyLarge` à `labelSmall` et utilise `TextFieldLabelPosition.Cutout` par défaut ; AndroidX retire réellement un segment du trait autour du label avec un retrait intérieur de 4 dp.
+- Pour les formulaires contenant plusieurs champs, le commentaire AndroidX décrit la variante outlined comme moins visuellement emphatique que filled et donc adaptée à ce type de composition.
+
+Le port Web utilise le fond `surface` du conteneur et un retrait horizontal de 4 px derrière le label flottant pour reproduire visuellement la découpe du contour. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
 
 ## 2. Implémentation Namesia
 
@@ -36,7 +47,7 @@ Les contrôles listés sont des points de départ, pas une preuve de conformité
 
 ## 4. Périmètre de l'audit
 
-**Prochaine vérification requise :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
+**Prochaine vérification requise :** Inspecter le rendu réel du label découpé, les états hover/focus/error/disabled, les thèmes clair/sombre, multiline et la saisie.
 
 À renseigner pendant l'audit :
 - API publique et anatomie exacte du composant ;
@@ -55,9 +66,9 @@ Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas d
 | Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
 |---|---|---|---|---|
 | Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
+| Variantes | Filled : surface + indicateur inférieur ; Outlined : contour | Les deux variantes sont disponibles ; les formulaires Compte utilisent Outlined | À vérifier visuellement | |
+| Géométrie et forme | 56 dp ; CornerExtraSmall / CornerExtraSmallTop ; contour 1/2 dp pour Outlined | 56 px ; label avec retrait de 4 px dans le contour Outlined | Adaptation Web à inspecter | |
+| Typographie et couleurs | BodyLarge / LabelSmall ; rôles Filled et Outlined dédiés | Tokens M3 et rôles de couleur par état | Vérification visuelle claire/sombre requise | |
 | États et ripple | À relever | À relever | À auditer | |
 | Sémantique et accessibilité | À relever | À relever | À auditer | |
 | Responsive et thèmes | À relever | À relever | À auditer | |
@@ -80,6 +91,6 @@ Le statut reste `non-audité` tant que tous les critères applicables ne sont pa
 
 ## Constat transversal — focus Material 3
 
-Le champ matérialise déjà le focus par la bordure du conteneur et la couleur du label. La règle globale `input:focus-visible` était plus spécifique que `.control { outline: 0 }` et pouvait donc réintroduire un contour externe. `.container .control:focus-visible` neutralise maintenant ce contour sans toucher à la bordure M3. Le contrat statique vérifie cette règle ; un contrôle visuel réel du formulaire reste à faire.
+Le champ outlined matérialise le focus par un contour primaire de 2 dp et un label compact primaire. La variante filled conserve son indicateur inférieur de 2 dp : les deux rendus ne sont pas interchangeables. Le port Web neutralise le contour générique du navigateur et place le label outlined sur une surface de 4 px qui masque le trait sous le texte. Le rendu doit encore être inspecté sur un formulaire réel ; la CI statique ne prouve pas l’absence de défaut visuel.
 
 Le statut reste `partiel` : cette correction ne vaut pas audit complet du composant.

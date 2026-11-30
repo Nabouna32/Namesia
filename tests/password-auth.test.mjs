@@ -68,8 +68,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountClient, /signupEnabled/);
   assert.match(accountClient, /disabled>Créer un compte/);
   assert.ok(accountClient.includes("error.status === 403"));
-  assert.ok(accountClient.includes("error.status === 403"));
-  assert.match(accountClient, /variant="filled"/);
+  assert.match(accountClient, /variant="outlined"/);
   assert.match(accountClient, /Consultez votre boîte e-mail pour confirmer votre compte/);
   assert.match(accountClient, /Si un compte correspond à cette adresse, un lien de récupération sera envoyé/);
   assert.match(accountClient, /Envoyer le lien de récupération/);

@@ -1,6 +1,6 @@
 .accountContainer {
   display: flex;
-  width: min(100%, 480px);
+  width: min(100%, 560px);
   flex-direction: column;
   margin-inline: auto;
 }
@@ -28,7 +28,17 @@
 
 .panel {
   width: 100%;
-  margin: 32px 0 48px;
+  margin: 24px 0 48px;
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.panel h2 {
+  margin: 0 0 20px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
 }
 
 .form {
@@ -37,7 +47,7 @@
 }
 
 .form button {
-  width: 100%;
+  justify-self: start;
 }
 
 .forgotAction {
@@ -50,7 +60,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 16px;
   margin-top: 16px;
 }
 
@@ -66,7 +76,7 @@
 }
 
 .loading {
-  margin: 32px 0;
+  margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
@@ -88,7 +98,7 @@
 
 @media (max-width: 560px) {
   .panel {
-    margin-top: 24px;
+    padding: 20px 16px;
   }
 
   .actions {
@@ -97,6 +107,10 @@
   }
 
   .actions > * {
+    width: 100%;
+  }
+
+  .form button {
     width: 100%;
   }
 }

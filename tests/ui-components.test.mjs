@@ -600,6 +600,11 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.match(textFieldStyles, /min-height: 56px/);
   assert.match(textFieldStyles, /placeholder-shown/);
   assert.match(textFieldStyles, /focus-within\.outlined/);
+  assert.ok(textFieldStyles.includes(".outlined .control:focus + .label"));
+  assert.ok(textFieldStyles.includes("left: 12px"));
+  assert.ok(textFieldStyles.includes("padding: 0 4px"));
+  assert.ok(textFieldStyles.includes("background: var(--md-sys-color-surface)"));
+  assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
   assert.match(textFieldStyles, /md-sys-color-error/);
   assert.match(adminClient, /@\/components\/material3\/TextField/);
   assert.match(adminClient, /@\/components\/material3\/Snackbar/);
@@ -698,20 +703,23 @@ test("les surfaces de fiche utilisent Card outlined et le glyphe info officiel",
 });
 
 
-test("les parcours Compte composent un formulaire Material 3 sans Card englobante", async () => {
+test("les parcours Compte composent Card outlined et TextField outlined selon la recette Namesia", async () => {
   const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
   const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
   const accountStyles = await readFile(new URL("../app/compte/account.module.css", import.meta.url), "utf8");
-  assert.match(accountClient, /<header className=\{styles\.pageHeading\}>/);
-  assert.match(accountClient, /<h1 className=\{styles\.pageTitle\}>\{pageTitle\}<\/h1>/);
-  assert.match(accountClient, /<p className=\{styles\.pageDescription\}>\{pageDescription\}<\/p>/);
-  assert.match(accountClient, /variant="filled"/);
-  assert.match(accountClient, /className=\{styles\.forgotAction\}/);
-  assert.match(accountClient, /disabled>Créer un compte/);
-  assert.doesNotMatch(accountClient, /<Card|from "@\/components\/material3\/Card"/);
-  assert.match(accountPage, /notFound\(\)/);
-  assert.match(accountStyles, /\.accountContainer \{[^}]*width: min\(100%, 480px\)/s);
-  assert.match(accountStyles, /\.form button \{[^}]*width: 100%/s);
+  assert.ok(accountClient.includes('import { Card } from "@/components/material3/Card"'));
+  assert.ok(accountClient.includes('<h1 className={styles.pageTitle}>Votre compte</h1>'));
+  assert.ok(accountClient.includes('<Card as="section" variant="outlined" interactive={false}'));
+  assert.ok(accountClient.includes("<h2>{pageTitle}</h2>"));
+  assert.ok(accountClient.includes('variant="outlined"'));
+  assert.ok(!accountClient.includes('variant="filled"'));
+  assert.ok(accountClient.includes('className={styles.forgotAction}'));
+  assert.ok(accountClient.includes('disabled>Créer un compte'));
+  assert.ok(accountPage.includes("notFound()"));
+  assert.ok(accountStyles.includes("width: min(100%, 560px)"));
+  assert.ok(accountStyles.includes("justify-self: start"));
+  assert.ok(accountStyles.includes("@media (max-width: 560px)"));
+  assert.ok(accountStyles.includes("width: 100%"));
   assert.doesNotMatch(accountStyles, /\.panel \{[^}]*border:|\.panel \{[^}]*background:|\.panel \{[^}]*border-radius:/s);
 });
 

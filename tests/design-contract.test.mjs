@@ -18,6 +18,7 @@ const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "u
 const trendsPage = await readFile(join(root, "app/tendances/page.tsx"), "utf8");
 const accountPage = await readFile(join(root, "app/compte/page.tsx"), "utf8");
 const accountStyles = await readFile(join(root, "app/compte/account.module.css"), "utf8");
+const accountClient = await readFile(join(root, "app/compte/account-client.tsx"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
@@ -602,14 +603,19 @@ test("la barre d’application medium privilégie la marque et l’action de com
 });
 
 
-test("la page Compte garde une colonne centrée et contenue sur tablette et desktop", () => {
+test("la page Compte conserve la composition M3 documentée sur tablette et desktop", () => {
   assert.match(accountPage, /signupEnabled=\{settings\.public_signup_enabled\}/);
   assert.match(accountPage, /initialMode === "register" && !settings\.public_signup_enabled/);
   assert.match(accountPage, /notFound\(\)/);
-  assert.match(accountStyles, /\.accountContainer\s*\{[^}]*width:\s*min\(100%,\s*480px\)/s);
+  assert.ok(accountClient.includes('<Card as="section" variant="outlined"'));
+  assert.ok(accountClient.includes('variant="outlined"'));
+  assert.ok(accountClient.includes('<h1 className={styles.pageTitle}>Votre compte</h1>'));
+  assert.match(accountStyles, /\.accountContainer\s*\{[^}]*width:\s*min\(100%,\s*560px\)/s);
   assert.match(accountStyles, /font-size: var\(--md-sys-typescale-headline-small-size\)/);
   assert.match(accountStyles, /\.form\s*\{[^}]*gap:\s*16px/s);
-  assert.match(accountStyles, /\.form button\s*\{[^}]*width:\s*100%/s);
+  assert.match(accountStyles, /\.form button\s*\{[^}]*justify-self:\s*start/s);
+  assert.match(accountStyles, /@media \(max-width: 560px\)[\s\S]*?\.form button\s*\{[^}]*width:\s*100%/s);
   assert.match(accountStyles, /\.pageDescription\s*\{/);
   assert.doesNotMatch(accountStyles, /\.availabilityNotice|\.formHeading/);
+
 });

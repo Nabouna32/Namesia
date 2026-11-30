@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/material3/Button";
+import { Card } from "@/components/material3/Card";
 import { TextField } from "@/components/material3/TextField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { validatePassword } from "@/lib/auth-password";
@@ -214,46 +215,44 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
   }
 
   const pageTitle = session
-    ? mode === "change" ? "Modifier le mot de passe" : mode === "recovery" ? "Choisir un nouveau mot de passe" : "Votre compte"
+    ? mode === "change" ? "Modifier le mot de passe" : mode === "recovery" ? "Choisir un nouveau mot de passe" : "Vous êtes connecté"
     : mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : mode === "recovery" ? "Réinitialiser le mot de passe" : "Connexion";
-  const pageDescription = session
-    ? mode === "change"
-      ? "Confirmez votre mot de passe actuel avant de choisir le suivant."
-      : mode === "recovery"
-        ? "Saisissez et confirmez votre nouveau mot de passe."
-        : "Retrouvez vos favoris et gérez les paramètres de votre compte."
-    : mode === "register"
-      ? "Créez un compte pour retrouver vos favoris sur tous vos appareils."
-      : mode === "forgot"
-        ? "Indiquez l’adresse e-mail associée à votre compte pour recevoir un lien de récupération."
-        : mode === "recovery"
-          ? "Ouvrez le lien reçu par e-mail pour accéder à cette étape. Si le formulaire ne s'active pas, demandez un nouveau lien de récupération."
-          : "Connectez-vous pour retrouver vos favoris sur tous vos appareils.";
+  const pageDescription = mode === "register"
+    ? "Créez un compte pour retrouver vos favoris sur tous vos appareils."
+    : mode === "forgot"
+      ? "Recevez un lien pour réinitialiser votre mot de passe."
+      : mode === "recovery" || mode === "change"
+        ? "Choisissez un nouveau mot de passe pour votre compte."
+        : session
+          ? "Retrouvez vos favoris et gérez votre accès."
+          : "Connectez-vous pour retrouver vos favoris sur tous vos appareils. Les fiches restent accessibles sans compte.";
 
   return (
     <div className={styles.accountContainer}>
       <header className={styles.pageHeading}>
-        <h1 className={styles.pageTitle}>{pageTitle}</h1>
+        <h1 className={styles.pageTitle}>Votre compte</h1>
         <p className={styles.pageDescription}>{pageDescription}</p>
       </header>
 
       {checking ? (
-        <p className={styles.loading} role="status">Vérification de votre session…</p>
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}><p className={styles.loading} role="status">Vérification de votre session…</p></Card>
       ) : session && mode === "change" ? (
-        <section className={styles.panel}>
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
           <form className={styles.form} onSubmit={changePassword}>
-            <TextField id="account-current-password" label="Mot de passe actuel" variant="filled" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
-            <TextField id="account-new-password" label="Nouveau mot de passe" variant="filled" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} supportingText="8 caractères minimum, avec au moins une majuscule et un chiffre." />
-            <TextField id="account-confirm-password" label="Confirmer le nouveau mot de passe" variant="filled" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+            <TextField id="account-current-password" label="Mot de passe actuel" variant="outlined" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+            <TextField id="account-new-password" label="Nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} supportingText="8 caractères minimum, avec au moins une majuscule et un chiffre." />
+            <TextField id="account-confirm-password" label="Confirmer le nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
             <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer le mot de passe"}</Button>
           </form>
           <div className={styles.actions}>
             <Button variant="text" type="button" disabled={busy} onClick={() => setMode("login")}>Annuler</Button>
           </div>
           {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-        </section>
+        </Card>
       ) : session && mode !== "recovery" ? (
-        <section className={styles.panel}>
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
           <p className={styles.accountEmail}>{session.user.email}</p>
           <div className={styles.actions}>
             <Button type="button" onClick={() => {
@@ -266,21 +265,23 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
             <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
           </div>
           {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-        </section>
+        </Card>
       ) : mode === "recovery" && !session ? (
-        <section className={styles.panel}>
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
           {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
           <div className={styles.actions}>
             <Button variant="outlined" href="/compte?mode=forgot">Demander un nouveau lien</Button>
           </div>
-        </section>
+        </Card>
       ) : (
-        <section className={styles.panel}>
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
           <form className={styles.form} onSubmit={submit}>
-            <TextField id="account-email" label="Adresse e-mail" variant="filled" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <TextField id="account-email" label="Adresse e-mail" variant="outlined" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             {mode !== "forgot" && <>
-              <TextField id="account-password" label="Mot de passe" variant="filled" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} supportingText={mode === "register" ? "8 caractères minimum, avec au moins une majuscule et un chiffre." : undefined} />
-              {mode === "register" && <TextField id="account-password-confirm" label="Confirmer le mot de passe" variant="filled" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />}
+              <TextField id="account-password" label="Mot de passe" variant="outlined" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} supportingText={mode === "register" ? "8 caractères minimum, avec au moins une majuscule et un chiffre." : undefined} />
+              {mode === "register" && <TextField id="account-password-confirm" label="Confirmer le mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />}
             </>}
             {mode === "login" && (
               <div className={styles.forgotAction}>
@@ -311,7 +312,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
             )}
           </div>
           {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
-        </section>
+        </Card>
       )}
     </div>
   );
