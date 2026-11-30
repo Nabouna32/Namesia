@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-30 08:14:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -35,7 +35,7 @@
 - `components/material3/Switch.module.css`
 - `components/material3/useRipple.tsx`
 
-API actuelle : `checked`, `disabled`, `onChange`. Le parent `label` fournit le nom accessible et rend toute la ligne activable. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
+API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le parent `label` rend toute la ligne activable ; l'input référence séparément le titre via `aria-labelledby` et le texte secondaire via `aria-describedby`. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
 Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripple réutilise le moteur partagé avec une cible de poignée et un rayon non borné de 20 px. L'animation CSS de la poignée utilise les tokens de durée/courbe Web disponibles ; elle ne reproduit pas encore mathématiquement le ressort AndroidX `FastSpatial`. Cet écart est explicite et maintient le statut à `partiel`.
 
