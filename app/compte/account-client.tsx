@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
+import { Snackbar } from "@/components/material3/Snackbar";
 import { TextField } from "@/components/material3/TextField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { validatePassword } from "@/lib/auth-password";
@@ -248,7 +249,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           <div className={styles.actions}>
             <Button variant="text" type="button" disabled={busy} onClick={() => setMode("login")}>Annuler</Button>
           </div>
-          {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
         </Card>
       ) : session && mode !== "recovery" ? (
         <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
@@ -264,12 +265,12 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
             }}>Modifier le mot de passe</Button>
             <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
           </div>
-          {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
         </Card>
       ) : mode === "recovery" && !session ? (
         <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
           <h2>{pageTitle}</h2>
-          {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
           <div className={styles.actions}>
             <Button variant="outlined" href="/compte?mode=forgot">Demander un nouveau lien</Button>
           </div>
@@ -311,7 +312,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
                 : <Button variant="text" type="button" disabled>Créer un compte</Button>
             )}
           </div>
-          {feedback && <p className={feedback.type === "error" ? `${styles.feedback} ${styles.error}` : styles.feedback} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
         </Card>
       )}
     </div>
