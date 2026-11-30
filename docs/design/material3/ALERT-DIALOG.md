@@ -1,8 +1,8 @@
 # Audit Material 3 — AlertDialog
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-30 21:18:22 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-30 21:22:49 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `alert-dialog`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -63,12 +63,13 @@ Les contrôles Playwright doivent encore être confirmés sur le SHA de la PR et
 
 ## 7. Preuves visuelles et validation
 
-- **SHA Namesia audité :** en attente de CI
-- **Run CI :** en attente
-- **Run Preview :** en attente
-- **Captures inspectées :** aucune pour cette révision
+- **SHA de l'implémentation validée :** `4af2cfcb5f712b9a6ccfb9a5f0902c3e8bd6103b`
+- **CI Vérifications :** [run #46504719876](https://github.com/Nabouna32/Namesia/actions/runs/46504719876) — succès
+- **CI Preview :** [run #46504720340](https://github.com/Nabouna32/Namesia/actions/runs/46504720340) — succès, déploiement de production ignoré comme attendu sur une PR
+- **Playwright :** 24 tests réussis, 0 échec, sur le SHA ci-dessus
+- **Captures inspectées :** `alert-dialog-light-open.png` (840 × 900), `alert-dialog-compact-open.png` (320 × 740), `alert-dialog-dark-open.png` (1280 × 900)
 
-Captures attendues : clair/sombre, 320/390/600/840/1280 px, dialogue ouvert, contenu long, présence/absence d'icône et retour à la ligne des actions. Les captures devront être examinées en pleine résolution avant toute promotion du statut.
+Revue Python des trois captures : sur desktop, le dialogue est centré et plafonne à 560 px ; en compact, il mesure 288 px avec 16 px de marge latérale, le texte revient à la ligne sans débordement horizontal et les actions restent visibles ; en sombre, la surface et le scrim suivent bien le thème. Aucun défaut géométrique manifeste n'a été observé. Les captures n'établissent pas encore une équivalence pixel à pixel avec AndroidX : il manque une référence native comparable et une vérification des pointeurs tactiles hybrides. L'icône optionnelle n'a pas encore de capture dédiée.
 
 ## 8. Conclusion et suivi
 
