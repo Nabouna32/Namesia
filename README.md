@@ -53,6 +53,7 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [Navigation et responsive](docs/design/NAVIGATION-AND-RESPONSIVE.md) | Navigation adaptative, écrans et comportement navigateur |
 | [Vérification Material 3](docs/MATERIAL-3-VERIFICATION.md) | Sources AndroidX/Material, contrôles et limites Web |
 | [Audit de conformité Material 3](docs/design/MATERIAL-3-AUDIT.md) | Registre des composants, preuves, écarts et cadence d'audit |
+| [Chaîne de fidélité Material 3](docs/design/MATERIAL-3-FIDELITY-PIPELINE.md) | Sources épinglées, matrice d'états, preuves Playwright et revue visuelle |
 | [Modèle de fiche d'audit Material 3](docs/design/COMPONENT-AUDIT-TEMPLATE.md) | Grille réutilisable pour auditer chaque composant |
 | [Fiches détaillées d'audit M3](docs/design/material3/README.md) | Index des audits de fondations et composants |
 | [Audit typographique M3](docs/design/material3/TYPOGRAPHY.md) | 15 rôles, propriétés, sources et preuves |
