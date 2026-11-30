@@ -27,7 +27,7 @@ export function Switch({ checked, disabled, labelledBy, describedBy, onChange }:
   }
 
   return (
-    <span className={styles.root} {...(disabled ? {} : rippleHandlers)}>
+    <span className={`${styles.root} ${checked ? styles.checked : ""} ${pressed ? styles.pressed : ""}`} {...(disabled ? {} : rippleHandlers)}>
       <input
         className={styles.input}
         type="checkbox"
