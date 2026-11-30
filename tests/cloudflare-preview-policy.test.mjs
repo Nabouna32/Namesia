@@ -53,7 +53,7 @@ test("les previews sont déployées uniquement pour les PR internes humaines et 
   assert.match(workflow, /test "\$preview_post_with_origin_status" = "401"/);
   assert.match(workflow, /issues: write/);
   assert.match(workflow, /gh api --paginate "repos\/\$GITHUB_REPOSITORY\/issues\/\$PR_NUMBER\/comments\?per_page=100"/);
-  assert.match(workflow, /\.user\.login == "github-actions\\[bot\\]"/);
+  assert.match(workflow, /\.user\.login == "github-actions\[bot\]"/);
   assert.match(workflow, /startswith\("Preview Cloudflare —"\)/);
   assert.match(workflow, /gh api --method POST .*issues\/\$PR_NUMBER\/comments/);
   assert.match(workflow, /gh api --method PATCH .*issues\/comments\/\$canonical_id/);
