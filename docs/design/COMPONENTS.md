@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.10
-- **Mis à jour le :** 2026-11-30 09:42:24 (Europe/Paris)
+- **Version :** 3.11
+- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -22,6 +22,7 @@ components/
     Card.tsx
     Checkbox.tsx
     Switch.tsx
+    ListItem.tsx
     IconButton.tsx
     IconToggleButton.tsx
     SearchBar.tsx
@@ -38,6 +39,7 @@ components/
     Card.module.css
     Checkbox.module.css
     Switch.module.css
+    ListItem.module.css
     SearchBar.module.css
     TextField.module.css
     FilterChip.module.css
@@ -50,6 +52,8 @@ components/
       NameSearch.module.css
       FeaturedNames.tsx
       RelatedNames.tsx
+    popularity/
+      NamePopularityCard.tsx
     discovery/
       RandomDiscovery.tsx
     sharing/
@@ -90,8 +94,16 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | `ShareLink` | Fonction de partage/copie d'une URL | API native Web + `Button` / `IconButton` M3 | Garder la capacité métier, auditer les états et le retour utilisateur |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
 | `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; remplacer toute présentation maison par les primitives standards |
+| `Initiale de prénom` (`name-initial`) | Repère visuel de contenu dans les cartes de prénoms | Aucun composant Avatar dans AndroidX Compose Material 3 ; simple contenu typographique dans un conteneur utilisant les rôles M3 | Conserver comme repère de domaine, sans en faire une primitive générique |
+| `Monogramme de fiche` (`profile-monogram`) | Lettrine décorative dans le héros d'une fiche | Aucun composant M3 équivalent ; décoration éditoriale | Conserver provisoirement comme décor de contenu, sans API de composant |
+| `GenderIcon` et libellé de catégorie symbolique | Pictogramme de domaine et label statique | Aucun composant M3 générique équivalent pour les quatre états métier ; `LabelSmall` et rôles Rainbow pour le libellé | Conserver comme contenu de domaine accessible, sans les présenter comme Material Symbols ou Chip |
+| `profile-tag` | Ancienne capsule décorative autour de `GenderIcon` | Aucun équivalent M3 nécessaire ; l'icône est désormais rendue directement | Supprimée dans cette révision |
+| `empty-results` | Ancienne surface d'état vide dessinée en CSS | `FilledCard` pour l'état ; message séparé des cartes de suggestions | Surface CSS supprimée ; seule la disposition reste dans le CSS |
+| `symbolic-card` | Ancienne surface de carte métier | `Card` `outlined` avec teinte de catégorie Rainbow autorisée ; la primitive porte forme et surface | Composition conservée, surface et forme désormais portées par `Card` |
+| `profile-discovery` | Ancienne carte englobant une grille de cartes | Section HTML native contenant `RelatedNames` et ses `ElevatedCard` | Carte englobante supprimée pour éviter l'imbrication |
+| Panneaux Admin (`panel`, `publish`, `preview`) | Anciennes surfaces dessinées en CSS | `OutlinedCard` pour accès/publication ; `FilledCard` pour aperçu ; contenu Admin en flux natif | Surfaces CSS supprimées ; les composants M3 portent forme, contour et couleur |
  
-Cet inventaire est initial et doit être complété à partir de l'arbre réel du dépôt ; il ne constitue pas une approbation définitive des éléments listés. Toute nouvelle exception doit y être ajoutée avant ou dans la même PR que son introduction, avec sa justification et son équivalent M3 examiné.
+L'inventaire couvre désormais les primitives, les compositions de domaine et les exceptions visuelles encore présentes. Les fonctions de domaine restent des orchestrateurs ; les seules exceptions visuelles conservées sont explicitement nommées et justifiées ci-dessus. Toute nouvelle exception doit être ajoutée avant ou dans la même PR que son introduction, avec sa justification, son équivalent M3 examiné et la décision de conservation ou de retrait.
  
 ## Correspondance avec les composants Material 3
 
@@ -103,9 +115,10 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 |---|---|---|
 | `AlertDialog` | `material3/AlertDialog.tsx` | Dialogue de confirmation construit sur le vrai élément HTML `dialog` et son top layer modal : fermeture par Échap ou clic sur le scrim, focus modal et retour vers le déclencheur gérés par le navigateur, nom et description accessibles. Largeur 280–560 dp, surface `surface-container-high`, forme `corner-extra-large`, élévation AndroidX `Level3`, titre `headline-small`, texte `body-medium` et actions `TextButton`. Utilisé pour confirmer la publication publique d’une fiche. |
 | `Button` | `material3/Button.tsx` | Variantes `filled`, `tonal`, `outlined`, `text`. Le contenu est rendu dans un slot horizontal explicite (`inline-flex`, alignement centré, espacement de 8 dp et absence de retour à la ligne) afin de conserver l'anatomie de la ligne d'action AndroidX pour les icônes et libellés. Élément natif `button` pour une action et vraie ancre Next.js pour une destination. Le ripple borné partagé part du point de pression ; il porte l'état pressé ; les couches d'état séparées couvrent hover/focus/drag. Son API TypeScript discriminée interdit `disabled`, `onClick` et `aria-pressed` sur un lien : un lien désactivé n’a pas de sémantique HTML native et ne doit jamais être simulé par `aria-disabled`. Cible 48 px, `ButtonSmallTokens.ContainerHeight = 40.dp`, largeur minimale 58 dp, typographie `label-large`, contenu désactivé à 38 % de `on-surface` et conteneur Filled/Tonal à 10 % de `on-surface`, conformément à AndroidX. |
-| `Card` | `material3/Card.tsx` | Surfaces AndroidX `elevated`, `filled` et `outlined`. Une carte statique exige `as` (`div`, `section` ou `header`) et `interactive={false}` ; une carte navigable exige `href` et `interactive={true}`, rend une vraie ancre Next.js et reçoit le ripple borné. Ne jamais transmettre un composant React via `as={Link}`. |
+| `Card` | `material3/Card.tsx` | Surfaces AndroidX `elevated`, `filled` et `outlined`. `FilledCard` utilise `surface-container-highest` sans contour ; `ElevatedCard` utilise `surface-container-low` et l'élévation ; `OutlinedCard` utilise `surface` et `outline-variant`. Une carte statique exige `as` (`div`, `section` ou `header`) et `interactive={false}` ; une carte navigable exige `href` et `interactive={true}`, rend une vraie ancre Next.js et reçoit le ripple borné. Choisir la variante selon l'emphase et ne jamais imbriquer des cartes. Ne jamais transmettre un composant React via `as={Link}`. |
 | `Checkbox` | `material3/Checkbox.tsx` | Port Web de Checkbox AndroidX : input natif contrôlé, indicateur de 18 dp, state layer circulaire de 40 dp, anneau de focus 40 dp (`RoundedCornerShape(25)`, `Secondary`), cible interactive de 48 dp, state layer et anneau de focus de 40 dp portés par le composant, et forme d'indicateur AndroidX `RoundedCornerShape(2.dp)`. Les couches hover/focus/drag utilisent les tokens AndroidX ; la pression est portée par le ripple. Le parent `label` fournit le nom accessible. Le ripple non borné est centré, de rayon fixe 20 dp, déclenché par la barre espace et jamais par Entrée. Si la pression est relâchée avant la fin de l'expansion, l'onde atteint son alpha final, termine son expansion, puis disparaît. La ligne de comparaison confie l'indication de pression à sa surface parente. `ripple={false}` est réservé aux compositions où une surface parente porte déjà la même interaction, afin d'éviter deux vagues superposées. |
 | `Switch` | `material3/Switch.tsx` | Port Web du Switch AndroidX : input natif checkbox avec rôle switch, cible interactive 52 × 48 dp, piste 52 × 32 dp, poignée 16/24/28 dp selon état, couleurs et opacités issues de SwitchTokens, focus Secondary, ripple non borné centré de rayon 20 dp. L’animation CSS est une adaptation Web du mouvement FastSpatial et reste soumise à revue visuelle. Le parent label rend toute la ligne activable ; aria-labelledby et aria-describedby séparent le nom du texte secondaire. |
+| `ListItem` | `material3/ListItem.tsx` et `ListItem.module.css` | Port Web du ListItem AndroidX : hauteurs minimales 56/72/88 dp selon une, deux ou trois lignes, padding horizontal 16 dp, padding vertical 10/12 dp selon le pointeur, slots leading/headline/supporting/overline/trailing, surface `surface`, forme `corner-none` et élévation 0. Utilisé dans l'administration pour le réglage deux lignes avec Switch trailing. Port partiel pour les contenus multilignes et les variantes interactives. |
 | `IconButton` | `material3/IconButton.tsx` et `IconButton.module.css` | Action iconique AndroidX distincte de Button : cible 48 dp, cercle visuel transparent de 40 dp, glyphe 24 dp, ripple borné et couches d'état dans le cercle. La couleur hérite du contexte (`LocalContentColor`) ; l'état désactivé applique 38 % de cette couleur. La variante AndroidX `iconButtonVibrantColors` utilise `on-surface-variant` et `on-surface` à 38 %. Son contrat est une action simple, pas un contrôle toggle ; le nom accessible est obligatoire. Le style est isolé et ne réutilise aucune variante de Button. |
 | `IconToggleButton` | `material3/IconToggleButton.tsx` et `IconButton.module.css` | Contrôle toggle AndroidX standard distinct d'IconButton : état `checked`, surface transparente 40 dp dans une cible de 48 dp, icône 24 dp, couleur `Primary` lorsque sélectionné, couleur héritée au repos, ripple borné. Le port Web rend un bouton natif avec `aria-pressed` ; l'API Expressive à formes morphologiques n'est pas exposée. |
 | `SearchBar` | `material3/SearchBar.tsx` | Champ replié de SearchBar AndroidX : `SearchBarTokens.ContainerHeight = 56.dp`, forme `full`, surface `surface-container-high`, saisie `body-large`, icônes et effacement accessibles. Le clavier mobile affiche l'action Search ; la capitalisation, la correction automatique et la vérification orthographique sont désactivées pour préserver les graphies des prénoms. Les résultats restent dans le flux de la page ; aucune fausse fenêtre d'expansion n'est dessinée. |
@@ -131,22 +144,26 @@ Les titres, paragraphes et libellés utilisent les éléments HTML sémantiques 
 | Composant | Fichier | Responsabilité |
 |---|---|---|
 | `FavoritesProvider` | `features/favorites/FavoritesProvider.tsx` | Chargement et mutations des favoris liés au compte via Supabase et RLS. |
-| `FavoritesList` | `features/favorites/FavoritesList.tsx` | Recherche, FilterChip icon-only pour le genre, tri natif, import/export JSON des favoris du compte, cartes navigables et états vides composés avec `Card` outlined ; aucune migration locale. |
-| `NameSearch` | `features/catalog/NameSearch.tsx` | Recherche, filtres et pagination du catalogue. |
+| `FavoritesList` | `features/favorites/FavoritesList.tsx` | Recherche, FilterChip icon-only pour le genre, tri natif, import/export JSON des favoris du compte, `ElevatedCard` navigables et états vides en `FilledCard` ; aucune migration locale. |
+| `NameSearch` | `features/catalog/NameSearch.tsx` | Recherche, filtres et pagination du catalogue : `OutlinedCard` pour le groupe de filtres, `ElevatedCard` pour les résultats, `FilledCard` pour les états vides ; le message d'absence de résultat reste séparé des cartes de suggestions. |
 | `GenderIcon` | `features/names/GenderIcon.tsx` | Pictogramme Namesia propre aux données de genre, distinct de Material Symbols. Les quatre formes vectorielles sont centralisées dans `lib/gender-icons.ts` ; le composant porte le nom accessible dans les fiches/cartes et devient décoratif dans les FilterChip dont le libellé porte déjà le nom du genre. |
-| `FeaturedNames` | `features/catalog/FeaturedNames.tsx` | Présentation des prénoms mis en avant. |
-| `RelatedNames` | `features/catalog/RelatedNames.tsx` | Suggestions liées depuis une fiche. |
+| `FeaturedNames` | `features/catalog/FeaturedNames.tsx` | Présentation des prénoms mis en avant avec `ElevatedCard` navigables. |
+| `RelatedNames` | `features/catalog/RelatedNames.tsx` | Suggestions liées depuis une fiche avec `ElevatedCard` ; la section de découverte n'ajoute pas de Card englobante. |
 | `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec pictogramme de genre accessible et lien vers la fiche. |
 | `NameComparator` | `features/comparison/NameComparator.tsx` | Recherche et comparaison de deux ou trois fiches. |
 | `ShareProfile` | `features/sharing/ShareLink.tsx` | Composition du partage d'une fiche de prénom. |
 | `FavoriteButton` | `features/favorites/FavoriteButton.tsx` | Ajout/retrait d'un favori depuis la fiche : `IconToggleButton` lorsque le visiteur est connecté ; `IconButton` et Snackbar d'invitation à la connexion sinon. Conserve le retour vers la fiche après authentification. |
 | `ComparisonSelection` | `features/comparison/ComparisonSelection.tsx` | Liste des prénoms retenus ; compose InputChip pour le retrait individuel. |
 | `ShareLink` | `features/sharing/ShareLink.tsx` | Partage natif ou copie d'une URL reconstruite avec une liste explicite de paramètres autorisés. |
+| `NamePopularityCard` | `features/popularity/NamePopularityCard.tsx` | Synthèse de popularité présentée dans une `FilledCard`, sans surface CSS parallèle. |
+| `Tendances` | `app/tendances/page.tsx` | Classement composé de `FilledCard` navigables ou statiques, avec élévation au survol selon AndroidX. |
+| `AdminClient` | `app/admin/admin-client.tsx` | `ListItem` + `Switch` pour le réglage ; `OutlinedCard` pour accès et publication ; `FilledCard` pour l'aperçu ; sections HTML natives pour le contenu restant. |
+| `AccountClient` | `app/compte/account-client.tsx` | Parcours Compte composé de `OutlinedCard`, `TextField`, `Button` et éléments HTML natifs. |
 
 Les cartes de résultats, de suggestions liées et de favoris utilisent le lien `Card` comme surface de navigation, avec le glyphe décoratif `chevron_right` partagé ; elles n'emploient pas une flèche diagonale ni une pastille qui imiterait un IconButton. Le résultat textuel de la découverte aléatoire associe également le nom à `GenderIcon` avant d'ouvrir la fiche. Le genre est représenté exclusivement par `GenderIcon`, dont les quatre formes Namesia sont centralisées dans `lib/gender-icons.ts`. Ces pictogrammes métier ne sont pas présentés comme des glyphes Google Material Symbols et ne polluent pas le registre générique `Icon`. Le pictogramme masculin sépare le contour circulaire de la flèche diagonale afin de conserver une épaisseur et une lecture équilibrées à 20 px comme à 24 px. Le nom du genre est fourni à l'arbre d'accessibilité par le pictogramme, sans libellé visible redondant. Les filtres de genre utilisent la même iconographie dans des `FilterChip` icon-only, avec nom accessible et état sélectionné. Le chevron `chevron_right` suffit à signaler la progression vers une destination interne ; il est affiché sans pastille ni fond, et aucun texte « Découvrir » n'est ajouté au catalogue. Le glyphe diagonal `arrow_outward` est réservé aux ressources qui quittent le site ; il ne remplace jamais les chevrons `chevron_left` et `chevron_right` des parcours internes. Les liens de retour des fiches utilisent le chevron gauche partagé, sans caractère fléché dessiné directement dans la page. Les cartes de découverte ne portent ni action de favori ni action de comparaison : ces deux actions sont regroupées sur la fiche du prénom. Le comparateur compose `Checkbox` pour chaque choix ; la limite de trois éléments est exprimée par son état désactivé.
 
 
-Les surfaces de prudence et de suggestions des fiches composent également `Card` outlined ; leur CSS métier ne gère que la disposition et les espacements. Les composants métier peuvent être propres à Namesia, mais ils ne redéfinissent jamais les styles, états ou interactions d'un composant Material 3 générique. Les règles de disposition restent dans leurs CSS Modules ; les variantes et états M3 restent dans `components/material3/`.
+Les notes de prudence des fiches utilisent `OutlinedCard`. Les associations symboliques utilisent `OutlinedCard` avec une légère teinte issue de la catégorie Rainbow ; la primitive porte la forme, le clipping et la structure, le CSS métier ne porte que le padding et la teinte documentée. La section de découverte est un `<section>` natif contenant les `ElevatedCard` de `RelatedNames`, sans carte englobante. Les états vides du catalogue et des favoris, les synthèses de popularité et le classement utilisent `FilledCard`. L'administration emploie `OutlinedCard` pour l'accès et la publication, `FilledCard` pour l'aperçu, et `ListItem` + `Switch` pour les préférences. Aucune carte ne doit en contenir une autre. Les composants métier peuvent être propres à Namesia, mais ils ne redéfinissent jamais les styles, états ou interactions d'un composant Material 3 générique. Les règles de disposition restent dans leurs CSS Modules ; les variantes et états M3 restent dans `components/material3/`.
 
 ## Contrat obligatoire pour toute nouvelle page
 
@@ -154,7 +171,7 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 
 ## Conventions d'implémentation
 
-- Employer exactement les noms Material 3 pour les composants correspondants : `AlertDialog`, `Button`, `IconButton`, `SearchBar`, `FilterChip`, `InputChip`, `Checkbox`, `Switch`, `Snackbar`, `TopAppBar`, `NavigationBar`, `NavigationRail`, `Icon`, `Card`, `TextField`.
+- Employer exactement les noms Material 3 pour les composants correspondants : `AlertDialog`, `Button`, `IconButton`, `SearchBar`, `FilterChip`, `InputChip`, `Checkbox`, `Switch`, `ListItem`, `Snackbar`, `TopAppBar`, `NavigationBar`, `NavigationRail`, `Icon`, `Card`, `TextField`.
 - Ne pas créer de traduction, alias, wrapper ou fallback parallèle pour ces composants.
 - Garder les éléments HTML natifs adaptés : `button`, `a`, `input`, `select`, `nav`, `header`, titres et listes sémantiques. Ne pas remplacer leur sémantique par des `div` et des rôles ARIA redondants.
 - Les CSS Modules de `components/material3/` consomment directement les tokens `--md-sys-*` et les seules extensions `--namesia-*` déclarées dans [le système de design](../DESIGN-SYSTEM.md).
@@ -168,6 +185,8 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 - Un lien intégré à une phrase reste un vrai élément `a` / Next Link, coloré avec le rôle `primary` et souligné selon le style par défaut de `Text.kt` AndroidX. La classe Web partagée est `.inline-link`.
 - Une action de navigation autonome utilise `Button` en variante `text` avec `href` ; elle conserve la sémantique de lien et le retour tactile du composant.
 - Une carte navigable utilise `Card` avec `href`. Une carte statique choisit un élément HTML via `as`. Aucun composant ou style générique « LinkChip » n'est ajouté.
+- `FilledCard` sert les regroupements de contenu à faible emphase ; `ElevatedCard` met en avant une destination ou un contenu ; `OutlinedCard` délimite les groupes de contrôles et les notes. Ne pas changer le fond global pour compenser une variante mal choisie.
+- Ne jamais imbriquer des `Card` : employer une section HTML, un `ListItem` ou un séparateur pour structurer un groupe de cartes.
 - `FilterChip` et `InputChip` restent des composants de sélection et d'action compacte, de forme `CornerSmall` ; ils ne sont pas des capsules universelles pour les liens.
 
 `useRipple.tsx` est un helper d'implémentation interne, pas une nouvelle primitive. Il porte le ripple AndroidX sur `Button`, `IconButton`, `Card`, `FilterChip`, `InputChip`, la ligne de sélection du comparateur et les destinations de navigation : ces ripples bornés partent du point de pression, rayon initial de 30 % de la surface visible (et non de la cible tactile), rayon final couvrant la surface avec 10 dp supplémentaires, expansion 225 ms, apparition 75 ms, disparition 150 ms et alpha 10 %. `Checkbox` utilise l'exception non bornée AndroidX : origine centrée et rayon fixe 20 dp. Les couches d'état hover/focus/drag restent séparées et utilisent les tokens AndroidX ; la pression est portée par le ripple à 10 %. Les insets distinguent la cible tactile de la surface visible : Button/IconButton 40 dp dans une cible de 48 dp, FilterChip/InputChip 32 dp dans 48 dp. Checkbox conserve une cible 48 dp mais son ripple AndroidX est non borné, centré, de rayon fixe 20 dp. Le mouvement est ramené à 1 ms lorsque `prefers-reduced-motion` est actif.
