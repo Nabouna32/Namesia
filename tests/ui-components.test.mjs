@@ -554,9 +554,9 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(comparatorActions, /ripple=\{false\}/);
   assert.doesNotMatch(comparatorActions, /useRipple/);
   assert.doesNotMatch(comparatorActions, /type="checkbox"/);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.match(listItemStyles, /\.root\[data-disabled="true"\]/);
+  assert.match(listItemStyles, /opacity: 0\.38/);
 });
 
 const card = await readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8");
