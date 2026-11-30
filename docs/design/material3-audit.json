@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 17:30:00 Europe/Paris",
+  "recordedAt": "2026-11-30 17:40:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -131,7 +131,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Produire une preuve temporelle du ripple complet (propagation, relâchement, clipping) et comparer les springs pendant des changements de cible répétés ; vérifier focus, hover, pressed, reduced motion et thèmes clair/sombre.",
+      "nextAudit": "Produire une preuve temporelle du ripple complet (propagation, relâchement, clipping) et implémenter un moteur de ressort partagé à partir des valeurs AndroidX épinglées : FastSpatial (0,9 / 1400), FastEffects (1,0 / 3800), DefaultSpatial/Effects et SnapSpec pour les états pressés du Switch. Préserver la vitesse lors des changements de cible, respecter prefers-reduced-motion et vérifier focus, hover, pressed, thèmes clair/sombre et navigation clavier.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -637,5 +637,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-11-30 17:30:00 Europe/Paris"
+  "updatedAt": "2026-11-30 17:40:00 Europe/Paris"
 }
