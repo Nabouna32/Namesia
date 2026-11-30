@@ -284,10 +284,12 @@ export function NameSearch({
             )}
             </>
           ) : suggestions.length > 0 ? (
-            <Card as="div" variant="filled" interactive={false} className="empty-results">
+            <>
+              <Card as="div" variant="filled" interactive={false} className="empty-results">
               <p className="empty-state">
                 Aucun résultat exact pour « {recherche.trim()} ». Voici les prénoms les plus proches :
               </p>
+              </Card>
               <div className={styles.resultsGrid}>
                 {suggestions.map((name) => (
                   <article className={styles.resultCard} key={name.slug}>
@@ -303,7 +305,7 @@ export function NameSearch({
                   </article>
                 ))}
               </div>
-            </Card>
+            </>
           ) : (
             <Card as="div" variant="filled" interactive={false} className="empty-results">
               <p className="empty-state">
