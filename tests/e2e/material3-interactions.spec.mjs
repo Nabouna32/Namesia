@@ -501,7 +501,7 @@ test("les trois variantes Card exposent la hiérarchie tonale AndroidX en clair 
   await page.goto("/test-fixtures/material3/card", { waitUntil: "networkidle", timeout: 30_000 });
 
   const inspectSurfaces = () => page.evaluate(() => {
-    const resolve = (token: string) => {
+    const resolve = (token) => {
       const probe = document.createElement("span");
       probe.style.setProperty("background-color", "var(" + token + ")");
       document.body.append(probe);
@@ -509,8 +509,8 @@ test("les trois variantes Card exposent la hiérarchie tonale AndroidX en clair 
       probe.remove();
       return value;
     };
-    const readCard = (id: string) => {
-      const element = document.querySelector<HTMLElement>('[data-testid="' + id + '"]');
+    const readCard = (id) => {
+      const element = document.querySelector('[data-testid="' + id + '"]');
       if (!element) throw new Error("Carte de diagnostic absente : " + id);
       const style = getComputedStyle(element);
       return {
