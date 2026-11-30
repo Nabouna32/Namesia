@@ -1,8 +1,8 @@
 # Audit Material 3 — AlertDialog
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-30 21:01:49 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-30 21:06:01 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `alert-dialog`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
