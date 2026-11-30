@@ -853,14 +853,14 @@ test("l’inscription reste accessible sans exposer les contraintes techniques",
 
 test("Switch Material 3 expose ses états, sa cible tactile et son nom accessible", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 840, height: 900 });
-  const response = await page.goto("/test-fixtures/material3/switch", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  const response = await page.goto("/test-fixtures/material3/controls", { waitUntil: "networkidle", timeout: 30_000 });
   expect(response?.status(), "HTTP fixture Switch").toBeLessThan(400);
-  await expect(page.getByRole("heading", { name: "Fixture de test — Switch Material 3", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Switch et TextField", exact: true })).toBeVisible();
 
-  const interactive = page.getByRole("switch", { name: "Inscriptions" });
+  const interactive = page.getByRole("switch", { name: "Activer les notifications" });
   await expect(interactive).toBeVisible();
   await expect(interactive).not.toBeChecked();
-  await expect(interactive).toHaveAccessibleDescription("Autorise les nouveaux comptes.");
+  await expect(interactive).toHaveAccessibleDescription("Recevoir les alertes de suivi");
 
   const bounds = await interactive.boundingBox();
   expect(bounds?.width, "Largeur interactive du Switch").toBe(52);
@@ -881,8 +881,8 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
   await page.mouse.up();
   await expect(interactive).not.toBeChecked();
 
-  const disabledUnchecked = page.getByRole("switch", { name: "Désactivé, éteint" });
-  const disabledChecked = page.getByRole("switch", { name: "Désactivé, allumé" });
+  const disabledUnchecked = page.getByRole("switch", { name: "Préférence désactivée" });
+  const disabledChecked = page.getByRole("switch", { name: "Préférence verrouillée" });
   await expect(disabledUnchecked).toBeDisabled();
   await expect(disabledUnchecked).not.toBeChecked();
   await expect(disabledChecked).toBeDisabled();
@@ -890,7 +890,7 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
 
   for (const width of [320, 390, 600, 840, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/test-fixtures/material3/switch", { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await page.goto("/test-fixtures/material3/controls", { waitUntil: "networkidle", timeout: 30_000 });
     await page.evaluate(() => window.scrollTo({ left: 0, top: 0 }));
     const overflow = await page.evaluate(() => {
       const hasOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
@@ -914,9 +914,15 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
   }
 
   await page.emulateMedia({ colorScheme: "light" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: light)").matches)).toBe(true);
   const lightScreenshot = await page.screenshot({ fullPage: true });
   await testInfo.attach("switch-material3-light", { body: lightScreenshot, contentType: "image/png" });
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
   const darkScreenshot = await page.screenshot({ fullPage: true });
   await testInfo.attach("switch-material3-dark", { body: darkScreenshot, contentType: "image/png" });
 });
@@ -983,9 +989,39 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(invalid).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#outlined-error-supporting-text")).toHaveText("Saisissez une adresse e-mail valide.");
   await expect(page.getByRole("textbox", { name: "Champ désactivé" })).toBeDisabled();
-  await expect(page.getByRole("textbox", { name: "Description" })).toBeVisible();
+  const multiline = page.getByRole("textbox", { name: "Description" });
+  await expect(multiline).toBeVisible();
+  await expect(multiline).toHaveCSS("resize", "none");
 
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+  const darkSurfaces = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.setProperty("background-color", "var(--md-sys-color-surface)");
+    document.body.append(probe);
+    const surface = getComputedStyle(probe).backgroundColor;
+    probe.style.setProperty("background-color", "var(--md-sys-color-surface-container-highest)");
+    const surfaceContainerHighest = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const card = document.querySelector('[data-testid="textfield-fixture"]');
+    const filledContainer = document.querySelector("#filled-name")?.parentElement;
+    if (!card || !filledContainer) throw new Error("Les surfaces TextField du diagnostic sont absentes.");
+    return {
+      surface,
+      surfaceContainerHighest,
+      card: getComputedStyle(card).backgroundColor,
+      filled: getComputedStyle(filledContainer).backgroundColor
+    };
+  });
+  expect(darkSurfaces.card).toBe(darkSurfaces.surface);
+  expect(darkSurfaces.filled).toBe(darkSurfaces.surfaceContainerHighest);
+
+  const darkSwitch = page.getByRole("switch", { name: "Activer les notifications" });
+  await darkSwitch.check();
+  await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
+  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-textfield-dark.png"), fullPage: true });
   }
