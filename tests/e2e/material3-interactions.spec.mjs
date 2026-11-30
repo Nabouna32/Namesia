@@ -946,7 +946,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const switchRippleLayer = switchInput.locator("xpath=..").locator(".m3-ripple-layer");
   await page.keyboard.down("Space");
   await expect(switchRippleLayer, "Le ripple du Switch doit être rendu dans la poignée.").toBeVisible();
-  const switchThumb = switchInput.locator("xpath=following-sibling::span[1] > span");
+  const switchThumb = switchInput.locator("xpath=following-sibling::span[1]/span");
   const [layerBounds, thumbBounds] = await Promise.all([
     switchRippleLayer.boundingBox(),
     switchThumb.boundingBox()
@@ -1036,7 +1036,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
 
   const darkSwitch = page.getByRole("switch", { name: "Activer les notifications" });
   await darkSwitch.check();
-  const darkThumb = darkSwitch.locator("xpath=following-sibling::span[1] > span");
+  const darkThumb = darkSwitch.locator("xpath=following-sibling::span[1]/span");
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
   await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
