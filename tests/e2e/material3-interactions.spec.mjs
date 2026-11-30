@@ -690,7 +690,6 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
     expect(response?.status(), "HTTP Compte en " + viewport.name).toBeLessThan(400);
     const container = page.locator("main.page-main .accountContainer");
     const panel = container.locator(":scope > .panel");
-    const title = container.locator(":scope > .pageTitle");
     await expect(panel).toBeVisible();
     const geometry = await page.evaluate(() => {
       const containerElement = document.querySelector("main.page-main .accountContainer");
