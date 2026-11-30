@@ -87,7 +87,7 @@ export default async function NameTrendsPage() {
                   {content}
                 </Card>
               ) : (
-                <Card as="div" variant="outlined" interactive={false} className={styles.entry}>
+                <Card as="div" variant="filled" interactive={false} className={styles.entry}>
                   {content}
                 </Card>
               )}
