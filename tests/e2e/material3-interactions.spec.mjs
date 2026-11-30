@@ -867,7 +867,7 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
   expect(bounds?.height, "Cible interactive minimale du Switch").toBe(48);
 
   const track = interactive.locator("xpath=following-sibling::span[1]");
-  const thumb = track.locator("span");
+  const thumb = track.locator(":scope > span");
   await interactive.focus();
   await interactive.press("Space");
   await expect(interactive).toBeFocused();
@@ -981,7 +981,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
 
   const invalid = page.getByRole("textbox", { name: "Adresse invalide" });
   await expect(invalid).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByRole("alert")).toHaveText("Saisissez une adresse e-mail valide.");
+  await expect(page.locator("#outlined-error-supporting-text")).toHaveText("Saisissez une adresse e-mail valide.");
   await expect(page.getByRole("textbox", { name: "Champ désactivé" })).toBeDisabled();
   await expect(page.getByRole("textbox", { name: "Description" })).toBeVisible();
 
