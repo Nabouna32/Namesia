@@ -17,12 +17,14 @@ test("le label multiline suit les positions de départ et de fin AndroidX", () =
 });
 
 test("les couleurs et l'indicateur utilisent les progressions du schéma de mouvement", () => {
-  assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastEffects, disabled\)/);
-  assert.match(component, /useMotionSpring\(errorTarget, motionSpecs\.fastEffects, disabled\)/);
-  assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial, disabled\)/);
+  assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastEffects\)/);
+  assert.match(component, /useMotionSpring\(errorTarget, motionSpecs\.fastEffects\)/);
+  assert.match(component, /useMotionSpring\(disabledTarget, motionSpecs\.fastEffects\)/);
+  assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial\)/);
   assert.match(styles, /color-mix\(\s*in srgb,\s*var\(--md-sys-color-on-surface-variant\)/);
   assert.doesNotMatch(styles, /md-sys-motion-duration-short3/);
-  assert.match(styles, /\.disabled \+ \.supportingText/);
+  assert.match(styles, /--disabled-progress/);
+  assert.match(styles, /--supporting-color/);
 });
 
 test("l’éditeur JSON administrateur utilise la primitive TextField multiligne", () => {
