@@ -23,9 +23,6 @@ export function Material3SearchBarFixture() {
           onChange={setQuery}
         />
         <p role="status" data-testid="search-query">{query || "Aucune recherche"}</p>
-        <Button variant="text" onClick={() => setQuery("Alice")}>
-          Remplir le champ
-        </Button>
         <Button variant="outlined">Bouton suivant</Button>
       </div>
     </main>
