@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const wrangler = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
 const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
 const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../.github/workflows/cloudflare.yml", import.meta.url), "utf8");
 
@@ -15,11 +16,16 @@ test("les previews Cloudflare ont un environnement distinct de la production", (
 });
 
 test("les previews utilisent les comptes et l'administration avec les protections de production", () => {
-  assert.doesNotMatch(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(adminAuth, /mode lecture seule/);
   assert.doesNotMatch(adminPage, /Administration indisponible/);
   assert.doesNotMatch(accountPage, /Comptes indisponibles/);
-  assert.match(adminPage, /projet Supabase de production/);
-  assert.doesNotMatch(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT|Supabase|Preview/);
+  assert.doesNotMatch(adminPage, /Supabase|Preview|Attention/);
+  assert.match(adminPage, /AdminClient readOnly=\{readOnly\}/);
+  assert.match(adminClient, /<Switch/);
+  assert.match(adminClient, /Lecture seule/);
+  assert.match(adminClient, /readOnly \|\| busy/);
+  assert.doesNotMatch(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT|Preview/);
   assert.match(accountPage, /Mon compte/);
   assert.match(adminPage, /dynamic = "force-dynamic"/);
   assert.ok(adminAuth.includes("origin !== new URL(request.url).origin"));
