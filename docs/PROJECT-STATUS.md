@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.14
-- **Mis à jour le :** 2026-11-30 22:53:50 (Europe/Paris)
+- **Version :** 5.15
+- **Mis à jour le :** 2026-11-30 23:15:04 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -43,7 +43,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Travaux en cours
 
-- **PR #434 —** [Alléger la fiche prénom et harmoniser ses actions Material 3](https://github.com/Nabouna32/Namesia/pull/434) ouverte depuis l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418). En-tête compact, actions M3, partage natif sans repli presse-papiers et libellés de genre explicites ; CI et revue visuelle Preview encore attendues.
+- **PR #434 —** [Alléger la fiche prénom et harmoniser ses actions Material 3](https://github.com/Nabouna32/Namesia/pull/434) ouverte depuis l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418). En-tête HTML compact, actions M3, partage natif sans repli presse-papiers et libellés de genre explicites. Vérifications complètes réussies sur `bac4343261aed8fe692abe3b29fb99cb70e633d3` (run [#46524675681](https://github.com/Nabouna32/Namesia/actions/runs/46524675681)) ; Preview Cloudflare et 23 tests Playwright réussis, deux diagnostics ignorés (run [#46524675687](https://github.com/Nabouna32/Namesia/actions/runs/46524675687)). Revue visuelle ciblée en cours via le label `diagnostic-playwright`.
 - **PR #433 —** [Auditer SearchBar selon AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/433) fusionnée dans `main` au commit `2ec5f328ac1036a28feca920777b811fb003429b`. Les vérifications ont réussi sur le SHA de la PR (`676e1ccd37affc4784f4ac7c5525feaa593406b5`) : 23 tests Playwright réussis, deux diagnostics de captures ignorés. Le déploiement de production et les contrôles post-déploiement sont réussis sur le commit de fusion.
 - **PR #426 —** [Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426) fusionnée dans `main` le 30 novembre 2026 au commit `6fee624ddd82a5edae24fb3e7e8d449a0cb175f7`. Les vérifications, la sécurité des workflows et le déploiement Cloudflare sont réussis sur ce SHA ; les contrôles post-déploiement du Worker et de la frontière administrateur sont verts.
 - **PR #432 —** [Auditer et aligner AlertDialog sur AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/432) fusionnée dans `main` au commit `f7e3e605e2a66541b6b2da47aa7cd7ffaf27c50f`. Vérifications, sécurité, Preview, 24 tests Playwright, commentaire Preview et contrôles post-déploiement réussis. L'audit AlertDialog reste partiel jusqu'à comparaison native AndroidX et validation des pointeurs tactiles hybrides.
