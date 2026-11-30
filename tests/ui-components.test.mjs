@@ -485,7 +485,7 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.doesNotMatch(globalStyles, /\.empty-results\s*\{[^}]*border:|\.empty-results\s*\{[^}]*background:|\.empty-results\s*\{[^}]*border-radius:/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
-  assert.match(comparator, /<Card\\s+as="div"\\s+variant="outlined"\\s+interactive=\\{false\\}\\s+className=\\{styles\\.compareTableScroll\\}/s);
+  assert.match(comparator, /<Card\s+as="div"\s+variant="outlined"\s+interactive=\{false\}\s+className=\{styles\.compareTableScroll\}/s);
   assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
   assert.doesNotMatch(globalStyles, /\.profile-note\s*\{[^}]*surface-container/s);
