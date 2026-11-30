@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-30 18:00:00 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-30 18:15:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -47,7 +47,7 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 
 API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le Switch est placé dans le slot trailing du `ListItem`. `aria-labelledby` et `aria-describedby` relient son input natif au headline et au supporting content ; seule la cible du Switch est interactive, le ListItem reste une ligne de présentation statique. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
-Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Les tests Node vérifient le ressort et la continuité lors d'une interruption ; Playwright contrôle le focus ring, la couleur pressée, la géométrie, le centre, les valeurs finales et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle comparative et aux preuves clair/sombre.
+Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Les interactions clavier sont appariées avec KeyboardEvent.code (Space) et le blur libère les interactions actives. Les tests Node vérifient le ressort et la continuité lors d'une interruption ; Playwright contrôle le focus ring, la couleur pressée, la géométrie, le centre, les valeurs finales et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle comparative et aux preuves clair/sombre.
 
 ## 4. Contrôles
 
