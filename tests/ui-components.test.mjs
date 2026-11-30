@@ -809,10 +809,10 @@ test("le comparateur hiérarchise la sélection avant les précautions éditoria
 });
 
 
-test("l’initiale de la fiche reste décorative et n’est pas répétée comme une métadonnée", async () => {
+test("l’en-tête de fiche privilégie le prénom sans monogramme décoratif", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
-  assert.match(profilePage, /<div className="profile-monogram" aria-hidden="true">\{name\.initial\}<\/div>/);
-  assert.doesNotMatch(profilePage, /Lettre \{name\.initial\}/);
+  assert.doesNotMatch(profilePage, /profile-monogram|name\.initial/);
+  assert.match(profilePage, /<header className="profile-hero">/);
   assert.doesNotMatch(comparator, /Lettre \{name\.initial\}/);
 });
 
