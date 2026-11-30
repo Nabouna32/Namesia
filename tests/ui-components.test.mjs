@@ -620,7 +620,7 @@ test("ListItem reprend la ligne de liste AndroidX à deux lignes avec contenu tr
   assert.match(adminClient, /@\/components\/material3\/ListItem/);
   assert.match(adminClient, /<ListItem[\s\S]*?trailingContent=\{<Switch/);
   assert.doesNotMatch(adminStyles, /\.settingRow\s*\{/);
-  assert.equal((adminClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.panel\}>/g) ?? []).length, 3);
+  assert.equal((adminClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.panel\} data-testid="admin-panel">/g) ?? []).length, 3);
   assert.doesNotMatch(adminStyles, /\.panel\s*\{[^}]*border:|\.panel\s*\{[^}]*background:|\.panel\s*\{[^}]*border-radius:/s);
 });
 
