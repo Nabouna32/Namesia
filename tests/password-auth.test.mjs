@@ -67,6 +67,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.doesNotMatch(accountClient, /adresses de test autorisées|inscription publique|availabilityNotice/);
   assert.match(accountClient, /signupEnabled/);
   assert.match(accountClient, /disabled>Créer un compte/);
+  assert.ok(accountClient.includes("error.status === 403"));
   assert.match(accountClient, /variant="filled"/);
   assert.match(accountClient, /Consultez votre boîte e-mail pour confirmer votre compte/);
   assert.match(accountClient, /Si un compte correspond à cette adresse, un lien de récupération sera envoyé/);
@@ -76,6 +77,9 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
 
 test("le contrôle des inscriptions est persistant et protégé côté serveur", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20261130071356_public_signup_control.sql", import.meta.url), "utf8");
+  const secureMigration = await readFile(new URL("../supabase/migrations/20261130072321_secure_signup_setting_updates.sql", import.meta.url), "utf8");
+  const originMigration = await readFile(new URL("../supabase/migrations/20261130072507_restrict_admin_writes_to_production_origin.sql", import.meta.url), "utf8");
+  const sessionClient = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
   const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
   const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
   const settingsRoute = await readFile(new URL("../app/api/admin/settings/public-signup/route.ts", import.meta.url), "utf8");
