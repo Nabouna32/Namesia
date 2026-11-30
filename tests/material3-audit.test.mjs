@@ -8,6 +8,10 @@ const auditGuide = await readFile(new URL("../docs/design/MATERIAL-3-AUDIT.md", 
 const auditTemplate = await readFile(new URL("../docs/design/COMPONENT-AUDIT-TEMPLATE.md", import.meta.url), "utf8");
 const fidelityPipeline = await readFile(new URL("../docs/design/MATERIAL-3-FIDELITY-PIPELINE.md", import.meta.url), "utf8");
 const motionRipple = await readFile(new URL("../docs/design/material3/MOTION-RIPPLE.md", import.meta.url), "utf8");
+const motionSolver = await readFile(new URL("../lib/material3-motion.mjs", import.meta.url), "utf8");
+const motionHook = await readFile(new URL("../components/material3/useMotionSpring.ts", import.meta.url), "utf8");
+const switchComponent = await readFile(new URL("../components/material3/Switch.tsx", import.meta.url), "utf8");
+const rippleHook = await readFile(new URL("../components/material3/useRipple.tsx", import.meta.url), "utf8");
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 
 const expectedComponents = [
@@ -90,6 +94,17 @@ test("le registre suit les fondations transversales qui conditionnent tous les c
       if (source.url) assert.match(source.url, /^https:\/\//);
     }
   }
+});
+
+test("le port Web applique les ressorts AndroidX et conserve l’état d’interaction", () => {
+  assert.match(motionSolver, /fastSpatial: Object\.freeze\(\{ dampingRatio: 0\.9, stiffness: 1400, mass: 1 \}\)/);
+  assert.match(motionSolver, /fastEffects: Object\.freeze\(\{ dampingRatio: 1, stiffness: 3800, mass: 1 \}\)/);
+  assert.match(motionHook, /solveMotionSpring/);
+  assert.match(motionHook, /prefers-reduced-motion/);
+  assert.match(switchComponent, /motionSpecs\.fastSpatial/);
+  assert.match(switchComponent, /pressed \? 28/);
+  assert.match(rippleHook, /return \{ rippleLayer, rippleHandlers, pressed \}/);
+  assert.match(rippleHook, /"--ripple-x": bounded \? .* : "50%"/);
 });
 
 test("aucune conformité n’est attribuée sans preuve et le protocole impose une revue visuelle", () => {
