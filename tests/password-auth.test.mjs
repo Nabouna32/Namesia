@@ -72,3 +72,31 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountClient, /Si un compte correspond à cette adresse, un lien de récupération sera envoyé/);
   assert.match(accountClient, /Envoyer le lien de récupération/);
 });
+
+
+test("le contrôle des inscriptions est persistant et protégé côté serveur", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261130071356_public_signup_control.sql", import.meta.url), "utf8");
+  const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
+  const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+  const settingsRoute = await readFile(new URL("../app/api/admin/settings/public-signup/route.ts", import.meta.url), "utf8");
+  const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
+  const adminPage = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+  const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
+
+  assert.match(migration, /public_signup_enabled boolean not null default true/);
+  assert.match(migration, /create or replace function private\.before_user_created\(event jsonb\)/);
+  assert.match(migration, /security invoker/);
+  assert.match(migration, /v_signup_enabled is distinct from true/);
+  assert.match(migration, /grant execute on function private\.before_user_created\(jsonb\) to supabase_auth_admin/);
+  assert.match(accountPage, /notFound\(\)/);
+  assert.match(accountPage, /signupEnabled=\{settings\.public_signup_enabled\}/);
+  assert.match(accountClient, /disabled>Créer un compte/);
+  assert.match(settingsRoute, /export async function PATCH/);
+  assert.match(settingsRoute, /requireAdmin\(request\)/);
+  assert.match(settingsRoute, /public_signup_enabled: payload\.publicSignupEnabled/);
+  assert.match(adminClient, /<Switch checked=\{signupEnabled\}/);
+  assert.match(adminClient, /readOnly \|\| signupLoading \|\| signupSaving/);
+  assert.match(adminAuth, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(adminPage, /AdminClient readOnly=\{readOnly\}/);
+  assert.doesNotMatch(adminPage, /Supabase|Preview|Attention/);
+});
