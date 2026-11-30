@@ -920,3 +920,58 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
   const darkScreenshot = await page.screenshot({ fullPage: true });
   await testInfo.attach("switch-material3-dark", { body: darkScreenshot, contentType: "image/png" });
 });
+
+test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 840, height: 1000 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/controls", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const switchInput = page.getByRole("switch", { name: "Activer les notifications" });
+  await expect(switchInput).not.toBeChecked();
+  await switchInput.focus();
+  await expect(switchInput).toBeFocused();
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-focus-light.png"), fullPage: true });
+  }
+  await page.keyboard.press("Space");
+  await expect(switchInput).toBeChecked();
+
+  await expect(page.getByRole("switch", { name: "Préférence désactivée" })).toBeDisabled();
+  await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeDisabled();
+  await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeChecked();
+
+  const filled = page.getByRole("textbox", { name: "Nom du prénom" });
+  await filled.focus();
+  await expect(filled).toBeFocused();
+  await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
+    .toBe("2px");
+  await filled.fill("Alice");
+
+  const outlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  await outlined.focus();
+  await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
+  const outlinedShadow = await outlined.evaluate((element) => getComputedStyle(element.parentElement).boxShadow);
+  expect(outlinedShadow).not.toBe("none");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("textfield-outlined-focus-light.png"), fullPage: true });
+  }
+  await outlined.fill("benjamin@example.com");
+
+  const invalid = page.getByRole("textbox", { name: "Adresse invalide" });
+  await expect(invalid).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("alert")).toHaveText("Saisissez une adresse e-mail valide.");
+  await expect(page.getByRole("textbox", { name: "Champ désactivé" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Description" })).toBeVisible();
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-textfield-dark.png"), fullPage: true });
+  }
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(320);
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("switch-textfield-compact.png"), fullPage: true });
+  }
+});
