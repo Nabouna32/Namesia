@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-30 18:15:00 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-30 20:51:31 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -47,7 +47,7 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 
 API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le Switch est placé dans le slot trailing du `ListItem`. `aria-labelledby` et `aria-describedby` relient son input natif au headline et au supporting content ; seule la cible du Switch est interactive, le ListItem reste une ligne de présentation statique. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
-Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Les interactions clavier sont appariées avec KeyboardEvent.code (Space) et le blur libère les interactions actives. Les tests Node vérifient le ressort et la continuité lors d'une interruption ; Playwright contrôle le focus ring, la couleur pressée, la géométrie, le centre, les valeurs finales et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle comparative et aux preuves clair/sombre.
+Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. L'origine temporelle est initialisée avec le timestamp du premier callback `requestAnimationFrame` ; le calcul ne mélange pas ce timestamp avec `performance.now()`, dont l'appel peut être postérieur au timestamp de frame et produire un temps écoulé négatif. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Les interactions clavier sont appariées avec KeyboardEvent.code (Space) et le blur libère les interactions actives. Les tests Node vérifient le ressort et la continuité lors d'une interruption ; Playwright contrôle le focus ring, la couleur pressée, la géométrie, le centre, les valeurs finales et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle comparative et aux preuves clair/sombre.
 
 ## 4. Contrôles
 
@@ -78,7 +78,7 @@ L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/ru
 - **Run Preview :** [46461711490](https://github.com/Nabouna32/Namesia/actions/runs/46461711490) — succès, 22/22 scénarios Playwright.
 - **Captures inspectées :** `switch-focus-light.png`, `switch-ripple-pressed.png`.
 
-La validation devra couvrir checked/unchecked, hover, focus clavier, pressed, disabled, clair/sombre et les viewports 320, 390, 600, 840 et 1280 px.
+La validation devra couvrir checked/unchecked, hover, focus clavier, pressed, disabled, clair/sombre et les viewports 320, 390, 600, 840 et 1280 px. La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a révélé une erreur runtime du solveur au relâchement clavier (22/23 tests réussis, poignée bloquée à 28 px au lieu de revenir à 24 px). L'ancrage temporel sur le premier timestamp RAF et une assertion Playwright sur les erreurs runtime sont ajoutés ; leur validation CI reste en attente.
 
 ## 7. Conclusion et suivi
 
