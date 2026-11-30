@@ -1,8 +1,8 @@
 # ADR-0035 — Fidélité du champ de recherche à SearchBar AndroidX
 
 - **Statut :** active
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 06:24:20 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-30 22:05:00 (Europe/Paris)
 - **Évolution de structure :** le champ porte désormais le nom officiel `SearchBar` dans `components/material3/`. Le périmètre Web reste le champ replié, sans panneau expansé simulé ; voir ADR-0037.
 - **Décision prise le :** 2026-11-24 (heure non consignée)
 - **Référence :** Compose Material 3 1.5.0 stable, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
@@ -29,9 +29,11 @@ Le composant de recherche porte le nom officiel `SearchBar` et expose une API de
 - texte de saisie `BodyLarge` ;
 - icône initiale `OnSurface` et action finale `OnSurfaceVariant` ;
 - élévation tonale et ombre nulles (`Level0`) ;
-- indicateur de focus clavier dessiné sur le conteneur complet de la capsule, avec `primary`, un contour de 2 px et le même rayon `full` ; le champ intérieur ne dessine pas de rectangle concurrent.
+- indicateur de focus clavier dessiné sur le conteneur complet de la capsule, avec `secondary`, un contour de 2 px et le même rayon `full` ; le champ intérieur ne dessine pas de rectangle concurrent.
 
 Le label HTML demeure présent et accessible, mais il n'est plus affiché au-dessus du champ ; le placeholder visible ne devient jamais le seul nom accessible. Le bouton d'effacement reste une action Namesia partagée et restitue le focus au champ. Le bouton de suppression natif du navigateur reste masqué pour éviter une action concurrente.
+
+L'anneau `secondary` est une adaptation Web ciblée sur `:focus-visible`. Le token `SearchBarTokens.FocusIndicatorColor` est déclaré dans AndroidX, mais le source Kotlin épinglé ne l'applique pas explicitement au SearchBar replié : le choix Web est documenté comme adaptation d'accessibilité, et non comme identité du comportement natif.
 
 La variante visuelle `compact` du champ est supprimée. La compacité de l'accueil reste une décision de composition du parcours et de limitation des résultats, pas une variante du composant M3.
 
