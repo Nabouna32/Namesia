@@ -179,8 +179,8 @@ test("les contrôles des favoris conservent l'indicateur global de focus", () =>
   const favorisStyles = styles.find(({ path }) => path === "components/features/favorites/FavoritesList.module.css")?.content ?? "";
   assert.doesNotMatch(favorisStyles, /:focus-visible[^{}]*\{[^}]*outline\s*:/s);
   assert.doesNotMatch(favorisStyles, /select:focus-visible/);
-  assert.match(favorisStyles, /\.importButton input\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*opacity:\s*0;/s);
-  assert.doesNotMatch(favorisStyles, /\.importButton input\s*\{[^}]*clip\s*:/s);
+  assert.match(favorisStyles, /\.fileInput\s*\{[^}]*position:\s*fixed;[^}]*width:\s*1px;[^}]*height:\s*1px;[^}]*clip-path:\s*inset\(50%\);[^}]*opacity:\s*0;/s);
+  assert.doesNotMatch(favorisStyles, /\.fileInput\s*\{[^}]*margin\s*:/s);
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible/);
 });
 
