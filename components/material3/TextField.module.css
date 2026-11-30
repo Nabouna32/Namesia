@@ -28,6 +28,10 @@
   transform: none;
 }
 
+.multiline .control {
+  resize: none;
+}
+
 .filled {
   border: 0;
   border-bottom: 1px solid var(--md-sys-color-on-surface-variant);
