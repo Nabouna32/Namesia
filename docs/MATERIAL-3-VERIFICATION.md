@@ -1,12 +1,12 @@
 # Vérification de la fidélité Material 3
 
 - **Statut :** contrat de vérification actif
-- **Version :** 1.23
-- **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
+- **Version :** 1.24
+- **Mis à jour le :** 2026-11-30 20:20:48 (Europe/Paris)
 - **Référence d'implémentation AndroidX :** Compose Material 3 `1.5.0` stable, arbre source figé au commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c` (borne de fin de la plage de commits de la release du 18 novembre 2026).
 - **Portée :** couleurs, tokens système, anatomie des composants, liens textuels et comportements d'interaction AndroidX ; ce document ne certifie pas à lui seul la conformité visuelle de chaque écran.
 - **Registre d'audit :** [MATERIAL-3-AUDIT.md](design/MATERIAL-3-AUDIT.md) et [material3-audit.json](design/material3-audit.json) suivent chaque composant et fondation, ses sources, ses tests, son statut et les preuves visuelles attendues.
-- **Vérification des sources :** `scripts/verify-design-sources.mjs` télécharge avec une concurrence plafonnée à quatre requêtes, trois tentatives et un délai maximal par source depuis les commits épinglés les 75 fichiers AndroidX cités dans le registre, dont les implémentations AlertDialog, Button, Checkbox, Switch, Card, SearchBar, TextField, IconButton, NavigationBar, NavigationRail, Chips, TopAppBar et Snackbar, ainsi que leurs fichiers de tokens associés. Il vérifie aussi les snapshots épinglés de Material Web utilisés pour justifier le non-adoption de sa pile de composants, Material Color Utilities, Angular Material et la source Chromium du bleu Google. Les marqueurs de contenu contrôlent les dimensions, rôles, formes et typographies cités ; le contrôle visuel des liens et du rendu reste complémentaire.
+- **Vérification des sources :** `scripts/verify-design-sources.mjs` télécharge avec une concurrence plafonnée à quatre requêtes, trois tentatives et un délai maximal par source depuis les commits épinglés les 76 fichiers AndroidX cités dans le registre, dont les implémentations AlertDialog, Button, Checkbox, Switch, Card, SearchBar, TextField, IconButton, NavigationBar, NavigationRail, Chips, TopAppBar et Snackbar, ainsi que leurs fichiers de tokens associés et le snapshot de signatures API `compose/material3/material3/api/current.txt` (blob `863fc32db157bdc803d2834899b8bbd00bd7de2b`), utilisé pour vérifier l'inventaire des 157 fonctions composables publiques de rendu à retour `Unit`. Il vérifie aussi les snapshots épinglés de Material Web utilisés pour justifier le non-adoption de sa pile de composants, Material Color Utilities, Angular Material et la source Chromium du bleu Google. Les marqueurs de contenu contrôlent les dimensions, rôles, formes et typographies cités ; le contrôle visuel des liens et du rendu reste complémentaire.
 
 ## Sources de référence
 
