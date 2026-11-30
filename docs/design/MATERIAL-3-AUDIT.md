@@ -35,7 +35,7 @@ Le fichier JSON est le registre structuré unique : il relie les composants et f
 
 ## 2. Périmètre suivi
 
-Le registre couvre les 15 composants présents dans `components/material3/` :
+Le registre couvre les 16 composants présents dans `components/material3/` :
 - AlertDialog, Button, Card, Checkbox, Switch, IconButton, IconToggleButton ;
 - SearchBar, TextField, FilterChip, InputChip, Snackbar ;
 - TopAppBar, NavigationBar, NavigationRail.
