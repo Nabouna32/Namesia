@@ -1,8 +1,8 @@
 # Audit Material 3 — Card
 
 - **Statut :** partiel
-- **Version :** 1.15
-- **Mis à jour le :** 2026-11-28 23:05:00 (Europe/Paris)
+- **Version :** 1.16
+- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `card`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -97,7 +97,35 @@ Le recours à une ancre pour une destination Web est une adaptation sémantique 
 
 Ne pas ajouter une API ou un état inutilisé uniquement pour recopier toute l'API AndroidX. En revanche, les comportements applicables au lien Web et à la surface statique doivent être fidèles.
 
-## 4. Contrôles et preuves disponibles
+## 4. Composition des surfaces dans Namesia
+
+### Hiérarchie de référence
+
+Le schéma Fidelity actuel donne la même tonalité aux rôles `background` et `surface` en clair comme en sombre. C'est le mapping AndroidX attendu, pas un défaut du générateur. `OutlinedCard` utilise `surface` et `outline-variant` : son remplissage peut donc être identique au fond de page. La réponse correcte n'est pas d'ajouter une couleur de fond ou une variante Namesia, mais de choisir la variante AndroidX correspondant à l'emphase du contenu.
+
+| Variante | Rôle de surface | Élévation au repos | Usage retenu |
+|---|---|---:|---|
+| `filled` | `surface-container-highest` | 0 dp | Classements, synthèse de popularité et états vides de recherche/favoris ; séparation tonale sans contour |
+| `elevated` | `surface-container-low` | 1 dp | Cartes de prénoms navigables, suggestions liées et héros de fiche |
+| `outlined` | `surface` + `outline-variant` 1 dp | 0 dp | Groupes de filtres, comparateur, Compte, accès/publication Admin, notes de prudence et associations symboliques |
+
+### Composition appliquée
+
+- `NameSearch` conserve son `OutlinedCard` de filtres et ses `ElevatedCard` de résultats. L'état sans résultat utilise un `FilledCard` séparé du bloc de suggestions ; aucune carte ne contient les cartes de suggestion.
+- `FavoritesList` conserve ses cartes navigables élevées ; les états non connecté, vide et erreur utilisent `FilledCard`.
+- `Tendances` utilise `FilledCard` pour les entrées de classement, interactives ou statiques. Le survol suit l'élévation AndroidX de FilledCard.
+- `NamePopularityCard` utilise `FilledCard` pour sa synthèse.
+- La fiche conserve `OutlinedCard` pour la note et les associations symboliques. Ces dernières gardent uniquement leur teinte Rainbow documentée ; `Card` porte désormais la forme, le clipping et la structure.
+- `profile-discovery` est une section HTML native autour de `RelatedNames`, sans carte englobante ni imbrication.
+- L'accès Admin et la publication utilisent `OutlinedCard`, l'aperçu utilise `FilledCard`, et le contenu d'administration reste dans le flux HTML natif.
+
+Le fond de page et les surfaces M3 ne sont jamais recolorés localement pour corriger une hiérarchie. Une carte ne doit jamais en contenir une autre ; utiliser `section`, `ListItem`, des séparateurs et l'espacement du flux.
+
+### Vérification visuelle
+
+La route `/test-fixtures/material3/card` est réservée aux builds de pull request par `MATERIAL3_TEST_FIXTURES`. Elle présente les trois variantes avec leurs libellés, sur le même fond, et produit des captures clair/sombre. `tests/e2e/material3-interactions.spec.mjs` vérifie les rôles de surface, le contour, l'élévation et les changements de schéma ; les captures de Preview restent à inspecter avant toute conclusion de conformité visuelle.
+
+## 5. Contrôles et preuves disponibles
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
