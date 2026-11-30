@@ -131,23 +131,25 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
   }, [releaseRipple, updatePressed]);
 
   const onKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (!keyboardKeys.includes(event.key) || event.repeat) return;
+    if ((!keyboardKeys.includes(event.key) && !keyboardKeys.includes(event.code)) || event.repeat) return;
     const target = rippleTargetRef === undefined ? event.currentTarget : rippleTargetRef.current;
     if (target === null) throw new Error("La cible du ripple Material 3 doit être montée.");
     const bounds = target.getBoundingClientRect();
-    updatePressed(`key:${event.key}`, true);
+    const interactionId = `key:${event.code}`;
+    updatePressed(interactionId, true);
     startRipple(
       target,
       (bounds.width - insetX * 2) / 2,
       (bounds.height - insetY * 2) / 2,
-      `key:${event.key}`
+      interactionId
     );
   }, [keyboardKeys, startRipple, rippleTargetRef, insetX, insetY, updatePressed]);
 
   const onKeyUp = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (!keyboardKeys.includes(event.key)) return;
-    updatePressed(`key:${event.key}`, false);
-    releaseRipple(`key:${event.key}`);
+    if (!keyboardKeys.includes(event.key) && !keyboardKeys.includes(event.code)) return;
+    const interactionId = `key:${event.code}`;
+    updatePressed(interactionId, false);
+    releaseRipple(interactionId);
   }, [keyboardKeys, releaseRipple, updatePressed]);
 
   const onBlur = useCallback(() => {
