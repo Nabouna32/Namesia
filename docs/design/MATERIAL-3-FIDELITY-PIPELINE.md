@@ -71,6 +71,15 @@ La fiche canonique des comportements et des écarts actuels est [Mouvement et ri
 
 Les captures de Preview doivent couvrir les composants et parcours réellement touchés, en thèmes clair/sombre et classes de fenêtre compact/medium/expanded. Pour les interactions, capturer au minimum le repos, le milieu de l'animation et l'état final ; pour le ripple, conserver une image du front d'onde avant qu'il ne recouvre toute la surface.
 
+### Procédure d'inspection des artefacts
+
+1. Télécharger l'artefact du run Preview associé au SHA exact audité ; ne jamais réutiliser un artefact d'un autre commit comme preuve du HEAD courant.
+2. Extraire l'archive et inventorier les fichiers, dimensions, routes, composants, thèmes, viewports et états. Distinguer le nombre de fichiers extraits du nombre de captures réellement examinées.
+3. Produire des planches-contact pour repérer les anomalies transversales et comparer rapidement les thèmes et tailles d'écran.
+4. Ouvrir en pleine résolution les captures représentatives et toutes celles qui portent un état interactif ou un défaut potentiel. Une planche-contact sert au tri, pas à valider les détails fins.
+5. Consigner l'identifiant d'artefact, le SHA, les chemins exacts inspectés, les dimensions, les observations et les écarts dans la fiche du composant et le registre.
+6. Conserver les outils locaux (Python, extraction ZIP, visualisation) comme moyens de diagnostic autorisés par [AGENTS.md](../../AGENTS.md) et l'arbitrage [#423](https://github.com/Nabouna32/Namesia/issues/423). Ils ne remplacent jamais la CI GitHub Actions sur le SHA exact.
+
 Les artefacts Playwright sont inspectés en pleine résolution. Une capture générée mais non inspectée n'est pas une preuve visuelle. Une CI verte prouve uniquement que les assertions exécutées sont passées ; elle ne juge pas la hiérarchie, la qualité du contraste ni la fidélité perceptible.
 
 Le registre conserve les captures examinées et le SHA exact de Preview. Sans revue humaine, le statut reste `partiel` ou `non-audité`.
