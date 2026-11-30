@@ -171,7 +171,7 @@ test("les fiches restent consultables sans compte et les favoris ouvrent une Sna
     const profileHeaderHeight = await profileHeader.evaluate((element) => element.getBoundingClientRect().height);
     expect(profileHeaderHeight, `En-tête compact en ${viewport.name}`).toBeLessThan(280);
     await expect(page.locator(".profile-monogram")).toHaveCount(0);
-    await expect(page.getByText("Féminin", { exact: true })).toBeVisible();
+    await expect(profileHeader.getByText("Féminin", { exact: true })).toBeVisible();
     const compareAction = page.getByRole("link", { name: "Comparer", exact: true });
     await expect(compareAction).toBeVisible();
     const shareAction = page.getByRole("button", { name: "Partager la fiche", exact: true });
