@@ -60,7 +60,7 @@ Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètr
 
 ## Implémentation Namesia
 
-- `useRipple` gère les pressions pointeur, les relâchements, l'annulation, le focus clavier et expose l'état pressé.
+- `useRipple` gère les pressions pointeur, les relâchements, l'annulation, le focus clavier et expose l'état pressé. Les interactions clavier sont appariées par `KeyboardEvent.code` (Enter/Space), pas par le libellé dépendant du clavier ; blur relâche toutes les interactions actives.
 - `useMotionSpring` utilise le solveur analytique Material 3, conserve la vitesse à chaque retarget et applique l'état réduit-motion immédiatement.
 - Le Switch utilise FastSpatial pour la géométrie et SnapSpec pendant la pression ; le ripple non borné reste centré en pourcentage pendant l'expansion de la poignée.
 - Le Switch rend maintenant sa couche ripple à l'intérieur de la poignée, comme la navigation rend la sienne dans l'indicateur : cible géométrique et conteneur de la couche partagent le même repère.
