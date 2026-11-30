@@ -90,7 +90,7 @@ test("le registre suit les fondations transversales qui conditionnent tous les c
 });
 
 test("aucune conformité n’est attribuée sans preuve et le protocole impose une revue visuelle", () => {
-  for (const heading of ["## 2. Chaîne obligatoire avant toute implémentation", "## 4. Matrice d\u2019états et interactions", "## 5. Contrat spécifique au mouvement et au ripple", "## 6. Preuves visuelles et revue humaine", "## 7. Audit du site entier", "## 8. Critère de conformité"]) {
+  for (const heading of ["## 2. Chaîne obligatoire avant toute implémentation", "## 4. Matrice d'états et interactions", "## 5. Contrat spécifique au mouvement et au ripple", "## 6. Preuves visuelles et revue humaine", "## 7. Audit du site entier", "## 8. Critère de conformité"]) {
     assert.ok(fidelityPipeline.includes(heading), "La procédure de fidélité doit contenir : " + heading);
   }
   assert.match(fidelityPipeline, /Une CI verte prouve uniquement/);
