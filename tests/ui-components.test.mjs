@@ -762,8 +762,8 @@ test("les parcours Compte composent Card outlined et TextField outlined selon la
   assert.ok(accountClient.includes('import { Card } from "@/components/material3/Card"'));
   assert.ok(accountClient.includes('import { Snackbar } from "@/components/material3/Snackbar"'));
   assert.ok(accountClient.includes("<Snackbar severity={feedback.type}>"));
-  assert.doesNotMatch(accountClient, /styles\\.feedback/);
-  assert.doesNotMatch(accountStyles, /\\.feedback\\s*\\{/);
+  assert.doesNotMatch(accountClient, /styles\.feedback/);
+  assert.doesNotMatch(accountStyles, /\.feedback\s*\{/);
   assert.ok(accountClient.includes('<h1 className={styles.pageTitle}>Votre compte</h1>'));
   assert.ok(accountClient.includes('<Card as="section" variant="outlined" interactive={false}'));
   assert.ok(accountClient.includes("<h2>{pageTitle}</h2>"));
