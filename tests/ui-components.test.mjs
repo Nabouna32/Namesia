@@ -330,10 +330,13 @@ test("la flèche de découverte utilise le glyphe Material Symbols Rounded offic
   assert.match(iconNotice, /Apache License 2\.0/);
 });
 
-test("les formulaires administratifs utilisent les surfaces, formes et dimensions Fidelity", () => {
-  assert.match(adminFormStyles, /surface-container-low/);
+test("les formulaires administratifs délèguent leurs surfaces à Card et conservent les contrôles Fidelity", () => {
+  assert.match(adminFormStyles, /\.accessCard\s*\{[^}]*padding: var\(--admin-panel-padding\);/s);
+  assert.match(adminFormStyles, /\.publish\s*\{[^}]*padding: 20px;/s);
+  assert.match(adminFormStyles, /\.preview\s*\{[^}]*padding: 20px;/s);
+  assert.doesNotMatch(adminFormStyles, /\.(?:accessCard|publish|preview)\s*\{[^}]*border:|\.(?:accessCard|publish|preview)\s*\{[^}]*background:|\.(?:accessCard|publish|preview)\s*\{[^}]*border-radius:/s);
+  assert.doesNotMatch(adminFormStyles, /\.notice\s*\{[^}]*background:|\.notice\s*\{[^}]*border-radius:/s);
   assert.match(adminFormStyles, /outline-variant/);
-  assert.match(adminFormStyles, /corner-extra-large/);
   assert.match(adminFormStyles, /min-height: 56px/);
   assert.match(adminFormStyles, /:focus-visible/);
   assert.match(adminFormStyles, /::file-selector-button/);
@@ -620,8 +623,10 @@ test("ListItem reprend la ligne de liste AndroidX à deux lignes avec contenu tr
   assert.match(adminClient, /@\/components\/material3\/ListItem/);
   assert.match(adminClient, /<ListItem[\s\S]*?trailingContent=\{<Switch/);
   assert.doesNotMatch(adminStyles, /\.settingRow\s*\{/);
-  assert.equal((adminClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.panel\} data-testid="admin-panel">/g) ?? []).length, 3);
-  assert.doesNotMatch(adminStyles, /\.panel\s*\{[^}]*border:|\.panel\s*\{[^}]*background:|\.panel\s*\{[^}]*border-radius:/s);
+  assert.equal((adminClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.accessCard\} data-testid="admin-panel">/g) ?? []).length, 2);
+  assert.match(adminClient, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.publish\}>/);
+  assert.match(adminClient, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.preview\}>/);
+  assert.doesNotMatch(adminStyles, /\.(?:accessCard|publish|preview)\s*\{[^}]*border:|(?:accessCard|publish|preview)\s*\{[^}]*background:|(?:accessCard|publish|preview)\s*\{[^}]*border-radius:/s);
 });
 
 test("TextField reprend l’anatomie et les états AndroidX sans style local concurrent", () => {
