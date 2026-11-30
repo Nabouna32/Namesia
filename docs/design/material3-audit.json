@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 21:36:00 Europe/Paris",
+  "recordedAt": "2026-11-30 22:15:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -451,7 +451,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "La hauteur 56 dp, CornerFull, surface-container-high, body-large, icônes et focus secondary sont reliés aux sources AndroidX. La fixture teste le focus clavier, l'effacement, le retour du focus, les thèmes et les tailles 320/390/600/840/1280 px. Captures Preview à inspecter ; documenter le comportement live-search par rapport au callback onSearch AndroidX et vérifier le clavier mobile avant de clore.",
+      "nextAudit": "La hauteur 56 dp, CornerFull, surface-container-high et body-large sont reliés aux sources AndroidX. SearchBar.kt ne consomme pas SearchBarTokens.FocusIndicatorColor pour la variante repliée : aucun anneau externe n'est ajouté au port. La fixture teste focus clavier, effacement, retour du focus, thèmes et tailles 320/390/600/840/1280 px. Captures Preview révisées à inspecter ; documenter le comportement live-search par rapport au callback onSearch AndroidX et vérifier le clavier mobile avant de clore.",
       "auditDocument": "docs/design/material3/SEARCH-BAR.md"
     },
     {

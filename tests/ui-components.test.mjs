@@ -160,9 +160,8 @@ test("SearchBar applique le champ replié AndroidX et reste accessible dans les 
   assert.match(searchBarStyles, /body-large-(?:font|size|weight|line-height|tracking)/);
   assert.match(searchBarStyles, /leadingIcon/);
   assert.match(searchBarStyles, /\.container \.clearButton/);
-  assert.match(searchBarStyles, /:has\(input:focus-visible\)/);
-  assert.match(searchBarStyles, /outline: 2px solid var\(--md-sys-color-secondary\)/);
-  assert.match(searchBarStyles, /outline-offset: -2px/);
+  assert.doesNotMatch(searchBarStyles, /:has\(input:focus-visible\)/);
+  assert.doesNotMatch(searchBarStyles, /md-sys-color-secondary/);
   assert.match(searchBarStyles, /\.container input\s*\{[^}]*outline: 0/s);
   assert.match(globalStyles, /input:not\(\[type="search"\]\):focus-visible/);
   assert.match(catalogue, /<SearchBar/);

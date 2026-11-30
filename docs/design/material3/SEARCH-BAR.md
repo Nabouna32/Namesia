@@ -1,8 +1,8 @@
 # Audit Material 3 — SearchBar
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-30 21:36:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-30 22:15:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `search-bar`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -34,7 +34,7 @@ API actuelle : `id`, `label`, `value`, `placeholder`, `onChange` et `className`.
 | Texte | `body-large` | Token `body-large` |
 | Icône leading | Slot fourni par l'appelant, couleur `on-surface` | Material Symbol `search`, 24 px, décoratif |
 | Icône trailing | Slot fourni par l'appelant, couleur `on-surface-variant` | `IconButton` d'effacement, 24 px, cible 48 px, affiché si le champ n'est pas vide |
-| Focus | Le registre AndroidX déclare `FocusIndicatorColor = Secondary` ; le source Kotlin épinglé ne consomme pas explicitement ce token dans le composant replié | Anneau clavier `secondary`, 2 px : adaptation Web d'accessibilité, explicitement documentée |
+| Focus | `SearchBarTokens.FocusIndicatorColor` est déclaré, mais `SearchBar.kt` n'applique pas ce token à la variante repliée | Aucun anneau externe ajouté ; le port ne déduit ni couleur ni contour absents du comportement Kotlin |
 | Clavier | `ImeAction.Search` dans `InputField` | `type=search` et `enterKeyHint=search` ; les résultats sont déjà filtrés à chaque saisie |
 | Capitalisation | Paramètres clavier portés par le consommateur | Capitalisation, correction automatique et vérification orthographique désactivées pour préserver les graphies des prénoms |
 | Effacement | Slot trailing fourni par le consommateur | Bouton d'effacement accessible ; le focus revient au champ après activation |
@@ -47,7 +47,7 @@ AndroidX distingue explicitement le SearchBar replié et les variantes expanded 
 
 La saisie déclenche un filtrage immédiat. Le port expose `enterKeyHint=search`, mais pas encore de callback `onSearch` distinct comparable à celui de `SearchBarDefaults.InputField`. Cette différence reste à arbitrer selon le comportement attendu au clavier mobile ; elle ne doit pas être masquée par un gestionnaire vide.
 
-L'anneau `secondary` est une adaptation Web ciblée sur `:focus-visible`. Le token AndroidX est déclaré, mais le source Kotlin épinglé ne l'applique pas explicitement au SearchBar replié. La correspondance est donc une décision d'accessibilité Web, pas une prétention d'identité pixel à pixel.
+Le token `SearchBarTokens.FocusIndicatorColor` existe dans `SearchBarTokens.kt`, mais le source Kotlin épinglé `SearchBar.kt` ne le consomme pas pour le SearchBar replié. Aucun anneau coloré ni autre contour n'est ajouté au port : ce serait inventer un état visuel. Le champ reste focusable au clavier et affiche son caret natif.
 
 ## 5. Sémantique et accessibilité
 
@@ -55,7 +55,7 @@ L'anneau `secondary` est une adaptation Web ciblée sur `:focus-visible`. Le tok
 - Le label est associé à l'input et masqué visuellement, sans le remplacer par le placeholder.
 - Le bouton d'effacement possède un nom accessible explicite.
 - Après effacement, le focus revient au champ.
-- Le focus clavier est visible sur le conteneur ; le focus du bouton trailing est porté par le composant `IconButton`.
+- Aucun contour externe n'est ajouté au focus du champ, conformément au composant AndroidX replié ; le focus du bouton trailing est porté par le composant `IconButton`.
 - Les attributs clavier `enterKeyHint`, `autoCapitalize`, `autoCorrect` et `spellCheck` sont contrôlés.
 
 ## 6. Contrôles
@@ -75,6 +75,6 @@ Captures attendues : clair et sombre, 320/390/600/840/1280 px, champ au repos, f
 
 ## 8. Conclusion et suivi
 
-Le statut reste `partiel`. La hauteur, la forme, la surface, la typographie, les icônes et le rôle de focus sont sourcés ; les preuves de Preview et la comparaison visuelle restent nécessaires. Le comportement `onSearch` au clavier mobile demeure une limite explicite du port live-search.
+Le statut reste `partiel`. La hauteur, la forme, la surface, la typographie et les icônes sont sourcées ; l'absence d'anneau externe est confirmée dans le source Kotlin. Les preuves de Preview révisées et la comparaison visuelle restent nécessaires. Le comportement `onSearch` au clavier mobile demeure une limite explicite du port live-search.
 
 **Action suivante :** exécuter Playwright sur la Preview, inspecter les captures clair/sombre et responsive, puis décider si un callback de recherche distinct est utile au parcours Namesia.

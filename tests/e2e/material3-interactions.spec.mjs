@@ -1175,8 +1175,8 @@ test("SearchBar respecte le contrat replié AndroidX et ses états Web", async (
   await nextButton.focus();
   await page.keyboard.press("Shift+Tab");
   await expect(searchbox).toBeFocused();
-  await expect.poll(() => container.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe("2px");
-  await expect.poll(() => container.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
+  await expect.poll(() => container.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe("0px");
+  await expect.poll(() => container.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("search-bar-light-focused.png") });
