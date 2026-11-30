@@ -124,7 +124,7 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
               <h1>{name.name}<span>.</span></h1>
               <p className="profile-lead">{name.introduction}</p>
               <div className="profile-tags">
-                <span className="profile-tag"><GenderIcon gender={name.gender} /></span>
+                <GenderIcon gender={name.gender} />
               </div>
               <div className={styles.actions}>
                 <FavoriteButton slug={name.slug} name={name.name} />
@@ -192,12 +192,14 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
                   </div>
                   <div className="symbolic-grid">
                     {name.symbolic_associations.map((symbol) => (
-                      <article className="symbolic-card" data-category-tone={categoryTone(symbol.category)} key={`${symbol.category}-${symbol.value}`}>
+                      <article key={`${symbol.category}-${symbol.value}`}>
+                      <Card as="div" variant="outlined" interactive={false} className="symbolic-card" data-category-tone={categoryTone(symbol.category)}>
                         <span>{symbol.category}</span>
                         <h3>{symbol.value}</h3>
                         <p>{symbol.context_note}</p>
                         <small>Association symbolique ou culturelle, sans valeur scientifique ou prédictive.</small>
-                      </article>
+                      </Card>
+                    </article>
                     ))}
                   </div>
                 </section>
@@ -216,14 +218,14 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
           </div>
 
           {relatedNames.length > 0 && (
-            <Card as="section" variant="outlined" interactive={false} className="profile-discovery" aria-labelledby="profile-discovery-title">
+            <section className="profile-discovery" aria-labelledby="profile-discovery-title">
               <div className="profile-section-heading">
                 <span className="profile-section-kicker">Pour prolonger la découverte</span>
                 <h2 id="profile-discovery-title">D'autres prénoms {genderPlural[name.gender]}</h2>
               </div>
               <RelatedNames names={relatedNames} returnContext={returnContext} />
               <Button href="/prenoms" variant="text" className="profile-catalog-action">Explorer tout le catalogue <Icon name="chevron-right" size={18} /></Button>
-            </Card>
+            </section>
           )}
 
           <footer className="profile-footer">
