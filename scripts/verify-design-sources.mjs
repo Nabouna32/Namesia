@@ -380,6 +380,7 @@ async function fetchSource(source) {
     assert.ok(content.includes(marker), `${source.name}: contenu inattendu, marqueur absent « ${marker} »`);
   }
   process.stdout.write(`Source vérifiée : ${source.name}\n`);
+  return content;
 }
 
 async function verifySourcesWithLimit(items, concurrency) {
@@ -408,15 +409,15 @@ const apiSnapshotIndex = verifiedSources.findIndex(({ name }) => name === apiCat
 assert.notEqual(apiSnapshotIndex, -1, "Le snapshot API AndroidX doit être vérifié.");
 const apiSnapshot = verifiedContents[apiSnapshotIndex];
 const apiBlobSha = createHash("sha1")
-  .update(`blob ${Buffer.byteLength(apiSnapshot)}\\0${apiSnapshot}`)
+  .update("blob " + Buffer.byteLength(apiSnapshot) + "\0" + apiSnapshot)
   .digest("hex");
 assert.equal(apiBlobSha, catalog.source.gitBlobSha, "Le snapshot API AndroidX ne correspond plus au blob épinglé.");
 
 const upstreamComposableNames = [...new Set(
   apiSnapshot
-    .split("\\n")
-    .filter((line) => line.includes("@androidx.compose.runtime.Composable") && /method .*public static void [A-Za-z0-9_]+\\(/.test(line))
-    .map((line) => line.match(/public static void ([A-Za-z0-9_]+)\\(/)?.[1])
+    .split("\n")
+    .filter((line) => line.includes("@androidx.compose.runtime.Composable") && /method .*public static void [A-Za-z0-9_]+\(/.test(line))
+    .map((line) => line.match(/public static void ([A-Za-z0-9_]+)\(/)?.[1])
     .filter(Boolean)
 )].sort();
 const catalogComposableNames = catalog.entries.map(({ name }) => name).sort();
@@ -426,7 +427,7 @@ assert.deepEqual(
   "Le catalogue doit couvrir exactement les fonctions composables publiques de l'API AndroidX épinglée."
 );
 assert.equal(new Set(catalogComposableNames).size, catalogComposableNames.length, "Le catalogue ne doit pas contenir de doublons.");
-process.stdout.write(`Catalogue AndroidX vérifié : ${catalogComposableNames.length} fonctions composables publiques.\\n`);
+process.stdout.write("Catalogue AndroidX vérifié : " + catalogComposableNames.length + " fonctions composables publiques.\n");
 
 const iconRegistry = await readFile(new URL("../components/material3/Icon.tsx", import.meta.url), "utf8");
 for (const source of googleIconSources) {
