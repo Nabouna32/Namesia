@@ -41,7 +41,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(adminClient, /\/compte\?redirect=%2Fadmin/);
   assert.doesNotMatch(adminClient, /signInWithOtp/);
   assert.doesNotMatch(adminClient, /Authorization/);
-  assert.match(adminAuth, /createSupabaseSessionClient\(\)/);
+  assert.match(adminAuth, /createSupabaseSessionClient\(request\.method/);
   assert.match(adminAuth, /auth\.getUser\(\)/);
   assert.doesNotMatch(adminAuth, /Bearer/);
   assert.match(adminAuth, /Origine de requête non autorisée/);
