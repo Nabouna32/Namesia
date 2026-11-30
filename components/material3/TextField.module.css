@@ -62,7 +62,8 @@
   transition: top var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     font-size var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
   pointer-events: none;
   z-index: 1;
 }
@@ -84,7 +85,7 @@
   top: 0;
   left: 12px;
   padding: 0 4px;
-  background: var(--md-sys-color-surface);
+  background: inherit;
   transform: translateY(-50%);
 }
 
