@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.11
-- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
+- **Version :** 3.12
+- **Mis à jour le :** 2026-11-30 16:45:00 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -89,9 +89,11 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | `FeaturedNames` / `RelatedNames` | Compositions de listes de prénoms | `Card` navigable et typographie M3 | Garder comme données et composition, auditer les layouts |
 | `RandomDiscovery` | Parcours de découverte aléatoire | `Card`, `Button`, `GenderIcon` | Garder comme logique de découverte, auditer chaque élément visuel |
 | `NameComparator` / `ComparisonSelection` | Parcours métier de comparaison | `SearchBar`, `Checkbox`, `InputChip`, `Card`, `Button` | Garder l'orchestration ; aucune primitive visuelle parallèle |
+| `NamePopularityCard` | Composition éditoriale des statistiques de popularité d'un prénom | `FilledCard`, `Icon` et liens HTML natifs avec rôles M3 | Garder comme composition de données ; la surface, la typographie et les actions restent portées par les composants et rôles standards |
 | `FavoritesProvider` | État et synchronisation des favoris | Aucun équivalent visuel ; infrastructure de données | Garder hors de la bibliothèque de composants |
 | `FavoritesList` / `FavoriteButton` | Composition et action métier des favoris | `Card`, `SearchBar`, `FilterChip`, `IconToggleButton`, `IconButton`, `Snackbar` | Garder comme composition ; remplacer tout contrôle générique spécifique par le composant M3 correspondant |
 | `ShareLink` | Fonction de partage/copie d'une URL | API native Web + `Button` / `IconButton` M3 | Garder la capacité métier, auditer les états et le retour utilisateur |
+| `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `Button` M3 et API Web | Garder comme configuration métier sans créer de primitive ni de style de contrôle parallèle |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
 | `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; remplacer toute présentation maison par les primitives standards |
 | `Initiale de prénom` (`name-initial`) | Repère visuel de contenu dans les cartes de prénoms | Aucun composant Avatar dans AndroidX Compose Material 3 ; simple contenu typographique dans un conteneur utilisant les rôles M3 | Conserver comme repère de domaine, sans en faire une primitive générique |
