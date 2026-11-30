@@ -1,8 +1,8 @@
 # Audit Material 3 — AlertDialog
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-30 21:06:01 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-30 21:13:41 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `alert-dialog`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -49,7 +49,7 @@ Cette modalité HTML est une adaptation de plateforme explicite : elle n'est pas
 ## 5. Contrôles
 
 - `tests/ui-components.test.mjs` — slots, dimensions, ordre des actions et usage de l'élément natif.
-- `tests/e2e/material3-interactions.spec.mjs` — focus initial, navigation Tab cyclique, Échap, clic scrim, confirmation, thèmes et largeurs 320/390/600/840/1280 px.
+- `tests/e2e/material3-interactions.spec.mjs` — focus initial, confinement modal pendant Tab/Shift+Tab, Échap, clic scrim, confirmation, thèmes et largeurs 320/390/600/840/1280 px.
 - `app/test-fixtures/material3/alert-dialog/` — fixture disponible uniquement lorsque `MATERIAL3_TEST_FIXTURES=true`.
 
 Les contrôles Playwright doivent encore être confirmés sur le SHA de la PR et leurs captures inspectées. Une réussite CI ne suffit pas à clore l'audit.
