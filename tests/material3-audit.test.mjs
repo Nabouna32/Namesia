@@ -21,7 +21,9 @@ test("le registre d’audit couvre chaque composant M3 réellement disponible", 
   assert.equal(registry.framework.version, "1.5.0");
   assert.ok(registry.framework.sourceRoot.includes(registry.framework.revision));
   assert.ok(sourceVerifier.includes(registry.framework.revision));
-  assert.equal(registry.components.length, expectedComponents.length);\n  assert.match(auditGuide, new RegExp("Le registre couvre les " + expectedComponents.length + " composants présents"));\n  assert.deepEqual(registry.components.map(({ name }) => name).sort(), [...expectedComponents].sort());
+  assert.equal(registry.components.length, expectedComponents.length);
+  assert.match(auditGuide, new RegExp("Le registre couvre les " + expectedComponents.length + " composants présents"));
+  assert.deepEqual(registry.components.map(({ name }) => name).sort(), [...expectedComponents].sort());
 
   const ids = registry.components.map(({ id }) => id);
   assert.equal(new Set(ids).size, ids.length, "Chaque composant doit avoir un identifiant unique.");
