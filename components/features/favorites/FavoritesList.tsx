@@ -352,7 +352,7 @@ export function FavoritesList({
                     <span className="name-initial">{name.initial}</span>
                     <span>
                       <strong>{name.name}</strong>
-                      <GenderIcon gender={name.gender} />
+                      <GenderLabel gender={name.gender} />
                     </span>
                     <span className="card-arrow" aria-hidden="true"><Icon name="chevron-right" size={24} /></span>
                   </Card>
