@@ -167,6 +167,19 @@ test("les fiches restent consultables sans compte et les favoris ouvrent une Sna
 
     expect(response?.status(), `HTTP fiche Alice en ${viewport.name}`).toBeLessThan(400);
     await expect(page.locator("main h1").first()).toBeVisible();
+    const profileHeader = page.locator(".profile-hero");
+    const profileHeaderHeight = await profileHeader.evaluate((element) => element.getBoundingClientRect().height);
+    expect(profileHeaderHeight, `En-tête compact en ${viewport.name}`).toBeLessThan(280);
+    await expect(page.locator(".profile-monogram")).toHaveCount(0);
+    await expect(page.getByText("Féminin", { exact: true })).toBeVisible();
+    const compareAction = page.getByRole("link", { name: "Comparer", exact: true });
+    await expect(compareAction).toBeVisible();
+    const shareAction = page.getByRole("button", { name: "Partager la fiche", exact: true });
+    await expect(shareAction).toBeVisible();
+    const shareBounds = await shareAction.boundingBox();
+    expect(shareBounds?.width).toBe(48);
+    expect(shareBounds?.height).toBe(48);
+
     const relatedChevron = page.locator(".profile-discovery .card-arrow svg").first();
     await expect(relatedChevron).toBeVisible();
 

@@ -106,8 +106,8 @@ test("les fonctions métier composent les composants Material 3 sans réimpléme
   assert.doesNotMatch(favoriteButton, /Se connecter pour enregistrer/);
   assert.match(discovery, /<Button/);
   assert.doesNotMatch(featured, /<FavoriteButton/);
-  assert.match(featured, /<GenderIcon/);
-  assert.match(featured, /<strong>\{name\.name\}<\/strong>[\s\S]*?<GenderIcon/);
+  assert.match(featured, /<GenderLabel/);
+  assert.match(featured, /<strong>\{name\.name\}<\/strong>[\s\S]*?<GenderLabel/);
   assert.doesNotMatch(featured, /Découvrir/);
   assert.match(featured, /Icon name="chevron-right" size=\{24\}/);
   assert.doesNotMatch(icones, /arrow-forward/);
@@ -214,9 +214,9 @@ test("FilterChip suit la géométrie et les états AndroidX", () => {
   assert.doesNotMatch(globalStyles, /filter-chip|filter-letter|Expressive/);
 });
 
-test("les filtres de genre des favoris sont icon-only et le tri reste natif", () => {
-  assert.match(favorites, /leadingIcon=\{<GenderIcon gender=\{genre\} size=\{18\} decorative \/>/);
-  assert.match(favorites, /iconOnly/);
+test("les filtres de genre des favoris affichent les libellés complets et le tri reste natif", () => {
+  assert.match(favorites, /<FilterChip[\s\S]*?label=\{genre\}/);
+  assert.doesNotMatch(favorites, /GenderIcon|iconOnly|leadingIcon/);
   assert.match(favorites, /<FilterChip label="Tous"/);
   assert.match(favorites, /<label htmlFor="tri-favoris">/);
   assert.match(favorites, /<select id="tri-favoris"/);

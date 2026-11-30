@@ -216,6 +216,12 @@ const googleIconSources = [
     url: `https://raw.githubusercontent.com/google/material-design-icons/${googleIconCommit}/symbols/web/arrow_outward/materialsymbolsrounded/arrow_outward_24px.svg`,
     markers: [`d="M640-624 284-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l356-356H280q-17 0-28.5-11.5T240-720q0-17 11.5-28.5T280-760h400q17 0 28.5 11.5T720-720v400q0 17-11.5 28.5T680-280q-17 0-28.5-11.5T640-320v-304Z"`],
   }
+  {
+    name: "Google Material Symbol share",
+    registryName: "share",
+    url: `https://raw.githubusercontent.com/google/material-design-icons/${googleIconCommit}/symbols/web/share/materialsymbolsrounded/share_24px.svg`,
+    markers: ["M720-80q-50 0-85-35t-35-85"],
+  },
 ];
 
 const additionalAndroidxSources = [
@@ -400,7 +406,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources, apiCatalogSource];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
 assert.equal(androidxSourceCount, 76, "Le registre doit vérifier exactement les 76 fichiers AndroidX documentés, dont le snapshot API public");
-assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
+assert.equal(googleIconSources.length, 14, "Le registre doit vérifier les 14 glyphes Material Symbols utilisés");
 
 const verifiedContents = await verifySourcesWithLimit(verifiedSources, 4);
 
