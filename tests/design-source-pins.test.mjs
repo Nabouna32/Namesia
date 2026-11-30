@@ -22,7 +22,7 @@ test("le catalogue AndroidX couvre la surface composable publique épinglée san
   assert.ok(upstreamCatalog.entries.some(({ usageStatus }) => usageStatus === "non-utilisé"));
   assert.match(sourceVerifier, /material3-upstream-catalog\.json/);
   assert.match(sourceVerifier, /createHash\("sha1"\)/);
-  assert.match(sourceVerifier, /Catalogue doit couvrir exactement les fonctions composables publiques/);
+  assert.match(sourceVerifier, /catalogue doit couvrir exactement les fonctions composables publiques/);
 });
 
 test("les références de code du contrat M3 pointent vers des révisions immuables", () => {
