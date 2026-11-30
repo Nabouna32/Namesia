@@ -24,9 +24,6 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-}
-
-.leading {
   color: var(--md-sys-color-on-surface-variant);
 }
 
