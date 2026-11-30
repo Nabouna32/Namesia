@@ -54,22 +54,23 @@ export function TextField({
   const focusTarget = focused && !disabled ? 1 : 0;
   const labelTarget = focusTarget === 1 || value.length > 0 ? 1 : 0;
   const labelProgress = useMotionSpring(labelTarget, motionSpecs.fastSpatial, disabled);
-  const focusProgress = useMotionSpring(focusTarget, motionSpecs.fastEffects, disabled);
-  const errorTarget = error && !disabled ? 1 : 0;
-  const errorProgress = useMotionSpring(errorTarget, motionSpecs.fastEffects, disabled);
-  const indicatorProgress = useMotionSpring(focusTarget, motionSpecs.fastSpatial, disabled);
+  const focusProgress = useMotionSpring(focusTarget, motionSpecs.fastEffects);
+  const errorTarget = error ? 1 : 0;
+  const errorProgress = useMotionSpring(errorTarget, motionSpecs.fastEffects);
+  const disabledTarget = disabled ? 1 : 0;
+  const disabledProgress = useMotionSpring(disabledTarget, motionSpecs.fastEffects);
+  const indicatorProgress = useMotionSpring(focusTarget, motionSpecs.fastSpatial);
   const motionStyle = {
     "--label-progress": String(labelProgress),
     "--focus-progress": `${focusProgress * 100}%`,
     "--error-progress": `${errorProgress * 100}%`,
+    "--disabled-progress": `${disabledProgress * 100}%`,
     "--indicator-expansion": `${indicatorProgress}px`
   } as CSSProperties;
   const containerClassName = [
     styles.container,
     styles[variant],
-    multiline ? styles.multiline : "",
-    error ? styles.invalid : "",
-    disabled ? styles.disabled : ""
+    multiline ? styles.multiline : ""
   ].filter(Boolean).join(" ");
   const controlProps = {
     id,
@@ -88,8 +89,8 @@ export function TextField({
   };
 
   return (
-    <div className={[styles.field, className].filter(Boolean).join(" ")} data-variant={variant} data-label-container-surface={labelContainerSurface}>
-      <div className={containerClassName} style={motionStyle}>
+    <div className={[styles.field, className].filter(Boolean).join(" ")} style={motionStyle} data-variant={variant} data-label-container-surface={labelContainerSurface}>
+      <div className={containerClassName}>
         {multiline
           ? <textarea {...controlProps} className={styles.control} rows={rows} />
           : <input {...controlProps} className={styles.control} type={type} autoComplete={autoComplete} />}
@@ -98,7 +99,7 @@ export function TextField({
       {supportingText && (
         <span
           id={`${id}-supporting-text`}
-          className={[styles.supportingText, error ? styles.errorText : ""].filter(Boolean).join(" ")}
+          className={styles.supportingText}
           role={error ? "alert" : undefined}
         >
           {supportingText}

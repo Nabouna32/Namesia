@@ -662,10 +662,13 @@ test("TextField reprend l’anatomie AndroidX et le schéma de mouvement partag�
   assert.ok(textFieldStyles.includes('data-label-container-surface="surface-container-low"'));
   assert.ok(adminClient.includes('labelContainerSurface="surface-container-low"'));
   assert.ok(textFieldStyles.includes("background: transparent"));
-  assert.ok(textFieldStyles.includes("--indicator-color: var(--md-sys-color-on-surface);"));
-  assert.ok(textFieldStyles.includes("--indicator-color: var(--md-sys-color-error);"));
+  assert.ok(textFieldStyles.includes("--disabled-indicator-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);"));
+  assert.ok(textFieldStyles.includes("--disabled-indicator-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);"));
+  assert.ok(textFieldStyles.includes("--container-color: color-mix("));
+  assert.ok(textFieldStyles.includes("--supporting-color: color-mix("));
   assert.ok(textFieldStyles.includes("box-shadow: inset 0 0 0 var(--indicator-expansion) var(--indicator-color);"));
   assert.doesNotMatch(textFieldStyles, /md-sys-motion-duration-short3/);
+  assert.doesNotMatch(textFieldStyles, /:hover/);
   assert.ok(textFieldStyles.includes("transform: translateY(-50%);"));
   assert.match(textFieldStyles, /md-sys-color-error/);
   assert.match(adminClient, /@\/components\/material3\/TextField/);

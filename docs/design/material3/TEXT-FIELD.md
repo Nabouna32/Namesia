@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.9
-- **Mis à jour le :** 2026-11-30 21:00:38 (Europe/Paris)
+- **Version :** 1.10
+- **Mis à jour le :** 2026-11-30 21:09:14 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -39,7 +39,7 @@ Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessu
 - `components/material3/TextField.tsx`
 - `components/material3/TextField.module.css`
 
-Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété. Le label suit `labelProgress` avec FastSpatial, y compris les positions de départ/fin distinctes du mode multiline ; la couleur du label et de l'indicateur suit FastEffects, et l'épaisseur de l'indicateur suit FastSpatial. Les états disabled et `prefers-reduced-motion` sont résolus immédiatement par le hook partagé. Les tokens typographiques BodyLarge/BodySmall sont interpolés pendant le mouvement.
+Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété. Le label suit `labelProgress` avec FastSpatial, y compris les positions de départ/fin distinctes du mode multiline ; la couleur du label et de l'indicateur suit FastEffects, et l'épaisseur de l'indicateur suit FastSpatial. Les rôles de couleur disabled/error et la couleur de conteneur disabled évoluent avec FastEffects ; l'épaisseur de l'indicateur et le label suivent FastSpatial. `prefers-reduced-motion` reste instantané via le hook partagé. Les tokens typographiques BodyLarge/BodySmall sont interpolés pendant le mouvement.
 
 ## 4. Contrôles et preuves automatisées
 
@@ -90,7 +90,7 @@ L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/ru
 
 ## 8. Conclusion et suivi
 
-Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Le port utilise maintenant le moteur partagé : FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur de l'indicateur ; FastEffects (1,0 / 3800) pour les couleurs du label et de l'indicateur. La progression du label reprend les positions AndroidX spécifiques au mode single-line/multiline. Les états disabled et reduced motion sont instantanés.
+Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Le port utilise maintenant le moteur partagé : FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur de l'indicateur ; FastEffects (1,0 / 3800) pour les couleurs du label et de l'indicateur. La progression du label reprend les positions AndroidX spécifiques au mode single-line/multiline. Les changements de rôle disabled/error sont animés avec FastEffects ; seule la préférence reduced motion impose un instantané.
 
 **Action suivante :** comparer les trajectoires et le découpage du contour outlined avec Compose, puis vérifier la croissance multiline, le défilement, les thèmes après rechargement, les couleurs disabled/error et les états clavier sur plusieurs navigateurs. Le statut reste partiel tant que ces preuves visuelles et temporelles ne sont pas consignées.
 
