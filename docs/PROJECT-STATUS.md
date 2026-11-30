@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.11
-- **Mis à jour le :** 2026-11-30 22:25:49 (Europe/Paris)
+- **Version :** 5.12
+- **Mis à jour le :** 2026-11-30 22:43:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -38,11 +38,12 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le déploiement de production du commit `364a57b7eafa98bebb849dc64eb48440f84d3732` est validé. La CI de vérification a réussi (run [#46126709274](https://github.com/Nabouna32/Namesia/actions/runs/46126709274)) et le déploiement Cloudflare avec contrôles post-déploiement a réussi (run [#46126709298](https://github.com/Nabouna32/Namesia/actions/runs/46126709298)).
+- Le déploiement de production du commit `2ec5f328ac1036a28feca920777b811fb003429b` est validé. La CI de vérification a réussi (run [#46518309726](https://github.com/Nabouna32/Namesia/actions/runs/46518309726)) et le déploiement Cloudflare avec contrôles post-déploiement a réussi (run [#46518309786](https://github.com/Nabouna32/Namesia/actions/runs/46518309786)).
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
 
+- **PR #433 —** [Auditer SearchBar selon AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/433) fusionnée dans `main` au commit `2ec5f328ac1036a28feca920777b811fb003429b`. Les vérifications ont réussi sur le SHA de la PR (`676e1ccd37affc4784f4ac7c5525feaa593406b5`) : 23 tests Playwright réussis, deux diagnostics de captures ignorés. Le déploiement de production et les contrôles post-déploiement sont réussis sur le commit de fusion.
 - **PR #426 —** [Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426) fusionnée dans `main` le 30 novembre 2026 au commit `6fee624ddd82a5edae24fb3e7e8d449a0cb175f7`. Les vérifications, la sécurité des workflows et le déploiement Cloudflare sont réussis sur ce SHA ; les contrôles post-déploiement du Worker et de la frontière administrateur sont verts.
 - **PR #432 —** [Auditer et aligner AlertDialog sur AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/432) fusionnée dans `main` au commit `f7e3e605e2a66541b6b2da47aa7cd7ffaf27c50f`. Vérifications, sécurité, Preview, 24 tests Playwright, commentaire Preview et contrôles post-déploiement réussis. L'audit AlertDialog reste partiel jusqu'à comparaison native AndroidX et validation des pointeurs tactiles hybrides.
 - **PR #433 —** [Auditer SearchBar selon AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/433) en cours. La variante repliée ne dessine aucun anneau externe : le source AndroidX épinglé ne consomme pas `FocusIndicatorColor` dans cette variante. Fixture et tests Playwright ajoutés ; preuves visuelles en attente.

@@ -1,8 +1,8 @@
 # ADR-0020 — Utiliser les pictogrammes officiels Material Symbols Rounded
 
 - **Statut :** active
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-28 11:41:28 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-30 22:43:00 (Europe/Paris)
 - **Décision prise le :** 2026-11-23 (heure non consignée)
 
 ## Contexte
@@ -24,7 +24,7 @@ Le registre SVG était centralisé, mais ses tracés étaient des dessins maison
 - Employer une variante pleine uniquement si le symbole possède un dessin FILL distinct. Les symboles Recherche et Comparer conservent leur tracé officiel identique ; leur sélection est signalée par le conteneur tonal et l'état du lien.
 - Garder les icônes décoratives pour les technologies d'assistance ; le nom accessible reste porté par le contrôle interactif.
 - Utiliser le glyphe officiel `info` pour les encadrés d'information du parcours.
-- Réserver `components/material3/Icon.tsx` aux seuls glyphes Google vérifiés. Les pictogrammes de genre propres aux données Namesia sont isolés dans le composant métier `GenderIcon` et `lib/gender-icons.ts` ; ils ne sont pas présentés comme des Material Symbols.
+- Réserver `components/material3/Icon.tsx` aux seuls glyphes Google vérifiés. Les catégories éditoriales de genre sont présentées textuellement via `GenderLabel` ; elles ne sont pas représentées par des Material Symbols, car aucun jeu de glyphes ne couvre les quatre catégories sans ambiguïté.
 - Ne pas ajouter de dépendance ni de chargement réseau.
 - Conserver l'attribution et la licence Apache-2.0 dans `licenses/`.
 - Cette décision remplace le volet iconographique de l'ADR-0018 ; ses décisions sur les formulaires et le partage restent applicables.

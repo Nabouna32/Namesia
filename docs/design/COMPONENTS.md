@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.16
-- **Mis à jour le :** 2026-11-30 22:26:17 (Europe/Paris)
+- **Version :** 3.17
+- **Mis à jour le :** 2026-11-30 22:43:00 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. Le [catalogue amont des API Material 3](MATERIAL-3-COMPONENT-CATALOG.md) inventorie aussi les composants et variantes non utilisés, sans en faire une obligation d'implémentation. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -61,8 +61,8 @@ components/
     profile/
       ProfileActions.module.css
     names/
-      GenderIcon.tsx
-      GenderIcon.module.css
+      GenderLabel.tsx
+      GenderLabel.module.css
     comparison/
       NameComparator.tsx
       NameComparator.module.css
@@ -84,22 +84,22 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | Élément propre à Namesia | Nature | Équivalent / composition Material 3 | Décision de départ |
 |---|---|---|---|
 | `NamesiaLogo` | Identité de marque | Aucun équivalent M3 ; utiliser dans le shell sans modifier les composants génériques | Conserver comme actif de marque, vérifier les déclinaisons responsive et les tokens |
-| `GenderIcon` | Pictogramme de domaine décrivant le genre d'un prénom | Aucun composant M3 ; conserver une icône métier accessible, distincte de Material Symbols | Conserver provisoirement ; réexaminer la nécessité et la cohérence des glyphes |
+| `GenderLabel` | Libellé de catégorie éditoriale du prénom | Texte natif utilisant le rôle typographique `label-medium` | Conserver les quatre catégories en toutes lettres ; aucun pictogramme de genre |
 | `NameSearch` | Composition de recherche et filtres du catalogue | `SearchBar` + `FilterChip` + composants de liste/Card | Garder comme orchestration métier, pas comme primitive |
 | `FeaturedNames` / `RelatedNames` | Compositions de listes de prénoms | `Card` navigable et typographie M3 | Garder comme données et composition, auditer les layouts |
-| `RandomDiscovery` | Parcours de découverte aléatoire | `Card`, `Button`, `GenderIcon` | Garder comme logique de découverte, auditer chaque élément visuel |
+| `RandomDiscovery` | Parcours de découverte aléatoire | `Button` et libellé métier `GenderLabel` | Garder comme logique de découverte ; rendre la catégorie explicitement lisible |
 | `NameComparator` / `ComparisonSelection` | Parcours métier de comparaison | `SearchBar`, `Checkbox`, `InputChip`, `Card`, `Button` | Garder l'orchestration ; aucune primitive visuelle parallèle |
 | `NamePopularityCard` | Composition éditoriale des statistiques de popularité d'un prénom | `FilledCard`, `Icon` et liens HTML natifs avec rôles M3 | Garder comme composition de données ; la surface, la typographie et les actions restent portées par les composants et rôles standards |
 | `FavoritesProvider` | État et synchronisation des favoris | Aucun équivalent visuel ; infrastructure de données | Garder hors de la bibliothèque de composants |
 | `FavoritesList` / `FavoriteButton` | Composition et action métier des favoris | `Card`, `SearchBar`, `FilterChip`, `IconToggleButton`, `IconButton`, `Snackbar` | Garder comme composition ; remplacer tout contrôle générique spécifique par le composant M3 correspondant |
 | `ShareLink` | Fonction de partage/copie d'une URL | API native Web + `Button` / `IconButton` M3 | Garder la capacité métier, auditer les états et le retour utilisateur |
-| `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `Button` M3 et API Web | Garder comme configuration métier sans créer de primitive ni de style de contrôle parallèle |
+| `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `IconButton` M3 et API Web Share | Garder comme configuration métier ; l'erreur d'indisponibilité est visible et aucun repli presse-papiers n'est utilisé |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
 | `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; remplacer toute présentation maison par les primitives standards |
 | `Initiale de prénom` (`name-initial`) | Repère visuel de contenu dans les cartes de prénoms | Aucun composant Avatar dans AndroidX Compose Material 3 ; simple contenu typographique dans un conteneur utilisant les rôles M3 | Conserver comme repère de domaine, sans en faire une primitive générique |
-| `Monogramme de fiche` (`profile-monogram`) | Lettrine décorative dans le héros d'une fiche | Aucun composant M3 équivalent ; décoration éditoriale | Conserver provisoirement comme décor de contenu, sans API de composant |
+| `profile-hero` | En-tête éditorial d'une fiche | En-tête HTML natif, typographie M3 et actions composées de composants M3 | Aucun Card englobant, badge ou monogramme décoratif ; priorité au nom et au contenu |
 | Libellé de catégorie symbolique | Label statique d'une association | Aucun Chip M3 approprié car il n'est pas interactif ; `LabelSmall` et rôles Rainbow | Conserver comme contenu éditorial, sans le présenter comme AssistChip |
-| `profile-tag` | Ancienne capsule décorative autour de `GenderIcon` | Aucun équivalent M3 nécessaire ; l'icône est désormais rendue directement | Supprimée dans cette révision |
+| Pictogrammes de genre | Anciennes formes SVG spécifiques aux quatre catégories | `GenderLabel` en texte natif avec `label-medium` | `GenderIcon` et son registre sont supprimés ; les filtres affichent les libellés complets |
 | `empty-results` | Ancienne surface d'état vide dessinée en CSS | `FilledCard` pour l'état ; message séparé des cartes de suggestions | Surface CSS supprimée ; seule la disposition reste dans le CSS |
 | `symbolic-card` | Ancienne surface de carte métier | `Card` `outlined` avec teinte de catégorie Rainbow autorisée ; la primitive porte forme et surface | Composition conservée, surface et forme désormais portées par `Card` |
 | `profile-discovery` | Ancienne carte englobant une grille de cartes | Section HTML native contenant `RelatedNames` et ses `ElevatedCard` | Carte englobante supprimée pour éviter l'imbrication |
