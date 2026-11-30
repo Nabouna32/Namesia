@@ -569,6 +569,7 @@ test("le panneau de connexion Admin utilise Card Outlined en clair et sombre", a
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
   await page.goto("/admin", { waitUntil: "domcontentloaded", timeout: 30_000 });
 
+  await expect(page.getByRole("heading", { name: "Connexion à l'administration" })).toBeVisible({ timeout: 15_000 });
   const panel = page.getByTestId("admin-panel");
   await expect(panel).toBeVisible({ timeout: 15_000 });
   await expect(panel).toHaveCSS("border-top-width", "1px");
