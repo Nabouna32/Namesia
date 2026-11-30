@@ -555,7 +555,8 @@ test("NavigationBar et NavigationRail utilisent le rôle M3 label-medium à tout
   const railContainerRule = globalCss.match(/@media \(min-width: 600px\) \{[\s\S]*?\.navigation-rail\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(railContainerRule, /width:\s*80px/);
   assert.match(railContainerRule, /padding:\s*4px 0/);
-  assert.match(railContainerRule, /background:\s*var\(--md-sys-color-surface\)/);\n  assert.match(railContainerRule, /border-right:\s*1px solid var\(--md-sys-color-outline-variant\)/);
+  assert.match(railContainerRule, /background:\s*var\(--md-sys-color-surface\)/);
+  assert.match(railContainerRule, /border-right:\s*1px solid var\(--md-sys-color-outline-variant\)/);
   assert.doesNotMatch(globalCss, /navigation-item[^}]*font-size:\s*var\(--md-sys-typescale-(?:body-small|label-small)-size\)/s);
   assert.match(composantsDoc, /NavigationBar[\s\S]*label-medium/);
   assert.match(composantsDoc, /NavigationRail[\s\S]*label-medium/);
@@ -584,7 +585,9 @@ test("la navigation paysage réserve les 80 dp réellement affichés", () => {
 test("NavigationBar reproduit les 80 dp de TallContainerHeight de Compose Material 3 1.5.0", () => {
   const navigationBar = globalCss.match(/\.navigation-bar\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(navigationBar, /padding:\s*8px 8px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.doesNotMatch(navigationBar, /border-top:/);\n  assert.match(globalCss, /@media \(max-width: 599px\) \{[\s\S]*?\.navigation-bar\s*\{[^}]*border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);\n  assert.match(globalCss, /@media \(min-width: 600px\) and \(max-height: 480px\) \{[\s\S]*?\.navigation-bar\s*\{[^}]*border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);
+  assert.doesNotMatch(navigationBar, /border-top:/);
+  assert.match(globalCss, /@media \(max-width: 599px\) \{[\s\S]*?\.navigation-bar\s*\{[^}]*border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);
+  assert.match(globalCss, /@media \(min-width: 600px\) and \(max-height: 480px\) \{[\s\S]*?\.navigation-bar\s*\{[^}]*border-top:\s*1px solid var\(--md-sys-color-outline-variant\)/);
   assert.match(globalCss, /\.navigation-bar \.navigation-item \{\s*min-height:\s*64px/);
   assert.match(globalCss, /\.app-content \{\s*padding-bottom:\s*calc\(80px \+ env\(safe-area-inset-bottom\)\)/);
   assert.doesNotMatch(globalCss, /padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
