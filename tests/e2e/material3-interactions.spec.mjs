@@ -930,7 +930,7 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
 });
 
 test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", async ({ page }, testInfo) => {
-  const pageErrors: string[] = [];
+  const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.setViewportSize({ width: 840, height: 1000 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
