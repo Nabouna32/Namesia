@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-30 17:30:00 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-30 17:40:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -39,6 +39,8 @@ Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessu
 - `components/material3/TextField.tsx`
 - `components/material3/TextField.module.css`
 
+Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété.
+
 ## 4. Contrôles et preuves automatisées
 
 - `tests/ui-components.test.mjs`
@@ -72,6 +74,7 @@ Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas d
 | Géométrie et forme | 56 dp ; CornerExtraSmall / CornerExtraSmallTop ; contour 1/2 dp pour Outlined | 56 px ; label avec retrait de 4 px dans le contour Outlined | Adaptation Web à inspecter | |
 | Typographie et couleurs | BodyLarge / BodySmall ; rôles Filled et Outlined dédiés | Tokens M3 et rôles de couleur par état | Vérification visuelle claire/sombre requise | |
 | États et ripple | À relever | À relever | À auditer | |
+| Multiline | Hauteur et croissance gérées par le composant ; pas de poignée native | `textarea` avec `resize: none` | Vérifier croissance et défilement sur plusieurs navigateurs | |
 | Sémantique et accessibilité | À relever | À relever | À auditer | |
 | Responsive et thèmes | À relever | À relever | À auditer | |
 
@@ -89,7 +92,7 @@ L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/ru
 
 Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Les transitions CSS `short3` du conteneur/label ne reproduisent pas encore les ressorts AndroidX FastEffects (1,0 / 3800) pour les couleurs ni FastSpatial (0,9 / 1400) pour la largeur de l'indicateur.
 
-**Action suivante :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
+**Action suivante :** comparer les transitions CSS short3 aux ressorts FastEffects/FastSpatial AndroidX, puis vérifier la croissance multiline, le défilement, les thèmes après rechargement et les états clavier sur plusieurs navigateurs.
 
 
 ## Constat transversal — focus Material 3
