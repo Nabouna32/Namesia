@@ -1,7 +1,7 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.10
-- **Mis à jour le :** 2026-11-30 09:55:27 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-11-30 20:39:02 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
@@ -16,6 +16,8 @@ Les destinations de premier niveau sont Accueil, Explorer, Comparer et Favoris. 
 
 - **Compact, moins de 600 px :** navigation bar fixe en bas de 80 dp (variante haute utilisée par `NavigationBar()`), quatre destinations avec icône et libellé `label-medium` (12/16 px, graisse 500, approche 0,5 px), hauteur augmentée uniquement par `safe-area-inset-bottom`.
 - **Medium et plus, à partir de 600 px :** navigation rail fixe sur le bord de départ, largeur de 80 px, icône et libellé `label-medium` (12/16 px, graisse 500, approche 0,5 px) empilés. Le rail reste à 80 px : le modèle Android du rail est conservé, sans tiroir latéral propriétaire qui réduirait inutilement l’espace de lecture.
+
+Sur medium et expanded, le `TopAppBar` s'étend sur toute la largeur de la fenêtre, y compris au-dessus de la zone réservée au rail. Le `NavigationRail` commence immédiatement sous la barre supérieure (64 px) et occupe la hauteur restante ; il ne passe pas derrière le header. Le contenu principal conserve son décalage horizontal de 80 px. Cette composition du shell Web évite un angle vide au-dessus du rail sans ajouter de décoration, de faux contrôle ni de seconde marque. Il s'agit d'un choix d'assemblage Namesia, pas d'une dimension ou d'une anatomie imposée par AndroidX.
 - **Hauteur compacte, jusqu'à 480 px :** la navigation revient en bas même si la largeur dépasse 600 px, pour les fenêtres paysage peu hautes. Les éléments passent alors en disposition horizontale, mais le conteneur conserve les 80 dp de `TallContainerHeight` et le contenu réserve ces mêmes 80 dp, auxquels s'ajoute la zone sûre.
 - La barre supérieure reste présente, avec la marque Namesia et une hauteur de 64 px. Sur les fenêtres medium (600–839 px), la signature éditoriale est masquée pour préserver la marque et l'action de compte ; le libellé de cette action ne passe jamais sur deux lignes.
 - Le composable AndroidX `NavigationBar()` utilise `TallContainerHeight` (80 dp), et non le token `ContainerHeight` (64 dp) non retenu par son implémentation par défaut. Namesia reproduit ces 80 dp par 64 dp de zone de destinations et 8 dp de padding vertical, sans bordure ajoutée. La zone sûre basse est réservée séparément et le contenu de page reçoit le même dégagement. La destination courante utilise l'indicateur tonal en pilule et `aria-current="page"`.
