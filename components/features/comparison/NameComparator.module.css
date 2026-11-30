@@ -221,10 +221,6 @@ margin: 0;
   gap: 8px;
 }
 
-.compareHeaderMeta :global(.profile-tag) {
-  background: var(--md-sys-color-surface-container-lowest);
-}
-
 .compareProfileLink {
   margin-top: 12px;
 }
