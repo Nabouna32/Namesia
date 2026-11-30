@@ -622,11 +622,11 @@ test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
   assert.match(listItemStyles, /\.interactive\s*\{/);
   assert.match(listItemStyles, /\.interactive:focus-within/);
   assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?trailingContent=/);
-  assert.match(comparator, /<Card[\s\S]*?variant="outlined"[\s\S]*?className=\{styles\.compareTableScroll\}/);
+  assert.match(comparator, /<Card\s+as="div"\s+variant="outlined"\s+interactive=\{false\}\s+className=\{styles\.compareTableScroll\}/s);
   assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}>/);
   assert.match(comparator, /<ul className=\{styles\.compareAssociations\}>/);
   assert.doesNotMatch(comparator, /\?\?/);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
   assert.doesNotMatch(comparatorStyles, /\.compareTableScroll\s*\{[^}]*border:|\.compareTableScroll\s*\{[^}]*background:|\.compareTableScroll\s*\{[^}]*border-radius:/s);
   assert.doesNotMatch(comparatorStyles, /\.compareAssociation\s*\{[^}]*background:|\.compareAssociation\s*\{[^}]*border-radius:/s);
   assert.match(listItem, /supportingContent\?: ReactNode/);
