@@ -1,7 +1,7 @@
 # Fondations visuelles — Namesia
 
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-30 07:43:00 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-30 07:51:00 (Europe/Paris)
 
 
 Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) et le [référentiel d'audit des fondations et composants](MATERIAL-3-AUDIT.md).
@@ -14,7 +14,7 @@ Ce choix est une référence de conception et de comportement, pas une prétenti
 
 ### Surfaces et séparations du shell Web
 
-Le shell Web distingue ses zones structurelles avec le rôle `outline-variant` : séparateur inférieur du `TopAppBar`, séparateur droit de la `NavigationRail`, séparateur supérieur de la `NavigationBar` compacte (y compris le mode paysage qui la substitue au rail), et séparateur supérieur du pied de page. Le séparateur du rail est dessiné dans sa propre couche, sans réduire la largeur utile de 80 px des destinations. Ces traits discrets clarifient les limites lorsque les surfaces adjacentes (`surface` et `surface-container`) diffèrent ; ils relèvent de la composition du shell Namesia, pas d'une exigence universelle des composants AndroidX. Les surfaces et dimensions propres aux composants restent celles de leurs contrats M3.
+Le shell Web distingue ses zones structurelles avec le rôle `outline-variant` : séparateur inférieur du `TopAppBar`, séparateur droit de la `NavigationRail`, séparateur supérieur de la `NavigationBar` compacte (y compris le mode paysage qui la substitue au rail), et séparateur supérieur du pied de page. Sur les fenêtres où le rail est affiché, sa surface occupe toute la hauteur, y compris au-dessus des destinations, dans le coin supérieur gauche ; les destinations commencent sous le `TopAppBar` et conservent leur position et leur cible tactile. Le séparateur du rail est dessiné dans sa propre couche, sans réduire la largeur utile de 80 px des destinations. Ces traits discrets clarifient les limites lorsque les surfaces adjacentes (`surface` et `surface-container`) diffèrent ; ils relèvent de la composition du shell Namesia, pas d'une exigence universelle des composants AndroidX. Les surfaces et dimensions propres aux composants restent celles de leurs contrats M3.
 
 Dans la barre supérieure, l'identité reste à gauche et l'action « Mon compte » est poussée à l'extrémité droite par l'espacement flexible ; le slogan occupe l'espace intermédiaire lorsqu'il est affiché et disparaît aux largeurs où il gênerait la lecture. Le libellé et la cible tactile du bouton restent inchangés.
 
