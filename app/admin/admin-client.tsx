@@ -380,7 +380,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       {signupEnabled === null ? (
         <p className={styles.notice}>{signupLoading ? "Chargement des paramètres…" : "Les paramètres sont indisponibles."}</p>
       ) : (
-        <label className={styles.settingRow}>
+        <label className={`${styles.settingRow} ${readOnly || signupLoading || signupSaving ? styles.settingRowDisabled : ""}`}>
           <span className={styles.settingCopy}>
             <span id="signup-switch-title" className={styles.settingTitle}>Autoriser la création de comptes</span>
             <span id="signup-switch-description" className={styles.settingDescription}>Lorsque cette option est désactivée, les nouveaux comptes ne peuvent plus être créés. Les comptes existants conservent leur accès.</span>
