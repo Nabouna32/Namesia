@@ -6,7 +6,7 @@ import type { NameIndexEntry } from "@/lib/names";
 import { Button } from "@/components/material3/Button";
 import styles from "./RandomDiscovery.module.css";
 import { Icon } from "@/components/material3/Icon";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 
 type Props = { names: NameIndexEntry[] };
 
@@ -32,7 +32,7 @@ export function RandomDiscovery({ names }: Props) {
         {selection ? (
           <span className={styles.resultLine}>
             Votre prochaine découverte : <Link className={`${styles.result} inline-link`} href={`/prenoms/${selection.slug}`}>{selection.name}</Link>
-            <GenderIcon gender={selection.gender} />
+            <GenderLabel gender={selection.gender} />
           </span>
         ) : (
           "Pas d’idée précise ? Laissez-vous guider par le hasard."

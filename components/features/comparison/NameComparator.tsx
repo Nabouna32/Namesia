@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { creerUrlFicheDepuisComparateur } from "@/lib/navigation-prenoms";
 import type { Name, NameIndexEntry } from "@/lib/names";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { ShareLink } from "@/components/features/sharing/ShareLink";
 import { compareRelevance, normalizeSearchTerm, suggestSimilarNames } from "@/lib/name-search";
 import { categoryTone } from "@/lib/category-color";
@@ -31,7 +31,7 @@ function CompareOption({ name, checked, disabled, onChange }: CompareOptionProps
       interactive={!disabled}
       disabled={disabled}
       headline={name.name}
-      supportingContent={<GenderIcon gender={name.gender} />}
+      supportingContent={<GenderLabel gender={name.gender} />}
       trailingContent={
         <Checkbox
           checked={checked}
@@ -244,7 +244,7 @@ export function NameComparator({ names, initialSelection }: Props) {
                     <th scope="col" key={name.slug}>
                       <strong className={styles.compareName}>{name.name}</strong>
                       <span className={styles.compareHeaderMeta}>
-                        <GenderIcon gender={name.gender} />
+                        <GenderLabel gender={name.gender} />
                       </span>
                       <Button
                         className={styles.compareProfileLink}
