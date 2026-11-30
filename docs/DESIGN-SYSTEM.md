@@ -1,7 +1,7 @@
 # Système de design — Namesia
 
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-30 08:42:00 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-30 09:34:47 (Europe/Paris)
 
 ## Rôle
 

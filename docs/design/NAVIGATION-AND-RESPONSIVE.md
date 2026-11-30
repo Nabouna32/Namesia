@@ -1,7 +1,7 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.7
-- **Mis à jour le :** 2026-11-30 08:40:00 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-11-30 09:34:47 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
