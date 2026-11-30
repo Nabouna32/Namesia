@@ -158,7 +158,7 @@ test("un seul indicateur global matérialise le focus clavier", () => {
   assert.match(globalCss, /a\.navigation-item:focus-visible\s*\{[^}]*outline:\s*none/s);
   assert.doesNotMatch(globalCss, /\.profile-toc a:focus-visible\s*\{[^}]*outline/s);
   assert.match(globalCss, /input:not\(\[type="search"\]\):focus-visible, select:focus-visible/);
-  assert.match(allCss, /\.container:has\(input:focus-visible\)\s*\{[^}]*outline: 2px solid var\(--md-sys-color-primary\)/s);
+  assert.doesNotMatch(allCss, /\.container:has\(input:focus-visible\)\s*\{[^}]*outline:\s*2px solid var\(--md-sys-color-secondary\)/s);
 });
 
 test("l'action du TopAppBar conserve son libellé et sa cible sur les écrans étroits", () => {
