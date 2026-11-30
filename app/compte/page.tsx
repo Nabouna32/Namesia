@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AccountClient, type AccountMode } from "./account-client";
+import styles from "./account.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -56,13 +57,8 @@ export default async function AccountPage({ searchParams }: Props) {
 
   return (
     <main id="contenu" tabIndex={-1} className="page-main">
-      <div className="container">
-        <span className="eyebrow">Espace personnel</span>
-        <h1>Votre compte</h1>
-        <p className="page-intro">Un compte Namesia reste facultatif : le catalogue et toutes les fiches publiques restent accessibles sans inscription.</p>
-        {process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview" ? (
-          <p className="page-intro">Les comptes créés depuis cette Preview sont enregistrés dans le projet Supabase de production.</p>
-        ) : null}
+      <div className={`container ${styles.accountContainer}`}>
+        <h1 className={styles.pageTitle}>Mon compte</h1>
         <AccountClient
           redirectTo={redirectTo}
           initialMode={initialMode}
