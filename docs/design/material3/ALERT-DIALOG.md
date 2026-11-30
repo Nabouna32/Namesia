@@ -1,8 +1,8 @@
 # Audit Material 3 — AlertDialog
 
 - **Statut :** partiel
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-30 21:17:44 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-30 21:18:22 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `alert-dialog`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -42,7 +42,7 @@ Le port expose les slots `icon`, `title`, `text`, `confirmButton` et `dismissBut
 
 ## 4. Modalité, focus et fermeture
 
-Le port utilise le top layer modal natif du navigateur via `HTMLDialogElement.showModal()`. Il ne réimplémente pas le focus trap, l'inertie de l'arrière-plan ni le retour du focus au déclencheur : ces comportements sont fournis par la plateforme Web. Le gestionnaire `cancel` intercepte Échap pour appeler `onDismissRequest`, et le clic sur le scrim est traité uniquement lorsque la cible est l'élément `dialog` lui-même. Les attributs `aria-labelledby` et `aria-describedby` ne sont ajoutés que lorsque les slots correspondants existent ; aucun `aria-modal` redondant n'est ajouté à l'élément natif.
+Le port utilise le top layer modal natif du navigateur via `HTMLDialogElement.showModal()`. Le navigateur rend le document extérieur inerte, gère le focus initial et son retour au déclencheur. La navigation Tab peut atteindre l'interface du navigateur ; le port ne simule pas un cycle de focus propre à Android. Le test vérifie qu'un focus programmatique ne peut pas atteindre le déclencheur extérieur. Le gestionnaire `cancel` intercepte Échap pour appeler `onDismissRequest`, et le clic sur le scrim est traité uniquement lorsque la cible est l'élément `dialog` lui-même. Les attributs `aria-labelledby` et `aria-describedby` ne sont ajoutés que lorsque les slots correspondants existent ; aucun `aria-modal` redondant n'est ajouté à l'élément natif.
 
 Cette modalité HTML est une adaptation de plateforme explicite : elle n'est pas une reproduction du système de fenêtres Android. Elle conserve le contrat d'interaction modal sans simuler les mécanismes natifs.
 
