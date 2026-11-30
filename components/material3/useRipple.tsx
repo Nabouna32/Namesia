@@ -46,7 +46,7 @@ type RippleHandlers = {
 
 type RippleTargetRef = { readonly current: HTMLElement | null };
 
-const defaultKeyboardKeys = ["Enter", " "] as const;
+const defaultKeyboardKeys = ["Enter", "Space"] as const;
 
 export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys, layerElement: "span" | "div" = "span", insetX = 0, insetY = 0, bounded = true, radius?: number, rippleTargetRef?: RippleTargetRef) {
   const [ripples, setRipples] = useState<RippleState[]>([]);
@@ -131,7 +131,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
   }, [releaseRipple, updatePressed]);
 
   const onKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if ((!keyboardKeys.includes(event.key) && !keyboardKeys.includes(event.code)) || event.repeat) return;
+    if (!keyboardKeys.includes(event.code) || event.repeat) return;
     const target = rippleTargetRef === undefined ? event.currentTarget : rippleTargetRef.current;
     if (target === null) throw new Error("La cible du ripple Material 3 doit être montée.");
     const bounds = target.getBoundingClientRect();
@@ -146,7 +146,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
   }, [keyboardKeys, startRipple, rippleTargetRef, insetX, insetY, updatePressed]);
 
   const onKeyUp = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (!keyboardKeys.includes(event.key) && !keyboardKeys.includes(event.code)) return;
+    if (!keyboardKeys.includes(event.code)) return;
     const interactionId = `key:${event.code}`;
     updatePressed(interactionId, false);
     releaseRipple(interactionId);
