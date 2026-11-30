@@ -211,16 +211,46 @@ jobs:
     if: github.event_name == 'pull_request' && needs.build.outputs.preview_url != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Seul ce job écrit un commentaire de Preview dans la PR.
+    # Un seul commentaire persistant par PR ; les anciens doublons sont consolidés.
     permissions:
-      pull-requests: write # Publier le lien de Preview dans la PR.
+      issues: write # Créer, mettre à jour et supprimer les commentaires de Preview.
     steps:
-      - name: Publier l’URL de Preview dans la PR
+      - name: Mettre à jour le commentaire unique de Preview
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PREVIEW_URL: ${{ needs.build.outputs.preview_url }}
-        run: gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "Preview Cloudflare — $PREVIEW_URL"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          comments="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100")"
+          comment_ids="$(jq -r '
+            [.[] | select(
+              .user.login == "github-actions[bot]" and
+              (.body | startswith("Preview Cloudflare —"))
+            ) | .id] | .[]
+          ' <<< "$comments")"
+
+          body="Preview Cloudflare — $PREVIEW_URL
+
+          <!-- namesia-cloudflare-preview -->"
+
+          if [[ -z "$comment_ids" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$body" >/dev/null
+            echo "Commentaire de Preview créé."
+            exit 0
+          fi
+
+          canonical_id="$(head -n 1 <<< "$comment_ids")"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$canonical_id" -f body="$body" >/dev/null
+          echo "Commentaire de Preview existant mis à jour : $canonical_id"
+
+          while IFS= read -r duplicate_id; do
+            [[ -z "$duplicate_id" || "$duplicate_id" == "$canonical_id" ]] && continue
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$duplicate_id"
+            echo "Ancien doublon supprimé : $duplicate_id"
+          done <<< "$comment_ids"
   cleanup:
     name: Nettoyer la Preview Cloudflare
     if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
