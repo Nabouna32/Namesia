@@ -17,7 +17,7 @@ export async function requireAdmin(request: Request): Promise<AdminAccess> {
 
   let supabase: SupabaseClient<Database>;
   try {
-    supabase = await createSupabaseSessionClient();
+    supabase = await createSupabaseSessionClient(request.method === "GET" || request.method === "HEAD" ? null : request.headers.get("origin"));
   } catch {
     console.error("Configuration Supabase invalide pour une route administrateur.");
     return { supabase: null, user: null, error: { message: "Service momentanément indisponible.", status: 503 } };
