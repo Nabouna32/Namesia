@@ -266,9 +266,11 @@ export function NameComparator({ names, initialSelection }: Props) {
                   <th scope="row">Origine & signification</th>
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
-                      <p className={name.origin ? undefined : styles.compareMissing}>
-                        {name.origin ?? "Non renseignée dans cette fiche."}
-                      </p>
+                      {name.origin === undefined ? (
+                        <p className={styles.compareMissing}>Non renseignée dans cette fiche.</p>
+                      ) : (
+                        <p>{name.origin}</p>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -276,9 +278,11 @@ export function NameComparator({ names, initialSelection }: Props) {
                   <th scope="row">Histoire</th>
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
-                      <p className={name.history ? undefined : styles.compareMissing}>
-                        {name.history ?? "Non renseignée dans cette fiche."}
-                      </p>
+                      {name.history === undefined ? (
+                        <p className={styles.compareMissing}>Non renseignée dans cette fiche.</p>
+                      ) : (
+                        <p>{name.history}</p>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -286,9 +290,11 @@ export function NameComparator({ names, initialSelection }: Props) {
                   <th scope="row">Variantes & usages</th>
                   {selectedProfiles.map((name) => (
                     <td key={name.slug}>
-                      <p className={name.usage ? undefined : styles.compareMissing}>
-                        {name.usage ?? "Non renseignés dans cette fiche."}
-                      </p>
+                      {name.usage === undefined ? (
+                        <p className={styles.compareMissing}>Non renseignés dans cette fiche.</p>
+                      ) : (
+                        <p>{name.usage}</p>
+                      )}
                     </td>
                   ))}
                 </tr>
