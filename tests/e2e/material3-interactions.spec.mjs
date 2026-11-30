@@ -880,6 +880,8 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
   await expect(thumb).toHaveCSS("width", "28px");
   await page.mouse.up();
   await expect(interactive).not.toBeChecked();
+  await expect.poll(() => thumb.evaluate((element) => getComputedStyle(element).width)).toBe("16px");
+  await expect.poll(() => thumb.evaluate((element) => getComputedStyle(element).left)).toBe("8px");
 
   const disabledUnchecked = page.getByRole("switch", { name: "Préférence désactivée" });
   const disabledChecked = page.getByRole("switch", { name: "Préférence verrouillée" });
@@ -956,12 +958,14 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
     x: getComputedStyle(element).getPropertyValue("--ripple-x").trim(),
     y: getComputedStyle(element).getPropertyValue("--ripple-y").trim()
   }));
-  expect(rippleOrigin).toEqual({ x: "8px", y: "8px" });
+  expect(rippleOrigin).toEqual({ x: "50%", y: "50%" });
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-ripple-pressed.png"), fullPage: true });
   }
   await page.keyboard.up("Space");
   await expect(switchInput).toBeChecked();
+  await expect.poll(() => switchThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
+  await expect.poll(() => switchThumb.evaluate((element) => getComputedStyle(element).left)).toBe("24px");
   await expect(switchRippleLayer).toHaveCount(0, { timeout: 1_000 });
 
   await expect(page.getByRole("switch", { name: "Préférence désactivée" })).toBeDisabled();
@@ -1020,11 +1024,18 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
 
   const darkSwitch = page.getByRole("switch", { name: "Activer les notifications" });
   await darkSwitch.check();
+  const darkThumb = darkSwitch.locator("xpath=..").locator(".m3-ripple-layer").locator("xpath=..");
+  await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
   await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-textfield-dark.png"), fullPage: true });
   }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await darkSwitch.uncheck();
+  await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("16px");
+  await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).left)).toBe("8px");
 
   await page.setViewportSize({ width: 320, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
