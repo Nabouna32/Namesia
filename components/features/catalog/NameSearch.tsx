@@ -284,7 +284,7 @@ export function NameSearch({
             )}
             </>
           ) : suggestions.length > 0 ? (
-            <div className="empty-results">
+            <Card as="div" variant="filled" interactive={false} className="empty-results">
               <p className="empty-state">
                 Aucun résultat exact pour « {recherche.trim()} ». Voici les prénoms les plus proches :
               </p>
@@ -303,9 +303,9 @@ export function NameSearch({
                   </article>
                 ))}
               </div>
-            </div>
+            </Card>
           ) : (
-            <div className="empty-results">
+            <Card as="div" variant="filled" interactive={false} className="empty-results">
               <p className="empty-state">
                 {filtresActifs
                   ? "Aucun prénom ne correspond à ces critères. Essayez d’élargir votre recherche."
@@ -316,7 +316,7 @@ export function NameSearch({
                   Voir tous les prénoms
                 </Button>
               )}
-            </div>
+            </Card>
           )}
         </div>
       )}
