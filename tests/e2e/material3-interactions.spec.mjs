@@ -147,7 +147,7 @@ test("les boutons, chips et cartes exposent le ripple AndroidX pendant la pressi
   await expect(returnLink).toHaveCSS("padding-inline-start", "12px");
   await expect(returnLink).toHaveCSS("padding-inline-end", "16px");
 
-  const compareLink = page.getByRole("link", { name: "Comparer ce prénom", exact: true });
+  const compareLink = page.getByRole("link", { name: "Comparer", exact: true });
   await expect(compareLink).toHaveCSS("padding-inline-start", "16px");
   await expect(compareLink).toHaveCSS("padding-inline-end", "24px");
 
