@@ -9,18 +9,10 @@
   vertical-align: middle;
 }
 
-.root > :global(.m3-ripple-layer) {
-  z-index: 2;
-  top: 4px;
-  left: -4px;
-  width: 40px;
-  height: 40px;
+.thumb > :global(.m3-ripple-layer) {
+  z-index: 1;
   overflow: visible;
   border-radius: var(--md-sys-shape-corner-full);
-}
-
-.root.checked > :global(.m3-ripple-layer) {
-  left: 16px;
 }
 
 .input {
