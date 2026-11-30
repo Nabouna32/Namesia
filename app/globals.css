@@ -1078,14 +1078,14 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   .navigation-rail {
     position: fixed;
     z-index: 35;
-    top: 64px;
+    top: 0;
     bottom: 0;
     left: 0;
     display: flex;
     width: 80px;
     align-items: center;
     flex-direction: column;
-padding: 4px 0;
+    padding: 68px 0 4px;
     background: var(--md-sys-color-surface);
   }
   .navigation-rail::after {
