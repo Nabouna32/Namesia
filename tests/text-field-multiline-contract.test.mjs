@@ -9,7 +9,7 @@ const admin = await readFile(new URL("../app/admin/admin-client.tsx", import.met
 test("le TextField applique un état structurel dédié aux champs multilignes", () => {
   assert.match(component, /multiline \? styles\.multiline : ""/);
   assert.match(component, /multiline\s*\? <textarea/);
-  assert.match(component, /useMotionSpring\(labelTarget, motionSpecs\.fastSpatial, disabled\)/);
+  assert.match(component, /useMotionSpring\\(labelTarget, motionSpecs\\.fastSpatial\\)/);
 });
 
 test("le label multiline suit les positions de départ et de fin AndroidX", () => {

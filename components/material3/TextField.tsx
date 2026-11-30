@@ -53,7 +53,7 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const focusTarget = focused && !disabled ? 1 : 0;
   const labelTarget = focusTarget === 1 || value.length > 0 ? 1 : 0;
-  const labelProgress = useMotionSpring(labelTarget, motionSpecs.fastSpatial, disabled);
+  const labelProgress = useMotionSpring(labelTarget, motionSpecs.fastSpatial);
   const focusProgress = useMotionSpring(focusTarget, motionSpecs.fastEffects);
   const errorTarget = error ? 1 : 0;
   const errorProgress = useMotionSpring(errorTarget, motionSpecs.fastEffects);
