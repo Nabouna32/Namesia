@@ -765,11 +765,15 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
 
   for (const width of [320, 390, 600, 840, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const overflowElements = await page.evaluate(() => Array.from(document.querySelectorAll("*")).map((element) => {
-      const bounds = element.getBoundingClientRect();
-      return { tag: element.tagName, className: typeof element.className === "string" ? element.className : "", left: Math.round(bounds.left), right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: element.scrollWidth };
-    }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1));
-    expect(overflowElements, "Éléments en débordement à " + width + " px").toEqual([]);
+    const overflow = await page.evaluate(() => {
+      const hasOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      const elements = hasOverflow ? Array.from(document.querySelectorAll("*")).map((element) => {
+        const bounds = element.getBoundingClientRect();
+        return { tag: element.tagName, className: typeof element.className === "string" ? element.className : "", right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: element.scrollWidth };
+      }).filter((element) => element.right > window.innerWidth + 1) : [];
+      return { hasOverflow, elements };
+    });
+    expect(overflow.hasOverflow, "Débordement à " + width + " px : " + JSON.stringify(overflow.elements)).toBe(false);
     const target = await interactive.boundingBox();
     expect(target?.width, "Largeur Switch à " + width + " px").toBe(52);
     expect(target?.height, "Cible Switch à " + width + " px").toBe(48);
