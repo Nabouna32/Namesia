@@ -741,13 +741,14 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
   expect(bounds?.width, "Largeur interactive du Switch").toBe(52);
   expect(bounds?.height, "Cible interactive minimale du Switch").toBe(48);
 
-  await page.keyboard.press("Tab");
-  await expect(interactive).toBeFocused();
-  await page.keyboard.press("Space");
-  await expect(interactive).toBeChecked();
-
   const track = interactive.locator("xpath=following-sibling::span[1]");
   const thumb = track.locator("span");
+  await interactive.focus();
+  await interactive.press("Space");
+  await expect(interactive).toBeFocused();
+  await expect(interactive).toBeChecked();
+  const focusRingOpacity = await track.evaluate((element) => getComputedStyle(element, "::after").opacity);
+  expect(focusRingOpacity).toBe("1");
   const pressedBounds = await interactive.boundingBox();
   if (!pressedBounds) throw new Error("La cible du Switch n'a pas de géométrie.");
   await page.mouse.move(pressedBounds.x + pressedBounds.width / 2, pressedBounds.y + pressedBounds.height / 2);
