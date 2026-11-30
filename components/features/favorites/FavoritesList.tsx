@@ -52,7 +52,7 @@ export function FavoritesList({
   if (!ready) return <p role="status" className="empty-state">Chargement de vos favoris…</p>;
   if (!authenticated) {
     return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.empty}>
+      <Card as="section" variant="filled" interactive={false} className={styles.empty}>
         <h2 className={styles.emptyTitle}>Retrouvez vos favoris partout</h2>
         <p>Connectez-vous pour retrouver vos favoris sur tous vos appareils.</p>
         <p className={styles.emptyHint}>Le catalogue et les fiches restent accessibles sans compte.</p>
@@ -253,7 +253,7 @@ export function FavoritesList({
       )}
 
       {favoris.length === 0 ? (
-        <Card as="section" variant="outlined" interactive={false} className={styles.empty}>
+        <Card as="section" variant="filled" interactive={false} className={styles.empty}>
           <h2 className={styles.emptyTitle}>{error ? "Vos favoris sont indisponibles" : unavailableCount > 0 ? "Aucun favori disponible" : "Votre sélection est encore vide"}</h2>
           <p className={error ? styles.error : undefined} role={error ? "alert" : undefined}>{error
             ? "Vos favoris ne peuvent pas être lus pour le moment."
@@ -312,7 +312,7 @@ export function FavoritesList({
                 : nombreAffiche + " " + (nombreAffiche === 1 ? "favori affiché" : "favoris affichés") + " sur " + favoris.length + (favoris.length === 1 ? " favori enregistré" : " favoris enregistrés")}
           </p>
           {favorisFiltres.length === 0 && favorisProches.length === 0 ? (
-            <Card as="section" variant="outlined" interactive={false} className={styles.empty}>
+            <Card as="section" variant="filled" interactive={false} className={styles.empty}>
               <h2 className={styles.emptyTitle}>Aucun résultat</h2>
               <p>Aucun favori ne correspond à ces critères.</p>
               <Button variant="text"
