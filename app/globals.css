@@ -1086,8 +1086,17 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
     align-items: center;
     flex-direction: column;
 padding: 4px 0;
-    border-right: 1px solid var(--md-sys-color-outline-variant);
     background: var(--md-sys-color-surface);
+  }
+  .navigation-rail::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--md-sys-color-outline-variant);
+    content: "";
+    pointer-events: none;
   }
   .app-content { margin-left: 80px; }
   .top-app-bar { margin-left: 80px; }
