@@ -2,6 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { motionSpecs, solveMotionSpring } from "../lib/material3-motion.mjs";
 
+test("les six ressorts correspondent aux tokens AndroidX épinglés", () => {
+  assert.deepEqual(motionSpecs, {
+    defaultSpatial: { dampingRatio: 0.9, stiffness: 700, mass: 1 },
+    fastSpatial: { dampingRatio: 0.9, stiffness: 1400, mass: 1 },
+    slowSpatial: { dampingRatio: 0.9, stiffness: 300, mass: 1 },
+    defaultEffects: { dampingRatio: 1, stiffness: 1600, mass: 1 },
+    fastEffects: { dampingRatio: 1, stiffness: 3800, mass: 1 },
+    slowEffects: { dampingRatio: 1, stiffness: 800, mass: 1 }
+  });
+  assert.ok(Object.isFrozen(motionSpecs));
+  assert.ok(Object.values(motionSpecs).every(Object.isFrozen));
+});
+
 test("FastSpatial suit le ressort AndroidX sous-amorti", () => {
   const initial = solveMotionSpring(16, 24, 0, 0, motionSpecs.fastSpatial);
   assert.deepEqual(initial, { value: 16, velocity: 0 });
