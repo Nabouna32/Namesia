@@ -564,6 +564,27 @@ test("les trois variantes Card exposent la hiérarchie tonale AndroidX en clair 
   }
 });
 
+test("le panneau de connexion Admin utilise Card Outlined en clair et sombre", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/admin", { waitUntil: "domcontentloaded", timeout: 30_000 });
+
+  const panel = page.getByTestId("admin-panel");
+  await expect(panel).toBeVisible({ timeout: 15_000 });
+  await expect(panel).toHaveCSS("border-top-width", "1px");
+  await expect(panel).toHaveCSS("box-shadow", "none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("admin-login-light.png"), fullPage: true });
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await expect(panel).toBeVisible();
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("admin-login-dark.png"), fullPage: true });
+  }
+});
+
 test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau alternatif", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
