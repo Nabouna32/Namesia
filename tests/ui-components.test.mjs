@@ -15,6 +15,8 @@ const textFieldStyles = await readFile(new URL("../components/material3/TextFiel
 const textFieldComponent = await readFile(new URL("../components/material3/TextField.tsx", import.meta.url), "utf8");
 const listItem = await readFile(new URL("../components/material3/ListItem.tsx", import.meta.url), "utf8");
 const listItemStyles = await readFile(new URL("../components/material3/ListItem.module.css", import.meta.url), "utf8");
+const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
+const comparatorStyles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 const favoriteButton = await readFile(new URL("../components/features/favorites/FavoriteButton.tsx", import.meta.url), "utf8");
 const discovery = await readFile(new URL("../components/features/discovery/RandomDiscovery.tsx", import.meta.url), "utf8");
 const featured = await readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8");
@@ -611,8 +613,22 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(checkboxStyles, /\.input:focus-visible \+ \.indicator\s*\{[^}]*md-sys-color-on-surface/s);
 });
 
-test("ListItem reprend la ligne de liste AndroidX à deux lignes avec contenu trailing", () => {
+test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
   assert.match(listItem, /export function ListItem/);
+  assert.match(listItem, /as\?: "div" \| "label"/);
+  assert.match(listItem, /interactive\?: boolean/);
+  assert.match(listItem, /if \(interactive && as !== "label"\)/);
+  assert.match(listItem, /useRipple\(\[" "\], "span", 0, 0, true, 20\)/);
+  assert.match(listItemStyles, /\.interactive\s*\{/);
+  assert.match(listItemStyles, /\.interactive:focus-within/);
+  assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?trailingContent=/);
+  assert.match(comparator, /<Card[\s\S]*?variant="outlined"[\s\S]*?className=\{styles\.compareTableScroll\}/);
+  assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}>/);
+  assert.match(comparator, /<ul className=\{styles\.compareAssociations\}>/);
+  assert.doesNotMatch(comparator, /\?\?/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.doesNotMatch(comparatorStyles, /\.compareTableScroll\s*\{[^}]*border:|\.compareTableScroll\s*\{[^}]*background:|\.compareTableScroll\s*\{[^}]*border-radius:/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareAssociation\s*\{[^}]*background:|\.compareAssociation\s*\{[^}]*border-radius:/s);
   assert.match(listItem, /supportingContent\?: ReactNode/);
   assert.match(listItemStyles, /min-height: 72px/);
   assert.match(listItemStyles, /padding: 10px 16px/);
