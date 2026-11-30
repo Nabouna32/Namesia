@@ -675,3 +675,43 @@ test("les titres de page et la hiérarchie Tendances rendent les rôles M3 atten
   await expect(accountTitle).toHaveCSS("font-weight", "400");
   await expect(accountTitle).toHaveCSS("line-height", "40px");
 });
+
+
+test("la page Compte centre son formulaire dans la largeur réellement disponible", async ({ page }) => {
+  for (const viewport of [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "medium", width: 600, height: 900 },
+    { name: "expanded", width: 840, height: 900 },
+    { name: "desktop", width: 1280, height: 900 }
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const response = await page.goto("/compte", { waitUntil: "domcontentloaded", timeout: 30_000 });
+    expect(response?.status(), "HTTP Compte en " + viewport.name).toBeLessThan(400);
+    const container = page.locator("main.page-main .accountContainer");
+    const panel = container.locator(":scope > .panel");
+    const title = container.locator(":scope > .pageTitle");
+    await expect(panel).toBeVisible();
+    const geometry = await page.evaluate(() => {
+      const containerElement = document.querySelector("main.page-main .accountContainer");
+      const panelElement = containerElement?.querySelector(":scope > .panel");
+      const titleElement = containerElement?.querySelector(":scope > .pageTitle");
+      if (!containerElement || !panelElement || !titleElement) throw new Error("Composition de compte incomplète.");
+      const containerBounds = containerElement.getBoundingClientRect();
+      const panelBounds = panelElement.getBoundingClientRect();
+      const titleBounds = titleElement.getBoundingClientRect();
+      return {
+        panelWidth: panelBounds.width,
+        panelCenter: panelBounds.left + panelBounds.width / 2,
+        containerCenter: containerBounds.left + containerBounds.width / 2,
+        titleLeft: titleBounds.left,
+        panelLeft: panelBounds.left,
+        titleWidth: titleBounds.width
+      };
+    });
+    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(560);
+    expect(geometry.panelWidth, "Formulaire visible en " + viewport.name).toBeGreaterThan(0);
+    expect(Math.abs(geometry.panelCenter - geometry.containerCenter), "Centrage du formulaire en " + viewport.name).toBeLessThan(1);
+    expect(Math.abs(geometry.titleLeft - geometry.panelLeft), "Alignement du titre en " + viewport.name).toBeLessThan(1);
+    expect(Math.abs(geometry.titleWidth - geometry.panelWidth), "Largeur commune du titre et du formulaire en " + viewport.name).toBeLessThan(1);
+  }
+});
