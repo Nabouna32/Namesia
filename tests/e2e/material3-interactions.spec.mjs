@@ -549,6 +549,9 @@ test("les trois variantes Card exposent la hiérarchie tonale AndroidX en clair 
   }
 
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.mouse.move(0, 0);
+  await page.reload({ waitUntil: "networkidle", timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
   const dark = await inspectSurfaces();
   expect(dark.pageBackground).toBe(dark.tokens.background);
   expect(dark.tokens.background).toBe(dark.tokens.surface);
@@ -603,7 +606,8 @@ test("ListItem label du comparateur active la Checkbox avec ripple borné", asyn
 
   await page.mouse.down();
   const ripple = row.locator(".m3-ripple-layer");
-  await expect(ripple).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
+  const wave = ripple.locator("[data-phase]");
+  await expect(wave).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
   await page.mouse.up();
   await expect(checkbox).toBeChecked();
 
