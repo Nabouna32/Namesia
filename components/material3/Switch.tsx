@@ -20,7 +20,7 @@ export function Switch({ checked, disabled, onChange }: Props) {
   }
 
   return (
-    <span className={styles.root} {...(disabled ? {} : rippleHandlers)}>
+    <span className={`${styles.root} ${checked ? styles.checked : ""}`} {...(disabled ? {} : rippleHandlers)}>
       {!disabled ? rippleLayer : null}
       <input
         className={styles.input}
