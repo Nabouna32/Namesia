@@ -241,7 +241,7 @@ export function NameComparator({ names, initialSelection }: Props) {
                     <th scope="col" key={name.slug}>
                       <strong className={styles.compareName}>{name.name}</strong>
                       <span className={styles.compareHeaderMeta}>
-                        <span className="profile-tag"><GenderIcon gender={name.gender} /></span>
+                        <GenderIcon gender={name.gender} />
                       </span>
                       <Button
                         className={styles.compareProfileLink}
