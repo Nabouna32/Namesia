@@ -141,7 +141,7 @@ La route `/test-fixtures/material3/card` est réservée aux builds de pull reque
 
 Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.png` et `outlined-card-hover.png`. L'artefact `15282612584` puis sa nouvelle génération `15282887742` ont été extraits localement et les 175 captures ont été parcourues en planches-contact ; les captures d'interaction et plusieurs viewports ont aussi été examinés en pleine résolution. Cette revue a confirmé l'élévation nulle de l'OutlinedCard au survol et la couche de focus Checkbox sans anneau alternatif, mais a révélé le contour navigateur supplémentaire sur ElevatedCard. Le correctif est validé visuellement sur `15282912921` et par la Preview du HEAD `7f029ce`. Le statut global reste partiel pour les autres dimensions non vérifiées.
 
-## 5. Vérifications restantes
+## 6. Vérifications restantes
 
 1. Poursuivre la comparaison des trois variantes sur la matrice thèmes clair/sombre et viewports compact/medium/expanded ; les captures `elevated-card-focus-visible.png` et `outlined-card-hover.png` ont déjà été inspectées sur `15282912921`.
 2. Mesurer les cibles des cartes navigables les plus compactes et décider si une adaptation 48 px est nécessaire sans agrandir abusivement les surfaces.
@@ -153,7 +153,7 @@ Les scénarios de diagnostic produisent notamment `elevated-card-focus-visible.p
 Le statut reste `partiel`. Il ne pourra évoluer qu'après correction des écarts applicables, tests ciblés, inspection visuelle des captures et inscription du SHA exact des preuves.
 
 
-## Revue visuelle complémentaire — Preview du 28 novembre 2026
+## 7. Revue visuelle complémentaire — Preview du 28 novembre 2026
 
 Artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543), produit sur le HEAD `aabf5e9bdd175d1a36e8ec63cecac9e30db4b318` :
 
