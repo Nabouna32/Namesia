@@ -40,7 +40,7 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 - `components/material3/Switch.module.css`
 - `components/material3/useRipple.tsx`
 - `components/material3/useMotionSpring.ts`
-- `lib/material3-motion.mjs`
+- `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 - `tests/material3-motion.test.mjs`
 - `lib/material3-motion.mjs`
 - Sources de composition de la ligne : `ListItem.kt`, `ListItemDefaults.kt`, `ListTokens.kt`
