@@ -1065,14 +1065,14 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   .navigation-rail {
     position: fixed;
     z-index: 35;
-    top: 0;
+    top: 64px;
     bottom: 0;
     left: 0;
     display: flex;
     width: 80px;
     align-items: center;
     flex-direction: column;
-    padding: 68px 0 4px;
+    padding: 4px 0;
     background: var(--md-sys-color-surface);
   }
   .navigation-rail::after {
@@ -1086,7 +1086,6 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
     pointer-events: none;
   }
   .app-content { margin-left: 80px; }
-  .top-app-bar { margin-left: 80px; }
   
 }
 
