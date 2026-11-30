@@ -1,27 +1,29 @@
 .accountContainer {
   display: flex;
+  width: min(100%, 480px);
   flex-direction: column;
-  align-items: center;
+  margin-inline: auto;
 }
 
-.accountContainer .pageTitle {
-  width: min(100%, 560px);
+.pageHeading {
+  display: grid;
+  gap: 8px;
+}
+
+.pageTitle {
   margin: 0;
 }
 
-.panel {
-  width: min(100%, 560px);
-  margin: 24px auto 48px;
-  padding: clamp(20px, 3vw, 32px);
+.pageDescription {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
 }
 
-.panel h2 {
-  margin: 0 0 20px;
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--md-sys-typescale-headline-small-font);
-  font-size: var(--md-sys-typescale-headline-small-size);
-  font-weight: var(--md-sys-typescale-headline-small-weight);
-  line-height: var(--md-sys-typescale-headline-small-line-height);
+.panel {
+  width: 100%;
+  margin: 32px 0 48px;
 }
 
 .form {
@@ -30,20 +32,39 @@
 }
 
 .form button {
-  justify-self: start;
+  width: 100%;
+}
+
+.forgotAction {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 8px;
   margin-top: 16px;
+}
+
+.actions > * {
+  min-width: 0;
 }
 
 .accountEmail {
   overflow-wrap: anywhere;
   color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+}
+
+.loading {
+  margin: 32px 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
 .feedback {
@@ -62,7 +83,7 @@
 
 @media (max-width: 560px) {
   .panel {
-    padding: 20px 16px;
+    margin-top: 24px;
   }
 
   .actions {
@@ -73,10 +94,4 @@
   .actions > * {
     width: 100%;
   }
-
-  .form button {
-    width: 100%;
-  }
 }
-
-
