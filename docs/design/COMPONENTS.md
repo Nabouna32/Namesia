@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.5
-- **Mis à jour le :** 2026-11-29 22:30:15 (Europe/Paris)
+- **Version :** 3.6
+- **Mis à jour le :** 2026-11-30 08:14:00 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -21,6 +21,7 @@ components/
     Ripple.module.css
     Card.tsx
     Checkbox.tsx
+    Switch.tsx
     IconButton.tsx
     IconToggleButton.tsx
     SearchBar.tsx
@@ -36,6 +37,7 @@ components/
     Button.module.css
     Card.module.css
     Checkbox.module.css
+    Switch.module.css
     SearchBar.module.css
     TextField.module.css
     FilterChip.module.css
@@ -83,6 +85,7 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 | `Button` | `material3/Button.tsx` | Variantes `filled`, `tonal`, `outlined`, `text`. Le contenu est rendu dans un slot horizontal explicite (`inline-flex`, alignement centré, espacement de 8 dp et absence de retour à la ligne) afin de conserver l'anatomie de la ligne d'action AndroidX pour les icônes et libellés. Élément natif `button` pour une action et vraie ancre Next.js pour une destination. Le ripple borné partagé part du point de pression ; il porte l'état pressé ; les couches d'état séparées couvrent hover/focus/drag. Son API TypeScript discriminée interdit `disabled`, `onClick` et `aria-pressed` sur un lien : un lien désactivé n’a pas de sémantique HTML native et ne doit jamais être simulé par `aria-disabled`. Cible 48 px, `ButtonSmallTokens.ContainerHeight = 40.dp`, largeur minimale 58 dp, typographie `label-large`, contenu désactivé à 38 % de `on-surface` et conteneur Filled/Tonal à 10 % de `on-surface`, conformément à AndroidX. |
 | `Card` | `material3/Card.tsx` | Surfaces AndroidX `elevated`, `filled` et `outlined`. Une carte statique exige `as` (`div`, `section` ou `header`) et `interactive={false}` ; une carte navigable exige `href` et `interactive={true}`, rend une vraie ancre Next.js et reçoit le ripple borné. Ne jamais transmettre un composant React via `as={Link}`. |
 | `Checkbox` | `material3/Checkbox.tsx` | Port Web de Checkbox AndroidX : input natif contrôlé, indicateur de 18 dp, state layer circulaire de 40 dp, anneau de focus 40 dp (`RoundedCornerShape(25)`, `Secondary`), cible interactive de 48 dp, state layer et anneau de focus de 40 dp portés par le composant, et forme d'indicateur AndroidX `RoundedCornerShape(2.dp)`. Les couches hover/focus/drag utilisent les tokens AndroidX ; la pression est portée par le ripple. Le parent `label` fournit le nom accessible. Le ripple non borné est centré, de rayon fixe 20 dp, déclenché par la barre espace et jamais par Entrée. Si la pression est relâchée avant la fin de l'expansion, l'onde atteint son alpha final, termine son expansion, puis disparaît. La ligne de comparaison confie l'indication de pression à sa surface parente. `ripple={false}` est réservé aux compositions où une surface parente porte déjà la même interaction, afin d'éviter deux vagues superposées. |
+| `Switch` | `material3/Switch.tsx` | Port Web du Switch AndroidX : input natif checkbox avec rôle switch, cible interactive 52 × 48 dp, piste 52 × 32 dp, poignée 16/24/28 dp selon état, couleurs et opacités issues de SwitchTokens, focus Secondary, ripple non borné centré de rayon 20 dp. L’animation CSS est une adaptation Web du mouvement FastSpatial et reste soumise à revue visuelle. Le parent label fournit le nom accessible. |
 | `IconButton` | `material3/IconButton.tsx` et `IconButton.module.css` | Action iconique AndroidX distincte de Button : cible 48 dp, cercle visuel transparent de 40 dp, glyphe 24 dp, ripple borné et couches d'état dans le cercle. La couleur hérite du contexte (`LocalContentColor`) ; l'état désactivé applique 38 % de cette couleur. La variante AndroidX `iconButtonVibrantColors` utilise `on-surface-variant` et `on-surface` à 38 %. Son contrat est une action simple, pas un contrôle toggle ; le nom accessible est obligatoire. Le style est isolé et ne réutilise aucune variante de Button. |
 | `IconToggleButton` | `material3/IconToggleButton.tsx` et `IconButton.module.css` | Contrôle toggle AndroidX standard distinct d'IconButton : état `checked`, surface transparente 40 dp dans une cible de 48 dp, icône 24 dp, couleur `Primary` lorsque sélectionné, couleur héritée au repos, ripple borné. Le port Web rend un bouton natif avec `aria-pressed` ; l'API Expressive à formes morphologiques n'est pas exposée. |
 | `SearchBar` | `material3/SearchBar.tsx` | Champ replié de SearchBar AndroidX : `SearchBarTokens.ContainerHeight = 56.dp`, forme `full`, surface `surface-container-high`, saisie `body-large`, icônes et effacement accessibles. Le clavier mobile affiche l'action Search ; la capitalisation, la correction automatique et la vérification orthographique sont désactivées pour préserver les graphies des prénoms. Les résultats restent dans le flux de la page ; aucune fausse fenêtre d'expansion n'est dessinée. |
@@ -131,7 +134,7 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 
 ## Conventions d'implémentation
 
-- Employer exactement les noms Material 3 pour les composants correspondants : `AlertDialog`, `Button`, `IconButton`, `SearchBar`, `FilterChip`, `InputChip`, `Checkbox`, `Snackbar`, `TopAppBar`, `NavigationBar`, `NavigationRail`, `Icon`, `Card`, `TextField`.
+- Employer exactement les noms Material 3 pour les composants correspondants : `AlertDialog`, `Button`, `IconButton`, `SearchBar`, `FilterChip`, `InputChip`, `Checkbox`, `Switch`, `Snackbar`, `TopAppBar`, `NavigationBar`, `NavigationRail`, `Icon`, `Card`, `TextField`.
 - Ne pas créer de traduction, alias, wrapper ou fallback parallèle pour ces composants.
 - Garder les éléments HTML natifs adaptés : `button`, `a`, `input`, `select`, `nav`, `header`, titres et listes sémantiques. Ne pas remplacer leur sémantique par des `div` et des rôles ARIA redondants.
 - Les CSS Modules de `components/material3/` consomment directement les tokens `--md-sys-*` et les seules extensions `--namesia-*` déclarées dans [le système de design](../DESIGN-SYSTEM.md).
