@@ -150,7 +150,10 @@ test("SearchBar applique le champ replié AndroidX et reste accessible dans les 
   assert.match(searchBar, /enterKeyHint="search"/);
   assert.match(searchBar, /<IconButton/);
   assert.match(searchBar, /label=\{\`Effacer/);
-  assert.match(searchBar, /inputRef\.current\?\.focus\(\)/);
+  assert.match(searchBar, /const input = inputRef\.current/);
+  assert.match(searchBar, /if \(input === null\) throw new Error\(/);
+  assert.match(searchBar, /input\.focus\(\)/);
+  assert.doesNotMatch(searchBar, /inputRef\.current\?\./);
   assert.match(searchBarStyles, /height: 56px/);
   assert.match(searchBarStyles, /corner-full/);
   assert.match(searchBarStyles, /surface-container-high/);
