@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 4.2
-- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
+- **Version :** 4.3
+- **Mis à jour le :** 2026-11-30 16:09:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -18,7 +18,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - Un seul système Supabase Auth par e-mail et mot de passe sert les visiteurs et les administrateurs.
 - Les formulaires exigent au moins 8 caractères, une majuscule et un chiffre ; aucun symbole n'est obligatoire.
-- La composition exacte des mots de passe est contrôlée dans les formulaires Namesia et peut encore être contournée par un appel direct à l'API Supabase Auth. Les migrations `20261130071356_public_signup_control`, `20261130072321_secure_signup_setting_updates`, `20261130072507_restrict_admin_writes_to_production_origin` et `20261130073837_preserve_legacy_server_admin_origin` sont appliquées ; `public.namesia_settings.public_signup_enabled` est initialisé à `true`, les mises à jour directes sont révoquées et les écritures navigateur d'origine non-production sont refusées. Les requêtes serveur historiques sans `Origin` restent autorisées pendant la transition. Le hook `private.before_user_created` doit encore être activé pour refuser les appels directs à Supabase Auth lorsque le Switch est désactivé : [#427](https://github.com/Nabouna32/Namesia/issues/427).
+- La composition exacte des mots de passe est contrôlée dans les formulaires Namesia et peut encore être contournée par un appel direct à l'API Supabase Auth. Le hook `private.before_user_created` a été activé manuellement dans Supabase le 30 novembre 2026 ; les appels Auth directs sont désormais soumis au réglage persistant. Les migrations `20261130071356_public_signup_control`, `20261130072321_secure_signup_setting_updates`, `20261130072507_restrict_admin_writes_to_production_origin`, `20261130073837_preserve_legacy_server_admin_origin` et `20261130151540_require_production_origin` sont appliquées. La dernière migration supprime l'exception temporaire : toute écriture administrateur sans en-tête `Origin` ou depuis une origine autre que celle de production est refusée. Les clients serveur transmettent explicitement l'origine de la requête ; les écritures de Preview restent interdites.
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
@@ -28,7 +28,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - **Favoris :** table `public.user_favorites` créée dans Supabase, versionnée par les migrations `20261127133138`, `20261127133505` et `20261127134241`. RLS isole les lignes par `auth.uid()`, l'insertion exige un prénom publié et est limitée aux colonnes `user_id` et `name_id`, et les suppressions de compte/prénom déclenchent les cascades.
 - L'ancien stockage local des favoris et de l'historique est purgé au prochain chargement, sans migration ; les anciennes sélections ne sont pas récupérées. L'import/export JSON reste disponible pour les sauvegardes explicites du compte.
-- **Historique :** suspendu. L'ancien moteur `sessionStorage`, ses composants d'interface et ses utilitaires sont supprimés ; aucune visite n'est enregistrée et aucune ancienne donnée n'est migrée. L'activation explicite, la rétention proposée de 30 jours et la limite de huit entrées attendent l'arbitrage humain [#405](https://github.com/Nabouna32/Namesia/issues/405).
+- **Historique :** suspendu. L'ancien moteur `sessionStorage`, ses composants d'interface et ses utilitaires sont supprimés ; aucune visite n'est enregistrée et aucune ancienne donnée n'est migrée. L'arbitrage [#405](https://github.com/Nabouna32/Namesia/issues/405) est acté : historique désactivé par défaut, activation explicite, rétention de 30 jours et plafond de 1 000 fiches. La fonctionnalité reste suspendue jusqu'à son implémentation ; aucune visite n'est enregistrée actuellement.
 - La suppression autonome du compte et la gestion complète des données personnelles restent à développer dans [#404](https://github.com/Nabouna32/Namesia/issues/404).
 
 ## Mise en service
