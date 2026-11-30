@@ -1,8 +1,8 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 2.4
-- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
+- **Version :** 2.5
+- **Mis à jour le :** 2026-11-30 20:20:48 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
@@ -39,6 +39,8 @@ Le registre couvre les 16 composants présents dans `components/material3/` :
 - AlertDialog, Button, Card, Checkbox, Switch, IconButton, IconToggleButton ;
 - SearchBar, TextField, FilterChip, InputChip, Snackbar ;
 - TopAppBar, NavigationBar, NavigationRail.
+
+Le catalogue amont [MATERIAL-3-COMPONENT-CATALOG.md](MATERIAL-3-COMPONENT-CATALOG.md) inventorie séparément les 157 fonctions composables publiques de rendu à retour `Unit` du module AndroidX `material3` épinglé, y compris les variantes et API non utilisées. Il ne crée aucune obligation d'implémentation : le registre de conformité reste limité aux composants réellement portés dans Namesia. Le catalogue machine est `material3-upstream-catalog.json` et sa couverture est vérifiée en CI contre le snapshot API officiel.
 
 Il suit également les fondations transversales qui peuvent rendre tous ces composants faux même si leur CSS local paraît correct :
 - typographie et échelle complète ;
