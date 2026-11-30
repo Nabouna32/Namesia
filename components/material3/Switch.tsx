@@ -2,6 +2,8 @@
 
 import type { ChangeEvent } from "react";
 import { useRef } from "react";
+import { motionSpecs } from "@/lib/material3-motion.mjs";
+import { useMotionSpring } from "./useMotionSpring";
 import { useRipple } from "./useRipple";
 import styles from "./Switch.module.css";
 
@@ -15,14 +17,17 @@ type Props = {
 
 export function Switch({ checked, disabled, labelledBy, describedBy, onChange }: Props) {
   const thumbRef = useRef<HTMLSpanElement>(null);
-  const { rippleLayer, rippleHandlers } = useRipple([" "], "span", 0, 0, false, 20, thumbRef);
+  const { rippleLayer, rippleHandlers, pressed } = useRipple([" "], "span", 0, 0, false, 20, thumbRef);
+  const thumbSize = useMotionSpring(pressed ? 28 : checked ? 24 : 16, motionSpecs.fastSpatial, pressed);
+  const thumbOffset = useMotionSpring(pressed ? (checked ? 22 : 2) : checked ? 24 : 8, motionSpecs.fastSpatial, pressed);
+  const thumbTop = (32 - thumbSize) / 2;
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.currentTarget.checked);
   }
 
   return (
-    <span className={`${styles.root} ${checked ? styles.checked : ""}`} {...(disabled ? {} : rippleHandlers)}>
+    <span className={styles.root} {...(disabled ? {} : rippleHandlers)}>
       <input
         className={styles.input}
         type="checkbox"
@@ -34,7 +39,7 @@ export function Switch({ checked, disabled, labelledBy, describedBy, onChange }:
         onChange={handleChange}
       />
       <span className={styles.track} aria-hidden="true">
-        <span className={styles.thumb} ref={thumbRef}>
+        <span className={styles.thumb} ref={thumbRef} style={{ top: thumbTop, left: thumbOffset, width: thumbSize, height: thumbSize }}>
           {!disabled ? rippleLayer : null}
         </span>
       </span>
