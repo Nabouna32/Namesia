@@ -40,7 +40,7 @@ export function useMotionSpring(target: number, spec: MotionSpringSpec, snap = f
 
     const startValue = current.value;
     const startVelocity = current.velocity;
-    const startTime = performance.now();
+    let startTime: number | null = null;
     let frame = 0;
     let active = true;
 
@@ -53,6 +53,7 @@ export function useMotionSpring(target: number, spec: MotionSpringSpec, snap = f
     const tick = (now: number) => {
       if (!active) return;
 
+      if (startTime === null) startTime = now;
       const next = solveMotionSpring(startValue, target, startVelocity, (now - startTime) / 1000, spec);
       motion.current = next;
       setValue(next.value);
