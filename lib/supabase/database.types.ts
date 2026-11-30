@@ -126,14 +126,17 @@ export type Database = {
       namesia_settings: {
         Row: {
           id: number
+          production_origin: string
           public_signup_enabled: boolean
         }
         Insert: {
           id?: number
+          production_origin?: string
           public_signup_enabled?: boolean
         }
         Update: {
           id?: number
+          production_origin?: string
           public_signup_enabled?: boolean
         }
         Relationships: []
@@ -200,6 +203,10 @@ export type Database = {
       publish_name_profile: {
         Args: { p_profile_id: string }
         Returns: undefined
+      }
+      update_namesia_signup_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: boolean
       }
     }
     Enums: {
