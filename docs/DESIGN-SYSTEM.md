@@ -15,6 +15,7 @@ Ce document est le point d'entrée de la conception visuelle et interactionnelle
 - [Navigation et responsive](design/NAVIGATION-AND-RESPONSIVE.md) : navigation adaptative, petits et grands écrans, accessibilité et navigateur.
 - [Vérification Material 3](MATERIAL-3-VERIFICATION.md) : sources, vérification et limites de fidélité.
 - [Audit de conformité Material 3](design/MATERIAL-3-AUDIT.md) : registre par composant et fondation, critères de preuve, statuts et cadence de révision.
+- [Chaîne de fidélité Material 3](design/MATERIAL-3-FIDELITY-PIPELINE.md) : protocole obligatoire, sources épinglées, interactions, animations et preuves visuelles.
 - [ADR-0037 — Architecture des composants Material 3](decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md) : décision structurante.
 
 ## Contrat permanent
