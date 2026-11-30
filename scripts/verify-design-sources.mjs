@@ -304,6 +304,16 @@ const interactionAndroidxSources = [
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
     markers: ["PressInteraction.Press", "val origin = if (config.isBounded) interaction.pressPosition else null", "RippleAnimation(origin = origin, radius = targetRadius, bounded = config.isBounded)"],
   },
+  {
+    name: "AndroidX Switch",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Switch.kt",
+    markers: ["public fun Switch(", "minimumInteractiveComponentSize()", "role = Role.Switch", "SwitchTokens.TrackWidth", "SwitchTokens.TrackHeight", "SwitchTokens.StateLayerSize / 2", "MotionSchemeKeyTokens.FastSpatial"],
+  },
+  {
+    name: "AndroidX Switch tokens",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SwitchTokens.kt",
+    markers: ["get() = 32.0.dp", "get() = 52.0.dp", "get() = 16.0.dp", "get() = 24.0.dp", "get() = 28.0.dp", "StateLayerSize", "FocusIndicatorColor", "DisabledTrackOpacity = 0.12f"],
+  },
 ];
 
 async function fetchSource(source) {
@@ -354,7 +364,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 68, "Le registre doit vérifier exactement les 68 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 70, "Le registre doit vérifier exactement les 70 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);
