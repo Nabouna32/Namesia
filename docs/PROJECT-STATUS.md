@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.8
-- **Mis à jour le :** 2026-11-30 21:26:44 (Europe/Paris)
+- **Version :** 5.9
+- **Mis à jour le :** 2026-11-30 21:36:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -44,6 +44,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## Travaux en cours
 
 - **PR #426 —** [Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426) fusionnée dans `main` le 30 novembre 2026 au commit `6fee624ddd82a5edae24fb3e7e8d449a0cb175f7`. Les vérifications, la sécurité des workflows et le déploiement Cloudflare sont réussis sur ce SHA ; les contrôles post-déploiement du Worker et de la frontière administrateur sont verts.
+- **PR #432 —** [Auditer et aligner AlertDialog sur AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/432) fusionnée dans `main` au commit `f7e3e605e2a66541b6b2da47aa7cd7ffaf27c50f`. Vérifications, sécurité, Preview, 24 tests Playwright, commentaire Preview et contrôles post-déploiement réussis. L'audit AlertDialog reste partiel jusqu'à comparaison native AndroidX et validation des pointeurs tactiles hybrides.
+- **PR #433 —** [Auditer SearchBar selon AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/433) en cours. Correction du focus vers `secondary`, fixture et tests Playwright ajoutés ; preuves visuelles en attente.
 - **PR #432 —** [Auditer et aligner AlertDialog sur AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/432) en cours. L'API à slots, la modalité HTML native, les tests Playwright et la revue Python de trois captures (clair, sombre, compact) sont réalisés ; 24 tests Playwright ont réussi sur le SHA `4af2cfcb5f712b9a6ccfb9a5f0902c3e8bd6103b`. L'audit reste partiel en attente d'une comparaison native et de la validation des pointeurs tactiles hybrides. Le job de publication du lien Preview utilise désormais la permission `pull-requests: write`, couverte par un test de contrat. L'issue permanente [#428](https://github.com/Nabouna32/Namesia/issues/428) conserve le suivi de fidélité de l'ensemble des composants.
 - **Données personnelles :** l'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) détaille la suppression Auth, la gestion des favoris et l'historique opt-in. La suppression complète attend la mise en place d'un déploiement CI sécurisé des Edge Functions Supabase via l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431). Aucun historique n'est actuellement stocké.
 - **Pages institutionnelles :** les pages À propos, confidentialité et mentions légales restent à construire ; les informations réelles de l'éditeur et les pratiques à publier sont demandées dans [#430](https://github.com/Nabouna32/Namesia/issues/430). Aucun contenu juridique fictif ne doit être publié.
