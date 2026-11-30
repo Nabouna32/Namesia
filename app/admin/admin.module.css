@@ -59,6 +59,10 @@ margin: 0 0 8px;
   cursor: pointer;
 }
 
+.settingRowDisabled {
+  cursor: default;
+}
+
 .settingCopy {
   display: grid;
   min-width: 0;
