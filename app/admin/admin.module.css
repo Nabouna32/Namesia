@@ -39,6 +39,7 @@ margin: 0 0 8px;
   align-items: center;
   gap: 16px;
   margin-bottom: 8px;
+  padding-inline: 16px;
 }
 
 .settingsHeading h2 {
