@@ -605,7 +605,6 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.ok(textFieldStyles.includes("padding: 0 4px"));
   assert.ok(textFieldStyles.includes("background: var(--md-sys-color-surface)"));
   assert.ok(textFieldStyles.includes('data-label-container-surface="surface-container-low"'));
-  const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
   assert.ok(adminClient.includes('labelContainerSurface="surface-container-low"'));
   assert.ok(textFieldStyles.includes("background: transparent"));
   assert.ok(textFieldStyles.includes("border-color: var(--md-sys-color-on-surface)"));
