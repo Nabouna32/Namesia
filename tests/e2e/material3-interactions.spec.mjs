@@ -701,6 +701,8 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
       const titleBounds = titleElement.getBoundingClientRect();
       return {
         panelWidth: panelBounds.width,
+        formWidth: panelElement.querySelector("form")?.getBoundingClientRect().width ?? 0,
+        submitWidth: panelElement.querySelector("form button[type='submit']")?.getBoundingClientRect().width ?? 0,
         panelCenter: panelBounds.left + panelBounds.width / 2,
         containerCenter: containerBounds.left + containerBounds.width / 2,
         titleLeft: titleBounds.left,
@@ -708,8 +710,9 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
         titleWidth: titleBounds.width
       };
     });
-    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(560);
+    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(400);
     expect(geometry.panelWidth, "Formulaire visible en " + viewport.name).toBeGreaterThan(0);
+    expect(Math.abs(geometry.formWidth - geometry.submitWidth), "Action principale pleine largeur en " + viewport.name).toBeLessThan(1);
     expect(Math.abs(geometry.panelCenter - geometry.containerCenter), "Centrage du formulaire en " + viewport.name).toBeLessThan(1);
     expect(Math.abs(geometry.titleLeft - geometry.panelLeft), "Alignement du titre en " + viewport.name).toBeLessThan(1);
     expect(Math.abs(geometry.titleWidth - geometry.panelWidth), "Largeur commune du titre et du formulaire en " + viewport.name).toBeLessThan(1);

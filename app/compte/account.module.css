@@ -1,6 +1,6 @@
 .accountContainer {
   display: flex;
-  width: min(100%, 560px);
+  width: min(100%, 400px);
   flex-direction: column;
   margin-inline: auto;
 }
@@ -47,7 +47,7 @@
 }
 
 .form button {
-  justify-self: start;
+  width: 100%;
 }
 
 .forgotAction {
@@ -110,7 +110,4 @@
     width: 100%;
   }
 
-  .form button {
-    width: 100%;
-  }
 }

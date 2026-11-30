@@ -1,7 +1,7 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-30 08:35:00 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-30 08:40:00 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
@@ -25,7 +25,7 @@ Les seuils de largeur suivent les window size classes AndroidX : compact sous 60
 
 ## 7. Responsive, accessibilité et navigateur
 
-La page Compte suit une composition centrée dans la zone de contenu réellement disponible : le titre et la surface de formulaire partagent une colonne de 560 px maximum, sans s’étirer sur les fenêtres expanded ni rester collés au bord de départ après l’apparition du rail. Sur compact, la colonne utilise toute la largeur disponible avec les marges du conteneur. Les formulaires conservent leurs contrôles et actions dans le flux vertical. Les textes visibles restent limités aux actions et informations utiles du compte ; les détails de fournisseur, d’environnement Preview et de configuration e-mail appartiennent à la documentation d’exploitation, jamais à l’interface utilisateur.
+La page Compte suit une composition centrée dans la zone de contenu réellement disponible : le titre et la surface de formulaire partagent une colonne de 400 px maximum, sans s’étirer sur les fenêtres expanded ni rester collés au bord de départ après l’apparition du rail. Sur compact, la colonne utilise toute la largeur disponible avec les marges du conteneur. Les formulaires conservent leurs contrôles et actions dans le flux vertical. Le bouton principal occupe la largeur du formulaire à toutes les tailles ; cette convention est observée sur la page de connexion GitHub et ne constitue pas un token AndroidX. Le choix de 400 px est une décision de composition Web, non une dimension normative Material 3. Les textes visibles restent limités aux actions et informations utiles du compte ; les détails de fournisseur, d’environnement Preview et de configuration e-mail appartiennent à la documentation d’exploitation, jamais à l’interface utilisateur.
 
 - Conception fluide à partir de 320 px, sans débordement horizontal.
 - Navigation du pouce en bas sur téléphone ; rail sur tablette et fenêtres larges.
