@@ -6,6 +6,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { FICHE_SCHEMA_VERSION, parseFichePrenom, type FichePrenomImport } from "@/lib/fiche-prenom";
 import styles from "./admin.module.css";
 import { AlertDialog } from "@/components/material3/AlertDialog";
+import { Card } from "@/components/material3/Card";
 import { Button } from "@/components/material3/Button";
 import { TextField } from "@/components/material3/TextField";
 import { Switch } from "@/components/material3/Switch";
@@ -355,24 +356,24 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   if (checking) return <p className={styles.notice}>Vérification de la session…</p>;
 
   if (!session) {
-    return <section className={styles.panel}>
+    return <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
       <h2>Connexion à l'administration</h2>
       <p>Utilisez votre compte Namesia habituel. Les droits d'administration sont attribués séparément et ne sont pas accordés à la création du compte.</p>
       <Button href="/compte?redirect=%2Fadmin">Se connecter avec mon compte</Button>
       {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
-    </section>;
+    </Card>;
   }
 
   if (!authorized) {
-    return <section className={styles.panel}>
+    return <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
       <h2>Accès non autorisé</h2>
       <p>Ce compte est connecté, mais ne figure pas dans la liste des administrateurs Namesia.</p>
       {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
       <Button type="button" onClick={deconnecter}>Se déconnecter</Button>
-    </section>;
+    </Card>;
   }
 
-  return <section className={styles.panel}>
+  return <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
     <section className={styles.settings} aria-labelledby="signup-settings-title">
       <div className={styles.settingsHeading}>
         <h2 id="signup-settings-title">Paramètres des comptes</h2>
@@ -464,5 +465,5 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       {catalogNextOffset !== null && <Button variant="outlined" type="button" disabled={catalogLoading} onClick={() => setCatalogOffset(catalogNextOffset)}>Charger les fiches suivantes</Button>}
     </section>
     {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
-  </section>;
+  </Card>;
 }
