@@ -154,7 +154,9 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     activeInteractions.current.clear();
     setPressed(false);
     setRipples((current) => current.map((ripple) => (
-      ripple.released ? ripple : { ...ripple, released: true }
+      ripple.released
+        ? ripple
+        : { ...ripple, released: true, phase: ripple.phase === "expanded" ? "releasing" : ripple.phase }
     )));
   }, []);
 
