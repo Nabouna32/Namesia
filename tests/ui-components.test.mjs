@@ -726,8 +726,8 @@ test("les parcours Compte composent Card outlined et TextField outlined selon la
   assert.ok(accountClient.includes('className={styles.forgotAction}'));
   assert.ok(accountClient.includes('disabled>Créer un compte'));
   assert.ok(accountPage.includes("notFound()"));
-  assert.ok(accountStyles.includes("width: min(100%, 560px)"));
-  assert.ok(accountStyles.includes("justify-self: start"));
+  assert.ok(accountStyles.includes("width: min(100%, 400px)"));
+  assert.ok(accountStyles.includes(".form button {\n  width: 100%;"));
   assert.ok(accountStyles.includes("@media (max-width: 560px)"));
   assert.ok(accountStyles.includes("width: 100%"));
   assert.doesNotMatch(accountStyles, /\.panel \{[^}]*border:|\.panel \{[^}]*background:|\.panel \{[^}]*border-radius:/s);
