@@ -6,6 +6,10 @@ import { Switch } from "@/components/material3/Switch";
 import { TextField } from "@/components/material3/TextField";
 import styles from "./controls-fixture.module.css";
 
+function rejectDisabledChange() {
+  throw new Error("Un contrôle désactivé ne doit pas émettre de changement.");
+}
+
 export function Material3ControlsFixture() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [filledValue, setFilledValue] = useState("");
@@ -49,7 +53,7 @@ export function Material3ControlsFixture() {
                 disabled
                 labelledBy="disabled-off-label"
                 describedBy="disabled-off-description"
-                onChange={() => undefined}
+                onChange={rejectDisabledChange}
               />
             </div>
             <div className={styles.switchRow}>
@@ -62,7 +66,7 @@ export function Material3ControlsFixture() {
                 disabled
                 labelledBy="disabled-on-label"
                 describedBy="disabled-on-description"
-                onChange={() => undefined}
+                onChange={rejectDisabledChange}
               />
             </div>
           </Card>
@@ -99,7 +103,7 @@ export function Material3ControlsFixture() {
                 label="Champ désactivé"
                 variant="outlined"
                 value="Valeur non modifiable"
-                onChange={() => undefined}
+                onChange={rejectDisabledChange}
                 disabled
               />
               <TextField
