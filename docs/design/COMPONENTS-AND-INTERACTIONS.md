@@ -1,7 +1,7 @@
 # Composants et interactions — Namesia
 
-- **Version :** 3.16
-- **Mis à jour le :** 2026-11-29 22:30:15 (Europe/Paris)
+- **Version :** 3.17
+- **Mis à jour le :** 2026-11-30 08:02:11 (Europe/Paris)
 
 
 Pour les API et recettes d'implémentation, consulter la [bibliothèque de composants](COMPONENTS.md). La source des contrats M3 est détaillée dans la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) ; le suivi de conformité par composant et fondation est tenu dans le [référentiel d'audit](MATERIAL-3-AUDIT.md).
@@ -98,7 +98,7 @@ Material 3 définit des composants, des rôles, des états et des interactions ;
 - **Fiche prénom** — fil d'Ariane, nom et introduction, actions contextuelles (cœur, comparaison), partage secondaire, puis données et rubriques éditoriales. Le cœur ne devient pas un appel permanent à la connexion.
 - **Comparateur** — sélection d'abord, comparaison ensuite ; les précautions éditoriales ne bloquent pas la tâche.
 - **Favoris** — titre et état de session explicites, puis recherche/filtres/tri et liste ; l'état vide propose « Connectez-vous pour retrouver vos favoris sur tous vos appareils », puis « Créer un compte », tout en rappelant que le catalogue et les fiches restent accessibles sans compte.
-- **Compte** — H1 « Votre compte », introduction sur le caractère facultatif, Card avec H2 propre au mode (« Connexion », « Créer un compte », « Mot de passe oublié »), champs dans l'ordre de saisie, bouton principal, puis actions secondaires. Les erreurs et confirmations de formulaire restent dans la Card, proches du formulaire. Les modes inscription et récupération affichent avant saisie la disponibilité réelle des e-mails de test ; aucune confirmation externe n'est promise.
+- **Compte** — H1 « Mon compte » puis Card avec H2 propre au mode (« Connexion », « Créer un compte », « Mot de passe oublié »). Le titre et la Card partagent une colonne centrée de 560 px maximum dans la zone de contenu ; elle reste fluide sur compact. Aucun paragraphe d'introduction ni détail d'architecture, de fournisseur, d'environnement Preview ou de SMTP n'est affiché. Les champs suivent l'ordre de saisie, le bouton principal précède les actions secondaires et les retours de formulaire restent dans la Card, proches du formulaire. L'inscription et la récupération présentent les parcours habituels.
 - **Tendances** — titre et période/statut du classement avant la liste ; la provenance et les limites statistiques restent proches des chiffres.
 
 ### Règles de microcopy
