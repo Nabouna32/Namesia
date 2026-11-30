@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-30 17:30:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -43,7 +43,7 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 
 API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le Switch est placé dans le slot trailing du `ListItem`. `aria-labelledby` et `aria-describedby` relient son input natif au headline et au supporting content ; seule la cible du Switch est interactive, le ListItem reste une ligne de présentation statique. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
-Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripple réutilise le moteur partagé avec la poignée comme cible et comme conteneur de couche : `rippleLayer` est rendu à l'intérieur de la poignée, de sorte que son repère, sa taille et son origine correspondent réellement à sa géométrie. Le rayon non borné reste de 20 px. Le scénario Playwright contrôle que les limites de la couche correspondent à celles de la poignée et que l'origine est centrée. L'animation CSS de la poignée utilise les tokens de durée/courbe Web disponibles ; elle ne reproduit pas encore mathématiquement le ressort AndroidX `FastSpatial`. Cet écart est explicite et maintient le statut à `partiel`.
+Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripple réutilise le moteur partagé avec la poignée comme cible et comme conteneur de couche : `rippleLayer` est rendu à l'intérieur de la poignée, de sorte que son repère, sa taille et son origine correspondent réellement à sa géométrie. Le rayon non borné reste de 20 px. Le scénario Playwright contrôle que les limites de la couche correspondent à celles de la poignée et que l'origine est centrée. L'animation CSS actuelle `medium1` n'est pas le ressort AndroidX `FastSpatial` (damping ratio 0,9 ; stiffness 1400 ; masse 1). AndroidX utilise aussi `SnapSpec` pour la taille et le décalage pendant la pression. Le port Web ne reproduit pas encore ces deux contrats ; le statut reste `partiel`.
 
 ## 4. Contrôles
 
@@ -61,17 +61,18 @@ Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripp
 | Couleurs | Rôles AndroidX et opacités compositées sur Surface | Variables Material 3 Fidelity et `color-mix` sur Surface | À inspecter en clair/sombre |
 | Focus | Indication de focus liée à la piste, couleur Secondary | Contour interne Secondary | Équivalence visuelle à confirmer |
 | Pression | Ripple non borné, centré sur la poignée, rayon 20 dp | Couche partagée rendue dans la poignée, rayon 20 px ; géométrie et origine contrôlées par Playwright | Durées et trajectoire à comparer |
-| Mouvement | `FastSpatial` | Transition CSS `medium1` | Adaptation Web, non équivalente au ressort |
+| Mouvement | Ressort `FastSpatial` (0,9 / 1400) ; `SnapSpec` pendant la pression | Transition CSS `medium1` et états CSS `:active` | Non équivalent ; moteur de ressort et SnapSpec à porter |
 | Sémantique | Rôle Switch et état checked | Input natif checkbox avec rôle switch | Label parent obligatoire |
 
 ## 6. Preuves visuelles et validation
 
-Aucune capture de Preview n'a encore été inspectée pour ce composant.
+L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/runs/46461711490/artifacts/15399706158), produit sur le SHA `b3926c92197919a2394ac0bfbe7c0b9dd740cda5`, a été extrait et ses captures Switch dédiées inspectées en pleine résolution : `switch-focus-light.png` et `switch-ripple-pressed.png`. La couche ripple est centrée sur la poignée et le focus ring est visible. Aucun état sombre Switch dédié n'a encore été validé.
 
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** en attente
-- **Run Preview :** en attente
-- **Captures inspectées :** aucune
+- **SHA Namesia audité :** `b3926c92197919a2394ac0bfbe7c0b9dd740cda5`.
+- **Run CI :** [46461712038](https://github.com/Nabouna32/Namesia/actions/runs/46461712038) — succès.
+- **Run sécurité :** [46461712539](https://github.com/Nabouna32/Namesia/actions/runs/46461712539) — succès.
+- **Run Preview :** [46461711490](https://github.com/Nabouna32/Namesia/actions/runs/46461711490) — succès, 22/22 scénarios Playwright.
+- **Captures inspectées :** `switch-focus-light.png`, `switch-ripple-pressed.png`.
 
 La validation devra couvrir checked/unchecked, hover, focus clavier, pressed, disabled, clair/sombre et les viewports 320, 390, 600, 840 et 1280 px.
 
@@ -79,4 +80,4 @@ La validation devra couvrir checked/unchecked, hover, focus clavier, pressed, di
 
 Le statut reste `partiel`. La source AndroidX et les tokens sont épinglés et vérifiés par CI, mais la fidélité visuelle et le mouvement FastSpatial ne sont pas encore validés sur Preview.
 
-**Action suivante :** inspecter les captures et comparer le mouvement de poignée au comportement AndroidX avant toute promotion du statut.
+**Action suivante :** porter le ressort FastSpatial avec continuité de vitesse et SnapSpec, puis comparer les trajectoires et les états clair/sombre avant toute promotion du statut.
