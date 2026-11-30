@@ -724,3 +724,58 @@ test("l’inscription reste accessible sans exposer les contraintes techniques",
   await expect(page.getByRole("button", { name: "Créer mon compte", exact: true })).toBeEnabled();
   await expect(page.getByText(/Supabase|SMTP|Preview|adresses de test|essais/)).toHaveCount(0);
 });
+
+
+test("Switch Material 3 expose ses états, sa cible tactile et son nom accessible", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 840, height: 900 });
+  const response = await page.goto("/test-fixtures/material3/switch", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  expect(response?.status(), "HTTP fixture Switch").toBeLessThan(400);
+  await expect(page.getByRole("heading", { name: "Fixture de test — Switch Material 3", exact: true })).toBeVisible();
+
+  const interactive = page.getByRole("switch", { name: "Inscriptions" });
+  await expect(interactive).toBeVisible();
+  await expect(interactive).not.toBeChecked();
+  await expect(interactive).toHaveAccessibleDescription("Autorise les nouveaux comptes.");
+
+  const bounds = await interactive.boundingBox();
+  expect(bounds?.width, "Largeur interactive du Switch").toBe(52);
+  expect(bounds?.height, "Cible interactive minimale du Switch").toBe(48);
+
+  await page.keyboard.press("Tab");
+  await expect(interactive).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(interactive).toBeChecked();
+
+  const track = interactive.locator("xpath=following-sibling::span[1]");
+  const thumb = track.locator("span");
+  const pressedBounds = await interactive.boundingBox();
+  if (!pressedBounds) throw new Error("La cible du Switch n'a pas de géométrie.");
+  await page.mouse.move(pressedBounds.x + pressedBounds.width / 2, pressedBounds.y + pressedBounds.height / 2);
+  await page.mouse.down();
+  await expect(thumb).toHaveCSS("width", "28px");
+  await page.mouse.up();
+  await expect(interactive).not.toBeChecked();
+
+  const disabledUnchecked = page.getByRole("switch", { name: "Désactivé, éteint" });
+  const disabledChecked = page.getByRole("switch", { name: "Désactivé, allumé" });
+  await expect(disabledUnchecked).toBeDisabled();
+  await expect(disabledUnchecked).not.toBeChecked();
+  await expect(disabledChecked).toBeDisabled();
+  await expect(disabledChecked).toBeChecked();
+
+  for (const width of [320, 390, 600, 840, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(horizontalOverflow, "Débordement horizontal à " + width + " px").toBe(false);
+    const target = await interactive.boundingBox();
+    expect(target?.width, "Largeur Switch à " + width + " px").toBe(52);
+    expect(target?.height, "Cible Switch à " + width + " px").toBe(48);
+  }
+
+  await page.emulateMedia({ colorScheme: "light" });
+  const lightScreenshot = await page.screenshot({ fullPage: true });
+  await testInfo.attach("switch-material3-light", { body: lightScreenshot, contentType: "image/png" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  const darkScreenshot = await page.screenshot({ fullPage: true });
+  await testInfo.attach("switch-material3-dark", { body: darkScreenshot, contentType: "image/png" });
+});
