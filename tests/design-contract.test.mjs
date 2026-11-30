@@ -603,10 +603,12 @@ test("la barre d’application medium privilégie la marque et l’action de com
 
 
 test("la page Compte garde une colonne centrée et contenue sur tablette et desktop", () => {
-  assert.match(accountPage, /styles\.accountContainer/);
-  assert.match(accountPage, /styles\.pageTitle/);
-  assert.match(accountStyles, /\.accountContainer\s*\{[^}]*align-items:\s*center/s);
-  assert.match(accountStyles, /\.accountContainer \.pageTitle\s*\{[^}]*width:\s*min\(100%,\s*560px\)[^}]*margin:\s*0/s);
-  assert.match(accountStyles, /\.panel\s*\{[^}]*width:\s*min\(100%,\s*560px\)[^}]*margin:\s*24px auto 48px/s);
+  assert.match(accountPage, /signupEnabled=\{settings\.public_signup_enabled\}/);
+  assert.match(accountPage, /initialMode === "register" && !settings\.public_signup_enabled/);
+  assert.match(accountPage, /notFound\(\)/);
+  assert.match(accountStyles, /\.accountContainer\s*\{[^}]*width:\s*min\(100%,\s*480px\)/s);
+  assert.match(accountStyles, /\.form\s*\{[^}]*gap:\s*16px/s);
+  assert.match(accountStyles, /\.form button\s*\{[^}]*width:\s*100%/s);
+  assert.match(accountStyles, /\.pageDescription\s*\{/);
   assert.doesNotMatch(accountStyles, /\.availabilityNotice|\.formHeading/);
 });
