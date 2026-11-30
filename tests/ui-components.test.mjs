@@ -136,8 +136,6 @@ test("la vitrine n'attribue aucune couleur selon l'index du prénom", () => {
 const searchBar = await readFile(new URL("../components/material3/SearchBar.tsx", import.meta.url), "utf8");
 const searchBarStyles = await readFile(new URL("../components/material3/SearchBar.module.css", import.meta.url), "utf8");
 const catalogue = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
-const comparator = await readFile(new URL("../components/features/comparison/NameComparator.tsx", import.meta.url), "utf8");
-const comparatorStyles = await readFile(new URL("../components/features/comparison/NameComparator.module.css", import.meta.url), "utf8");
 const favorites = await readFile(new URL("../components/features/favorites/FavoritesList.tsx", import.meta.url), "utf8");
 
 test("SearchBar applique le champ replié AndroidX et reste accessible dans les trois parcours", () => {
