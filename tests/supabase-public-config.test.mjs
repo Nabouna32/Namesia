@@ -81,6 +81,7 @@ test("les clients Supabase partagent la configuration validée sans assertion no
   const adminAuth = await readFile(new URL("../lib/admin-auth.ts", import.meta.url), "utf8");
   const browser = await readFile(new URL("../lib/supabase/browser.ts", import.meta.url), "utf8");
   const session = await readFile(new URL("../lib/supabase/session.ts", import.meta.url), "utf8");
+  const originMigration = await readFile(new URL("../supabase/migrations/20261130151540_require_production_origin.sql", import.meta.url), "utf8");
   const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
 
   for (const source of [server, browser, session]) {
@@ -89,6 +90,9 @@ test("les clients Supabase partagent la configuration validée sans assertion no
     assert.doesNotMatch(source, /process\.env\.NEXT_PUBLIC_SUPABASE_/);
   }
   assert.match(adminAuth, /createSupabaseSessionClient\(request\.method/);
+  assert.match(session, /global: \{ headers: origin === null \? \{\} : \{ Origin: origin \} \}/);
+  assert.match(originMigration, /request\.headers[\s\S]*->> .origin. = s\.production_origin/);
+  assert.doesNotMatch(originMigration, /is null\s+or/i);
   assert.match(adminClient, /createSupabaseBrowserClient\(\)/);
   assert.doesNotMatch(adminClient, /NEXT_PUBLIC_SUPABASE_/);
 });
