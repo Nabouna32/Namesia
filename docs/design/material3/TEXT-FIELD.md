@@ -31,7 +31,7 @@ La révision épinglée distingue deux composants, qui ne doivent pas être conf
 - **Outlined `OutlinedTextField`** : conteneur transparent, forme `CornerExtraSmall`, hauteur minimale 56 dp, contour `outline` de 1 dp au repos puis `primary` de 2 dp au focus. Le label passe de `bodyLarge` à `labelSmall` et utilise `TextFieldLabelPosition.Cutout` par défaut ; AndroidX retire réellement un segment du trait autour du label avec un retrait intérieur de 4 dp.
 - Pour les formulaires contenant plusieurs champs, le commentaire AndroidX décrit la variante outlined comme moins visuellement emphatique que filled et donc adaptée à ce type de composition.
 
-Le port Web utilise le fond `surface` du conteneur et un retrait horizontal de 4 px derrière le label flottant pour reproduire visuellement la découpe du contour. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
+Le port Web conserve le conteneur outlined transparent. Le label flottant hérite de ce fond transparent : la surface de la Card située derrière apparaît dans le retrait horizontal de 4 px et interrompt visuellement le contour, sans peindre un faux fond. Les états hover et erreur-focus reprennent les rôles `onSurface` et `error` ; le contour désactivé reste transparent. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
 
 ## 2. Implémentation Namesia
 

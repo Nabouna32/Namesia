@@ -604,6 +604,10 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.ok(textFieldStyles.includes("left: 12px"));
   assert.ok(textFieldStyles.includes("padding: 0 4px"));
   assert.ok(textFieldStyles.includes("background: inherit"));
+  assert.ok(textFieldStyles.includes("background: transparent"));
+  assert.ok(textFieldStyles.includes("border-color: var(--md-sys-color-on-surface)"));
+  assert.ok(textFieldStyles.includes(".container.invalid:focus-within.outlined"));
+  assert.ok(textFieldStyles.includes("box-shadow: inset 0 0 0 1px var(--md-sys-color-error)"));
   assert.ok(textFieldStyles.includes("transform var(--md-sys-motion-duration-short3)"));
   assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
   assert.match(textFieldStyles, /md-sys-color-error/);
