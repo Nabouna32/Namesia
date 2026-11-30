@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 import { getMaterialThemeTokens } from "@/lib/material-theme";
-import { namesiaMarkPaths } from "@/components/brand/namesia-mark-paths";
 
 export const runtime = "nodejs";
 
@@ -15,12 +14,19 @@ export function GET() {
       alignItems: "center",
       justifyContent: "center"
     }}>
-      <svg width="512" height="512" viewBox="0 0 48 48" fill="none">
-        <rect x="4" y="4" width="40" height="40" rx="14" fill={theme["--md-sys-color-primary-container"]} />
+      <svg width="512" height="512" viewBox="0 0 512 512" fill="none">
+        <rect
+          x="32"
+          y="32"
+          width="448"
+          height="448"
+          rx="140"
+          fill={theme["--md-sys-color-primary-container"]}
+        />
         <path
-          d={namesiaMarkPaths.icon}
+          d="M156 356V208C156 175 194 161 216 186L296 328C318 353 356 339 356 306V156"
           stroke={theme["--md-sys-color-on-primary-container"]}
-          strokeWidth="3.6"
+          strokeWidth="38"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
