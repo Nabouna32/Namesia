@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.79
-- **Mis à jour le :** 2026-11-29 22:30:15 (Europe/Paris)
+- **Version :** 3.80
+- **Mis à jour le :** 2026-11-30 07:14:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -67,7 +67,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
   - Sur le HEAD actuel `1e436c8e0d4008ee8c3628dcea26d96ed4d6c6d1`, la CI [#46188386244](https://github.com/Nabouna32/Namesia/actions/runs/46188386244), la sécurité [#46188386229](https://github.com/Nabouna32/Namesia/actions/runs/46188386229) et la Preview [#46188386264](https://github.com/Nabouna32/Namesia/actions/runs/46188386264) sont réussies ; Playwright a terminé sans échec. La production a été ignorée. L'artefact diagnostique [15280089655](https://github.com/Nabouna32/Namesia/actions/runs/46188386264/artifacts/15280089655) est disponible ; les captures Card restent à inspecter manuellement.
 - Revue visuelle des artefacts Playwright [#15282612584](https://github.com/Nabouna32/Namesia/actions/runs/46193434985/artifacts/15282612584), [#15282887742](https://github.com/Nabouna32/Namesia/actions/runs/46194334973/artifacts/15282887742) et [#15282912921](https://github.com/Nabouna32/Namesia/actions/runs/46194646765/artifacts/15282912921) : 175 captures PNG par artefact, extraites localement et parcourues en planches-contact ; plusieurs interactions et viewports examinés en pleine résolution. La première revue a révélé le contour natif Chromium supplémentaire sur ElevatedCard et une capture qui ne faisait pas défiler la carte ; les deux problèmes sont corrigés. Le nouvel artefact confirme visuellement le focus Card par couche d'opacité sans contour supplémentaire, le focus Checkbox sans anneau alternatif et l'élévation nulle de l'OutlinedCard au survol. Le scénario FilterChip de relâchement précoce passe, mais sa capture ne rend pas l'onde suffisamment discernable. Sur le HEAD `7f029ceaff3c6a35e20e4d8ed0d029dca9d337e6` : CI 256/256, type-check, build, sécurité et Preview verts ; Playwright 9/9 sans retry. Card et ripple restent partiels jusqu'à la comparaison complète des variantes/états, aux mesures de cibles et à la preuve visuelle du ripple non borné Checkbox.
 - Les issues #406, #408, #411 et #413 sont clôturées.
-- **PR #426 —** [Intégrer l’identité visuelle définitive « N en ruban »](https://github.com/Nabouna32/Namesia/pull/426) ouverte, liée à l'issue [#425](https://github.com/Nabouna32/Namesia/issues/425) : intégration du logo complet et de son icône dans l'interface, les métadonnées et les ressources PWA.
+- **PR #426 —** [Intégrer l’identité visuelle définitive « N en ruban »](https://github.com/Nabouna32/Namesia/pull/426) ouverte, liée à l'issue [#425](https://github.com/Nabouna32/Namesia/issues/425) : intégration du logo complet et de son icône dans l'interface et les métadonnées ; les tracés PWA standard et maskable ont été réalignés sur les SVG 512 × 512 fournis par le propriétaire. CI et revue visuelle des nouvelles ressources en attente.
 - L'issue [#402](https://github.com/Nabouna32/Namesia/issues/402) reste ouverte pour la configuration du SMTP transactionnel après acquisition d'un domaine.
 - L'issue [#404](https://github.com/Nabouna32/Namesia/issues/404) reste ouverte pour la suppression du compte et la gestion complète des données personnelles.
 - L'issue [#405](https://github.com/Nabouna32/Namesia/issues/405) attend l'arbitrage sur l'activation et la rétention de l'historique.
