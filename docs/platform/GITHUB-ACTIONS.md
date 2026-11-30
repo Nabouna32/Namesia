@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.16
-- **Mis à jour le :** 2026-11-28 23:01:00 (Europe/Paris)
+- **Version :** 1.17
+- **Mis à jour le :** 2026-11-30 20:05:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -33,7 +33,7 @@ Déclencheurs : PR ouvertes, synchronisées, réouvertes, labellisées ou fermé
 - Les PR internes peuvent obtenir une Preview Cloudflare si le dépôt source est le dépôt Namesia, si l'auteur n'est pas Dependabot et si `CLOUDFLARE_DEPLOY_ENABLED` vaut `true`.
 - Les PR de forks et Dependabot ne reçoivent pas les secrets Cloudflare et ne créent pas de Preview.
 - La Preview est contrôlée par HTTP et Playwright sur des parcours publics ; elle doit rester sans données privées et porter `X-Robots-Tag: noindex`.
-- Le job publie l'URL de Preview dans la conversation de la PR.
+- Le job conserve un commentaire unique de Preview par PR : il met à jour le commentaire existant à chaque nouveau déploiement, crée le commentaire uniquement lors de la première Preview et supprime les doublons historiques du bot. Un marqueur HTML identifie ce commentaire sans polluer son affichage.
 
 Sur les Previews et après le déploiement de production, le workflow extrait la balise `og:image` du HTML de la fiche avec `scripts/verify-open-graph.mjs`. Le script exige une URL HTTPS absolue de même origine que l'origine canonique configurée (`NEXT_PUBLIC_SITE_URL`). En Preview, cette origine canonique reste celle de production ; le workflow récupère ensuite l'URL annoncée, affiche le statut HTTP et le type MIME, puis exige `200 image/png`. Les erreurs réseau sont également explicites dans les logs. Ce contrôle valide la ressource réellement annoncée par la page plutôt que de rechercher un nom de route codé en dur.
 
