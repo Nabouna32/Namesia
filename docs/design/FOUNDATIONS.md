@@ -1,7 +1,7 @@
 # Fondations visuelles — Namesia
 
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-30 07:51:00 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
 
 
 Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) et le [référentiel d'audit des fondations et composants](MATERIAL-3-AUDIT.md).
@@ -61,6 +61,17 @@ Les composants consomment les rôles du schéma, jamais des couleurs arbitraires
 
 Les composants consomment directement les rôles `--md-sys-color-*` et, pour les seules extensions explicitement définies, `--namesia-color-*`. Aucun alias applicatif générique `--color-*`, `--ink`, `--muted` ou `--line` n'est admis. Material 3 ne définit pas `success`, `warning` et `info` parmi ses rôles système de base. Il prévoit toutefois l'extension d'un schéma par des couleurs personnalisées et leurs quatre rôles tonals. Namesia conserve les sources sémantiques éprouvées `success` (`#386A20`), `warning` (`#795900`) et `info` (`#005B9A`) ; `customColor` de Material Color Utilities génère pour chacune `color`, `onColor`, `colorContainer` et `onColorContainer` en clair et sombre. Ces extensions portent exclusivement le préfixe `--namesia-color-*` et ne sont jamais présentées comme des rôles système. Les erreurs utilisent les rôles M3 `error`. Aucune valeur de secours n'est autorisée dans `var()` : une donnée de thème absente doit rester visible comme défaut de contrat.
 
+### Hiérarchie des surfaces et des Card
+
+Dans le schéma Fidelity utilisé par Namesia, les rôles `background` et `surface` peuvent porter la même tonalité en clair comme en sombre ; cette correspondance vient des tokens AndroidX et n'est pas un défaut du générateur. `OutlinedCard` utilise volontairement `surface` avec `outline-variant` : son remplissage peut donc être identique au fond de page. Il ne faut pas inventer une couleur de fond, modifier la palette ou ajouter une quatrième variante pour forcer le contraste. La hiérarchie vient du choix sémantique de la variante :
+
+| Variante AndroidX | Surface et contour | Élévation au repos | Usage Namesia |
+|---|---|---:|---|
+| `FilledCard` | `surface-container-highest`, sans contour | 0 dp | Regroupements de contenu à faible emphase : lignes de tendances, synthèses de popularité et états vides |
+| `ElevatedCard` | `surface-container-low`, sans contour | 1 dp | Destinations et contenus mis en avant : cartes de prénoms, suggestions liées et héros de fiche |
+| `OutlinedCard` | `surface` + `outline-variant` à 1 dp | 0 dp | Groupes de contrôles, formulaires, notes de prudence, accès/publication Admin et associations symboliques |
+
+Les élévations par interaction restent celles des fabriques AndroidX `CardDefaults` ; ne pas déduire le comportement du seul nom d'un token. Une `Card` ne doit jamais en contenir une autre. Pour structurer une page, utiliser des sections HTML natives, `ListItem`, des séparateurs et l'espacement du flux plutôt qu'une carte englobante. Les cartes de suggestions restent des unités autonomes, sans panneau parent.
 ### Signature Rainbow
 
 Les catégories utilisent trois familles de rôles tonals issues du schéma `Variant.RAINBOW` (`--namesia-color-category-1` à `--namesia-color-category-3`, avec leurs conteneurs et couleurs de premier plan). Une catégorie reçoit toujours la même teinte, quelle que soit la fiche ou l'ordre d'affichage. Une carte de prénom, un bouton ou une surface fonctionnelle ne constitue pas une catégorie : elle utilise les rôles Fidelity neutres ou sémantiques. Les titres, les accents typographiques et les fonds de page ne reçoivent pas de dégradé Rainbow. Les cartes d'associations peuvent recevoir une légère teinte stable issue de la catégorie, sur une surface Fidelity ; leur contour et leur badge utilisent respectivement la teinte et le rôle `on-container` de cette même catégorie, jamais un rôle tertiary générique. La vitrine « Les prénoms à découvrir » applique une surface neutre identique à ses cartes ; aucune carte ne reçoit primary, secondary ou tertiary selon sa position. Les variations de mise en page suivent la largeur disponible : trois colonnes à partir de 840 px (fenêtres expanded), deux de 600 à 839 px (medium) et une sous 600 px (compact).
