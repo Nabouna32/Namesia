@@ -35,9 +35,6 @@
   border: 2px solid var(--md-sys-color-outline);
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-surface-container-highest);
-  transition:
-    background-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-    border-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard);
 }
 
 .track::after {
@@ -58,12 +55,6 @@
   height: 16px;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-outline);
-  transition:
-    top var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-    left var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-    width var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-    height var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-    background-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard);
 }
 
 .input:checked + .track {
@@ -72,10 +63,6 @@
 }
 
 .input:checked + .track .thumb {
-  top: 4px;
-  left: 24px;
-  width: 24px;
-  height: 24px;
   background: var(--md-sys-color-on-primary);
 }
 
@@ -101,18 +88,10 @@
 }
 
 .input:not(:disabled):active:not(:checked) + .track .thumb {
-  top: 2px;
-  left: 2px;
-  width: 28px;
-  height: 28px;
   background: var(--md-sys-color-on-surface-variant);
 }
 
 .input:not(:disabled):active:checked + .track .thumb {
-  top: 2px;
-  left: 22px;
-  width: 28px;
-  height: 28px;
   background: var(--md-sys-color-primary-container);
 }
 
@@ -148,9 +127,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .track,
-  .thumb {
-    transition: none;
-  }
-}
