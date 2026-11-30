@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 4.9
-- **Mis à jour le :** 2026-11-30 20:21:48 (Europe/Paris)
+- **Version :** 5.0
+- **Mis à jour le :** 2026-11-30 20:25:45 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -288,9 +288,9 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Reprise de la PR #426 — 30 novembre 2026
 
-- PR [#426 — Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426), branche `feat/issue-425-identite-n-en-ruban`, toujours ouverte et non fusionnée. HEAD courant au moment de cette mise à jour : `d897a748cb02a9a0f767f67bfd695260c3cfebb7`.
-- La chaîne de fidélité Material 3 est documentée dans [MATERIAL-3-FIDELITY-PIPELINE.md](design/MATERIAL-3-FIDELITY-PIPELINE.md). Le registre de conformité continue de suivre les 16 familles de composants réellement portées ; le nouveau catalogue amont inventorie 157 fonctions composables publiques de rendu à retour `Unit` de l’artefact AndroidX `material3` 1.5.0, y compris les symboles non utilisés. La CI vérifie son empreinte Git et l’exhaustivité des noms. Ce catalogue n’est pas une liste de composants à intégrer.
-- La PR comprend maintenant 377 commits et 99 fichiers modifiés. L’issue [#429](https://github.com/Nabouna32/Namesia/issues/429) a été actualisée ; le choix de stratégie de fusion reste réservé au propriétaire. Aucun merge ni rebase/réécriture de branche n’est effectué.
-- Les captures de l’artefact Preview [15411054541](https://github.com/Nabouna32/Namesia/actions/runs/46491564574/artifacts/15411054541), produites sur le SHA précédent `251bdc8b61b08a7d9836cdfe78e1f6e2361ccc39`, ont été extraites (202 PNG) et les vues Card, Switch, connexion Admin et états ripple représentatifs inspectées. Ces captures ne constituent pas une preuve visuelle du HEAD actuel.
-- CI/Preview du SHA précédent : vérifications [46491564629](https://github.com/Nabouna32/Namesia/actions/runs/46491564629), sécurité [46491564599](https://github.com/Nabouna32/Namesia/actions/runs/46491564599) et Preview [46491564574](https://github.com/Nabouna32/Namesia/actions/runs/46491564574) réussies ; un seul commentaire Preview du bot reste visible. Les nouveaux runs du HEAD `d897a748cb02a9a0f767f67bfd695260c3cfebb7` sont en cours : vérifications [46494313555](https://github.com/Nabouna32/Namesia/actions/runs/46494313555), sécurité [46494313876](https://github.com/Nabouna32/Namesia/actions/runs/46494313876) et Preview [46494313982](https://github.com/Nabouna32/Namesia/actions/runs/46494313982).
-- Le contrat permanent reste suivi dans l’issue [#428](https://github.com/Nabouna32/Namesia/issues/428). Le ripple et plusieurs composants restent partiels/non audités ; une CI verte ne suffira pas à les déclarer conformes.
+- PR [#426 — Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426), branche `feat/issue-425-identite-n-en-ruban`, ouverte et non fusionnée. HEAD observé avant cette mise à jour documentaire : `40618531a310b282b0dd43eee2477d7aa6fe1e50`.
+- La chaîne de fidélité Material 3 est décrite dans [MATERIAL-3-FIDELITY-PIPELINE.md](design/MATERIAL-3-FIDELITY-PIPELINE.md). Le registre de conformité suit les composants réellement portés ; le catalogue amont inventorie 157 fonctions composables publiques de rendu à retour `Unit` de l’artefact AndroidX `material3` 1.5.0, y compris les symboles non utilisés. La CI vérifie l’empreinte Git du snapshot et l’exhaustivité des noms. Ce catalogue n’est pas une liste de composants à intégrer.
+- La PR comptait 382 commits et 99 fichiers modifiés à ce contrôle. L’arbitrage de stratégie de fusion est suivi dans l’issue [#429](https://github.com/Nabouna32/Namesia/issues/429) ; aucun merge, rebase ou réécriture de branche n’est effectué sans autorisation.
+- Les captures de l’artefact Preview [15411054541](https://github.com/Nabouna32/Namesia/actions/runs/46491564574/artifacts/15411054541), produites sur le SHA antérieur `251bdc8b61b08a7d9836cdfe78e1f6e2361ccc39`, ont été extraites (202 PNG) et les vues Card, Switch, connexion Admin et états ripple représentatifs inspectées. Elles ne constituent pas une preuve visuelle du HEAD actuel.
+- Sur le SHA `251bdc8b61b08a7d9836cdfe78e1f6e2361ccc39`, vérifications [46491564629](https://github.com/Nabouna32/Namesia/actions/runs/46491564629), sécurité [46491564599](https://github.com/Nabouna32/Namesia/actions/runs/46491564599) et Preview [46491564574](https://github.com/Nabouna32/Namesia/actions/runs/46491564574) ont réussi ; un seul commentaire Preview du bot reste visible. Les runs déclenchés sur les SHA intermédiaires suivants ont été annulés lors de nouveaux pushes. La validation du HEAD courant reste à obtenir.
+- Le contrat permanent reste suivi dans l’issue [#428](https://github.com/Nabouna32/Namesia/issues/428). Ripple, animations et plusieurs composants restent partiels/non audités ; une CI verte ne suffira pas à les déclarer conformes.
