@@ -1024,6 +1024,17 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(invalid).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#outlined-error-supporting-text")).toHaveText("Saisissez une adresse e-mail valide.");
   await expect(page.getByRole("textbox", { name: "Champ désactivé" })).toBeDisabled();
+  const disabledSupportingText = page.locator("#outlined-disabled-supporting-text");
+  await expect(disabledSupportingText).toHaveText("Champ indisponible.");
+  const expectedDisabledColor = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(disabledSupportingText).toHaveCSS("color", expectedDisabledColor);
   const multiline = page.getByRole("textbox", { name: "Description" });
   const multilineLabel = page.locator('label[for="outlined-multiline"]');
   await expect(multiline).toBeVisible();

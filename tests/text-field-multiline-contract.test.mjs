@@ -21,6 +21,7 @@ test("les couleurs et l'indicateur utilisent les progressions du schéma de mouv
   assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial, disabled\)/);
   assert.match(styles, /color-mix\(\s*in srgb,\s*var\(--md-sys-color-on-surface-variant\)/);
   assert.doesNotMatch(styles, /md-sys-motion-duration-short3/);
+  assert.match(styles, /\.disabled \+ \.supportingText/);
 });
 
 test("l’éditeur JSON administrateur utilise la primitive TextField multiligne", () => {

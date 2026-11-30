@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.9
-- **Mis à jour le :** 2026-11-30 20:51:31 (Europe/Paris)
+- **Version :** 3.10
+- **Mis à jour le :** 2026-11-30 21:00:38 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -47,9 +47,9 @@ Contrats de composants relevés dans la révision épinglée :
 
 - **Switch** : taille et décalage de la poignée utilisent FastSpatial ; pendant la pression, les deux passent à SnapSpec. Les couleurs sont des valeurs d'état, sans animation couleur ajoutée dans Switch.kt.
 - **NavigationBar / NavigationRail** : couleurs d'icône et de libellé et alpha de l'indicateur utilisent DefaultEffects ; la progression de taille de l'indicateur utilise FastSpatial.
-- **TextField** : couleur du conteneur et de l'indicateur utilisent FastEffects ; largeur de l'indicateur utilise FastSpatial. Le mouvement du label doit être suivi séparément via la décoration commune.
+- **TextField** : couleur du label et de l'indicateur utilisent FastEffects ; progression du label et épaisseur de l'indicateur utilisent FastSpatial. Le fond enabled reste constant dans les tokens épinglés ; disabled applique son rôle de surface dédié.
 
-Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
+Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Le TextField utilise FastSpatial pour la progression du label et l'épaisseur de l'indicateur, et FastEffects pour les couleurs du label et de l'indicateur. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les géométries finales et les interactions réelles. NavigationBar/Rail conserve encore des transitions CSS linéarisées, et le ripple conserve ses durées CSS ; leurs trajectoires et interruptions doivent être comparées temporellement. La fondation reste donc partielle.
 
 
 ## Configuration du focus par défaut
@@ -70,7 +70,7 @@ La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a échoué sur le 
 - Le Switch rend maintenant sa couche ripple à l'intérieur de la poignée, comme la navigation rend la sienne dans l'indicateur : cible géométrique et conteneur de la couche partagent le même repère.
 - `useMotionSpring` et `solveMotionSpring` implémentent les six paramètres AndroidX ; le Switch utilise FastSpatial/SnapSpec et le test mathématique vérifie la continuité position/vitesse lors d'une interruption.
 - `useRipple` expose l'état pressé ; le Switch utilise ce cycle pour appliquer SnapSpec à la géométrie. Les origines non bornées sont exprimées en 50 % afin de rester centrées lorsque la poignée change de taille.
-- TextField et NavigationBar/Rail conservent encore des transitions CSS pour certaines propriétés FastEffects/FastSpatial ; leur port reste à réaliser.
+- NavigationBar/Rail conserve encore des transitions CSS pour certaines propriétés FastEffects/FastSpatial ; le port TextField est engagé mais reste à comparer visuellement et temporellement avec Compose.
 - Les composants Button, IconButton, FilterChip, InputChip, Card, Checkbox et navigation réutilisent ce mécanisme avec leurs paramètres de bornage et d'insets.
 - Le port sépare la géométrie du cercle et l'opacité de remplissage : `.circle` porte l'expansion, `.fill` porte la disparition. Les événements de fin sont attachés à l'élément qui porte l'animation correspondante.
 - Cette séparation évite de comparer les noms de keyframes source avec les noms transformés par CSS Modules. Le cycle de vie ne dépend donc pas d'un nom de keyframe qui change à la compilation.

@@ -659,6 +659,7 @@ test("TextField reprend l’anatomie AndroidX et le schéma de mouvement partag�
   assert.ok(textFieldStyles.includes("padding: 0 calc(4px * var(--label-progress));"));
   assert.ok(textFieldStyles.includes("background: var(--label-container-color);"));
   assert.ok(textFieldStyles.includes('data-label-container-surface="surface-container-low"'));
+  assert.ok(adminClient.includes('labelContainerSurface="surface-container-low"'));
   assert.ok(textFieldStyles.includes("background: transparent"));
   assert.ok(textFieldStyles.includes("--indicator-color: var(--md-sys-color-on-surface);"));
   assert.ok(textFieldStyles.includes("--indicator-color: var(--md-sys-color-error);"));
@@ -669,7 +670,7 @@ test("TextField reprend l’anatomie AndroidX et le schéma de mouvement partag�
   assert.match(adminClient, /@\/components\/material3\/TextField/);
   assert.match(adminClient, /@\/components\/material3\/Snackbar/);
   assert.doesNotMatch(adminClient, /components\/ui\//);
-});;
+});
 
 
 const alertDialog = await readFile(new URL("../components/material3/AlertDialog.tsx", import.meta.url), "utf8");

@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.1
-- **Mis à jour le :** 2026-11-30 20:39:02 (Europe/Paris)
+- **Version :** 5.2
+- **Mis à jour le :** 2026-11-30 21:00:38 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -286,13 +286,18 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 
 
-## Reprise de la PR #426 — 30 novembre 2026
+## PR #426 fusionnée et déployée — 30 novembre 2026
 
-- PR [#426 — Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426), branche `feat/issue-425-identite-n-en-ruban`, ouverte et non fusionnée. HEAD inspecté avant les corrections du shell : `a41a4e324cd86c8bdcd616baaca91e1e3d1676a7`.
-- La PR comptait 384 commits et 99 fichiers modifiés avant les corrections décrites ci-dessous. L'arbitrage de stratégie de fusion est suivi dans l'issue [#429](https://github.com/Nabouna32/Namesia/issues/429) ; aucun merge, rebase ou réécriture de branche n'est effectué sans autorisation.
-- L'artefact Preview [15415310047](https://github.com/Nabouna32/Namesia/actions/runs/46495369025/artifacts/15415310047), produit sur le HEAD ci-dessus, a été téléchargé, extrait avec Python et inventorié : 202 captures PNG. Une planche-contact de 11 captures et les vues pleine résolution de l'accueil, du compte, des favoris, des tendances et de l'accès Admin ont été examinées.
-- Constat visuel confirmé : sur medium/expanded, le header était décalé de 80 px tandis que le rail remontait au sommet de la fenêtre, laissant une zone vide de 80 × 64 px en haut à gauche. Les captures de l'accueil, du compte, des favoris, des tendances et de l'administration ne montrent pas de débordement horizontal manifeste. Les pages Compte et Favoris ont une composition centrée et cohérente ; le classement Tendances reste dense mais lisible sur bureau et s'allonge naturellement sur mobile.
-- Correction engagée dans cette PR : le TopAppBar s'étend sur toute la largeur ; le NavigationRail commence sous la barre de 64 px et conserve son décalage de contenu de 80 px. Le choix de shell est documenté dans [Navigation et responsive](design/NAVIGATION-AND-RESPONSIVE.md). Un test Playwright vérifie les géométries sur medium, tablette, expanded, desktop, mobile et paysage compact.
-- La correction CSS, le test E2E et la documentation sont poussés sur la branche. **La CI du nouveau HEAD reste à confirmer** ; les 22 tests Playwright, l'audit, le build et la sécurité précédemment réussis sur le SHA antérieur ne valident pas ces nouveaux commits.
-- Le contrat permanent reste suivi dans l'issue [#428](https://github.com/Nabouna32/Namesia/issues/428). Ripple, animations et plusieurs composants restent partiels/non audités ; une CI verte ne suffira pas à les déclarer conformes.
-- L'issue [#418](https://github.com/Nabouna32/Namesia/issues/418) reste ouverte comme audit visuel itératif. Les prochaines priorités sont l'inspection des vues fiche/catalogue/comparateur en clair/sombre et la poursuite des preuves de mouvement, d'accessibilité et de responsive. Aucune refonte générale ni changement de promesse produit n'est engagé.
+- La PR [#426 — Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426) a été fusionnée par le propriétaire le 30 novembre 2026 à 19:58:17 (Europe/Paris), en squash merge. Commit de fusion sur `main` : `6fee624ddd82a5edae24fb3e7e8d449a0cb175f7`. La PR comptait 396 commits et 100 fichiers modifiés au moment de la fusion.
+- Sur le HEAD final de Preview `b543dacfba4cf68873c2269b5a4bc099e9fb7d57`, les workflows [Vérifications #46500214031](https://github.com/Nabouna32/Namesia/actions/runs/46500214031), [Sécurité #46500213926](https://github.com/Nabouna32/Namesia/actions/runs/46500213926) et [Preview #46500213978](https://github.com/Nabouna32/Namesia/actions/runs/46500213978) sont réussis. Playwright : 23/23 sans échec. L'artefact [15417546748](https://github.com/Nabouna32/Namesia/actions/runs/46500213978/artifacts/15417546748), 202 fichiers, a été téléchargé et inspecté avec Python.
+- La comparaison des captures medium confirme la correction du shell : le TopAppBar traverse toute la fenêtre et le NavigationRail commence immédiatement sous ses 64 px ; le contenu conserve le décalage de 80 px. Le scénario Playwright contrôle ces géométries sur les tailles ciblées.
+- Le moteur de ressort partagé a été corrigé pour initialiser son temps depuis le premier timestamp `requestAnimationFrame`, sans mélanger deux horloges ni masquer une durée négative. Le scénario clavier du Switch revient bien à 24 px ; une assertion détecte désormais toute erreur runtime dans le parcours Switch/TextField.
+- Sur le commit de fusion `main`, les workflows [Vérifications #46501001802](https://github.com/Nabouna32/Namesia/actions/runs/46501001802), [Sécurité #46501001805](https://github.com/Nabouna32/Namesia/actions/runs/46501001805) et [Déploiement production #46501002516](https://github.com/Nabouna32/Namesia/actions/runs/46501002516) sont réussis. Le Worker Cloudflare `namesia` est à 100 % sur la version 99. Les contrôles production confirment l'accueil, le catalogue, la fiche Alice, l'OG image (200), robots/sitemap, l'API de comparaison et les refus attendus sur les mutations Admin sans session/Origin.
+- L'issue [#429](https://github.com/Nabouna32/Namesia/issues/429) a été clôturée après confirmation du squash merge effectué par le propriétaire. Les issues [#418](https://github.com/Nabouna32/Namesia/issues/418) et [#428](https://github.com/Nabouna32/Namesia/issues/428) restent ouvertes : l'audit visuel et le contrat de fidélité Material 3 sont permanents et ne sont pas déclarés terminés.
+
+## Suite technique — TextField Material 3 — 30 novembre 2026
+
+- La branche `feat/material3-textfield-springs` est créée depuis le commit de production `6fee624ddd82a5edae24fb3e7e8d449a0cb175f7`.
+- Écart vérifié dans le code : le TextField utilisait encore des transitions CSS `short3` pour le label et les couleurs, alors que la révision AndroidX épinglée utilise FastSpatial pour la progression du label et l'épaisseur de l'indicateur, FastEffects pour les couleurs. Le label multiline doit suivre ses positions de départ/fin propres à AndroidX.
+- La nouvelle implémentation et ses tests sont en cours dans cette branche ; aucune conformité ni réussite CI/Preview n'est annoncée avant les contrôles du SHA final.
+- Mesure de charge actuelle dans Supabase : 6 fiches publiées et 715 octets pour l'index JSON sérialisé du catalogue. Cela ne justifie pas une pagination ou un cache complexe à ce stade. Les optimisations de cache seront décidées après une mesure Web Vitals sur Preview/production, pas sur une hypothèse de volume.
