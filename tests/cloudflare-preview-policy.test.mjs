@@ -45,7 +45,7 @@ test("les previews sont déployées uniquement pour les PR internes humaines et 
   assert.match(workflow, /x-robots-tag:.*noindex/);
   assert.match(workflow, /sed -n '\/\^\{/);
   assert.ok(workflow.includes("$PREVIEW_URL/compte"));
-  assert.match(workflow, /Connexion/);
+  assert.match(workflow, /Votre compte/);
   assert.match(workflow, /grep -q 'Administration'/);
   assert.match(workflow, /Supabase\\|Preview\\|Attention/);
   assert.match(workflow, /test "\$preview_get_status" = "401"/);
