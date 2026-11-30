@@ -291,7 +291,7 @@ export function FavoritesList({
                     <FilterChip
                       key={genre}
                       label={genre}
-                                            selected={genreActifValide === genre}
+                      selected={genreActifValide === genre}
                       onClick={() => changerGenre(genre)}
                     />
                   ))}

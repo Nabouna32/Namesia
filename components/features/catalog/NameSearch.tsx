@@ -189,7 +189,7 @@ export function NameSearch({
                   <FilterChip
                     key={genre}
                     label={genre}
-                                        selected={genreActif === genre}
+                    selected={genreActif === genre}
                     onClick={() => changerGenre(genre)}
                   />
                 ))}

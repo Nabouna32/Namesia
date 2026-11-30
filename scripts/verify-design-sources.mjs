@@ -220,7 +220,7 @@ const googleIconSources = [
     name: "Google Material Symbol share",
     registryName: "share",
     url: `https://raw.githubusercontent.com/google/material-design-icons/${googleIconCommit}/symbols/web/share/materialsymbolsrounded/share_24px.svg`,
-    markers: ["M720-80q0-50 0-85-35t-35-85"],
+    markers: ["M720-80q-50 0-85-35t-35-85"],
   },
 ];
 
