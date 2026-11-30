@@ -98,7 +98,8 @@ jobs:
           curl --fail --show-error --silent --location --max-time 30 "$PREVIEW_URL/compte" --output "$account"
           grep -q 'Connexion' "$account"
           curl --fail --show-error --silent --location --max-time 30 "$PREVIEW_URL/admin" --output "$admin"
-          grep -q 'Importer une fiche JSON' "$admin"
+          grep -q 'Administration' "$admin"
+          if grep -Eiq 'Supabase|Preview|Attention' "$admin"; then echo "Un détail technique est visible dans l’administration."; exit 1; fi
           preview_get_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request GET "$PREVIEW_URL/api/admin/prenoms")"
           test "$preview_get_status" = "401"
           preview_post_without_origin_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request POST "$PREVIEW_URL/api/admin/prenoms")"
