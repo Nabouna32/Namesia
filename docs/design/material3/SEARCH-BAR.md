@@ -1,8 +1,8 @@
 # Audit Material 3 — SearchBar
 
-- **Statut :** non-audité
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-28 21:18:00 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-30 21:36:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `search-bar`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -11,68 +11,70 @@
 
 ## 1. Sources de référence
 
-### AndroidX
-
-- [`SearchBar.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SearchBar.kt) — source épinglée à la révision AndroidX du registre.
-- [`SearchBarTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SearchBarTokens.kt) — source épinglée à la révision AndroidX du registre.
-- [`IconButton.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt) — source épinglée à la révision AndroidX du registre.
-- [`IconButtonDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt) — source épinglée à la révision AndroidX du registre.
-
-
-
-Les liens AndroidX pointent vers le commit exact du registre. Toute mise à jour de version doit faire l'objet d'une comparaison de sources et d'une mise à jour atomique du registre, des contrôles et de cette fiche.
+- [`SearchBar.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SearchBar.kt) — API du SearchBar replié, InputField, couleurs, clavier et état.
+- [`SearchBarTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SearchBarTokens.kt) — hauteur, forme, surface, typographie et rôles de couleur.
+- [`IconButton.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButton.kt) et [`IconButtonDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/IconButtonDefaults.kt) — action d'effacement trailing.
 
 ## 2. Implémentation Namesia
 
 - `components/material3/SearchBar.tsx`
 - `components/material3/SearchBar.module.css`
 
-## 3. Contrôles existants
+API actuelle : `id`, `label`, `value`, `placeholder`, `onChange` et `className`. Le composant est contrôlé par son parent ; la recherche en direct reste dans le flux de la page.
 
-- `tests/ui-components.test.mjs`
-- `tests/design-source-pins.test.mjs`
+## 3. Contrat AndroidX et port Web
 
-Les contrôles listés sont des points de départ, pas une preuve de conformité complète.
+| Élément | Source AndroidX 1.5.0 | Port Web |
+|---|---|---|
+| Variante | SearchBar replié ; à associer à une variante expanded pour afficher des résultats intégrés | Variante repliée uniquement ; les résultats restent dans le flux de la page |
+| Hauteur | `SearchBarTokens.ContainerHeight = 56.dp` | 56 px |
+| Forme | `CornerFull` | Token `corner-full` |
+| Conteneur | `surface-container-high` | Token `surface-container-high` |
+| Élévation par défaut | `TonalElevation = Level0`, `ShadowElevation = Level0` | Aucune ombre ajoutée |
+| Texte | `body-large` | Token `body-large` |
+| Icône leading | Slot fourni par l'appelant, couleur `on-surface` | Material Symbol `search`, 24 px, décoratif |
+| Icône trailing | Slot fourni par l'appelant, couleur `on-surface-variant` | `IconButton` d'effacement, 24 px, cible 48 px, affiché si le champ n'est pas vide |
+| Focus | Le registre AndroidX déclare `FocusIndicatorColor = Secondary` ; le source Kotlin épinglé ne consomme pas explicitement ce token dans le composant replié | Anneau clavier `secondary`, 2 px : adaptation Web d'accessibilité, explicitement documentée |
+| Clavier | `ImeAction.Search` dans `InputField` | `type=search` et `enterKeyHint=search` ; les résultats sont déjà filtrés à chaque saisie |
+| Capitalisation | Paramètres clavier portés par le consommateur | Capitalisation, correction automatique et vérification orthographique désactivées pour préserver les graphies des prénoms |
+| Effacement | Slot trailing fourni par le consommateur | Bouton d'effacement accessible ; le focus revient au champ après activation |
 
-## 4. Périmètre de l'audit
+Le token `SearchBarTokens.ContainerElevation = Level3` existe dans le fichier de tokens, mais l'API `SearchBarDefaults` fixe par défaut les élévations tonale et d'ombre à `Level0`. Le port suit le comportement de l'API publique, pas une valeur isolée du fichier de tokens.
 
-**Prochaine vérification requise :** Auditer la variante repliée utilisée, hauteur, champ, icônes, effacement, clavier mobile et focus.
+## 4. Adaptation produit et limites
 
-À renseigner pendant l'audit :
-- API publique et anatomie exacte du composant ;
-- variantes et paramètres réellement exposés ;
-- géométrie, dimensions, espacements, formes, contours et élévation ;
-- rôles de couleur et typographie, thèmes clair et sombre ;
-- états repos, survol, focus clavier, pression/ripple, sélection, désactivé et chargement lorsqu'ils s'appliquent ;
-- sémantique HTML, navigation clavier, nom accessible et cible tactile ;
-- responsive à 320, 390, 600, 840 et 1280 px ;
-- réduction des animations et comportements propres aux navigateurs.
+AndroidX distingue explicitement le SearchBar replié et les variantes expanded full-screen/docked. Namesia conserve actuellement le champ replié et affiche les résultats dans le flux de la page. Aucun faux panneau expanded ou popup n'est dessiné : ce choix évite de simuler une fenêtre Android sans comportement produit défini.
 
-Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas déduire une valeur depuis une capture lorsqu'une source de token existe.
+La saisie déclenche un filtrage immédiat. Le port expose `enterKeyHint=search`, mais pas encore de callback `onSearch` distinct comparable à celui de `SearchBarDefaults.InputField`. Cette différence reste à arbitrer selon le comportement attendu au clavier mobile ; elle ne doit pas être masquée par un gestionnaire vide.
 
-## 5. Comparaison et écarts
+L'anneau `secondary` est une adaptation Web ciblée sur `:focus-visible`. Le token AndroidX est déclaré, mais le source Kotlin épinglé ne l'applique pas explicitement au SearchBar replié. La correspondance est donc une décision d'accessibilité Web, pas une prétention d'identité pixel à pixel.
 
-| Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
-|---|---|---|---|---|
-| Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
-| États et ripple | À relever | À relever | À auditer | |
-| Sémantique et accessibilité | À relever | À relever | À auditer | |
-| Responsive et thèmes | À relever | À relever | À auditer | |
+## 5. Sémantique et accessibilité
 
-## 6. Preuves visuelles et validation
+- `input type="search"` conserve le rôle natif searchbox.
+- Le label est associé à l'input et masqué visuellement, sans le remplacer par le placeholder.
+- Le bouton d'effacement possède un nom accessible explicite.
+- Après effacement, le focus revient au champ.
+- Le focus clavier est visible sur le conteneur ; le focus du bouton trailing est porté par le composant `IconButton`.
+- Les attributs clavier `enterKeyHint`, `autoCapitalize`, `autoCorrect` et `spellCheck` sont contrôlés.
 
-Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
+## 6. Contrôles
 
-- **SHA Namesia audité :** non renseigné
-- **Run CI :** non renseigné
-- **Run Preview :** non renseigné
-- **Captures inspectées :** aucune pour cette fiche
+- `tests/ui-components.test.mjs` — anatomie, rôle searchbox, attributs clavier, tokens, effacement et focus.
+- `tests/e2e/material3-interactions.spec.mjs` — focus clavier, effacement, retour du focus, clair/sombre et largeurs 320/390/600/840/1280 px.
+- `app/test-fixtures/material3/search-bar/` — fixture exposée uniquement lorsque `MATERIAL3_TEST_FIXTURES=true`.
 
-## 7. Conclusion et suivi
+## 7. Preuves visuelles et validation
 
-Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
+- **SHA Namesia audité :** en attente de CI
+- **Run CI :** en attente
+- **Run Preview :** en attente
+- **Captures inspectées :** aucune pour cette révision
 
-**Action suivante :** Auditer la variante repliée utilisée, hauteur, champ, icônes, effacement, clavier mobile et focus.
+Captures attendues : clair et sombre, 320/390/600/840/1280 px, champ au repos, focus clavier, texte saisi et bouton d'effacement visible. Inspecter le retour du focus et l'absence de débordement horizontal en pleine résolution.
+
+## 8. Conclusion et suivi
+
+Le statut reste `partiel`. La hauteur, la forme, la surface, la typographie, les icônes et le rôle de focus sont sourcés ; les preuves de Preview et la comparaison visuelle restent nécessaires. Le comportement `onSearch` au clavier mobile demeure une limite explicite du port live-search.
+
+**Action suivante :** exécuter Playwright sur la Preview, inspecter les captures clair/sombre et responsive, puis décider si un callback de recherche distinct est utile au parcours Namesia.
