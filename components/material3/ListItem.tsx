@@ -32,7 +32,7 @@ export function ListItem({
   }
 
   const Root = as;
-  const { rippleLayer, rippleHandlers } = useRipple([" "], "span", 0, 0, true, 20);
+  const { rippleLayer, rippleHandlers } = useRipple(["Space"], "span", 0, 0, true, 20);
   const hasOverline = overlineContent !== undefined && overlineContent !== null;
   const hasSupporting = supportingContent !== undefined && supportingContent !== null;
   const lineCount = hasOverline && hasSupporting ? "three" : hasSupporting || hasOverline ? "two" : "one";
