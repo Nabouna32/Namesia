@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-30 08:38:37 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-30 16:09:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -29,7 +29,7 @@ La clé publishable est destinée au navigateur et n'est pas une clé de service
 - La limite technique du mot de passe est de 72 octets UTF-8.
 - La protection HIBP n'est pas activée ; ce compromis ne doit pas être présenté comme une conformité complète au NIST.
 
-Les Previews Cloudflare utilisent le même projet Supabase de production que le site principal. Un compte créé depuis une Preview existe donc en production. Une session reste attachée à l'origine du Worker Preview par ses cookies, mais l'identité et les données Auth sont celles du projet partagé. Les URL de confirmation et de récupération utilisent l'origine courante de la Preview ; celle-ci doit figurer dans les URL de redirection autorisées du projet Supabase pour que le parcours e-mail puisse revenir correctement. L'administration reste consultable depuis une Preview pour le rôle autorisé, mais toutes les mutations sont refusées par `requireAdmin` dans les Previews et par les politiques RLS pour toute origine navigateur non-production. Les requêtes serveur historiques sans `Origin` restent autorisées pendant la transition ; les nouvelles routes transmettent explicitement l'origine. L'interface présente un état « Lecture seule » sans avertissement technique. La sécurité reste fondée sur `auth.getUser()`, la vérification du rôle privé et le contrôle CSRF par `Origin`, pas sur le caractère privé de l'URL Preview.
+Les Previews Cloudflare utilisent le même projet Supabase de production que le site principal. Un compte créé depuis une Preview existe donc en production. Une session reste attachée à l'origine du Worker Preview par ses cookies, mais l'identité et les données Auth sont celles du projet partagé. Les URL de confirmation et de récupération utilisent l'origine courante de la Preview ; celle-ci doit figurer dans les URL de redirection autorisées du projet Supabase pour que le parcours e-mail puisse revenir correctement. L'administration reste consultable depuis une Preview pour le rôle autorisé, mais toutes les mutations sont refusées par `requireAdmin` dans les Previews et par les politiques RLS pour toute origine non-production. Toute écriture administrateur doit porter explicitement l'en-tête `Origin` égal à l'origine canonique de production ; une origine absente, une Preview ou toute autre origine est refusée. Les clients serveur transmettent l'origine reçue par la route. L'interface présente un état « Lecture seule » sans avertissement technique. La sécurité reste fondée sur `auth.getUser()`, la vérification du rôle privé et le contrôle CSRF par `Origin`, pas sur le caractère privé de l'URL Preview.
 
 
 ## Contrôle des inscriptions
@@ -37,9 +37,9 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 - Le réglage global est stocké dans `public.namesia_settings.public_signup_enabled`, initialisé à `true` pour conserver les inscriptions actives pendant le pré-lancement.
 - RLS autorise la lecture du seul état public. La mise à jour passe par la fonction contrôlée `public.update_namesia_signup_enabled`, qui réserve l'opération aux comptes présents dans `private.admin_users` et à l'origine de production. La colonne `production_origin` conserve l'origine canonique `https://namesia.nabouna.workers.dev`, vérifiée dans Cloudflare : le Worker `namesia` n'a aucun domaine personnalisé et utilise le sous-domaine `nabouna.workers.dev`.
 - La mise à jour passe par `public.update_namesia_signup_enabled` ; la fonction privée vérifie le rôle admin et l'en-tête `Origin`. Le droit SQL `UPDATE` direct est révoqué pour `authenticated`.
-- Les politiques RLS des tables `names`, `name_profiles` et `name_profile_associations` refusent les écritures dont l'origine navigateur n'est pas celle de production. Une requête serveur historique sans en-tête `Origin` reste autorisée pour préserver l'administration déjà déployée ; les nouvelles routes transmettent l'origine explicitement et bloquent les mutations Preview avant l'accès à la base.
+- Les politiques RLS des tables `names`, `name_profiles` et `name_profile_associations` refusent toute écriture dont l'en-tête `Origin` n'est pas exactement celui de la production, y compris lorsqu'il est absent. La migration additive `20261130151540_require_production_origin` supprime l'exception temporaire de `20261130073837_preserve_legacy_server_admin_origin` sans réécrire une migration déjà appliquée.
 - Le tableau de bord utilise le Switch Material 3. Lorsqu'il est désactivé, le bouton « Créer un compte » est désactivé et `/compte?mode=register` n'est plus accessible.
-- La fonction `private.before_user_created(event jsonb)` est conçue pour le hook Auth **Before User Created** ; elle refuse les créations directes lorsque le réglage est fermé. Son activation dans le Dashboard Supabase reste suivie dans [l'issue #427](https://github.com/Nabouna32/Namesia/issues/427). Tant que le hook n'est pas activé, l'interface et la route Namesia sont protégées, mais un appel direct à Supabase Auth peut contourner le réglage.
+- La fonction `private.before_user_created(event jsonb)` est activée dans le hook Auth **Before User Created** du projet de production (URI `pg-functions://postgres/private/before_user_created`). Elle refuse les créations directes lorsque le réglage est fermé. L'activation a été confirmée par le propriétaire le 30 novembre 2026 dans [l'issue #427](https://github.com/Nabouna32/Namesia/issues/427).
 
 ## E-mails et SMTP
 
