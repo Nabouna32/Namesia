@@ -36,6 +36,8 @@ Le périmètre n’est volontairement pas présenté comme « toute l’API Andr
 
 Les 157 entrées sont regroupées par famille de source : navigation, barres d’application, boutons et FAB, cartes, chips, menus, champs et recherche, sélection, dates et heures, onglets, surfaces, feedback, progression, gestes, carrousels, etc.
 
+Dans cette première extraction : **17 symboles** sont reliés précisément à une implémentation Namesia, **40** sont rattachés à une famille de source utilisée sans preuve d’usage du symbole exact, et **100** ne sont reliés à aucune famille implémentée. Les annotations de signature recensent 115 entrées stables, 11 expérimentales, 4 explicitement Expressive, 24 avec un mélange de surcharges dépréciées et 3 entièrement dépréciées. Ces comptes décrivent le snapshot, pas une recommandation d’adoption.
+
 Chaque entrée précise :
 - le symbole AndroidX exact et son ou ses fichiers Kotlin ;
 - sa catégorie et le nombre de surcharges publiques ;
