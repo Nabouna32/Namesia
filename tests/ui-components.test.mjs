@@ -6,6 +6,8 @@ const button = await readFile(new URL("../components/material3/Button.tsx", impo
 const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
 const iconButton = await readFile(new URL("../components/material3/IconButton.tsx", import.meta.url), "utf8");
 const iconToggleButton = await readFile(new URL("../components/material3/IconToggleButton.tsx", import.meta.url), "utf8");
+const materialSwitch = await readFile(new URL("../components/material3/Switch.tsx", import.meta.url), "utf8");
+const materialSwitchStyles = await readFile(new URL("../components/material3/Switch.module.css", import.meta.url), "utf8");
 const iconButtonStyles = await readFile(new URL("../components/material3/IconButton.module.css", import.meta.url), "utf8");
 const filterChipStyles = await readFile(new URL("../components/material3/FilterChip.module.css", import.meta.url), "utf8");
 const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
@@ -858,4 +860,17 @@ test("l’ajout de favori sans compte reste une action iconique et passe par une
   assert.ok(favoriteButton.includes("<Snackbar"));
   assert.ok(favoriteButton.includes("actionOnNewLine"));
   assert.ok(!favoriteButton.includes("Se connecter pour enregistrer"));
+});
+
+test("Switch reprend l'anatomie et les états du composant AndroidX Material 3", () => {
+  assert.match(materialSwitch, /type="checkbox"/);
+  assert.match(materialSwitch, /role="switch"/);
+  assert.match(materialSwitch, /useRipple\(\[" "], "span", 0, 0, false, 20, thumbRef\)/);
+  assert.match(materialSwitchStyles, /width: 52px/);
+  assert.match(materialSwitchStyles, /height: 32px/);
+  assert.match(materialSwitchStyles, /width: 16px/);
+  assert.match(materialSwitchStyles, /width: 24px/);
+  assert.match(materialSwitchStyles, /width: 28px/);
+  assert.match(materialSwitchStyles, /--md-sys-color-secondary/);
+  assert.match(materialSwitchStyles, /prefers-reduced-motion: reduce/);
 });
