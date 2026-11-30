@@ -129,17 +129,17 @@
 }
 
 .input:disabled:not(:checked) + .track {
-  border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface));
   background: var(--md-sys-color-surface-container-highest);
 }
 
 .input:disabled:not(:checked) + .track .thumb {
-  background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, var(--md-sys-color-surface));
 }
 
 .input:disabled:checked + .track {
   border-color: transparent;
-  background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface));
 }
 
 .input:disabled:checked + .track .thumb {
