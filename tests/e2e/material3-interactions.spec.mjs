@@ -679,6 +679,7 @@ test("les titres de page et la hiérarchie Tendances rendent les rôles M3 atten
 
 test("la page Compte centre son formulaire dans la largeur réellement disponible", async ({ page }) => {
   for (const viewport of [
+    { name: "mobile-etroit", width: 320, height: 740 },
     { name: "mobile", width: 390, height: 844 },
     { name: "medium", width: 600, height: 900 },
     { name: "expanded", width: 840, height: 900 },
