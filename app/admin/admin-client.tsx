@@ -382,10 +382,10 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       ) : (
         <label className={styles.settingRow}>
           <span className={styles.settingCopy}>
-            <span className={styles.settingTitle}>Autoriser la création de comptes</span>
-            <span className={styles.settingDescription}>Lorsque cette option est désactivée, les nouveaux comptes ne peuvent plus être créés. Les comptes existants conservent leur accès.</span>
+            <span id="signup-switch-title" className={styles.settingTitle}>Autoriser la création de comptes</span>
+            <span id="signup-switch-description" className={styles.settingDescription}>Lorsque cette option est désactivée, les nouveaux comptes ne peuvent plus être créés. Les comptes existants conservent leur accès.</span>
           </span>
-          <Switch checked={signupEnabled} disabled={readOnly || signupLoading || signupSaving} onChange={(checked) => void changerInscriptions(checked)} />
+          <Switch checked={signupEnabled} disabled={readOnly || signupLoading || signupSaving} labelledBy="signup-switch-title" describedBy="signup-switch-description" onChange={(checked) => void changerInscriptions(checked)} />
         </label>
       )}
     </section>
