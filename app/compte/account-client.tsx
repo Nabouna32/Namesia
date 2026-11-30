@@ -228,7 +228,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           : "Connectez-vous pour retrouver vos favoris sur tous vos appareils. Les fiches restent accessibles sans compte.";
 
   return (
-    <div className={styles.accountContainer}>
+    <div className={styles.accountContainer} data-testid="account-container">
       <header className={styles.pageHeading}>
         <h1 className={styles.pageTitle}>Votre compte</h1>
         <p className={styles.pageDescription}>{pageDescription}</p>
