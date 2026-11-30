@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 08:14:00 Europe/Paris",
+  "recordedAt": "2026-11-30 08:25:13 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -340,7 +340,10 @@
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionSchemeKeyTokens.kt",
-        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt"
+        "compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItem.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItemDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt"
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
@@ -350,7 +353,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Comparer visuellement les états checked/unchecked, hover, focus, pressed et disabled en clair/sombre et aux viewports 320, 390, 600, 840 et 1280 px. La géométrie et les couleurs suivent SwitchTokens ; l’animation CSS FastSpatial reste une adaptation Web à valider.",
+      "nextAudit": "Comparer visuellement les états checked/unchecked, hover, focus, pressed et disabled en clair/sombre et aux viewports 320, 390, 600, 840 et 1280 px. La géométrie, les couleurs, la ligne de préférence deux lignes et les dimensions ListItem suivent les sources AndroidX ; l’animation CSS FastSpatial reste une adaptation Web à valider.",
       "auditDocument": "docs/design/material3/SWITCH.md"
     },
     {
@@ -594,5 +597,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-30T08:14:00+01:00"
+  "updatedAt": "2026-11-30T08:25:13+01:00"
 }
