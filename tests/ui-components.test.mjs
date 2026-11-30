@@ -881,6 +881,7 @@ test("Switch reprend l'anatomie et les états du composant AndroidX Material 3",
   assert.match(materialSwitch, /role="switch"/);
   assert.match(materialSwitch, /aria-labelledby=\{labelledBy\}/);
   assert.match(materialSwitch, /aria-describedby=\{describedBy\}/);
+  assert.match(materialSwitchStyles, /:focus-visible/);
   assert.match(materialSwitch, /useRipple\(\[" "], "span", 0, 0, false, 20, thumbRef\)/);
   assert.match(materialSwitchStyles, /width: 52px/);
   assert.match(materialSwitchStyles, /height: 32px/);
