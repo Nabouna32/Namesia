@@ -938,6 +938,8 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(switchInput).not.toBeChecked();
   await switchInput.focus();
   await expect(switchInput).toBeFocused();
+  const switchTrack = switchInput.locator("xpath=following-sibling::span[1]");
+  await expect.poll(() => switchTrack.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-focus-light.png"), fullPage: true });
   }
@@ -953,6 +955,16 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   expect(layerBounds?.y).toBe(thumbBounds?.y);
   expect(layerBounds?.width).toBe(thumbBounds?.width);
   expect(layerBounds?.height).toBe(thumbBounds?.height);
+  const pressedThumbColor = await switchThumb.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const expectedPressedColor = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.setProperty("background-color", "var(--md-sys-color-on-surface-variant)");
+    document.body.append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  });
+  expect(pressedThumbColor).toBe(expectedPressedColor);
   const switchWave = switchRippleLayer.locator("[data-released]");
   const rippleOrigin = await switchWave.evaluate((element) => ({
     x: getComputedStyle(element).getPropertyValue("--ripple-x").trim(),
