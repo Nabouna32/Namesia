@@ -698,12 +698,20 @@ test("les surfaces de fiche utilisent Card outlined et le glyphe info officiel",
 });
 
 
-test("les états du compte utilisent Card outlined sans surface CSS parallèle", async () => {
+test("les parcours Compte composent un formulaire Material 3 sans Card englobante", async () => {
+  const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
   const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
   const accountStyles = await readFile(new URL("../app/compte/account.module.css", import.meta.url), "utf8");
-  assert.equal((accountClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.panel\}>/g) ?? []).length, 5);
-  assert.match(accountClient, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.panel\}>/);
-  assert.doesNotMatch(accountClient, /<section className=\{styles\.panel\}>/);
+  assert.match(accountClient, /<header className=\{styles\.pageHeading\}>/);
+  assert.match(accountClient, /<h1 className=\{styles\.pageTitle\}>\{pageTitle\}<\/h1>/);
+  assert.match(accountClient, /<p className=\{styles\.pageDescription\}>\{pageDescription\}<\/p>/);
+  assert.match(accountClient, /variant="filled"/);
+  assert.match(accountClient, /className=\{styles\.forgotAction\}/);
+  assert.match(accountClient, /disabled>Créer un compte/);
+  assert.doesNotMatch(accountClient, /<Card|from "@\/components\/material3\/Card"/);
+  assert.match(accountPage, /notFound\(\)/);
+  assert.match(accountStyles, /\.accountContainer \{[^}]*width: min\(100%, 480px\)/s);
+  assert.match(accountStyles, /\.form button \{[^}]*width: 100%/s);
   assert.doesNotMatch(accountStyles, /\.panel \{[^}]*border:|\.panel \{[^}]*background:|\.panel \{[^}]*border-radius:/s);
 });
 
