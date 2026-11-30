@@ -1,8 +1,8 @@
 # Chaîne de fidélité Material 3 — Namesia
 
 - **Statut :** procédure de validation permanente
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-30 16:09:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
 - **Référence d'implémentation :** AndroidX Compose Material 3 1.5.0
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 
