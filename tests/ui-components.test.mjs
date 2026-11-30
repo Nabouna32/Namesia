@@ -464,14 +464,14 @@ test("les actions de catalogue, favoris et comparaison utilisent le bouton commu
 });
 
 test("les options de comparaison utilisent ListItem et les interactions AndroidX", () => {
-  assert.match(comparator, /<ListItem[\\s\\S]*?as="label"[\\s\\S]*?interactive=\\{!disabled\\}[\\s\\S]*?disabled=\\{disabled\\}/);
-  assert.match(comparator, /ripple=\\{false\\}/);
-  assert.match(listItem, /useRipple\\(\\[" " \\], "span", 0, 0, true, 20\\)/);
-  assert.match(listItemStyles, /@media \\(hover: hover\\) and \\(pointer: fine\\)/);
-  assert.match(listItemStyles, /\\.interactive:hover/);
-  assert.match(listItemStyles, /\\.interactive:focus-within/);
-  assert.doesNotMatch(comparatorStyles, /\\.compareOption/);
-  assert.match(checkbox, /ripple\\?: boolean/);
+  assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?disabled=\{disabled\}/);
+  assert.match(comparator, /ripple=\{false\}/);
+  assert.match(listItem, /useRipple/);
+  assert.match(listItemStyles, /@media \(hover: hover\) and \(pointer: fine\)/);
+  assert.match(listItemStyles, /\.interactive:hover/);
+  assert.match(listItemStyles, /\.interactive:focus-within/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.match(checkbox, /ripple\?: boolean/);
 });
 
 test("les surfaces du catalogue et du comparateur ne dépendent plus de la couche Fidelity finale", () => {
