@@ -487,7 +487,9 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.doesNotMatch(globalStyles, /\.catalogue-filters/);
   assert.match(comparator, /<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.compareSelector\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
-  assert.match(globalStyles, /\.empty-results\s*\{[^}]*outline-variant/s);
+  assert.match(nameSearch, /<Card as="div" variant="filled" interactive=\{false\} className="empty-results">/);
+  assert.match(globalStyles, /\.empty-results\s*\{[^}]*padding: 24px;/s);
+  assert.doesNotMatch(globalStyles, /\.empty-results\s*\{[^}]*border:|\.empty-results\s*\{[^}]*background:|\.empty-results\s*\{[^}]*border-radius:/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
   assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*surface-container-low/s);
   assert.doesNotMatch(globalStyles, /\.compare-/);
@@ -496,6 +498,17 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.doesNotMatch(globalStyles, /linear-gradient\(135deg, var\(--color-surface/);
 });
 
+
+
+test("les cartes de contenu choisissent la variante M3 selon leur emphase", async () => {
+  const trendPage = await readFile(new URL("../app/tendances/page.tsx", import.meta.url), "utf8");
+  const popularityCard = await readFile(new URL("../components/features/popularity/NamePopularityCard.tsx", import.meta.url), "utf8");
+  assert.match(trendPage, /variant="filled" interactive className=\{styles\.entry\}/);
+  assert.match(trendPage, /variant="filled" interactive=\{false\} className=\{styles\.entry\}/);
+  assert.match(popularityCard, /<Card as="section" variant="filled"/);
+  assert.equal((favoritesList.match(/<Card as="section" variant="filled" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
+  assert.equal((nameSearch.match(/<Card as="div" variant="filled" interactive=\{false\} className="empty-results">/g) ?? []).length, 2);
+});
 test("la fiche prénom applique Material 3 dans ses règles canoniques", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
@@ -607,6 +620,8 @@ test("ListItem reprend la ligne de liste AndroidX à deux lignes avec contenu tr
   assert.match(adminClient, /@\/components\/material3\/ListItem/);
   assert.match(adminClient, /<ListItem[\s\S]*?trailingContent=\{<Switch/);
   assert.doesNotMatch(adminStyles, /\.settingRow\s*\{/);
+  assert.equal((adminClient.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.panel\}>/g) ?? []).length, 3);
+  assert.doesNotMatch(adminStyles, /\.panel\s*\{[^}]*border:|\.panel\s*\{[^}]*background:|\.panel\s*\{[^}]*border-radius:/s);
 });
 
 test("TextField reprend l’anatomie et les états AndroidX sans style local concurrent", () => {
@@ -698,9 +713,9 @@ test("les liens de la fiche utilisent les chevrons partagés pour avancer et rev
 });
 
 
-test("les états vides des favoris composent Card outlined sans surface CSS parallèle", async () => {
+test("les états vides des favoris composent FilledCard sans surface CSS parallèle", async () => {
   const favoritesPage = await readFile(new URL("../app/favoris/page.tsx", import.meta.url), "utf8");
-  assert.equal((favorites.match(/<Card as="section" variant="outlined" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
+  assert.equal((favorites.match(/<Card as="section" variant="filled" interactive=\{false\} className=\{styles\.empty\}>/g) ?? []).length, 3);
   assert.match(favoritesStyles, /\.empty \{[^}]*display: grid;[^}]*gap: 16px;[^}]*padding: 24px;/s);
   const emptyTitleStyles = favoritesStyles.match(/\.emptyTitle\s*\{([^}]*)\}/s)?.[1] ?? "";
   for (const property of [
@@ -723,7 +738,10 @@ test("les états vides des favoris composent Card outlined sans surface CSS para
 test("les surfaces de fiche utilisent Card outlined et le glyphe info officiel", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(profilePage, /<Card as="div" variant="outlined" interactive=\{false\} className="profile-note">/);
-  assert.match(profilePage, /<Card as="section" variant="outlined" interactive=\{false\} className="profile-discovery"/);
+  assert.match(profilePage, /<section className="profile-discovery" aria-labelledby="profile-discovery-title">/);
+  assert.doesNotMatch(profilePage, /<Card[^>]*className="profile-discovery"/);
+  assert.match(profilePage, /<Card as="div" variant="outlined" interactive=\{false\} className="symbolic-card"/);
+  assert.doesNotMatch(profilePage, /className="profile-tag"/);
   assert.match(profilePage, /<Icon name="info" size=\{24\} \/>/);
   assert.doesNotMatch(profilePage, /✳/);
   assert.match(globalStyles, /\.profile-note-heading \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 12px;/s);
