@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-30 17:40:00 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-11-30 21:00:38 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -39,7 +39,7 @@ Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessu
 - `components/material3/TextField.tsx`
 - `components/material3/TextField.module.css`
 
-Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété.
+Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété. Le label suit `labelProgress` avec FastSpatial, y compris les positions de départ/fin distinctes du mode multiline ; la couleur du label et de l'indicateur suit FastEffects, et l'épaisseur de l'indicateur suit FastSpatial. Les états disabled et `prefers-reduced-motion` sont résolus immédiatement par le hook partagé. Les tokens typographiques BodyLarge/BodySmall sont interpolés pendant le mouvement.
 
 ## 4. Contrôles et preuves automatisées
 
@@ -72,8 +72,8 @@ Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas d
 | Anatomie et API | À relever | À relever | À auditer | |
 | Variantes | Filled : surface + indicateur inférieur ; Outlined : contour | Les deux variantes sont disponibles ; les formulaires Compte utilisent Outlined | À vérifier visuellement | |
 | Géométrie et forme | 56 dp ; CornerExtraSmall / CornerExtraSmallTop ; contour 1/2 dp pour Outlined | 56 px ; label avec retrait de 4 px dans le contour Outlined | Adaptation Web à inspecter | |
-| Typographie et couleurs | BodyLarge / BodySmall ; rôles Filled et Outlined dédiés | Tokens M3 et rôles de couleur par état | Vérification visuelle claire/sombre requise | |
-| États et ripple | À relever | À relever | À auditer | |
+| Typographie et couleurs | BodyLarge / BodySmall ; label animé FastSpatial ; couleurs du label et de l'indicateur FastEffects | Tokens M3 interpolés avec le ressort partagé et `color-mix` sRGB | Trajectoires et rendu clair/sombre à comparer visuellement | |
+| États et ripple | Focus, erreur, désactivé ; TextField ne porte pas de ripple de pression | Focus/error/disabled ; aucune onde ajoutée | Vérifier les transitions et la matrice clavier ; ripple non applicable | |
 | Multiline | Hauteur et croissance gérées par le composant ; pas de poignée native | `textarea` avec `resize: none` | Vérifier croissance et défilement sur plusieurs navigateurs | |
 | Sémantique et accessibilité | À relever | À relever | À auditer | |
 | Responsive et thèmes | À relever | À relever | À auditer | |
@@ -90,9 +90,9 @@ L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/ru
 
 ## 8. Conclusion et suivi
 
-Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Les transitions CSS `short3` du conteneur/label ne reproduisent pas encore les ressorts AndroidX FastEffects (1,0 / 3800) pour les couleurs ni FastSpatial (0,9 / 1400) pour la largeur de l'indicateur.
+Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Le port utilise maintenant le moteur partagé : FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur de l'indicateur ; FastEffects (1,0 / 3800) pour les couleurs du label et de l'indicateur. La progression du label reprend les positions AndroidX spécifiques au mode single-line/multiline. Les états disabled et reduced motion sont instantanés.
 
-**Action suivante :** comparer les transitions CSS short3 aux ressorts FastEffects/FastSpatial AndroidX, puis vérifier la croissance multiline, le défilement, les thèmes après rechargement et les états clavier sur plusieurs navigateurs.
+**Action suivante :** comparer les trajectoires et le découpage du contour outlined avec Compose, puis vérifier la croissance multiline, le défilement, les thèmes après rechargement, les couleurs disabled/error et les états clavier sur plusieurs navigateurs. Le statut reste partiel tant que ces preuves visuelles et temporelles ne sont pas consignées.
 
 
 ## Constat transversal — focus Material 3

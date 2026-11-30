@@ -639,36 +639,37 @@ test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
   assert.doesNotMatch(adminStyles, /\.(?:accessCard|publish|preview)\s*\{[^}]*border:|(?:accessCard|publish|preview)\s*\{[^}]*background:|(?:accessCard|publish|preview)\s*\{[^}]*border-radius:/s);
 });
 
-test("TextField reprend l’anatomie et les états AndroidX sans style local concurrent", () => {
+test("TextField reprend l’anatomie AndroidX et le schéma de mouvement partagé", () => {
   assert.match(textField, /export function TextField/);
   assert.match(textField, /variant: TextFieldVariant/);
   assert.match(textField, /aria-describedby/);
   assert.match(textField, /aria-invalid/);
+  assert.match(textField, /useMotionSpring\(labelTarget, motionSpecs\.fastSpatial, disabled\)/);
+  assert.match(textField, /useMotionSpring\(focusTarget, motionSpecs\.fastEffects, disabled\)/);
+  assert.match(textField, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial, disabled\)/);
   assert.match(textFieldStyles, /min-height: 56px/);
-  assert.match(textFieldStyles, /font-size: var\(--md-sys-typescale-body-small-size\)/);
-  assert.match(textFieldStyles, /letter-spacing: var\(--md-sys-typescale-body-small-tracking\)/);
+  assert.match(textFieldStyles, /var\(--md-sys-typescale-body-small-size\)/);
+  assert.match(textFieldStyles, /var\(--md-sys-typescale-body-small-tracking\)/);
   assert.doesNotMatch(textFieldStyles, /md-sys-typescale-label-small-size/);
   assert.ok(textFieldStyles.includes('.field[data-variant="outlined"] {\n  padding-top: 8px;'));
   assert.ok(textFieldComponent.includes("data-variant={variant}"));
-  assert.match(textFieldStyles, /placeholder-shown/);
-  assert.match(textFieldStyles, /focus-within\.outlined/);
-  assert.ok(textFieldStyles.includes(".outlined .control:focus + .label"));
-  assert.ok(textFieldStyles.includes("left: 12px"));
-  assert.ok(textFieldStyles.includes("padding: 0 4px"));
-  assert.ok(textFieldStyles.includes("background: var(--md-sys-color-surface)"));
+  assert.doesNotMatch(textFieldStyles, /placeholder-shown/);
+  assert.ok(textFieldStyles.includes(".outlined .label"));
+  assert.ok(textFieldStyles.includes("left: calc(16px - 4px * var(--label-progress));"));
+  assert.ok(textFieldStyles.includes("padding: 0 calc(4px * var(--label-progress));"));
+  assert.ok(textFieldStyles.includes("background: var(--label-container-color);"));
   assert.ok(textFieldStyles.includes('data-label-container-surface="surface-container-low"'));
-  assert.ok(adminClient.includes('labelContainerSurface="surface-container-low"'));
   assert.ok(textFieldStyles.includes("background: transparent"));
-  assert.ok(textFieldStyles.includes("border-color: var(--md-sys-color-on-surface)"));
-  assert.ok(textFieldStyles.includes(".container.invalid:focus-within.outlined"));
-  assert.ok(textFieldStyles.includes("box-shadow: inset 0 0 0 1px var(--md-sys-color-error)"));
-  assert.ok(textFieldStyles.includes("transform var(--md-sys-motion-duration-short3)"));
-  assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
+  assert.ok(textFieldStyles.includes("--indicator-color: var(--md-sys-color-on-surface);"));
+  assert.ok(textFieldStyles.includes("--indicator-color: var(--md-sys-color-error);"));
+  assert.ok(textFieldStyles.includes("box-shadow: inset 0 0 0 var(--indicator-expansion) var(--indicator-color);"));
+  assert.doesNotMatch(textFieldStyles, /md-sys-motion-duration-short3/);
+  assert.ok(textFieldStyles.includes("transform: translateY(-50%);"));
   assert.match(textFieldStyles, /md-sys-color-error/);
   assert.match(adminClient, /@\/components\/material3\/TextField/);
   assert.match(adminClient, /@\/components\/material3\/Snackbar/);
   assert.doesNotMatch(adminClient, /components\/ui\//);
-});
+});;
 
 
 const alertDialog = await readFile(new URL("../components/material3/AlertDialog.tsx", import.meta.url), "utf8");

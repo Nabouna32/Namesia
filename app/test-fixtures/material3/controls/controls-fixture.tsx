@@ -104,6 +104,7 @@ export function Material3ControlsFixture() {
                 variant="outlined"
                 value="Valeur non modifiable"
                 onChange={rejectDisabledChange}
+                supportingText="Champ indisponible."
                 disabled
               />
               <TextField

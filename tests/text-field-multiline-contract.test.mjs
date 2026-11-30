@@ -9,10 +9,18 @@ const admin = await readFile(new URL("../app/admin/admin-client.tsx", import.met
 test("le TextField applique un état structurel dédié aux champs multilignes", () => {
   assert.match(component, /multiline \? styles\.multiline : ""/);
   assert.match(component, /multiline\s*\? <textarea/);
+  assert.match(component, /useMotionSpring\(labelTarget, motionSpecs\.fastSpatial, disabled\)/);
 });
 
-test("le label d’un champ multiligne reste aligné en haut avant saisie", () => {
-  assert.match(styles, /\.multiline \.label\s*\{\s*top:\s*8px;\s*transform:\s*none;/);
+test("le label multiline suit les positions de départ et de fin AndroidX", () => {
+  assert.match(styles, /\.multiline \.label\s*\{\s*top:\s*calc\(8px \* \(1 - var\(--label-progress\)\)\);\s*transform:\s*translateY\(calc\(-50% \* var\(--label-progress\)\)\);/);
+});
+
+test("les couleurs et l'indicateur utilisent les progressions du schéma de mouvement", () => {
+  assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastEffects, disabled\)/);
+  assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial, disabled\)/);
+  assert.match(styles, /color-mix\(\s*in srgb,\s*var\(--md-sys-color-on-surface-variant\)/);
+  assert.doesNotMatch(styles, /md-sys-motion-duration-short3/);
 });
 
 test("l’éditeur JSON administrateur utilise la primitive TextField multiligne", () => {

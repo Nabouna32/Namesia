@@ -1,4 +1,8 @@
-import type { ChangeEvent, HTMLInputTypeAttribute } from "react";
+"use client";
+
+import { useState, type CSSProperties, type ChangeEvent, type HTMLInputTypeAttribute } from "react";
+import { motionSpecs } from "@/lib/material3-motion.mjs";
+import { useMotionSpring } from "./useMotionSpring";
 import styles from "./TextField.module.css";
 
 export type TextFieldVariant = "filled" | "outlined";
@@ -46,6 +50,17 @@ export function TextField({
   className,
   labelContainerSurface = "surface"
 }: TextFieldProps) {
+  const [focused, setFocused] = useState(false);
+  const focusTarget = focused && !disabled ? 1 : 0;
+  const labelTarget = focusTarget === 1 || value.length > 0 ? 1 : 0;
+  const labelProgress = useMotionSpring(labelTarget, motionSpecs.fastSpatial, disabled);
+  const focusProgress = useMotionSpring(focusTarget, motionSpecs.fastEffects, disabled);
+  const indicatorProgress = useMotionSpring(focusTarget, motionSpecs.fastSpatial, disabled);
+  const motionStyle = {
+    "--label-progress": String(labelProgress),
+    "--focus-progress": `${focusProgress * 100}%`,
+    "--indicator-expansion": `${indicatorProgress}px`
+  } as CSSProperties;
   const containerClassName = [
     styles.container,
     styles[variant],
@@ -58,19 +73,20 @@ export function TextField({
     name,
     value,
     onChange,
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
     required,
     disabled,
     readOnly,
     spellCheck,
     maxLength,
     "aria-invalid": error || undefined,
-    "aria-describedby": supportingText ? `${id}-supporting-text` : undefined,
-    placeholder: " "
+    "aria-describedby": supportingText ? `${id}-supporting-text` : undefined
   };
 
   return (
     <div className={[styles.field, className].filter(Boolean).join(" ")} data-variant={variant} data-label-container-surface={labelContainerSurface}>
-      <div className={containerClassName}>
+      <div className={containerClassName} style={motionStyle}>
         {multiline
           ? <textarea {...controlProps} className={styles.control} rows={rows} />
           : <input {...controlProps} className={styles.control} type={type} autoComplete={autoComplete} />}

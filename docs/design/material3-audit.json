@@ -467,13 +467,14 @@
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
-        "tests/design-source-pins.test.mjs"
+        "tests/design-source-pins.test.mjs",
+        "tests/text-field-multiline-contract.test.mjs"
       ],
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "La fixture contrôlée vérifie Filled/Outlined, focus, erreur, disabled, saisie, multiline et responsive. Le textarea n'affiche plus de poignée native de redimensionnement. Vérifier les thèmes après rechargement et comparer les transitions CSS short3 aux ressorts FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour l'indicateur ; le statut reste partiel.",
+      "nextAudit": "La fixture contrôlée vérifie Filled/Outlined, focus, erreur, disabled, saisie, multiline et responsive. Le label et l'indicateur utilisent désormais FastSpatial (0,9 / 1400) ; les couleurs du label et de l'indicateur utilisent FastEffects (1,0 / 3800). Comparer les trajectoires et la découpe outlined avec Compose, puis vérifier la croissance multiline, les thèmes, les couleurs disabled/error et les états clavier sur plusieurs navigateurs. Le statut reste partiel.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {

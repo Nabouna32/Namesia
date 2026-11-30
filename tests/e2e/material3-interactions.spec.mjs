@@ -987,17 +987,34 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeChecked();
 
   const filled = page.getByRole("textbox", { name: "Nom du prénom" });
+  const filledLabel = page.locator('label[for="filled-name"]');
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).top)).toBe("28px");
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize)).toBe("16px");
   await filled.focus();
   await expect(filled).toBeFocused();
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).top)).toBe("8px");
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize)).toBe("12px");
   await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
     .toBe("2px");
+  const expectedPrimaryColor = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--md-sys-color-primary)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).color)).toBe(expectedPrimaryColor);
   await filled.fill("Alice");
 
   const outlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  const outlinedLabel = page.locator('label[for="outlined-email"]');
+  await expect.poll(() => outlinedLabel.evaluate((element) => getComputedStyle(element).top)).toBe("28px");
   await outlined.focus();
   await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
-  const outlinedShadow = await outlined.evaluate((element) => getComputedStyle(element.parentElement).boxShadow);
-  expect(outlinedShadow).not.toBe("none");
+  await expect.poll(() => outlinedLabel.evaluate((element) => getComputedStyle(element).top)).toBe("0px");
+  await expect.poll(() => outlinedLabel.evaluate((element) => getComputedStyle(element).fontSize)).toBe("12px");
+  await expect.poll(() => outlined.evaluate((element) => getComputedStyle(element.parentElement).boxShadow)).toContain("1px");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("textfield-outlined-focus-light.png"), fullPage: true });
   }
@@ -1008,8 +1025,14 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(page.locator("#outlined-error-supporting-text")).toHaveText("Saisissez une adresse e-mail valide.");
   await expect(page.getByRole("textbox", { name: "Champ désactivé" })).toBeDisabled();
   const multiline = page.getByRole("textbox", { name: "Description" });
+  const multilineLabel = page.locator('label[for="outlined-multiline"]');
   await expect(multiline).toBeVisible();
   await expect(multiline).toHaveCSS("resize", "none");
+  await expect.poll(() => multilineLabel.evaluate((element) => getComputedStyle(element).top)).toBe("8px");
+  await expect.poll(() => multilineLabel.evaluate((element) => getComputedStyle(element).fontSize)).toBe("16px");
+  await multiline.focus();
+  await expect.poll(() => multilineLabel.evaluate((element) => getComputedStyle(element).top)).toBe("0px");
+  await expect.poll(() => multilineLabel.evaluate((element) => getComputedStyle(element).fontSize)).toBe("12px");
 
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
   await page.mouse.move(0, 0);
