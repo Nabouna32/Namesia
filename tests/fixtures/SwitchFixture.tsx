@@ -12,9 +12,9 @@ export function SwitchFixture() {
     <main className="page-main container">
       <h1>Fixture de test — Switch Material 3</h1>
       <p>États interactifs et désactivés du composant partagé.</p>
-      <div style={{ display: "grid", gap: "16px", maxWidth: "480px" }}>
-        <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", minHeight: "72px", padding: "10px 16px" }}>
-          <span style={{ display: "grid", gap: "4px" }}>
+      <div style={{ display: "grid", gap: "16px", width: "100%", maxWidth: "480px", minWidth: 0, boxSizing: "border-box" }}>
+        <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", minHeight: "72px", padding: "10px 16px", width: "100%", minWidth: 0, boxSizing: "border-box" }}>
+          <span style={{ display: "grid", gap: "4px", minWidth: 0, flex: "1 1 0", overflowWrap: "anywhere" }}>
             <span id="switch-enabled-title">Inscriptions</span>
             <span id="switch-enabled-description">Autorise les nouveaux comptes.</span>
           </span>
