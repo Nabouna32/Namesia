@@ -335,9 +335,9 @@ test("les titres de page et la hiérarchie Tendances utilisent les rôles M3 com
 
 test("les textes utilisent les interlignes de leur rôle Material 3", () => {
   const ratios = [...allCss.matchAll(/line-height:\s*(\d+(?:\.\d+)?);/g)].map((match) => match[1]);
-  assert.deepEqual(ratios, ["0.95"], "Seul le monogramme de la fiche peut conserver un ratio local");
+  assert.deepEqual(ratios, [], "Les interlignes locaux sont interdits lorsque le contenu utilise les rôles Material 3");
   assert.match(featuredCss, /\.letter\s*\{[^}]*line-height:\s*var\(--md-sys-typescale-headline-small-line-height\)/s);
-  assert.match(globalCss, /\.profile-monogram\s*\{[^}]*line-height:\s*0\.95;/s);
+  assert.doesNotMatch(globalCss, /\.profile-monogram/);
   for (const role of ["body-large", "body-medium", "body-small", "headline-large"]) {
     assert.ok(allCss.includes(`line-height: var(--md-sys-typescale-${role}-line-height)`));
   }
@@ -477,14 +477,14 @@ test("le hero d'accueil sépare le récit et les outils dans une composition Fid
 
 
 test("la fiche compose ses surfaces et navigations avec les composants Material 3", () => {
-  assert.match(profilePage, /<Card as="header" variant="elevated" interactive=\{false\} className="profile-hero">/);
+  assert.match(profilePage, /<header className="profile-hero">/);\n  assert.doesNotMatch(profilePage, /<Card as="header"[^>]*profile-hero/);
   assert.match(profilePage, /<Button href=\{urlRetour\} variant="text">[\s\S]*?<Icon name="chevron-left" size=\{18\} \/>\s*\{texteRetour\}[\s\S]*?<\/Button>/);
   assert.match(profilePage, /<Button href="#origine" variant="outlined">Origine<\/Button>/);
   assert.match(profilePage, /<Button href="#histoire" variant="outlined">Histoire<\/Button>/);
   assert.match(profilePage, /<Button href="#usages" variant="outlined">Variantes & usages<\/Button>/);
   assert.match(profilePage, /<Button href="#symbolique" variant="outlined">Symbolique<\/Button>/);
   const hero = globalCss.match(/\.profile-hero\s*\{([^}]*)\}/s)?.[1] ?? "";
-  assert.match(hero, /padding:/);
+  assert.match(hero, /margin-block:/);
   assert.doesNotMatch(hero, /border:|border-radius:|background:|box-shadow:/);
   const noteHeading = globalCss.match(/\.profile-note-heading h2\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(noteHeading, /font-size:\s*var\(--md-sys-typescale-title-medium-size\)/);
