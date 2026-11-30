@@ -688,11 +688,11 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     const response = await page.goto("/compte", { waitUntil: "domcontentloaded", timeout: 30_000 });
     expect(response?.status(), "HTTP Compte en " + viewport.name).toBeLessThan(400);
-    const container = page.locator("main.page-main .accountContainer");
+    const container = page.getByTestId("account-container");
     const panel = container.locator("section").first();
     await expect(panel).toBeVisible();
     const geometry = await page.evaluate(() => {
-      const containerElement = document.querySelector("main.page-main .accountContainer");
+      const containerElement = document.querySelector('[data-testid="account-container"]');
       const panelElement = containerElement?.querySelector("section");
       const titleElement = containerElement?.querySelector(":scope > .pageHeading > .pageTitle");
       if (!containerElement || !panelElement || !titleElement) throw new Error("Composition de compte incomplète.");
@@ -768,15 +768,24 @@ test("Switch Material 3 expose ses états, sa cible tactile et son nom accessibl
 
   for (const width of [320, 390, 600, 840, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.goto("/test-fixtures/material3/switch", { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await page.evaluate(() => window.scrollTo({ left: 0, top: 0 }));
     const overflow = await page.evaluate(() => {
       const hasOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
       const elements = hasOverflow ? Array.from(document.querySelectorAll("*")).map((element) => {
         const bounds = element.getBoundingClientRect();
         return { tag: element.tagName, className: typeof element.className === "string" ? element.className : "", right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: element.scrollWidth };
       }).filter((element) => element.right > window.innerWidth + 1) : [];
-      return { hasOverflow, elements };
+      return {
+        hasOverflow,
+        scrollX: window.scrollX,
+        clientWidth: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        elements
+      };
     });
-    expect(overflow.hasOverflow, "Débordement à " + width + " px : " + JSON.stringify(overflow.elements)).toBe(false);
+    expect(overflow.hasOverflow, "Débordement à " + width + " px : " + JSON.stringify(overflow)).toBe(false);
     const target = await interactive.boundingBox();
     expect(target?.width, "Largeur Switch à " + width + " px").toBe(52);
     expect(target?.height, "Cible Switch à " + width + " px").toBe(48);
