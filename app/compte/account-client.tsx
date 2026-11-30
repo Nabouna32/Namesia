@@ -101,7 +101,12 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           }
         });
         if (error) {
-          setFeedback({ text: "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.", type: "error" });
+          setFeedback({
+            text: error.status === 403
+              ? "Les créations de compte sont temporairement indisponibles."
+              : "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.",
+            type: "error"
+          });
         } else {
           setFeedback({ text: "Consultez votre boîte e-mail pour confirmer votre compte.", type: "success" });
         }
