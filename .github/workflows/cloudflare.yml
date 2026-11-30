@@ -96,7 +96,7 @@ jobs:
           echo "Réponse Open Graph de la Preview : $preview_og_response"
           test "$preview_og_response" = "200 image/png"
           curl --fail --show-error --silent --location --max-time 30 "$PREVIEW_URL/compte" --output "$account"
-          grep -q 'Connexion' "$account"
+          grep -q 'Votre compte' "$account"
           curl --fail --show-error --silent --location --max-time 30 "$PREVIEW_URL/admin" --output "$admin"
           grep -q 'Administration' "$admin"
           if grep -Eiq 'Supabase|Preview|Attention' "$admin"; then echo "Un détail technique est visible dans l’administration."; exit 1; fi
