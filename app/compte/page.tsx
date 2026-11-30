@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AccountClient, type AccountMode } from "./account-client";
-import styles from "./account.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -54,15 +55,29 @@ export default async function AccountPage({ searchParams }: Props) {
   const params = await searchParams;
   const redirectTo = getRedirectTo(firstParam(params.redirect));
   const initialMode = getInitialMode(firstParam(params.mode));
+  const supabase = createSupabaseServerClient();
+  const { data: settings, error } = await supabase
+    .from("namesia_settings")
+    .select("public_signup_enabled")
+    .eq("id", 1)
+    .single();
+
+  if (error || !settings) {
+    throw new Error("Impossible de lire la disponibilité des inscriptions.");
+  }
+
+  if (initialMode === "register" && !settings.public_signup_enabled) {
+    notFound();
+  }
 
   return (
     <main id="contenu" tabIndex={-1} className="page-main">
-      <div className={`container ${styles.accountContainer}`}>
-        <h1 className={styles.pageTitle}>Mon compte</h1>
+      <div className="container">
         <AccountClient
           redirectTo={redirectTo}
           initialMode={initialMode}
           emailConfirmed={firstParam(params.confirmed) === "1"}
+          signupEnabled={settings.public_signup_enabled}
         />
       </div>
     </main>
