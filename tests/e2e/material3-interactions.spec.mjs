@@ -495,6 +495,75 @@ test("FilledCard applique son conteneur tonal et son élévation au survol", asy
   }
 });
 
+test("les trois variantes Card exposent la hiérarchie tonale AndroidX en clair et sombre", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/card", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const inspectSurfaces = () => page.evaluate(() => {
+    const resolve = (token: string) => {
+      const probe = document.createElement("span");
+      probe.style.setProperty("background-color", "var(" + token + ")");
+      document.body.append(probe);
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    };
+    const readCard = (id: string) => {
+      const element = document.querySelector<HTMLElement>('[data-testid="' + id + '"]');
+      if (!element) throw new Error("Carte de diagnostic absente : " + id);
+      const style = getComputedStyle(element);
+      return {
+        background: style.backgroundColor,
+        borderTopWidth: style.borderTopWidth,
+        boxShadow: style.boxShadow
+      };
+    };
+    return {
+      pageBackground: getComputedStyle(document.body).backgroundColor,
+      tokens: {
+        background: resolve("--md-sys-color-background"),
+        surface: resolve("--md-sys-color-surface"),
+        surfaceContainerLow: resolve("--md-sys-color-surface-container-low"),
+        surfaceContainerHighest: resolve("--md-sys-color-surface-container-highest")
+      },
+      filled: readCard("filled-card"),
+      elevated: readCard("elevated-card"),
+      outlined: readCard("outlined-card")
+    };
+  });
+
+  const light = await inspectSurfaces();
+  expect(light.pageBackground).toBe(light.tokens.background);
+  expect(light.tokens.background).toBe(light.tokens.surface);
+  expect(light.filled.background).toBe(light.tokens.surfaceContainerHighest);
+  expect(light.elevated.background).toBe(light.tokens.surfaceContainerLow);
+  expect(light.outlined.background).toBe(light.tokens.surface);
+  expect(light.filled.borderTopWidth).toBe("0px");
+  expect(light.elevated.boxShadow).not.toBe("none");
+  expect(light.outlined.borderTopWidth).toBe("1px");
+  expect(light.outlined.boxShadow).toBe("none");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("card-variants-light.png"), fullPage: true });
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  const dark = await inspectSurfaces();
+  expect(dark.pageBackground).toBe(dark.tokens.background);
+  expect(dark.tokens.background).toBe(dark.tokens.surface);
+  expect(dark.filled.background).toBe(dark.tokens.surfaceContainerHighest);
+  expect(dark.elevated.background).toBe(dark.tokens.surfaceContainerLow);
+  expect(dark.outlined.background).toBe(dark.tokens.surface);
+  expect(dark.filled.background).not.toBe(light.filled.background);
+  expect(dark.elevated.background).not.toBe(light.elevated.background);
+  expect(dark.outlined.background).not.toBe(light.outlined.background);
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("card-variants-dark.png"), fullPage: true });
+  }
+});
+
 test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau alternatif", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
