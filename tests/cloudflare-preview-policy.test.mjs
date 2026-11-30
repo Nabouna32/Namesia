@@ -19,7 +19,8 @@ test("les previews utilisent les comptes et l'administration avec les protection
   assert.doesNotMatch(adminPage, /Administration indisponible/);
   assert.doesNotMatch(accountPage, /Comptes indisponibles/);
   assert.match(adminPage, /projet Supabase de production/);
-  assert.match(accountPage, /comptes créés depuis cette Preview sont enregistrés dans le projet Supabase de production/);
+  assert.doesNotMatch(accountPage, /NAMESIA_DEPLOYMENT_ENVIRONMENT|Supabase|Preview/);
+  assert.match(accountPage, /Mon compte/);
   assert.match(adminPage, /dynamic = "force-dynamic"/);
   assert.ok(adminAuth.includes("origin !== new URL(request.url).origin"));
   assert.ok(adminAuth.includes("auth.getUser()"));
@@ -36,7 +37,7 @@ test("les previews sont déployées uniquement pour les PR internes humaines et 
   assert.match(workflow, /x-robots-tag:.*noindex/);
   assert.match(workflow, /sed -n '\/\^\{/);
   assert.ok(workflow.includes("$PREVIEW_URL/compte"));
-  assert.match(workflow, /Votre compte/);
+  assert.match(workflow, /Mon compte/);
   assert.match(workflow, /Importer une fiche JSON/);
   assert.match(workflow, /test "\$preview_get_status" = "401"/);
   assert.match(workflow, /test "\$preview_post_without_origin_status" = "403"/);
