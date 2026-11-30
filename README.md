@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 2.8
-- **Mis à jour le :** 2026-11-28 21:01:00 (Europe/Paris)
+- **Version :** 2.9
+- **Mis à jour le :** 2026-11-30 16:09:00 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
