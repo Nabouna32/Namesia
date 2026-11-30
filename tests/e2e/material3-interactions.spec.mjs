@@ -1081,10 +1081,9 @@ test("AlertDialog suit le contrat AndroidX et le cycle modal natif", async ({ pa
 
   await page.keyboard.press("Tab");
   await expect(dismiss).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect.poll(() => dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
-  await page.keyboard.press("Shift+Tab");
-  await expect.poll(() => dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  await trigger.evaluate((element) => element.focus());
+  await expect(trigger).not.toBeFocused();
+  await expect.poll(() => dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
 
   const desktopGeometry = await dialog.evaluate((element) => {
     const bounds = element.getBoundingClientRect();
