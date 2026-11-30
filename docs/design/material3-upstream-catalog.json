@@ -1,0 +1,1939 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30 20:10:00 Europe/Paris",
+  "framework": {
+    "name": "AndroidX Compose Material 3",
+    "version": "1.5.0",
+    "revision": "919e948eaa351c590e7e6fc89d4014fad7a6e78c",
+    "artifact": "compose/material3/material3"
+  },
+  "source": {
+    "path": "compose/material3/material3/api/current.txt",
+    "gitBlobSha": "863fc32db157bdc803d2834899b8bbd00bd7de2b",
+    "format": "AndroidX API signature file 4.0",
+    "scope": "Fonctions composables publiques exposées par l’artefact material3 core au commit épinglé. Les API d’autres artefacts (material3-adaptive, navigation-suite, material3-ripple) sont suivies séparément."
+  },
+  "classification": {
+    "usage": "utilisé = symbole précis relié à un composant du registre ; famille-utilisée = fichier/famille portée dans Namesia mais symbole exact à vérifier ; non-utilisé = aucune implémentation Namesia reliée.",
+    "apiStatus": "stable/experimental/deprecated sont extraits des annotations de signature ; experimental-expressive est explicitement hors cible M3 standard. Une API stable n’est pas automatiquement un composant visuel ou pertinente pour Namesia.",
+    "warning": "Cet inventaire décrit la surface publique @Composable, pas 157 composants à intégrer. Les fonctions de soutien, variantes, API expérimentales, Expressive et helpers doivent être qualifiés avant toute décision d’implémentation."
+  },
+  "entries": [
+    {
+      "name": "AlertDialog",
+      "category": "Dialogues",
+      "sourceFiles": [
+        "AlertDialog.kt",
+        "androidMain/AndroidAlertDialog.android.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "alert-dialog"
+    },
+    {
+      "name": "AppBarColumn",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBarColumn.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "AppBarOverflowIndicator",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBarDsl.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "AppBarRow",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBarRow.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "AppBarWithSearch",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "AssistChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "chips"
+    },
+    {
+      "name": "Badge",
+      "category": "Badges",
+      "sourceFiles": [
+        "Badge.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "BadgedBox",
+      "category": "Badges",
+      "sourceFiles": [
+        "Badge.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "BasicAlertDialog",
+      "category": "Dialogues",
+      "sourceFiles": [
+        "AlertDialog.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "alert-dialog"
+    },
+    {
+      "name": "BottomAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "BottomSheet",
+      "category": "Feuilles inférieures",
+      "sourceFiles": [
+        "BottomSheet.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "BottomSheetScaffold",
+      "category": "Feuilles inférieures",
+      "sourceFiles": [
+        "BottomSheetScaffold.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Button",
+      "category": "Boutons",
+      "sourceFiles": [
+        "Button.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "button"
+    },
+    {
+      "name": "ButtonGroup",
+      "category": "Boutons",
+      "sourceFiles": [
+        "ButtonGroup.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Card",
+      "category": "Cartes",
+      "sourceFiles": [
+        "Card.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "card"
+    },
+    {
+      "name": "CenterAlignedTopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "CheckableDropdownMenuItem",
+      "category": "Menus",
+      "sourceFiles": [
+        "Menu.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Checkbox",
+      "category": "Sélection",
+      "sourceFiles": [
+        "Checkbox.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "checkbox"
+    },
+    {
+      "name": "CircularProgressIndicator",
+      "category": "Indicateurs de progression",
+      "sourceFiles": [
+        "ProgressIndicator.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "CircularWavyProgressIndicator",
+      "category": "Indicateurs de progression",
+      "sourceFiles": [
+        "WavyProgressIndicator.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ContainedLoadingIndicator",
+      "category": "Indicateurs de progression",
+      "sourceFiles": [
+        "LoadingIndicator.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "experimental-expressive",
+      "annotations": [
+        "ExperimentalMaterial3ExpressiveApi"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DatePicker",
+      "category": "Sélecteurs de date et dialogues",
+      "sourceFiles": [
+        "DatePicker.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DatePickerDialog",
+      "category": "Sélecteurs de date et dialogues",
+      "sourceFiles": [
+        "androidMain/DatePickerDialog.android.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DateRangePicker",
+      "category": "Sélecteurs de date et dialogues",
+      "sourceFiles": [
+        "DateRangePicker.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DismissibleDrawerSheet",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DismissibleNavigationDrawer",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Divider",
+      "category": "Séparateurs",
+      "sourceFiles": [
+        "Divider.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "deprecated",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DockedSearchBar",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "DropdownMenu",
+      "category": "Menus",
+      "sourceFiles": [
+        "androidMain/AndroidMenu.android.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DropdownMenuGroup",
+      "category": "Menus",
+      "sourceFiles": [
+        "Menu.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DropdownMenuItem",
+      "category": "Menus",
+      "sourceFiles": [
+        "androidMain/AndroidMenu.android.kt",
+        "Menu.kt"
+      ],
+      "overloads": 6,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DropdownMenuItemChecked",
+      "category": "Menus",
+      "sourceFiles": [
+        "Menu.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental-expressive",
+      "annotations": [
+        "ExperimentalMaterial3ExpressiveApi"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DropdownMenuItemSelected",
+      "category": "Menus",
+      "sourceFiles": [
+        "Menu.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental-expressive",
+      "annotations": [
+        "ExperimentalMaterial3ExpressiveApi"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "DropdownMenuPopup",
+      "category": "Menus",
+      "sourceFiles": [
+        "Menu.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ElevatedAssistChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "chips"
+    },
+    {
+      "name": "ElevatedButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "Button.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "button"
+    },
+    {
+      "name": "ElevatedCard",
+      "category": "Cartes",
+      "sourceFiles": [
+        "Card.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "card"
+    },
+    {
+      "name": "ElevatedFilterChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "chips"
+    },
+    {
+      "name": "ElevatedSuggestionChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "chips"
+    },
+    {
+      "name": "ElevatedToggleButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "ToggleButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ExpandedDockedSearchBar",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "ExpandedDockedSearchBarWithGap",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "ExpandedFullScreenContainedSearchBar",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "ExpandedFullScreenSearchBar",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "ExposedDropdownMenu",
+      "category": "Menus",
+      "sourceFiles": [
+        "ExposedDropdownMenu.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ExposedDropdownMenuBox",
+      "category": "Menus",
+      "sourceFiles": [
+        "ExposedDropdownMenu.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ExtendedFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "FilledIconButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "FilledIconToggleButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "FilledTonalButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "Button.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "button"
+    },
+    {
+      "name": "FilledTonalIconButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "FilledTonalIconToggleButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "FilledTonalToggleButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "ToggleButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "FilterChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "chips"
+    },
+    {
+      "name": "FlexibleBottomAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "FloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "FloatingActionButtonMenu",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButtonMenu.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "FloatingActionButtonMenuItem",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButtonMenu.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "HorizontalCenteredHeroCarousel",
+      "category": "Carrousels",
+      "sourceFiles": [
+        "Carousel.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "HorizontalDivider",
+      "category": "Séparateurs",
+      "sourceFiles": [
+        "Divider.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "HorizontalFloatingToolbar",
+      "category": "Barres d’outils flottantes",
+      "sourceFiles": [
+        "FloatingToolbar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "HorizontalMultiBrowseCarousel",
+      "category": "Carrousels",
+      "sourceFiles": [
+        "Carousel.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "HorizontalUncontainedCarousel",
+      "category": "Carrousels",
+      "sourceFiles": [
+        "Carousel.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Icon",
+      "category": "Icônes",
+      "sourceFiles": [
+        "Icon.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "iconography"
+    },
+    {
+      "name": "IconButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "IconToggleButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "InputChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "chips"
+    },
+    {
+      "name": "Label",
+      "category": "Libellés",
+      "sourceFiles": [
+        "Label.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "LargeExtendedFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "LargeFlexibleTopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "LargeFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "LargeTopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "LeadingIconTab",
+      "category": "Onglets",
+      "sourceFiles": [
+        "Tab.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "LinearProgressIndicator",
+      "category": "Indicateurs de progression",
+      "sourceFiles": [
+        "ProgressIndicator.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "LinearWavyProgressIndicator",
+      "category": "Indicateurs de progression",
+      "sourceFiles": [
+        "WavyProgressIndicator.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ListItem",
+      "category": "Listes",
+      "sourceFiles": [
+        "ListItem.kt"
+      ],
+      "overloads": 9,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "list-item"
+    },
+    {
+      "name": "LoadingIndicator",
+      "category": "Indicateurs de progression",
+      "sourceFiles": [
+        "LoadingIndicator.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "experimental-expressive",
+      "annotations": [
+        "ExperimentalMaterial3ExpressiveApi"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "MaterialExpressiveTheme",
+      "category": "Thématisation",
+      "sourceFiles": [
+        "MaterialTheme.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "MaterialTheme",
+      "category": "Thématisation",
+      "sourceFiles": [
+        "MaterialTheme.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "MediumExtendedFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "MediumFlexibleTopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "MediumFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "MediumTopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "ModalBottomSheet",
+      "category": "API de soutien",
+      "sourceFiles": [
+        "ModalBottomSheet.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ModalDrawerSheet",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ModalNavigationDrawer",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ModalWideNavigationRail",
+      "category": "Navigation",
+      "sourceFiles": [
+        "WideNavigationRail.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "MultiChoiceSegmentedButtonRow",
+      "category": "Sélection segmentée",
+      "sourceFiles": [
+        "SegmentedButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "NavigationBar",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "navigation-bar"
+    },
+    {
+      "name": "NavigationBarItem",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationBar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "navigation-bar"
+    },
+    {
+      "name": "NavigationDrawerItem",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "NavigationRail",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationRail.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "navigation-rail"
+    },
+    {
+      "name": "NavigationRailItem",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationRail.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "navigation-rail"
+    },
+    {
+      "name": "OutlinedButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "Button.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "button"
+    },
+    {
+      "name": "OutlinedCard",
+      "category": "Cartes",
+      "sourceFiles": [
+        "Card.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "card"
+    },
+    {
+      "name": "OutlinedIconButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "OutlinedIconToggleButton",
+      "category": "Boutons à icône",
+      "sourceFiles": [
+        "IconButton.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "icon-button"
+    },
+    {
+      "name": "OutlinedSecureTextField",
+      "category": "Champs de texte",
+      "sourceFiles": [
+        "SecureTextField.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "text-field"
+    },
+    {
+      "name": "OutlinedTextField",
+      "category": "Champs de texte",
+      "sourceFiles": [
+        "OutlinedTextField.kt"
+      ],
+      "overloads": 6,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "text-field"
+    },
+    {
+      "name": "OutlinedToggleButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "ToggleButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "PermanentDrawerSheet",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "PermanentNavigationDrawer",
+      "category": "Navigation",
+      "sourceFiles": [
+        "NavigationDrawer.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "PlainTooltip",
+      "category": "Infobulles",
+      "sourceFiles": [
+        "Tooltip.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "PrimaryScrollableTabRow",
+      "category": "Onglets",
+      "sourceFiles": [
+        "TabRow.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "PrimaryTabRow",
+      "category": "Onglets",
+      "sourceFiles": [
+        "TabRow.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ProvideTextStyle",
+      "category": "Texte",
+      "sourceFiles": [
+        "Text.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "PullToRefreshBox",
+      "category": "Gestes",
+      "sourceFiles": [
+        "PullToRefresh.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "RadioButton",
+      "category": "Sélection",
+      "sourceFiles": [
+        "RadioButton.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "RangeSlider",
+      "category": "Curseurs",
+      "sourceFiles": [
+        "Slider.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "RichTooltip",
+      "category": "Infobulles",
+      "sourceFiles": [
+        "Tooltip.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Scaffold",
+      "category": "Structure et surfaces",
+      "sourceFiles": [
+        "Scaffold.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Scrim",
+      "category": "Structure et surfaces",
+      "sourceFiles": [
+        "Scrim.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ScrollableTabRow",
+      "category": "Onglets",
+      "sourceFiles": [
+        "TabRow.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "deprecated",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ScrollField",
+      "category": "Défilement",
+      "sourceFiles": [
+        "ScrollField.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SearchBar",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "utilisé",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "SecondaryScrollableTabRow",
+      "category": "Onglets",
+      "sourceFiles": [
+        "TabRow.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SecondaryTabRow",
+      "category": "Onglets",
+      "sourceFiles": [
+        "TabRow.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SecureTextField",
+      "category": "Champs de texte",
+      "sourceFiles": [
+        "SecureTextField.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "text-field"
+    },
+    {
+      "name": "SegmentedButton",
+      "category": "Sélection segmentée",
+      "sourceFiles": [
+        "SegmentedButton.kt"
+      ],
+      "overloads": 6,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SegmentedListItem",
+      "category": "Listes",
+      "sourceFiles": [
+        "ListItem.kt"
+      ],
+      "overloads": 8,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "list-item"
+    },
+    {
+      "name": "SelectableDropdownMenuItem",
+      "category": "Menus",
+      "sourceFiles": [
+        "Menu.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ShortNavigationBar",
+      "category": "Navigation",
+      "sourceFiles": [
+        "ShortNavigationBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ShortNavigationBarItem",
+      "category": "Navigation",
+      "sourceFiles": [
+        "ShortNavigationBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SingleChoiceSegmentedButtonRow",
+      "category": "Sélection segmentée",
+      "sourceFiles": [
+        "SegmentedButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Slider",
+      "category": "Curseurs",
+      "sourceFiles": [
+        "Slider.kt"
+      ],
+      "overloads": 5,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SmallExtendedFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SmallFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Snackbar",
+      "category": "Retour d’état",
+      "sourceFiles": [
+        "Snackbar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "snackbar"
+    },
+    {
+      "name": "SnackbarHost",
+      "category": "Retour d’état",
+      "sourceFiles": [
+        "SnackbarHost.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SplitButtonLayout",
+      "category": "Boutons",
+      "sourceFiles": [
+        "SplitButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SuggestionChip",
+      "category": "Chips",
+      "sourceFiles": [
+        "Chip.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "chips"
+    },
+    {
+      "name": "Surface",
+      "category": "Structure et surfaces",
+      "sourceFiles": [
+        "Surface.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "SwipeToDismissBox",
+      "category": "Gestes",
+      "sourceFiles": [
+        "SwipeToDismissBox.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Switch",
+      "category": "Sélection",
+      "sourceFiles": [
+        "Switch.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "switch"
+    },
+    {
+      "name": "Tab",
+      "category": "Onglets",
+      "sourceFiles": [
+        "Tab.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TabRow",
+      "category": "Onglets",
+      "sourceFiles": [
+        "TabRow.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "deprecated",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "Text",
+      "category": "Texte",
+      "sourceFiles": [
+        "Text.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TextButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "Button.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "button"
+    },
+    {
+      "name": "TextField",
+      "category": "Champs de texte",
+      "sourceFiles": [
+        "TextField.kt"
+      ],
+      "overloads": 6,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "text-field"
+    },
+    {
+      "name": "TimeInput",
+      "category": "Sélecteurs d’heure et dialogues",
+      "sourceFiles": [
+        "TimePicker.kt"
+      ],
+      "overloads": 8,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TimePicker",
+      "category": "Sélecteurs d’heure et dialogues",
+      "sourceFiles": [
+        "TimePicker.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TimePickerDialog",
+      "category": "Sélecteurs d’heure et dialogues",
+      "sourceFiles": [
+        "TimePickerDialog.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TimeScroll",
+      "category": "Sélecteurs d’heure et dialogues",
+      "sourceFiles": [
+        "TimePicker.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ToggleButton",
+      "category": "Boutons",
+      "sourceFiles": [
+        "ToggleButton.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "ToggleFloatingActionButton",
+      "category": "Boutons flottants",
+      "sourceFiles": [
+        "FloatingActionButtonMenu.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TooltipBox",
+      "category": "Infobulles",
+      "sourceFiles": [
+        "Tooltip.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "TopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "utilisé",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "TopSearchBar",
+      "category": "Recherche",
+      "sourceFiles": [
+        "SearchBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "experimental",
+      "annotations": [
+        "ExperimentalMaterial3Api"
+      ],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "search-bar"
+    },
+    {
+      "name": "TriStateCheckbox",
+      "category": "Sélection",
+      "sourceFiles": [
+        "Checkbox.kt"
+      ],
+      "overloads": 4,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "checkbox"
+    },
+    {
+      "name": "TwoRowsTopAppBar",
+      "category": "Barres d’application",
+      "sourceFiles": [
+        "AppBar.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "famille-utilisée",
+      "material3Family": "top-app-bar"
+    },
+    {
+      "name": "VerticalDivider",
+      "category": "Séparateurs",
+      "sourceFiles": [
+        "Divider.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "VerticalDragHandle",
+      "category": "Poignées de déplacement",
+      "sourceFiles": [
+        "DragHandle.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "VerticalFloatingToolbar",
+      "category": "Barres d’outils flottantes",
+      "sourceFiles": [
+        "FloatingToolbar.kt"
+      ],
+      "overloads": 2,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "VerticalSlider",
+      "category": "Curseurs",
+      "sourceFiles": [
+        "Slider.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "VibrantTimePickerDialog",
+      "category": "Sélecteurs d’heure et dialogues",
+      "sourceFiles": [
+        "TimePickerDialog.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "WideNavigationRail",
+      "category": "Navigation",
+      "sourceFiles": [
+        "WideNavigationRail.kt"
+      ],
+      "overloads": 3,
+      "apiStatus": "mixte-déprécié",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    },
+    {
+      "name": "WideNavigationRailItem",
+      "category": "Navigation",
+      "sourceFiles": [
+        "WideNavigationRail.kt"
+      ],
+      "overloads": 1,
+      "apiStatus": "stable",
+      "annotations": [],
+      "usageStatus": "non-utilisé",
+      "material3Family": null
+    }
+  ]
+}
