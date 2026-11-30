@@ -1,7 +1,7 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.1
+- **Version :** 1.2
 - **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
@@ -15,6 +15,9 @@
 - [`SwitchTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SwitchTokens.kt)
 - [`MotionScheme.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt)
 - [`CommonRipple.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3-ripple/src/commonMain/kotlin/androidx/compose/material3/ripple/CommonRipple.kt)
+- [`ListItem.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItem.kt)
+- [`ListItemDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItemDefaults.kt)
+- [`ListTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt)
 
 ## 2. Contrat AndroidX relevé
 
@@ -31,9 +34,12 @@
 
 ## 3. Implémentation Namesia
 
+La ligne de préférence du tableau de bord suit l'anatomie interactive deux lignes de ListItem AndroidX : hauteur minimale 72 dp, padding horizontal 16 dp, padding vertical 10 dp par défaut et 12 dp pour un pointeur précis. Le Switch occupe le slot trailing. Ce n'est pas un composant ListItem autonome ajouté au catalogue Namesia ; c'est une composition de page basée sur les dimensions et slots vérifiés de ListItem.
+
 - `components/material3/Switch.tsx`
 - `components/material3/Switch.module.css`
 - `components/material3/useRipple.tsx`
+- Sources de composition de la ligne : `ListItem.kt`, `ListItemDefaults.kt`, `ListTokens.kt`
 
 API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le parent `label` rend toute la ligne activable ; l'input référence séparément le titre via `aria-labelledby` et le texte secondaire via `aria-describedby`. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
