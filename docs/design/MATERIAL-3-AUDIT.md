@@ -1,8 +1,8 @@
 # Référentiel d'audit Material 3 — Namesia
 
 - **Statut :** référentiel de conformité actif
-- **Version :** 2.3
-- **Mis à jour le :** 2026-11-30 16:09:00 (Europe/Paris)
+- **Version :** 2.4
+- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
 - **Référentiel AndroidX :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre machine :** [material3-audit.json](material3-audit.json)
 
