@@ -1,8 +1,8 @@
 # Chaîne de fidélité Material 3 — Namesia
 
 - **Statut :** procédure de validation permanente
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-11-30 20:20:48 (Europe/Paris)
 - **Référence d'implémentation :** AndroidX Compose Material 3 1.5.0
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 
@@ -24,7 +24,8 @@ Une ressemblance au repos ne constitue pas une preuve de fidélité. Chaque comp
 ## 3. Sources, versions et dérive
 
 - `scripts/verify-design-sources.mjs` télécharge les fichiers AndroidX épinglés et vérifie leur contenu par marqueurs.
-- `docs/design/material3-audit.json` est le registre machine unique : composants, fondations, sources, implémentations, tests, fiches et statuts.
+- `docs/design/material3-audit.json` est le registre machine unique de conformité : composants et fondations réellement portés, sources, implémentations, tests, fiches et statuts.
+- `docs/design/material3-upstream-catalog.json` inventorie les API composables publiques de rendu du module AndroidX `material3`, y compris les symboles non utilisés. Le script de vérification contrôle l'empreinte Git du snapshot API et l'exhaustivité des noms ; ce catalogue ne constitue pas une liste de composants à intégrer.
 - Chaque fiche sous `docs/design/material3/` consigne le contrat relevé, le port Web, les écarts, les captures inspectées et le SHA de preuve.
 - Une mise à jour AndroidX exige une comparaison des fichiers modifiés et un réaudit des composants dépendants. Déplacer simplement le SHA ou remplacer les marqueurs ne constitue pas une mise à niveau.
 - Les sources externes non versionnées portent leur URL canonique et leur date de consultation.
