@@ -1016,6 +1016,7 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   .top-app-bar-caption { display: none; }
   @media (max-width: 359px) {
     .top-app-bar-inner { gap: 16px; }
+    .top-app-bar .brand-logo { height: 24px; }
   }
   .navigation-bar {
     position: fixed;

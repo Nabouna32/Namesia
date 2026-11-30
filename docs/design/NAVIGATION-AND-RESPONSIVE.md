@@ -1,10 +1,14 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-30 07:56:20 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-30 08:35:00 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
+
+## Barre supérieure compacte à 320–359 px
+
+Le logo complet reste affiché dans la barre supérieure ; sa hauteur est réduite à 24 px dans cette plage pour préserver simultanément la marque et l'action « Mon compte » sans débordement horizontal. Cette adaptation de l'identité de marque est documentée comme règle responsive Namesia, pas comme un token AndroidX. Le libellé de compte conserve sa cible tactile et ne passe pas à la ligne.
 
 ## 4. Navigation adaptative
 

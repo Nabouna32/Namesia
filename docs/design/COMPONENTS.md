@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.7
-- **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
+- **Version :** 3.8
+- **Mis à jour le :** 2026-11-30 08:35:00 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -73,6 +73,26 @@ Les composants Material 3 sont implémentés en React et HTML, mais leurs noms, 
 
 Material Web 2.5.0 a été évalué comme alternative de composants. Le [README officiel épinglé](https://github.com/material-components/material-web/blob/d4f63c567f73b16717f4c04b57fa6390d0b2312d/README.md) indique que le projet est en maintenance dans l'attente de nouveaux mainteneurs ; la [roadmap officielle épinglée](https://github.com/material-components/material-web/blob/d4f63c567f73b16717f4c04b57fa6390d0b2312d/docs/roadmap.md) précise qu'aucune nouvelle fonctionnalité ni aucun nouveau composant ne sont planifiés et que plusieurs composants nécessaires au shell restent absents de la couverture stable. Ces deux snapshots sont ceux vérifiés par `scripts/verify-design-sources.mjs`. Material Web reste une référence secondaire, pas une dépendance structurante : son API et ses comportements ne sont pas interchangeables avec AndroidX Compose. La décision et ses compromis sont consignés dans ADR-0037.
 
+## Inventaire explicite des composants et compositions non-M3
+
+Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils sont des fonctions de domaine ou des éléments d'identité ; ils ne doivent pas être présentés comme des composants M3 ni recréer leur anatomie. Leur maintien doit être réévalué dans l'issue permanente [#428 — Contrat de conception et de fidélité Material 3](https://github.com/Nabouna32/Namesia/issues/428).
+
+| Élément propre à Namesia | Nature | Équivalent / composition Material 3 | Décision de départ |
+|---|---|---|---|
+| `NamesiaLogo` | Identité de marque | Aucun équivalent M3 ; utiliser dans le shell sans modifier les composants génériques | Conserver comme actif de marque, vérifier les déclinaisons responsive et les tokens |
+| `GenderIcon` | Pictogramme de domaine décrivant le genre d'un prénom | Aucun composant M3 ; conserver une icône métier accessible, distincte de Material Symbols | Conserver provisoirement ; réexaminer la nécessité et la cohérence des glyphes |
+| `NameSearch` | Composition de recherche et filtres du catalogue | `SearchBar` + `FilterChip` + composants de liste/Card | Garder comme orchestration métier, pas comme primitive |
+| `FeaturedNames` / `RelatedNames` | Compositions de listes de prénoms | `Card` navigable et typographie M3 | Garder comme données et composition, auditer les layouts |
+| `RandomDiscovery` | Parcours de découverte aléatoire | `Card`, `Button`, `GenderIcon` | Garder comme logique de découverte, auditer chaque élément visuel |
+| `NameComparator` / `ComparisonSelection` | Parcours métier de comparaison | `SearchBar`, `Checkbox`, `InputChip`, `Card`, `Button` | Garder l'orchestration ; aucune primitive visuelle parallèle |
+| `FavoritesProvider` | État et synchronisation des favoris | Aucun équivalent visuel ; infrastructure de données | Garder hors de la bibliothèque de composants |
+| `FavoritesList` / `FavoriteButton` | Composition et action métier des favoris | `Card`, `SearchBar`, `FilterChip`, `IconToggleButton`, `IconButton`, `Snackbar` | Garder comme composition ; remplacer tout contrôle générique spécifique par le composant M3 correspondant |
+| `ShareLink` | Fonction de partage/copie d'une URL | API native Web + `Button` / `IconButton` M3 | Garder la capacité métier, auditer les états et le retour utilisateur |
+| `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
+| `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; remplacer toute présentation maison par les primitives standards |
+ 
+Cet inventaire est initial et doit être complété à partir de l'arbre réel du dépôt ; il ne constitue pas une approbation définitive des éléments listés. Toute nouvelle exception doit y être ajoutée avant ou dans la même PR que son introduction, avec sa justification et son équivalent M3 examiné.
+ 
 ## Correspondance avec les composants Material 3
 
 Les primitives de présentation sont implémentées une seule fois dans `components/material3/` sous leur nom AndroidX officiel. Les compositions propres au produit résident dans `components/features/` et utilisent ces primitives sans recréer leur surface, leur typographie ou leurs états. Les éléments HTML natifs restent utilisés lorsqu'AndroidX ne définit pas de composant Web équivalent.
