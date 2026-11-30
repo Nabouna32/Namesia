@@ -694,7 +694,7 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
     const geometry = await page.evaluate(() => {
       const containerElement = document.querySelector("main.page-main .accountContainer");
       const panelElement = containerElement?.querySelector(":scope > .panel");
-      const titleElement = containerElement?.querySelector(":scope > .pageTitle");
+      const titleElement = containerElement?.querySelector(":scope > .pageHeading > .pageTitle");
       if (!containerElement || !panelElement || !titleElement) throw new Error("Composition de compte incomplète.");
       const containerBounds = containerElement.getBoundingClientRect();
       const panelBounds = panelElement.getBoundingClientRect();
@@ -708,7 +708,7 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
         titleWidth: titleBounds.width
       };
     });
-    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(560);
+    expect(geometry.panelWidth, "Largeur du formulaire en " + viewport.name).toBeLessThanOrEqual(480);
     expect(geometry.panelWidth, "Formulaire visible en " + viewport.name).toBeGreaterThan(0);
     expect(Math.abs(geometry.panelCenter - geometry.containerCenter), "Centrage du formulaire en " + viewport.name).toBeLessThan(1);
     expect(Math.abs(geometry.titleLeft - geometry.panelLeft), "Alignement du titre en " + viewport.name).toBeLessThan(1);
