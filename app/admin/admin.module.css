@@ -1,5 +1,7 @@
 .panel {
   --admin-panel-padding: clamp(20px, 3vw, 32px);
+  --md-list-item-top-space: 10px;
+  --md-list-item-precision-top-space: 12px;
   max-width: 840px;
   margin: 24px 0;
   padding: var(--admin-panel-padding);
@@ -55,7 +57,7 @@ margin: 0 0 8px;
   align-items: center;
   gap: 16px;
   margin-inline: calc(var(--admin-panel-padding) * -1);
-  padding: 10px 16px;
+  padding: var(--md-list-item-top-space) 16px;
   cursor: pointer;
 }
 
@@ -278,7 +280,7 @@ padding: 8px 0 8px 12px;
 
 @media (hover: hover) and (pointer: fine) {
   .settingRow {
-    padding-block: 12px;
+    padding-block: var(--md-list-item-precision-top-space);
   }
 }
 
