@@ -17,6 +17,7 @@ const topAppBar = await readFile(join(root, "components/material3/TopAppBar.tsx"
 const profilePage = await readFile(join(root, "app/prenoms/[slug]/page.tsx"), "utf8");
 const trendsPage = await readFile(join(root, "app/tendances/page.tsx"), "utf8");
 const accountPage = await readFile(join(root, "app/compte/page.tsx"), "utf8");
+const accountStyles = await readFile(join(root, "app/compte/account.module.css"), "utf8");
 const namesSource = await readFile(join(root, "lib/names.ts"), "utf8");
 const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
@@ -598,4 +599,14 @@ test("NavigationBar reproduit les 80 dp de TallContainerHeight de Compose Materi
 
 test("la barre d’application medium privilégie la marque et l’action de compte", () => {
   assert.match(globalCss, /@media \(min-width: 600px\) and \(max-width: 839px\) \{[\s\S]*?\.top-app-bar-caption \{\s*display: none;[\s\S]*?\.top-app-bar-inner > a:last-child \{\s*flex-shrink: 0;\s*white-space: nowrap;/);
+});
+
+
+test("la page Compte garde une colonne centrée et contenue sur tablette et desktop", () => {
+  assert.match(accountPage, /styles\\.accountContainer/);
+  assert.match(accountPage, /styles\\.pageTitle/);
+  assert.match(accountStyles, /\\.accountContainer\\s*\\{[^}]*align-items:\\s*center/s);
+  assert.match(accountStyles, /\\.pageTitle\\s*\\{[^}]*width:\\s*min\\(100%,\\s*560px\\)/s);
+  assert.match(accountStyles, /\\.panel\\s*\\{[^}]*width:\\s*min\\(100%,\\s*560px\\)[^}]*margin:\\s*24px auto 48px/s);
+  assert.doesNotMatch(accountStyles, /\\.availabilityNotice|\\.formHeading/);
 });
