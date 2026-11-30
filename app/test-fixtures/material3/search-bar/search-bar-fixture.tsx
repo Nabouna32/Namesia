@@ -22,7 +22,7 @@ export function Material3SearchBarFixture() {
           value={query}
           onChange={setQuery}
         />
-        <p role="status" data-testid="search-query">{query || "Aucune recherche"}</p>
+        <p role="status" data-testid="search-query">{query.length > 0 ? query : "Aucune recherche"}</p>
         <Button variant="outlined">Bouton suivant</Button>
       </div>
     </main>
