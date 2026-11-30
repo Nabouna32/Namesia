@@ -356,7 +356,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   if (checking) return <p className={styles.notice}>Vérification de la session…</p>;
 
   if (!session) {
-    return <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+    return <Card as="section" variant="outlined" interactive={false} className={styles.panel} data-testid="admin-panel">
       <h2>Connexion à l'administration</h2>
       <p>Utilisez votre compte Namesia habituel. Les droits d'administration sont attribués séparément et ne sont pas accordés à la création du compte.</p>
       <Button href="/compte?redirect=%2Fadmin">Se connecter avec mon compte</Button>
@@ -365,7 +365,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   }
 
   if (!authorized) {
-    return <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+    return <Card as="section" variant="outlined" interactive={false} className={styles.panel} data-testid="admin-panel">
       <h2>Accès non autorisé</h2>
       <p>Ce compte est connecté, mais ne figure pas dans la liste des administrateurs Namesia.</p>
       {message && <Snackbar severity={message.type}>{message.text}</Snackbar>}
@@ -373,7 +373,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     </Card>;
   }
 
-  return <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+  return <Card as="section" variant="outlined" interactive={false} className={styles.panel} data-testid="admin-panel">
     <section className={styles.settings} aria-labelledby="signup-settings-title">
       <div className={styles.settingsHeading}>
         <h2 id="signup-settings-title">Paramètres des comptes</h2>
