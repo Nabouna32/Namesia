@@ -18,6 +18,7 @@ test("le label multiline suit les positions de départ et de fin AndroidX", () =
 
 test("les couleurs et l'indicateur utilisent les progressions du schéma de mouvement", () => {
   assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastEffects, disabled\)/);
+  assert.match(component, /useMotionSpring\(errorTarget, motionSpecs\.fastEffects, disabled\)/);
   assert.match(component, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial, disabled\)/);
   assert.match(styles, /color-mix\(\s*in srgb,\s*var\(--md-sys-color-on-surface-variant\)/);
   assert.doesNotMatch(styles, /md-sys-motion-duration-short3/);

@@ -646,6 +646,7 @@ test("TextField reprend l’anatomie AndroidX et le schéma de mouvement partag�
   assert.match(textField, /aria-invalid/);
   assert.match(textField, /useMotionSpring\(labelTarget, motionSpecs\.fastSpatial, disabled\)/);
   assert.match(textField, /useMotionSpring\(focusTarget, motionSpecs\.fastEffects, disabled\)/);
+  assert.match(textField, /useMotionSpring\(errorTarget, motionSpecs\.fastEffects, disabled\)/);
   assert.match(textField, /useMotionSpring\(focusTarget, motionSpecs\.fastSpatial, disabled\)/);
   assert.match(textFieldStyles, /min-height: 56px/);
   assert.match(textFieldStyles, /var\(--md-sys-typescale-body-small-size\)/);

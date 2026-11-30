@@ -17,12 +17,19 @@
 .container {
   --label-progress: 0;
   --focus-progress: 0%;
+  --error-progress: 0%;
   --indicator-expansion: 0px;
-  --indicator-color: color-mix(
+  --focus-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface-variant) calc(100% - var(--focus-progress)),
     var(--md-sys-color-primary) var(--focus-progress)
   );
+  --state-color: color-mix(
+    in srgb,
+    var(--focus-color) calc(100% - var(--error-progress)),
+    var(--md-sys-color-error) var(--error-progress)
+  );
+  --indicator-color: var(--state-color);
   position: relative;
   min-width: 0;
   min-height: 56px;
@@ -65,11 +72,7 @@
   left: 16px;
   max-width: calc(100% - 32px);
   overflow: hidden;
-  color: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface-variant) calc(100% - var(--focus-progress)),
-    var(--md-sys-color-primary) var(--focus-progress)
-  );
+  color: var(--state-color);
   font-size: calc(
     var(--md-sys-typescale-body-large-size) +
     (var(--md-sys-typescale-body-small-size) - var(--md-sys-typescale-body-large-size)) * var(--label-progress)
@@ -112,11 +115,7 @@
 }
 
 .invalid {
-  --indicator-color: var(--md-sys-color-error);
-}
-
-.invalid .label {
-  color: var(--md-sys-color-error);
+  --indicator-color: var(--state-color);
 }
 
 .control:disabled {

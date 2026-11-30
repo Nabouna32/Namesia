@@ -55,10 +55,13 @@ export function TextField({
   const labelTarget = focusTarget === 1 || value.length > 0 ? 1 : 0;
   const labelProgress = useMotionSpring(labelTarget, motionSpecs.fastSpatial, disabled);
   const focusProgress = useMotionSpring(focusTarget, motionSpecs.fastEffects, disabled);
+  const errorTarget = error && !disabled ? 1 : 0;
+  const errorProgress = useMotionSpring(errorTarget, motionSpecs.fastEffects, disabled);
   const indicatorProgress = useMotionSpring(focusTarget, motionSpecs.fastSpatial, disabled);
   const motionStyle = {
     "--label-progress": String(labelProgress),
     "--focus-progress": `${focusProgress * 100}%`,
+    "--error-progress": `${errorProgress * 100}%`,
     "--indicator-expansion": `${indicatorProgress}px`
   } as CSSProperties;
   const containerClassName = [
