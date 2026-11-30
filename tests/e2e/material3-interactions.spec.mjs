@@ -473,24 +473,25 @@ test("Checkbox expose son ripple autonome non borné dans une fixture isolée", 
   await expect(disabledRoot.locator(":scope > .m3-ripple-layer")).toHaveCount(0);
 });
 
-test("OutlinedCard conserve une élévation nulle au survol", async ({ page }, testInfo) => {
+test("FilledCard applique son conteneur tonal et son élévation au survol", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/tendances", { waitUntil: "networkidle", timeout: 30_000 });
 
-  const outlinedCard = page.locator("main.page-main ol li a").first();
-  await expect(outlinedCard).toBeVisible();
-  await expect(outlinedCard).toHaveCSS("border-top-width", "1px");
-  const restingBackground = await outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor);
-  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
+  const filledCard = page.locator("main.page-main ol li a").first();
+  await expect(filledCard).toBeVisible();
+  await expect(filledCard).toHaveCSS("border-top-width", "0px");
+  const restingBackground = await filledCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(filledCard).toHaveCSS("box-shadow", "none");
 
-  await outlinedCard.hover();
-  await expect(outlinedCard).toHaveCSS("box-shadow", "none");
-  await expect.poll(() => outlinedCard.evaluate((element) => getComputedStyle(element).backgroundColor))
+  await filledCard.hover();
+  await expect.poll(() => filledCard.evaluate((element) => getComputedStyle(element).boxShadow))
+    .not.toBe("none");
+  await expect.poll(() => filledCard.evaluate((element) => getComputedStyle(element).backgroundColor))
     .not.toBe(restingBackground);
 
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await page.screenshot({ path: testInfo.outputPath("outlined-card-hover.png") });
+    await page.screenshot({ path: testInfo.outputPath("filled-card-hover.png") });
   }
 });
 
