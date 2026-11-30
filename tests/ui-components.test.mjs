@@ -673,8 +673,6 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
 });
 
 
-const alertDialog = await readFile(new URL("../components/material3/AlertDialog.tsx", import.meta.url), "utf8");
-const alertDialogStyles = await readFile(new URL("../components/material3/AlertDialog.module.css", import.meta.url), "utf8");
 const alertAdminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
 
 test("AlertDialog reprend le contrat AndroidX et sécurise la publication publique", () => {
@@ -682,7 +680,7 @@ test("AlertDialog reprend le contrat AndroidX et sécurise la publication publiq
   assert.match(alertDialog, /dialog\.close\(\)/);
   assert.match(alertDialog, /onCancel=/);
   assert.match(alertDialog, /event\.target === event\.currentTarget/);
-  assert.match(alertDialog, /aria-labelledby=\{titleId\}/);
+  assert.match(alertDialog, /aria-labelledby=\{title \?/);
   assert.match(alertDialog, /useId/);
   assert.doesNotMatch(alertDialog, /if \(!open\) return null/);
   assert.match(alertDialogStyles, /surface-container-high/);
@@ -998,6 +996,6 @@ test("AlertDialog expose les slots AndroidX et s’appuie sur la modalité nativ
   assert.match(alertDialogStyles, /min\(560px, calc\(100vw - 32px\)\)/);
   assert.match(alertDialogStyles, /flex-direction: row-reverse/);
   assert.match(alertDialogStyles, /@media \(pointer: fine\)/);
-  assert.match(alertDialogStyles, /font-size: var\\(--namesia-comp-alert-dialog-precision-title-size\\)/);
-  assert.match(alertDialogStyles, /line-height: var\\(--namesia-comp-alert-dialog-precision-title-line-height\\)/);
+  assert.ok(alertDialogStyles.includes("font-size: var(--namesia-comp-alert-dialog-precision-title-size)"));
+  assert.ok(alertDialogStyles.includes("line-height: var(--namesia-comp-alert-dialog-precision-title-line-height)"));
 });
