@@ -23,7 +23,6 @@ export function Switch({ checked, disabled, labelledBy, describedBy, onChange }:
 
   return (
     <span className={`${styles.root} ${checked ? styles.checked : ""}`} {...(disabled ? {} : rippleHandlers)}>
-      {!disabled ? rippleLayer : null}
       <input
         className={styles.input}
         type="checkbox"
@@ -35,7 +34,9 @@ export function Switch({ checked, disabled, labelledBy, describedBy, onChange }:
         onChange={handleChange}
       />
       <span className={styles.track} aria-hidden="true">
-        <span className={styles.thumb} ref={thumbRef} />
+        <span className={styles.thumb} ref={thumbRef}>
+          {!disabled ? rippleLayer : null}
+        </span>
       </span>
     </span>
   );
