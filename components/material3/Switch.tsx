@@ -17,7 +17,7 @@ type Props = {
 
 export function Switch({ checked, disabled, labelledBy, describedBy, onChange }: Props) {
   const thumbRef = useRef<HTMLSpanElement>(null);
-  const { rippleLayer, rippleHandlers, pressed } = useRipple([" "], "span", 0, 0, false, 20, thumbRef);
+  const { rippleLayer, rippleHandlers, pressed } = useRipple(["Space"], "span", 0, 0, false, 20, thumbRef);
   const thumbSize = useMotionSpring(pressed ? 28 : checked ? 24 : 16, motionSpecs.fastSpatial, pressed);
   const thumbOffset = useMotionSpring(pressed ? (checked ? 22 : 2) : checked ? 24 : 8, motionSpecs.fastSpatial, pressed);
   const thumbTop = (32 - thumbSize) / 2;
