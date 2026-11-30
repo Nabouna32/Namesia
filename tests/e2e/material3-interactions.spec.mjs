@@ -1156,3 +1156,73 @@ test("AlertDialog suit le contrat AndroidX et le cycle modal natif", async ({ pa
   await dismiss.click();
   await expect(dialog).not.toBeVisible();
 });
+
+test("SearchBar respecte le contrat replié AndroidX et ses états Web", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 840, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/test-fixtures/material3/search-bar", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const searchbox = page.getByRole("searchbox", { name: "Rechercher un prénom" });
+  const container = page.locator(".container").filter({ has: searchbox });
+  const nextButton = page.getByRole("button", { name: "Bouton suivant" });
+
+  await expect(searchbox).toBeVisible();
+  await expect(searchbox).toHaveAttribute("type", "search");
+  await expect(searchbox).toHaveAttribute("enterkeyhint", "search");
+  await expect(searchbox).toHaveAttribute("autocapitalize", "none");
+  await expect(searchbox).toHaveAttribute("autocomplete", "off");
+
+  await nextButton.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(searchbox).toBeFocused();
+  await expect.poll(() => container.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe("2px");
+  await expect.poll(() => container.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("search-bar-light-focused.png") });
+  }
+
+  await searchbox.fill("Alice");
+  const clearButton = page.getByRole("button", { name: "Effacer : rechercher un prénom" });
+  await expect(clearButton).toBeVisible();
+  await expect(page.getByTestId("search-query")).toHaveText("Alice");
+  await clearButton.click();
+  await expect(searchbox).toHaveValue("");
+  await expect(searchbox).toBeFocused();
+  await expect(clearButton).not.toBeVisible();
+  await expect(page.getByTestId("search-query")).toHaveText("Aucune recherche");
+
+  for (const viewport of [
+    { width: 320, height: 740 },
+    { width: 390, height: 844 },
+    { width: 600, height: 900 },
+    { width: 840, height: 900 },
+    { width: 1280, height: 900 }
+  ]) {
+    await page.setViewportSize(viewport);
+    const geometry = await container.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        width: bounds.width,
+        left: bounds.left,
+        right: bounds.right,
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth
+      };
+    });
+    expect(geometry.width).toBeGreaterThan(0);
+    expect(geometry.left).toBeGreaterThanOrEqual(0);
+    expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth);
+    expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+    if (viewport.width === 320 && process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+      await page.screenshot({ path: testInfo.outputPath("search-bar-compact.png") });
+    }
+  }
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await searchbox.focus();
+  await expect(searchbox).toBeFocused();
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("search-bar-dark-focused.png") });
+  }
+});
