@@ -998,6 +998,6 @@ test("AlertDialog expose les slots AndroidX et s’appuie sur la modalité nativ
   assert.match(alertDialogStyles, /min\(560px, calc\(100vw - 32px\)\)/);
   assert.match(alertDialogStyles, /flex-direction: row-reverse/);
   assert.match(alertDialogStyles, /@media \(pointer: fine\)/);
-  assert.match(alertDialogStyles, /font-size: 20px/);
-  assert.match(alertDialogStyles, /line-height: 26px/);
+  assert.match(alertDialogStyles, /font-size: var\\(--namesia-comp-alert-dialog-precision-title-size\\)/);
+  assert.match(alertDialogStyles, /line-height: var\\(--namesia-comp-alert-dialog-precision-title-line-height\\)/);
 });
