@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { NameIndexEntry } from "@/lib/names";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 import styles from "./NameSearch.module.css";
 import { compareRelevance, normalizeSearchTerm, suggestSimilarNames } from "@/lib/name-search";
 import { creerUrlCatalogueDepuisRecherche, creerUrlFicheDepuisCatalogue } from "@/lib/navigation-prenoms";
@@ -189,8 +189,6 @@ export function NameSearch({
                   <FilterChip
                     key={genre}
                     label={genre}
-                    leadingIcon={<GenderIcon gender={genre} size={18} decorative />}
-                    iconOnly
                     selected={genreActif === genre}
                     onClick={() => changerGenre(genre)}
                   />
@@ -260,7 +258,7 @@ export function NameSearch({
                       <span className="name-initial">{name.initial}</span>
                       <span>
                         <strong>{name.name}</strong>
-                        <GenderIcon gender={name.gender} />
+                        <GenderLabel gender={name.gender} />
                       </span>
                       <span className="card-arrow" aria-hidden="true"><Icon name="chevron-right" size={24} /></span>
                     </Card>
@@ -297,7 +295,7 @@ export function NameSearch({
                       <span className="name-initial">{name.initial}</span>
                       <span>
                         <strong>{name.name}</strong>
-                        <GenderIcon gender={name.gender} />
+                        <GenderLabel gender={name.gender} />
                       </span>
                       <span className="card-arrow" aria-hidden="true"><Icon name="chevron-right" size={24} /></span>
                     </Card>

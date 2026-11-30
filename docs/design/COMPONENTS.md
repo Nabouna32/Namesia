@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.16
-- **Mis à jour le :** 2026-11-30 22:26:17 (Europe/Paris)
+- **Version :** 3.19
+- **Mis à jour le :** 2026-11-30 23:11:37 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. Le [catalogue amont des API Material 3](MATERIAL-3-COMPONENT-CATALOG.md) inventorie aussi les composants et variantes non utilisés, sans en faire une obligation d'implémentation. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -61,8 +61,8 @@ components/
     profile/
       ProfileActions.module.css
     names/
-      GenderIcon.tsx
-      GenderIcon.module.css
+      GenderLabel.tsx
+      GenderLabel.module.css
     comparison/
       NameComparator.tsx
       NameComparator.module.css
@@ -84,22 +84,22 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | Élément propre à Namesia | Nature | Équivalent / composition Material 3 | Décision de départ |
 |---|---|---|---|
 | `NamesiaLogo` | Identité de marque | Aucun équivalent M3 ; utiliser dans le shell sans modifier les composants génériques | Conserver comme actif de marque, vérifier les déclinaisons responsive et les tokens |
-| `GenderIcon` | Pictogramme de domaine décrivant le genre d'un prénom | Aucun composant M3 ; conserver une icône métier accessible, distincte de Material Symbols | Conserver provisoirement ; réexaminer la nécessité et la cohérence des glyphes |
+| `GenderLabel` | Libellé de catégorie éditoriale du prénom | Texte natif utilisant le rôle typographique `label-medium` | Conserver les quatre catégories en toutes lettres ; aucun pictogramme de genre |
 | `NameSearch` | Composition de recherche et filtres du catalogue | `SearchBar` + `FilterChip` + composants de liste/Card | Garder comme orchestration métier, pas comme primitive |
 | `FeaturedNames` / `RelatedNames` | Compositions de listes de prénoms | `Card` navigable et typographie M3 | Garder comme données et composition, auditer les layouts |
-| `RandomDiscovery` | Parcours de découverte aléatoire | `Card`, `Button`, `GenderIcon` | Garder comme logique de découverte, auditer chaque élément visuel |
+| `RandomDiscovery` | Parcours de découverte aléatoire | `Button` et libellé métier `GenderLabel` | Garder comme logique de découverte ; rendre la catégorie explicitement lisible |
 | `NameComparator` / `ComparisonSelection` | Parcours métier de comparaison | `SearchBar`, `Checkbox`, `InputChip`, `Card`, `Button` | Garder l'orchestration ; aucune primitive visuelle parallèle |
 | `NamePopularityCard` | Composition éditoriale des statistiques de popularité d'un prénom | `FilledCard`, `Icon` et liens HTML natifs avec rôles M3 | Garder comme composition de données ; la surface, la typographie et les actions restent portées par les composants et rôles standards |
 | `FavoritesProvider` | État et synchronisation des favoris | Aucun équivalent visuel ; infrastructure de données | Garder hors de la bibliothèque de composants |
 | `FavoritesList` / `FavoriteButton` | Composition et action métier des favoris | `Card`, `SearchBar`, `FilterChip`, `IconToggleButton`, `IconButton`, `Snackbar` | Garder comme composition ; remplacer tout contrôle générique spécifique par le composant M3 correspondant |
-| `ShareLink` | Fonction de partage/copie d'une URL | API native Web + `Button` / `IconButton` M3 | Garder la capacité métier, auditer les états et le retour utilisateur |
-| `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `Button` M3 et API Web | Garder comme configuration métier sans créer de primitive ni de style de contrôle parallèle |
+| `ShareLink` | Fonction de partage natif d'une URL | API Web Share native + `Button` / `IconButton` M3 | Garder la capacité métier ; afficher explicitement l'indisponibilité et les erreurs, sans copie de secours |
+| `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `IconButton` M3 et API Web Share | Garder comme configuration métier ; l'erreur d'indisponibilité est visible et aucun repli presse-papiers n'est utilisé |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
 | `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; remplacer toute présentation maison par les primitives standards |
 | `Initiale de prénom` (`name-initial`) | Repère visuel de contenu dans les cartes de prénoms | Aucun composant Avatar dans AndroidX Compose Material 3 ; simple contenu typographique dans un conteneur utilisant les rôles M3 | Conserver comme repère de domaine, sans en faire une primitive générique |
-| `Monogramme de fiche` (`profile-monogram`) | Lettrine décorative dans le héros d'une fiche | Aucun composant M3 équivalent ; décoration éditoriale | Conserver provisoirement comme décor de contenu, sans API de composant |
+| `profile-hero` | En-tête éditorial d'une fiche | En-tête HTML natif, typographie M3 et actions composées de composants M3 | Aucun Card englobant, badge ou monogramme décoratif ; priorité au nom et au contenu |
 | Libellé de catégorie symbolique | Label statique d'une association | Aucun Chip M3 approprié car il n'est pas interactif ; `LabelSmall` et rôles Rainbow | Conserver comme contenu éditorial, sans le présenter comme AssistChip |
-| `profile-tag` | Ancienne capsule décorative autour de `GenderIcon` | Aucun équivalent M3 nécessaire ; l'icône est désormais rendue directement | Supprimée dans cette révision |
+| Pictogrammes de genre | Anciennes formes SVG spécifiques aux quatre catégories | `GenderLabel` en texte natif avec `label-medium` | `GenderIcon` et son registre sont supprimés ; les filtres affichent les libellés complets |
 | `empty-results` | Ancienne surface d'état vide dessinée en CSS | `FilledCard` pour l'état ; message séparé des cartes de suggestions | Surface CSS supprimée ; seule la disposition reste dans le CSS |
 | `symbolic-card` | Ancienne surface de carte métier | `Card` `outlined` avec teinte de catégorie Rainbow autorisée ; la primitive porte forme et surface | Composition conservée, surface et forme désormais portées par `Card` |
 | `profile-discovery` | Ancienne carte englobant une grille de cartes | Section HTML native contenant `RelatedNames` et ses `ElevatedCard` | Carte englobante supprimée pour éviter l'imbrication |
@@ -131,7 +131,7 @@ Les primitives de présentation sont implémentées une seule fois dans `compone
 | `TopAppBar` | `material3/TopAppBar.tsx` | Barre supérieure du shell, marque et titre secondaire ; dimensions et couleurs centralisées dans le système M3. |
 | `NavigationBar` | `material3/NavigationBar.tsx` | Navigation de premier niveau compacte, `NavigationBarTokens.TallContainerHeight = 80.dp`, destinations, indicateur, libellés `label-medium` et ripple borné sur chaque destination. |
 | `NavigationRail` | `material3/NavigationRail.tsx` | Même navigation de premier niveau sur fenêtres medium/expanded, `NavigationRail` de 80 dp et libellés `label-medium`. |
-| `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 13 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button`, `IconButton` ou `IconToggleButton`. |
+| `Icon` | `components/material3/Icon.tsx` | Registre strict des glyphes fonctionnels Google Material Symbols Rounded 400, copiés depuis les SVG officiels du commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Les 14 tracés sont contrôlés par `scripts/verify-design-sources.mjs` et les tests CI ; aucun pictogramme métier n'entre dans ce registre. Les glyphes sont décoratifs ; les contrôles interactifs restent portés par `Button`, `IconButton` ou `IconToggleButton`. |
 
 ### Contrôles Web natifs
 
@@ -146,23 +146,23 @@ Les titres, paragraphes et libellés utilisent les éléments HTML sémantiques 
 | Composant | Fichier | Responsabilité |
 |---|---|---|
 | `FavoritesProvider` | `features/favorites/FavoritesProvider.tsx` | Chargement et mutations des favoris liés au compte via Supabase et RLS. |
-| `FavoritesList` | `features/favorites/FavoritesList.tsx` | Recherche, FilterChip icon-only pour le genre, tri natif, import/export JSON des favoris du compte avec `Button` outlined et input fichier natif, `ElevatedCard` navigables et états vides en `FilledCard` ; aucune migration locale. |
+| `FavoritesList` | `features/favorites/FavoritesList.tsx` | Recherche, FilterChip avec libellés complets pour le genre, tri natif, import/export JSON des favoris du compte avec `Button` outlined et input fichier natif, `ElevatedCard` navigables et états vides en `FilledCard` ; aucune migration locale. |
 | `NameSearch` | `features/catalog/NameSearch.tsx` | Recherche, filtres et pagination du catalogue : `OutlinedCard` pour le groupe de filtres, `ElevatedCard` pour les résultats, `FilledCard` pour les états vides ; le message d'absence de résultat reste séparé des cartes de suggestions. |
-| `GenderIcon` | `features/names/GenderIcon.tsx` | Pictogramme Namesia propre aux données de genre, distinct de Material Symbols. Les quatre formes vectorielles sont centralisées dans `lib/gender-icons.ts` ; le composant porte le nom accessible dans les fiches/cartes et devient décoratif dans les FilterChip dont le libellé porte déjà le nom du genre. |
+| `GenderLabel` | `features/names/GenderLabel.tsx` | Libellé textuel des catégories éditoriales de genre, avec typographie `label-medium`. Les quatre catégories restent explicites dans les fiches, cartes, filtres et comparateur ; aucun pictogramme de genre n'est ajouté. |
 | `FeaturedNames` | `features/catalog/FeaturedNames.tsx` | Présentation des prénoms mis en avant avec `ElevatedCard` navigables. |
 | `RelatedNames` | `features/catalog/RelatedNames.tsx` | Suggestions liées depuis une fiche avec `ElevatedCard` ; la section de découverte n'ajoute pas de Card englobante. |
-| `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec pictogramme de genre accessible et lien vers la fiche. |
+| `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec libellé textuel `GenderLabel` et lien vers la fiche. |
 | `NameComparator` | `features/comparison/NameComparator.tsx` | `OutlinedCard` pour le sélecteur et le tableau, `ListItem` label interactifs avec `Checkbox` trailing pour les choix, `FilledCard` pour le partage ; les associations symboliques sont une liste HTML avec label Rainbow, sans mini-cartes CSS. |
 | `ShareProfile` | `features/sharing/ShareLink.tsx` | Composition du partage d'une fiche de prénom. |
 | `FavoriteButton` | `features/favorites/FavoriteButton.tsx` | Ajout/retrait d'un favori depuis la fiche : `IconToggleButton` lorsque le visiteur est connecté ; `IconButton` et Snackbar d'invitation à la connexion sinon. Conserve le retour vers la fiche après authentification. |
 | `ComparisonSelection` | `features/comparison/ComparisonSelection.tsx` | Liste des prénoms retenus ; compose InputChip pour le retrait individuel. |
-| `ShareLink` | `features/sharing/ShareLink.tsx` | Partage natif ou copie d'une URL reconstruite avec une liste explicite de paramètres autorisés. |
+| `ShareLink` | `features/sharing/ShareLink.tsx` | Partage exclusivement via l'API native Web Share, avec erreurs explicites et URL reconstruite à partir d'une liste de paramètres autorisés. |
 | `NamePopularityCard` | `features/popularity/NamePopularityCard.tsx` | Synthèse de popularité présentée dans une `FilledCard`, sans surface CSS parallèle. |
 | `Tendances` | `app/tendances/page.tsx` | Classement composé de `FilledCard` navigables ou statiques, avec élévation au survol selon AndroidX. |
 | `AdminClient` | `app/admin/admin-client.tsx` | `ListItem` + `Switch` pour le réglage ; `OutlinedCard` pour accès et publication ; `FilledCard` pour l'aperçu ; sections HTML natives pour le contenu restant. |
 | `AccountClient` | `app/compte/account-client.tsx` | Parcours Compte composé de `OutlinedCard`, `TextField`, `Button` et éléments HTML natifs. |
 
-Les cartes de résultats, de suggestions liées et de favoris utilisent le lien `Card` comme surface de navigation, avec le glyphe décoratif `chevron_right` partagé ; elles n'emploient pas une flèche diagonale ni une pastille qui imiterait un IconButton. Le résultat textuel de la découverte aléatoire associe également le nom à `GenderIcon` avant d'ouvrir la fiche. Le genre est représenté exclusivement par `GenderIcon`, dont les quatre formes Namesia sont centralisées dans `lib/gender-icons.ts`. Ces pictogrammes métier ne sont pas présentés comme des glyphes Google Material Symbols et ne polluent pas le registre générique `Icon`. Le pictogramme masculin sépare le contour circulaire de la flèche diagonale afin de conserver une épaisseur et une lecture équilibrées à 20 px comme à 24 px. Le nom du genre est fourni à l'arbre d'accessibilité par le pictogramme, sans libellé visible redondant. Les filtres de genre utilisent la même iconographie dans des `FilterChip` icon-only, avec nom accessible et état sélectionné. Le chevron `chevron_right` suffit à signaler la progression vers une destination interne ; il est affiché sans pastille ni fond, et aucun texte « Découvrir » n'est ajouté au catalogue. Le glyphe diagonal `arrow_outward` est réservé aux ressources qui quittent le site ; il ne remplace jamais les chevrons `chevron_left` et `chevron_right` des parcours internes. Les liens de retour des fiches utilisent le chevron gauche partagé, sans caractère fléché dessiné directement dans la page. Les cartes de découverte ne portent ni action de favori ni action de comparaison : ces deux actions sont regroupées sur la fiche du prénom. Le comparateur compose `ListItem` en label natif avec `Checkbox` trailing pour chaque choix ; la limite de trois éléments est exprimée par l'état désactivé du ListItem et du Checkbox.
+Les cartes de résultats, de suggestions liées et de favoris utilisent le lien `Card` comme surface de navigation, avec le glyphe décoratif `chevron_right` partagé ; elles n'emploient pas une flèche diagonale ni une pastille qui imiterait un IconButton. Le résultat textuel de la découverte aléatoire associe le nom à `GenderLabel` avant d'ouvrir la fiche. Les quatre catégories sont rendues en toutes lettres, avec le rôle typographique `label-medium`, dans les cartes, fiches, filtres et comparateur. Les symboles officiels `female`, `male`, `transgender` et `help` ne couvrent pas les quatre catégories sans ambiguïté ; aucune bibliothèque tierce n'est ajoutée. Les filtres utilisent les libellés complets dans leurs `FilterChip`, avec état sélectionné standard. Le chevron `chevron_right` suffit à signaler la progression vers une destination interne ; il est affiché sans pastille ni fond, et aucun texte « Découvrir » n'est ajouté au catalogue. Le glyphe diagonal `arrow_outward` est réservé aux ressources qui quittent le site ; il ne remplace jamais les chevrons `chevron_left` et `chevron_right` des parcours internes. Les liens de retour des fiches utilisent le chevron gauche partagé, sans caractère fléché dessiné directement dans la page. Les cartes de découverte ne portent ni action de favori ni action de comparaison : ces deux actions sont regroupées sur la fiche du prénom. Le comparateur compose `ListItem` en label natif avec `Checkbox` trailing pour chaque choix ; la limite de trois éléments est exprimée par l'état désactivé du ListItem et du Checkbox.
 
 
 Les notes de prudence des fiches utilisent `OutlinedCard`. Les associations symboliques utilisent `OutlinedCard` avec une légère teinte issue de la catégorie Rainbow ; la primitive porte la forme, le clipping et la structure, le CSS métier ne porte que le padding et la teinte documentée. La section de découverte est un `<section>` natif contenant les `ElevatedCard` de `RelatedNames`, sans carte englobante. Les états vides du catalogue et des favoris, les synthèses de popularité et le classement utilisent `FilledCard`. L'administration emploie `OutlinedCard` pour l'accès et la publication, `FilledCard` pour l'aperçu, et `ListItem` + `Switch` pour les préférences. Aucune carte ne doit en contenir une autre. Les composants métier peuvent être propres à Namesia, mais ils ne redéfinissent jamais les styles, états ou interactions d'un composant Material 3 générique. Les règles de disposition restent dans leurs CSS Modules ; les variantes et états M3 restent dans `components/material3/`.
@@ -198,10 +198,10 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 | Écran | Composition |
 |---|---|
 | Accueil | TopAppBar, NavigationBar/NavigationRail, SearchBar, Button et Card sémantique navigable |
-| Catalogue | Shell, SearchBar, FilterChip icon-only pour le genre et cartes de résultats navigables |
-| Fiche | Shell, titres et corps typographiques M3, GenderIcon, FavoriteButton (IconToggleButton connecté ; IconButton + Snackbar sinon), Button de comparaison, partage et cartes éditoriales sémantiques |
+| Catalogue | Shell, SearchBar, FilterChip avec libellés complets pour le genre et cartes de résultats navigables |
+| Fiche | Shell, en-tête natif compact, GenderLabel, FavoriteButton (IconToggleButton connecté ; IconButton + Snackbar sinon), Button text de comparaison, IconButton de partage et cartes éditoriales sémantiques |
 | Comparateur | Shell, SearchBar, Checkbox, ComparisonSelection, Button et cartes de comparaison |
-| Favoris | Shell, SearchBar, FilterChip icon-only pour le genre, `select` natif pour le tri, Snackbar, états vides Card outlined et cartes navigables |
+| Favoris | Shell, SearchBar, FilterChip avec libellés complets pour le genre, `select` natif pour le tri, Snackbar, états vides Card outlined et cartes navigables |
 | Compte | Shell, Card outlined pour chaque état, TextField, Button et Snackbar |
 | Administration | Shell, champs natifs, Button, Snackbar et cartes de prévisualisation |
 

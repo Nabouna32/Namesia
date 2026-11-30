@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import type { NameGender, NameIndexEntry } from "@/lib/names";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { LIMITE_FAVORIS, creerSauvegardeFavoris, lireSauvegardeFavoris } from "@/lib/sauvegarde-favoris";
 import { normalizeSearchTerm, suggestSimilarNames } from "@/lib/name-search";
 import { creerUrlFicheDepuisFavoris, type TriFavoris } from "@/lib/navigation-prenoms";
@@ -291,8 +291,6 @@ export function FavoritesList({
                     <FilterChip
                       key={genre}
                       label={genre}
-                      leadingIcon={<GenderIcon gender={genre} size={18} decorative />}
-                      iconOnly
                       selected={genreActifValide === genre}
                       onClick={() => changerGenre(genre)}
                     />
@@ -354,7 +352,7 @@ export function FavoritesList({
                     <span className="name-initial">{name.initial}</span>
                     <span>
                       <strong>{name.name}</strong>
-                      <GenderIcon gender={name.gender} />
+                      <GenderLabel gender={name.gender} />
                     </span>
                     <span className="card-arrow" aria-hidden="true"><Icon name="chevron-right" size={24} /></span>
                   </Card>

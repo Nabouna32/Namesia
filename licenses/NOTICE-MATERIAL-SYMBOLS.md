@@ -1,9 +1,9 @@
 # Attribution — Google Material Symbols
 
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-28 11:41:28 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-30 22:43:00 (Europe/Paris)
 
-Le registre `components/material3/Icon.tsx` contient exclusivement les glyphes fonctionnels officiels **Google Material Symbols Rounded**, poids **400**, extraits des SVG Google au commit immuable `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Le script CI `scripts/verify-design-sources.mjs` télécharge ces sources épinglées et compare chaque tracé au registre local. Les pictogrammes de genre Namesia sont des formes métier spécifiques, pas des Material Symbols ; ils sont séparés dans `components/features/names/GenderIcon.tsx` et `lib/gender-icons.ts`.
+Le registre `components/material3/Icon.tsx` contient exclusivement les glyphes fonctionnels officiels **Google Material Symbols Rounded**, poids **400**, extraits des SVG Google au commit immuable `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Le script CI `scripts/verify-design-sources.mjs` télécharge ces sources épinglées et compare chaque tracé au registre local. Les catégories éditoriales de genre Namesia sont rendues en texte via `GenderLabel` : aucun symbole ne représente correctement les quatre catégories sans ambiguïté.
 
 ## Chevron de navigation
 
@@ -42,10 +42,21 @@ Le glyphe `arrow_outward` est utilisé uniquement pour signaler l'ouverture d'un
 
 Les liens internes de navigation hiérarchique utilisent `chevron_right` ; ce glyphe diagonal est réservé aux sorties vers une autre origine.
 
+
+## Partage natif
+
+Le glyphe `share` est le symbole officiel Google Material Symbols Rounded utilisé par l'action de partage de la fiche :
+
+- Fichier source : [share_24px.svg](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web/share/materialsymbolsrounded/share_24px.svg).
+- Commit immuable : `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`.
+- Variante : `materialsymbolsrounded`, format 24 px, axes par défaut, poids 400.
+- Licence : Apache License 2.0, conservée dans `Apache-2.0-Material-Symbols.txt`.
+- Le partage repose sur l'API native Web Share ; aucun repli vers le presse-papiers n'est exécuté.
+
 ## Ressources et licence
 
 - Dépôt source officiel : [google/material-design-icons](https://github.com/google/material-design-icons), commit immuable `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`.
-- Fichiers vérifiés par la CI : `home_24px.svg`, `home_fill1_24px.svg`, `favorite_24px.svg`, `favorite_fill1_24px.svg`, `search_24px.svg`, `shuffle_24px.svg`, `compare_arrows_24px.svg`, `check_24px.svg`, `close_24px.svg`, `chevron_left_24px.svg`, `chevron_right_24px.svg`, `arrow_outward_24px.svg` et `info_24px.svg`, tous dans `symbols/web/<nom>/materialsymbolsrounded/`.
+- Fichiers vérifiés par la CI : `home_24px.svg`, `home_fill1_24px.svg`, `favorite_24px.svg`, `favorite_fill1_24px.svg`, `search_24px.svg`, `shuffle_24px.svg`, `share_24px.svg`, `compare_arrows_24px.svg`, `check_24px.svg`, `close_24px.svg`, `chevron_left_24px.svg`, `chevron_right_24px.svg`, `arrow_outward_24px.svg` et `info_24px.svg`, tous dans `symbols/web/<nom>/materialsymbolsrounded/`.
 - Variante : format 24 px, axes par défaut, poids 400. La viewBox officielle `0 -960 960 960` est conservée.
 - Licence des Material Symbols : Apache License 2.0 ; la copie applicable est conservée dans `Apache-2.0-Material-Symbols.txt`.
 - Les glyphes sont embarqués localement ; aucune ressource distante ni dépendance d'icônes n'est chargée à l'exécution.

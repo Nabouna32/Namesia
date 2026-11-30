@@ -2,7 +2,7 @@ import type { NameIndexEntry } from "@/lib/names";
 import type { ContexteRetourNavigation } from "@/lib/navigation-prenoms";
 import { creerUrlFicheDepuisContexte } from "@/lib/navigation-prenoms";
 import styles from "./RelatedNames.module.css";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { Icon } from "@/components/material3/Icon";
 import { Card } from "@/components/material3/Card";
 
@@ -16,7 +16,7 @@ export function RelatedNames({ names, returnContext = null }: Props) {
             <span className="name-initial">{name.initial}</span>
             <span>
               <strong>{name.name}</strong>
-              <GenderIcon gender={name.gender} />
+              <GenderLabel gender={name.gender} />
             </span>
             <span className="card-arrow" aria-hidden="true"><Icon name="chevron-right" size={24} /></span>
         </Card>

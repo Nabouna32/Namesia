@@ -35,6 +35,8 @@ const styles = buttonStyles;
 const icones = await readFile(new URL("../components/material3/Icon.tsx", import.meta.url), "utf8");
 const iconNotice = await readFile(new URL("../licenses/NOTICE-MATERIAL-SYMBOLS.md", import.meta.url), "utf8");
 const favoritesStyles = await readFile(new URL("../components/features/favorites/FavoritesList.module.css", import.meta.url), "utf8");
+const checkbox = await readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8");
+const checkboxStyles = await readFile(new URL("../components/material3/Checkbox.module.css", import.meta.url), "utf8");
 
 test("Button suit l’anatomie AndroidX et conserve les éléments HTML natifs", () => {
   assert.match(button, /export function Button\(/);
@@ -106,8 +108,8 @@ test("les fonctions métier composent les composants Material 3 sans réimpléme
   assert.doesNotMatch(favoriteButton, /Se connecter pour enregistrer/);
   assert.match(discovery, /<Button/);
   assert.doesNotMatch(featured, /<FavoriteButton/);
-  assert.match(featured, /<GenderIcon/);
-  assert.match(featured, /<strong>\{name\.name\}<\/strong>[\s\S]*?<GenderIcon/);
+  assert.match(featured, /<GenderLabel/);
+  assert.match(featured, /<strong>\{name\.name\}<\/strong>[\s\S]*?<GenderLabel/);
   assert.doesNotMatch(featured, /Découvrir/);
   assert.match(featured, /Icon name="chevron-right" size=\{24\}/);
   assert.doesNotMatch(icones, /arrow-forward/);
@@ -214,9 +216,9 @@ test("FilterChip suit la géométrie et les états AndroidX", () => {
   assert.doesNotMatch(globalStyles, /filter-chip|filter-letter|Expressive/);
 });
 
-test("les filtres de genre des favoris sont icon-only et le tri reste natif", () => {
-  assert.match(favorites, /leadingIcon=\{<GenderIcon gender=\{genre\} size=\{18\} decorative \/>/);
-  assert.match(favorites, /iconOnly/);
+test("les filtres de genre des favoris affichent les libellés complets et le tri reste natif", () => {
+  assert.match(favorites, /<FilterChip[\s\S]*?label=\{genre\}/);
+  assert.doesNotMatch(favorites, /GenderIcon|iconOnly|leadingIcon/);
   assert.match(favorites, /<FilterChip label="Tous"/);
   assert.match(favorites, /<label htmlFor="tri-favoris">/);
   assert.match(favorites, /<select id="tri-favoris"/);
@@ -442,7 +444,8 @@ test("les surfaces principales Material sont définies à leur emplacement canon
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(globalStyles, /\.hero \{[^}]*surface-container-low/s);
   assert.doesNotMatch(globalStyles, /\.featured-card\s*\{[^}]*background:/s);
-  assert.match(profilePage, /<Card as="header" variant="elevated" interactive=\{false\} className="profile-hero">/);
+  assert.match(profilePage, /<header className="profile-hero">/);
+  assert.doesNotMatch(profilePage, /<Card as="header"[^>]*profile-hero/);
   const elevatedCardStyles = await readFile(new URL("../components/material3/Card.module.css", import.meta.url), "utf8");
   assert.match(elevatedCardStyles, /\.elevated\s*\{[^}]*surface-container-low/s);
   assert.doesNotMatch(globalStyles, /\.profile-hero\s*\{[^}]*border:|\.profile-hero\s*\{[^}]*background:|\.profile-hero\s*\{[^}]*border-radius:/s);
@@ -522,8 +525,6 @@ test("la fiche prénom applique Material 3 dans ses règles canoniques", async (
   assert.doesNotMatch(globalStyles, /linear-gradient\(125deg, var\(--md-sys-color-surface-container/);
 });
 
-const checkbox = await readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8");
-const checkboxStyles = await readFile(new URL("../components/material3/Checkbox.module.css", import.meta.url), "utf8");
 
 test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle concurrent", () => {
   assert.match(checkbox, /export function Checkbox/);
@@ -809,10 +810,10 @@ test("le comparateur hiérarchise la sélection avant les précautions éditoria
 });
 
 
-test("l’initiale de la fiche reste décorative et n’est pas répétée comme une métadonnée", async () => {
+test("l’en-tête de fiche privilégie le prénom sans monogramme décoratif", async () => {
   const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
-  assert.match(profilePage, /<div className="profile-monogram" aria-hidden="true">\{name\.initial\}<\/div>/);
-  assert.doesNotMatch(profilePage, /Lettre \{name\.initial\}/);
+  assert.doesNotMatch(profilePage, /profile-monogram|name\.initial/);
+  assert.match(profilePage, /<header className="profile-hero">/);
   assert.doesNotMatch(comparator, /Lettre \{name\.initial\}/);
 });
 

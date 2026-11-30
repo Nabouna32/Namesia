@@ -660,37 +660,24 @@ margin-right: 8px;
 }
 
 .profile-hero {
-  position: relative;
-  display: flex;
-  min-height: 320px;
-  align-items: center;
-  justify-content: space-between;
-  overflow: hidden;
-  margin-top: 24px;
-  padding: clamp(28px, 5vw, 60px);
+  margin-block: 24px 32px;
 }
 
 .profile-hero-copy {
-  position: relative;
-  z-index: 1;
-  max-width: 680px;
+  max-width: 760px;
 }
 
 .profile-hero h1 {
-margin: 12px 0;
+  margin: 0 0 12px;
   font-size: var(--md-sys-typescale-headline-large-size);
   line-height: var(--md-sys-typescale-headline-large-line-height);
   letter-spacing: var(--md-sys-typescale-headline-large-tracking);
   overflow-wrap: anywhere;
 }
 
-.profile-hero h1 span {
-  color: var(--md-sys-color-primary);
-}
-
 .profile-lead {
-  max-width: 640px;
-margin: 0;
+  max-width: 720px;
+  margin: 0;
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-body-large-font);
   font-size: var(--md-sys-typescale-body-large-size);
@@ -700,33 +687,32 @@ margin: 0;
 .profile-tags {
   display: flex;
   flex-wrap: wrap;
-gap: 8px;
-margin-top: 24px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.profile-monogram {
-  position: absolute;
-  right: 5%;
-  bottom: -0.25em;
-  color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-  font-family: var(--md-sys-typescale-body-large-font);
-  font-size: clamp(14.375rem, 34vw, 25.625rem);
-  line-height: 0.95;
-  pointer-events: none;
-  user-select: none;
+.profile-gender {
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .profile-share {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-gap: 12px 16px;
-margin-top: 20px;
+  gap: 8px;
+  margin-top: 0;
 }
 
 .share-feedback {
   color: var(--md-sys-color-primary);
   font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.share-error {
+  color: var(--md-sys-color-error);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
 .profile-toc {
@@ -1023,7 +1009,6 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   }
   .name-grid { grid-template-columns: minmax(0, 1fr); }
   .page-main { padding-block: 32px 48px; }
-  .profile-hero { min-height: 0; padding: 24px; }
   .profile-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .profile-toc { align-items: flex-start; flex-direction: column; margin-bottom: 32px; }
   .profile-section { padding-bottom: 32px; }

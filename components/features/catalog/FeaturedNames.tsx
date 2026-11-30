@@ -1,6 +1,6 @@
 import type { NameIndexEntry } from "@/lib/names";
 import styles from "./FeaturedNames.module.css";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { Icon } from "@/components/material3/Icon";
 import { Card } from "@/components/material3/Card";
 
@@ -16,7 +16,7 @@ export function FeaturedNames({ names }: Props) {
             <span className={styles.bottom}>
               <span className={styles.name}>
                 <strong>{name.name}</strong>
-                <GenderIcon className={styles.gender} gender={name.gender} />
+                <GenderLabel className={styles.gender} gender={name.gender} />
               </span>
               <span className={styles.action} aria-hidden="true"><Icon name="chevron-right" size={24} /></span>
             </span>
