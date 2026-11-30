@@ -1,8 +1,8 @@
 .dialog {
-  width: min(560px, calc(100vw - 32px));
+  width: fit-content;
   min-width: min(280px, calc(100vw - 32px));
-  max-width: 560px;
-  max-height: min(720px, calc(100dvh - 32px));
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 24px;
   overflow: auto;
@@ -46,7 +46,23 @@
 
 .actions {
   display: flex;
+  flex-direction: row-reverse;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
+}
+
+@media (pointer: fine) {
+  .dialog {
+    padding: 20px;
+  }
+
+  .title {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .description {
+    margin-bottom: 16px;
+  }
 }
