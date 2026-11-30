@@ -23,6 +23,7 @@ test("les références de code du contrat M3 pointent vers des révisions immuab
   assert.doesNotMatch(verification, /chromium\.googlesource\.com\/chromium\/src\/\+\/refs\/heads\//);
   assert.match(verification, /CheckboxTokens\.kt/);
   assert.match(verification, /SwitchTokens\.kt/);
+  assert.match(verification, /ListTokens\.kt/);
   assert.match(verification, /StateLayerShape/);
   assert.match(verification, /CornerFull/);
   assert.match(verification, /RoundedCornerShape\(25\)/);
@@ -50,13 +51,13 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   assert.match(sourceVerifier, /maybeFallbackSpecVersion/);
   assert.doesNotMatch(verification, new RegExp("2025/2026"));
   assert.match(sourceVerifier, /filter\(\(\{ name \}\) => name\.startsWith\("AndroidX "\)\)/);
-  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 70/);
+  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 73/);
   assert.match(sourceVerifier, /verifySourcesWithLimit\(verifiedSources, 4\)/);
   assert.match(sourceVerifier, /attempt < 3/);
   assert.match(sourceVerifier, /AbortSignal\.timeout\(15_000\)/);
   assert.match(sourceVerifier, /lastError = error/);
   assert.match(sourceVerifier, /\[429, 500, 502, 503, 504\]/);
-  for (const source of ["AndroidX Button", "AndroidX Checkbox", "AndroidX Switch", "AndroidX Switch tokens", "AndroidX Card", "AndroidX SearchBar", "AndroidX TextField", "AndroidX NavigationBar", "AndroidX NavigationRail", "AndroidX Chips", "AndroidX TopAppBar", "AndroidX Snackbar", "Material Color Utilities ColorSpec versions", "Material Color Utilities ColorSpec 2025", "Material Web README — état de maintenance", "Material Web roadmap — couverture stable"]) {
+  for (const source of ["AndroidX Button", "AndroidX Checkbox", "AndroidX Switch", "AndroidX Switch tokens", "AndroidX ListItem", "AndroidX ListItem defaults", "AndroidX List tokens", "AndroidX Card", "AndroidX SearchBar", "AndroidX TextField", "AndroidX NavigationBar", "AndroidX NavigationRail", "AndroidX Chips", "AndroidX TopAppBar", "AndroidX Snackbar", "Material Color Utilities ColorSpec versions", "Material Color Utilities ColorSpec 2025", "Material Web README — état de maintenance", "Material Web roadmap — couverture stable"]) {
     assert.ok(sourceVerifier.includes(source), "Source de référence non vérifiée : " + source);
   }
   for (const file of ["Typography.kt", "ColorScheme.kt", "TypographyTokens.kt", "TypeScaleTokens.kt", "TypefaceTokens.kt", "ShapeTokens.kt", "ColorLightTokens.kt", "ColorDarkTokens.kt", "ElevatedButtonTokens.kt", "FilledButtonTokens.kt", "FilledTonalButtonTokens.kt", "ButtonXSmallTokens.kt", "ButtonMediumTokens.kt", "ButtonLargeTokens.kt", "ButtonXLargeTokens.kt", "MotionSchemeKeyTokens.kt", "MotionScheme.kt", "StandardMotionTokens.kt", "AlertDialog.kt", "DialogTokens.kt", "AppBarSmallTokens.kt", "ElevationTokens.kt", "PaletteTokens.kt", "BaselineButtonTokens.kt", "ButtonSmallTokens.kt", "OutlinedButtonTokens.kt", "TextButtonTokens.kt", "IconButton.kt", "IconButtonDefaults.kt", "IconButtonTokens.kt", "SmallIconButtonTokens.kt", "ElevatedCardTokens.kt", "FilledCardTokens.kt", "OutlinedCardTokens.kt", "TextFieldDefaults.kt", "FilledTextFieldTokens.kt", "OutlinedTextFieldTokens.kt", "InputChipTokens.kt", "NavigationRailCollapsedTokens.kt", "NavigationRailColorTokens.kt", "NavigationRailBaselineItemTokens.kt", "NavigationRailVerticalItemTokens.kt", "SnackbarTokens.kt", "CommonRipple.kt"]) {
