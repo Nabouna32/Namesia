@@ -597,7 +597,28 @@
       "auditStatus": "non-audité",
       "nextAudit": "Inspecter une séquence temporelle de FastSpatial/DefaultEffects lors de changements simples et interrompus, puis la trajectoire ripple complète en medium/expanded, clair/sombre et avec focus/hover/pressed.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
+    },
+    {
+      "id": "list-item",
+      "name": "ListItem",
+      "implementationFiles": [
+        "components/material3/ListItem.tsx",
+        "components/material3/ListItem.module.css"
+      ],
+      "androidxSources": [
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItem.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ListItemDefaults.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt"
+      ],
+      "existingChecks": [
+        "tests/ui-components.test.mjs",
+        "tests/design-source-pins.test.mjs"
+      ],
+      "e2eChecks": [],
+      "auditStatus": "partiel",
+      "nextAudit": "Le port couvre les lignes 1/2/3 et les slots leading/trailing/supporting/overline. Vérifier la mesure du texte multiline, les états disabled, le comportement des slots interactifs, la densité et les captures clair/sombre face à AndroidX avant de passer conforme.",
+      "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-11-30T09:38:04+01:00"
+  "updatedAt": "2026-11-30T09:42:24+01:00"
 }

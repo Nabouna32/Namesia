@@ -9,6 +9,7 @@ export { Icon } from "./Icon";
 export { IconButton } from "./IconButton";
 export { IconToggleButton } from "./IconToggleButton";
 export { InputChip } from "./InputChip";
+export { ListItem } from "./ListItem";
 export { NavigationBar } from "./NavigationBar";
 export { NavigationRail } from "./NavigationRail";
 export { SearchBar } from "./SearchBar";

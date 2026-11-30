@@ -10,7 +10,7 @@ const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.
 
 const expectedComponents = [
   "AlertDialog", "Button", "Card", "Checkbox", "Switch", "IconButton", "IconToggleButton", "SearchBar", "TextField",
-  "FilterChip", "InputChip", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"
+  "FilterChip", "InputChip", "ListItem", "Snackbar", "TopAppBar", "NavigationBar", "NavigationRail"
 ];
 
 test("le registre d’audit couvre chaque composant M3 réellement disponible", async () => {

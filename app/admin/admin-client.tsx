@@ -9,6 +9,7 @@ import { AlertDialog } from "@/components/material3/AlertDialog";
 import { Button } from "@/components/material3/Button";
 import { TextField } from "@/components/material3/TextField";
 import { Switch } from "@/components/material3/Switch";
+import { ListItem } from "@/components/material3/ListItem";
 import { Snackbar, type SnackbarSeverity } from "@/components/material3/Snackbar";
 import { parseAdminCatalog, type AdminName, type AdminProfile } from "@/lib/admin-catalog";
 import { verifyAdminAccess } from "@/lib/admin-auth-core";
@@ -380,13 +381,13 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       {signupEnabled === null ? (
         <p className={styles.notice}>{signupLoading ? "Chargement des paramètres…" : "Les paramètres sont indisponibles."}</p>
       ) : (
-        <label className={`${styles.settingRow} ${readOnly || signupLoading || signupSaving ? styles.settingRowDisabled : ""}`}>
-          <span className={styles.settingCopy}>
-            <span id="signup-switch-title" className={styles.settingTitle}>Autoriser la création de comptes</span>
-            <span id="signup-switch-description" className={styles.settingDescription}>Lorsque cette option est désactivée, les nouveaux comptes ne peuvent plus être créés. Les comptes existants conservent leur accès.</span>
-          </span>
-          <Switch checked={signupEnabled} disabled={readOnly || signupLoading || signupSaving} labelledBy="signup-switch-title" describedBy="signup-switch-description" onChange={(checked) => void changerInscriptions(checked)} />
-        </label>
+        <ListItem
+          className={styles.signupSetting}
+          headline={<span id="signup-switch-title">Autoriser la création de comptes</span>}
+          supportingContent={<span id="signup-switch-description">Lorsque cette option est désactivée, les nouveaux comptes ne peuvent plus être créés. Les comptes existants conservent leur accès.</span>}
+          trailingContent={<Switch checked={signupEnabled} disabled={readOnly || signupLoading || signupSaving} labelledBy="signup-switch-title" describedBy="signup-switch-description" onChange={(checked) => void changerInscriptions(checked)} />}
+          disabled={readOnly || signupLoading || signupSaving}
+        />
       )}
     </section>
     <div className={styles.heading}>

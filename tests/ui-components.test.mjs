@@ -13,6 +13,8 @@ const filterChipStyles = await readFile(new URL("../components/material3/FilterC
 const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
 const textFieldStyles = await readFile(new URL("../components/material3/TextField.module.css", import.meta.url), "utf8");
 const textFieldComponent = await readFile(new URL("../components/material3/TextField.tsx", import.meta.url), "utf8");
+const listItem = await readFile(new URL("../components/material3/ListItem.tsx", import.meta.url), "utf8");
+const listItemStyles = await readFile(new URL("../components/material3/ListItem.module.css", import.meta.url), "utf8");
 const favoriteButton = await readFile(new URL("../components/features/favorites/FavoriteButton.tsx", import.meta.url), "utf8");
 const discovery = await readFile(new URL("../components/features/discovery/RandomDiscovery.tsx", import.meta.url), "utf8");
 const featured = await readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8");
@@ -591,6 +593,19 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(checkboxStyles, /\.root::before[\s\S]*?inset: 4px/);
   assert.match(checkboxStyles, /\.root:has\(\.input:hover:not\(:disabled\)\)::before\s*\{[^}]*hover-state-layer-opacity/s);
   assert.match(checkboxStyles, /\.input:focus-visible \+ \.indicator\s*\{[^}]*md-sys-color-on-surface/s);
+});
+
+test("ListItem reprend la ligne de liste AndroidX à deux lignes avec contenu trailing", () => {
+  assert.match(listItem, /export function ListItem/);
+  assert.match(listItem, /supportingContent\?: ReactNode/);
+  assert.match(listItemStyles, /min-height: 72px/);
+  assert.match(listItemStyles, /padding: 10px 16px/);
+  assert.match(listItemStyles, /padding-block: 12px/);
+  assert.match(listItemStyles, /md-sys-typescale-body-large-size/);
+  assert.match(listItemStyles, /md-sys-typescale-body-medium-size/);
+  assert.match(adminClient, /@\/components\/material3\/ListItem/);
+  assert.match(adminClient, /<ListItem[\s\S]*?trailingContent=\{<Switch/);
+  assert.doesNotMatch(adminStyles, /\.settingRow\s*\{/);
 });
 
 test("TextField reprend l’anatomie et les états AndroidX sans style local concurrent", () => {
