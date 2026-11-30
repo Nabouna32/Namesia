@@ -83,7 +83,7 @@ export default async function NameTrendsPage() {
           return (
             <li key={entry.slug}>
               {publishedSlugs.has(entry.slug) ? (
-                <Card href={`/prenoms/${entry.slug}`} variant="outlined" interactive className={styles.entry}>
+                <Card href={`/prenoms/${entry.slug}`} variant="filled" interactive className={styles.entry}>
                   {content}
                 </Card>
               ) : (
