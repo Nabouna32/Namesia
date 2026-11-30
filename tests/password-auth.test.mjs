@@ -65,7 +65,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountPage, /a-z0-9\]\+\(\?:-/);
   assert.match(accountClient, /router\.replace\(redirectTo\)/);
   assert.doesNotMatch(accountClient, /adresses de test autorisées|inscription publique|availabilityNotice/);
-  assert.match(accountClient, /Si cette adresse peut recevoir nos messages, vous recevrez un e-mail de confirmation/);
+  assert.match(accountClient, /Consultez votre boîte e-mail pour confirmer votre compte/);
   assert.match(accountClient, /Si un compte correspond à cette adresse, un lien de récupération sera envoyé/);
   assert.match(accountClient, /Envoyer le lien de récupération/);
 });
