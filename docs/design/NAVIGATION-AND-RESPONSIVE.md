@@ -1,7 +1,7 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-28 12:56:00 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-11-30 07:56:20 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
@@ -20,6 +20,8 @@ Les destinations de premier niveau sont Accueil, Explorer, Comparer et Favoris. 
 Les seuils de largeur suivent les window size classes AndroidX : compact sous 600 dp, medium de 600 à 839 dp, expanded de 840 à 1199 dp, large de 1200 à 1599 dp et extra-large à partir de 1600 dp. Sur les fenêtres medium, la fiche prénom conserve une seule colonne éditoriale et place l'encadré de prudence après le contenu, avec une largeur maximale de 460 px. La colonne latérale fixe de 270 px ne s'active qu'à partir de 840 px : le rail de 80 px ne doit pas réduire le texte principal à une largeur résiduelle sur les fenêtres de 600 à 839 px. Les associations symboliques utilisent une grille auto-adaptative avec une largeur minimale de 320 px par carte ; une carte isolée occupe toute la largeur disponible au lieu de rester artificiellement cantonnée à une demi-colonne. La composition du hero et la grille vedette basculent à l'entrée en expanded ; le rail remplace la barre dès medium. La barre reste prioritaire lorsque la hauteur disponible est compacte (moins de 480 dp), même si la largeur est medium ou supérieure. La référence et la date de vérification de ces seuils figurent dans [Vérification Material 3](../MATERIAL-3-VERIFICATION.md). Les adaptations sont pilotées par l'espace disponible, pas par la détection d'une marque d'appareil. Le rail ne possède pas de bouton d'extension artificiel : une navigation de premier niveau reste stable et prévisible.
 
 ## 7. Responsive, accessibilité et navigateur
+
+La page Compte suit une composition centrée dans la zone de contenu réellement disponible : le titre et la surface de formulaire partagent une colonne de 560 px maximum, sans s’étirer sur les fenêtres expanded ni rester collés au bord de départ après l’apparition du rail. Sur compact, la colonne utilise toute la largeur disponible avec les marges du conteneur. Les formulaires conservent leurs contrôles et actions dans le flux vertical. Les textes visibles restent centrés sur les actions du compte ; les détails de fournisseur, d’environnement Preview et de configuration e-mail appartiennent à la documentation d’exploitation, jamais à l’interface utilisateur.
 
 - Conception fluide à partir de 320 px, sans débordement horizontal.
 - Navigation du pouce en bas sur téléphone ; rail sur tablette et fenêtres larges.
