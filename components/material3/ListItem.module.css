@@ -11,6 +11,43 @@
   color: var(--md-sys-color-on-surface);
 }
 
+.interactive {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.interactive > :global(.m3-ripple-layer) {
+  z-index: 0;
+}
+
+.interactive > .leading,
+.interactive > .content,
+.interactive > .trailing {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive:hover:not([data-disabled="true"]) {
+    background: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-hover-state-layer-opacity),
+      var(--md-sys-color-surface)
+    );
+  }
+}
+
+.interactive:focus-within:not([data-disabled="true"]) {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) var(--md-sys-state-focus-state-layer-opacity),
+    var(--md-sys-color-surface)
+  );
+}
+
 .root[data-lines="two"] {
   min-height: 72px;
 }
