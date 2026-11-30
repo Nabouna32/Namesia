@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-29 21:20:47 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-30 07:56:20 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -35,7 +35,7 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 
 Le SMTP Supabase par défaut est conservé pour le développement. Il est limité à deux e-mails par heure et aux destinataires membres de l'équipe du projet. Il ne convient pas à l'ouverture publique des confirmations et récupérations.
 
-Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas disponible. Les formulaires doivent indiquer que les inscriptions et récupérations par adresses externes ne sont pas encore prises en charge ; ne jamais annoncer l'envoi effectif d'un e-mail externe. Le choix du domaine, la vérification DNS, la configuration SMTP, les URL de redirection et les essais de délivrabilité sont suivis dans [l'issue #402](https://github.com/Nabouna32/Namesia/issues/402). Aucun abonnement payant ne doit être activé sans accord explicite.
+Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas disponible. Les pages de compte présentent les parcours standards d'inscription et de récupération, sans exposer le fournisseur, l'environnement Preview ni l'état de configuration SMTP. Les messages restent conditionnels et ne constituent pas une preuve de délivrance effective. La limite de délivrabilité externe, le choix du domaine, la vérification DNS, la configuration SMTP, les URL de redirection et les essais sont suivis dans [l'issue #402](https://github.com/Nabouna32/Namesia/issues/402). Aucun abonnement payant ne doit être activé sans accord explicite.
 
 ## Données et sécurité
 
