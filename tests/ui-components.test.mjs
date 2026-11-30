@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+const alertDialog = await readFile(new URL("../components/material3/AlertDialog.tsx", import.meta.url), "utf8");
+const alertDialogStyles = await readFile(new URL("../components/material3/AlertDialog.module.css", import.meta.url), "utf8");
 const button = await readFile(new URL("../components/material3/Button.tsx", import.meta.url), "utf8");
 const buttonStyles = await readFile(new URL("../components/material3/Button.module.css", import.meta.url), "utf8");
 const iconButton = await readFile(new URL("../components/material3/IconButton.tsx", import.meta.url), "utf8");
@@ -976,4 +978,26 @@ test("Switch reprend l'anatomie et les états du composant AndroidX Material 3",
   assert.doesNotMatch(materialSwitchStyles, /transition:/);
   assert.match(materialSwitchStyles, /--md-sys-color-secondary/);
 
+});
+
+test("AlertDialog expose les slots AndroidX et s’appuie sur la modalité native du navigateur", () => {
+  assert.match(alertDialog, /confirmButton: ReactNode/);
+  assert.match(alertDialog, /dismissButton\?: ReactNode/);
+  assert.match(alertDialog, /icon\?: ReactNode/);
+  assert.match(alertDialog, /title\?: ReactNode/);
+  assert.match(alertDialog, /text\?: ReactNode/);
+  assert.match(alertDialog, /<dialog/);
+  assert.match(alertDialog, /dialog\.showModal\(\)/);
+  assert.match(alertDialog, /onCancel=/);
+  assert.match(alertDialog, /event\.target === event\.currentTarget/);
+  assert.match(alertDialog, /aria-labelledby=/);
+  assert.match(alertDialog, /aria-describedby=/);
+  assert.doesNotMatch(alertDialog, /aria-modal/);
+  assert.match(alertDialogStyles, /width: fit-content/);
+  assert.match(alertDialogStyles, /min\(280px, calc\(100vw - 32px\)\)/);
+  assert.match(alertDialogStyles, /min\(560px, calc\(100vw - 32px\)\)/);
+  assert.match(alertDialogStyles, /flex-direction: row-reverse/);
+  assert.match(alertDialogStyles, /@media \(pointer: fine\)/);
+  assert.match(alertDialogStyles, /font-size: 20px/);
+  assert.match(alertDialogStyles, /line-height: 26px/);
 });
