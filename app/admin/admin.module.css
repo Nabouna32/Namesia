@@ -22,6 +22,60 @@ margin: 0 0 8px;
   line-height: var(--md-sys-typescale-body-large-line-height);
 }
 
+.settings {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.settingsHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.settingsHeading h2 {
+  margin: 0;
+}
+
+.readOnlyStatus {
+  flex: 0 0 auto;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+}
+
+.settingRow {
+  display: flex;
+  min-height: 72px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.settingCopy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.settingTitle {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-large-size);
+  font-weight: 500;
+  line-height: var(--md-sys-typescale-body-large-line-height);
+}
+
+.settingDescription {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
 .form {
   display: grid;
 gap: 12px;
