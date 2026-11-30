@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-11-30 15:19:42 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -34,7 +34,7 @@
 
 ## 3. Implémentation Namesia
 
-La ligne de préférence du tableau de bord suit l'anatomie interactive deux lignes de ListItem AndroidX : hauteur minimale 72 dp, padding horizontal 16 dp, padding vertical 10 dp par défaut et 12 dp pour un pointeur précis. Le Switch occupe le slot trailing. Ce n'est pas un composant ListItem autonome ajouté au catalogue Namesia ; c'est une composition de page basée sur les dimensions et slots vérifiés de ListItem.
+La ligne de préférence du tableau de bord utilise le composant officiel `ListItem` du port Web `components/material3/ListItem.tsx`, avec `Switch` dans le slot `trailing`. Elle suit l'anatomie deux lignes AndroidX : hauteur minimale 72 dp, padding horizontal 16 dp, padding vertical 10 dp par défaut et 12 dp pour un pointeur précis. Cette composition de page n'introduit aucune primitive métier supplémentaire.
 
 - `components/material3/Switch.tsx`
 - `components/material3/Switch.module.css`
