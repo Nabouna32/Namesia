@@ -1,3 +1,7 @@
+ .field[data-variant="outlined"] {
+  padding-top: 8px;
+}
+
 .field {
   display: grid;
   width: 100%;

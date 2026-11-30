@@ -69,7 +69,7 @@ export function TextField({
   };
 
   return (
-    <div className={[styles.field, className].filter(Boolean).join(" ")} data-label-container-surface={labelContainerSurface}>
+    <div className={[styles.field, className].filter(Boolean).join(" ")} data-variant={variant} data-label-container-surface={labelContainerSurface}>
       <div className={containerClassName}>
         {multiline
           ? <textarea {...controlProps} className={styles.control} rows={rows} />

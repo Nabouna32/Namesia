@@ -437,6 +437,7 @@
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedTextFieldTokens.kt"
@@ -447,7 +448,7 @@
       ],
       "e2eChecks": [],
       "auditStatus": "partiel",
-      "nextAudit": "Les variantes Filled et Outlined, leurs tokens de couleur, hauteurs, contours et labels sont relevés depuis AndroidX. Le port Outlined conserve le conteneur transparent et masque le trait sous le label avec la couleur de la surface hôte et un retrait de 4 dp ; les surfaces surface et surface-container-low sont explicitement couvertes. Inspecter le rendu réel, les états hover/focus/error/disabled, les thèmes, multiline et la saisie avant de réduire le statut partiel.",
+      "nextAudit": "Les variantes Filled et Outlined, leurs tokens de couleur, hauteurs, contours et labels sont relevés depuis AndroidX. Le port Outlined conserve le conteneur transparent, réserve les 8 dp de demi-hauteur du label via topPaddingForLabelCutout et masque le trait sous le label avec la couleur de la surface hôte et un retrait de 4 dp. Inspecter le rendu réel, les états hover/focus/error/disabled, les thèmes, multiline et la saisie avant de réduire le statut partiel.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
@@ -598,5 +599,5 @@
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     }
   ],
-  "updatedAt": "2026-11-30T08:55:00+01:00"
+  "updatedAt": "2026-11-30T08:57:00+01:00"
 }

@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-30 08:55:00 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-11-30 08:57:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -15,6 +15,7 @@
 
 - [`TextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt) — implémentation de la variante filled.
 - [`OutlinedTextField.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt) — implémentation dédiée de la variante outlined, label `Cutout` par défaut et découpe du contour.
+- [`TextFieldImpl.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt) — ajoute une marge supérieure égale à la moitié de la hauteur `bodySmall` du label, soit 8 dp dans les tokens épinglés.
 - [`TextFieldDefaults.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextFieldDefaults.kt) — source épinglée à la révision AndroidX du registre.
 - [`FilledTextFieldTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt) — source épinglée à la révision AndroidX du registre.
 - [`OutlinedTextFieldTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedTextFieldTokens.kt) — source épinglée à la révision AndroidX du registre.
@@ -31,7 +32,7 @@ La révision épinglée distingue deux composants, qui ne doivent pas être conf
 - **Outlined `OutlinedTextField`** : conteneur transparent, forme `CornerExtraSmall`, hauteur minimale 56 dp, contour `outline` de 1 dp au repos puis `primary` de 2 dp au focus. Le label passe de `bodyLarge` à `labelSmall` et utilise `TextFieldLabelPosition.Cutout` par défaut ; AndroidX retire réellement un segment du trait autour du label avec un retrait intérieur de 4 dp.
 - Pour les formulaires contenant plusieurs champs, le commentaire AndroidX décrit la variante outlined comme moins visuellement emphatique que filled et donc adaptée à ce type de composition.
 
-Le port Web conserve le conteneur outlined transparent. Le label flottant reçoit la couleur de la surface hôte et un retrait horizontal de 4 px : cette petite surface masque le trait sous le libellé et recrée visuellement la découpe AndroidX. Les parcours Compte utilisent `surface` ; le champ JSON d’administration utilise `surface-container-low`, identique à son panneau. Le conteneur reste transparent, y compris à l’état désactivé. Les états hover et erreur-focus reprennent les rôles `onSurface` et `error`. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
+Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessus du contour pour reproduire `topPaddingForLabelCutout`. Le label flottant reçoit la couleur de la surface hôte et un retrait horizontal de 4 px : cette petite surface masque le trait sous le libellé et recrée visuellement la découpe AndroidX. Les parcours Compte utilisent `surface` ; le champ JSON d’administration utilise `surface-container-low`, identique à son panneau. Le conteneur reste transparent, y compris à l’état désactivé. Les états hover et erreur-focus reprennent les rôles `onSurface` et `error`. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
 
 ## 2. Implémentation Namesia
 

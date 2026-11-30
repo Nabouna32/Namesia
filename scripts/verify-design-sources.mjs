@@ -73,6 +73,11 @@ const sources = [
     markers: ["get() = 32.0.dp", "get() = TypographyKeyTokens.LabelLarge"],
   },
   {
+    name: "AndroidX TextFieldImpl",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt",
+    markers: ["topPaddingForLabelCutout", "minimizedLabelHalfHeight", "BodySmallLineHeight", ".padding(top = minimizedLabelHalfHeight())"],
+  },
+  {
     name: "AndroidX OutlinedTextField",
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt",
     markers: ["OutlinedTextField", "TextFieldLabelPosition.Cutout", "topPaddingForLabelCutout", "outlineCutout"],
@@ -384,7 +389,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 74, "Le registre doit vérifier exactement les 74 fichiers AndroidX documentés");
+assert.equal(androidxSourceCount, 75, "Le registre doit vérifier exactement les 75 fichiers AndroidX documentés");
 assert.equal(googleIconSources.length, 13, "Le registre doit vérifier les 13 glyphes Material Symbols utilisés");
 
 await verifySourcesWithLimit(verifiedSources, 4);

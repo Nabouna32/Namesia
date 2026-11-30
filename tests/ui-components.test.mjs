@@ -12,6 +12,7 @@ const iconButtonStyles = await readFile(new URL("../components/material3/IconBut
 const filterChipStyles = await readFile(new URL("../components/material3/FilterChip.module.css", import.meta.url), "utf8");
 const inputChipStyles = await readFile(new URL("../components/material3/InputChip.module.css", import.meta.url), "utf8");
 const textFieldStyles = await readFile(new URL("../components/material3/TextField.module.css", import.meta.url), "utf8");
+const textFieldComponent = await readFile(new URL("../components/material3/TextField.tsx", import.meta.url), "utf8");
 const favoriteButton = await readFile(new URL("../components/features/favorites/FavoriteButton.tsx", import.meta.url), "utf8");
 const discovery = await readFile(new URL("../components/features/discovery/RandomDiscovery.tsx", import.meta.url), "utf8");
 const featured = await readFile(new URL("../components/features/catalog/FeaturedNames.tsx", import.meta.url), "utf8");
@@ -598,6 +599,8 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.match(textField, /aria-describedby/);
   assert.match(textField, /aria-invalid/);
   assert.match(textFieldStyles, /min-height: 56px/);
+  assert.ok(textFieldStyles.includes('.field[data-variant="outlined"] {\n  padding-top: 8px;'));
+  assert.ok(textFieldComponent.includes("data-variant={variant}"));
   assert.match(textFieldStyles, /placeholder-shown/);
   assert.match(textFieldStyles, /focus-within\.outlined/);
   assert.ok(textFieldStyles.includes(".outlined .control:focus + .label"));
