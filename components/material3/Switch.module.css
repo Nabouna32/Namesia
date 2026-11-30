@@ -19,7 +19,7 @@
   border-radius: var(--md-sys-shape-corner-full);
 }
 
-.root:has(.input:checked) > :global(.m3-ripple-layer) {
+.root.checked > :global(.m3-ripple-layer) {
   left: 16px;
 }
 
