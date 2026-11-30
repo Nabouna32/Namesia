@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.85
-- **Mis à jour le :** 2026-11-30 07:59:56 (Europe/Paris)
+- **Version :** 3.86
+- **Mis à jour le :** 2026-11-30 08:00:19 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -280,6 +280,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Sécurité [#46304635541](https://github.com/Nabouna32/Namesia/actions/runs/46304635541) : réussie.
 - Preview [#46304635566](https://github.com/Nabouna32/Namesia/actions/runs/46304635566) : build Cloudflare, contrôle HTTP, Playwright **15/15** et publication de l'URL réussis. Les étapes de production ont été ignorées.
 - Artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), 192 fichiers, inspecté : cœur seul + Snackbar à 320 px, recherche compacte et catalogue sans texte tronqué, état vide Favoris simplifié, captures claires/sombres et desktop.
-- L'état sélectionné authentifié d'IconToggleButton, les formulaires de compte (désactivés en Preview), le timing de Snackbar et la matrice complète des états restent partiels/non audités.
+- L'état sélectionné authentifié d'IconToggleButton, les parcours de compte (confirmation et récupération e-mail non validées de bout en bout sur Preview), le timing de Snackbar et la matrice complète des états restent partiels/non audités.
 - PR #420 conservée en brouillon. Aucun merge ni déploiement de production.
 
