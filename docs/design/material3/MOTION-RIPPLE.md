@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.8
-- **Mis à jour le :** 2026-11-30 18:15:00 (Europe/Paris)
+- **Version :** 3.9
+- **Mis à jour le :** 2026-11-30 20:51:31 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -49,7 +49,7 @@ Contrats de composants relevés dans la révision épinglée :
 - **NavigationBar / NavigationRail** : couleurs d'icône et de libellé et alpha de l'indicateur utilisent DefaultEffects ; la progression de taille de l'indicateur utilise FastSpatial.
 - **TextField** : couleur du conteneur et de l'indicateur utilisent FastEffects ; largeur de l'indicateur utilise FastSpatial. Le mouvement du label doit être suivi séparément via la décoration commune.
 
-Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
+Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
 
 
 ## Configuration du focus par défaut
@@ -57,6 +57,10 @@ Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` e
 `RippleDefaults.ThemeConfiguration` est `OpacityFocusThemeConfiguration`, et `LocalRippleThemeConfiguration` reprend cette valeur par défaut. Le focus standard est donc une couche d'opacité. `InsetFocusRingThemeConfiguration` est une option explicite de thème : elle ne doit pas être supposée active simplement parce qu'un composant transmet `focusRingShape`.
 
 Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètre ne définit la forme d'un anneau que si le thème a choisi `Focus.InsetRing`. Dans la configuration par défaut, il n'ajoute aucun anneau. Le port Namesia a été aligné : la couche focus d'opacité reste, l'anneau CSS secondaire supplémentaire a été supprimé.
+
+## Incident de synchronisation des horloges — 30 novembre 2026
+
+La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a échoué sur le scénario Switch/TextField : 22/23 tests passaient, mais le relâchement clavier déclenchait `RangeError: Paramètres de ressort Material 3 invalides` et la poignée restait à 28 px au lieu de revenir à 24 px. La trace Playwright situe l'erreur dans le premier calcul du ressort après le relâchement. Le défaut provenait du mélange entre `performance.now()` (appelé dans l'effet) et le timestamp fourni par `requestAnimationFrame` ; le timestamp de frame peut être légèrement antérieur à cet appel. Le moteur utilise désormais le premier timestamp RAF comme origine. Le test E2E vérifie aussi l'absence d'erreur runtime. La nouvelle CI/Preview sur le HEAD corrigé reste requise avant de considérer le défaut clos.
 
 ## Implémentation Namesia
 
