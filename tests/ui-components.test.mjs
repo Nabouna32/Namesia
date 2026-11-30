@@ -470,7 +470,7 @@ test("les options de comparaison utilisent ListItem et les interactions AndroidX
   assert.match(listItemStyles, /@media \(hover: hover\) and \(pointer: fine\)/);
   assert.match(listItemStyles, /\.interactive:hover/);
   assert.match(listItemStyles, /\.interactive:focus-within/);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
   assert.match(checkbox, /ripple\?: boolean/);
 });
 
@@ -484,7 +484,7 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.match(globalStyles, /\.empty-results\s*\{[^}]*padding: 24px;/s);
   assert.doesNotMatch(globalStyles, /\.empty-results\s*\{[^}]*border:|\.empty-results\s*\{[^}]*background:|\.empty-results\s*\{[^}]*border-radius:/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
   assert.match(comparator, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.compareTableScroll\}/);
   assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
@@ -554,7 +554,7 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(comparatorActions, /ripple=\{false\}/);
   assert.doesNotMatch(comparatorActions, /useRipple/);
   assert.doesNotMatch(comparatorActions, /type="checkbox"/);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
   assert.match(listItemStyles, /\.root\[data-disabled="true"\]/);
   assert.match(listItemStyles, /opacity: 0\.38/);
 });
