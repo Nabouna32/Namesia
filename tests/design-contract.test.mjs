@@ -607,6 +607,7 @@ test("la page Compte garde une colonne centrée et contenue sur tablette et desk
   assert.match(accountPage, /initialMode === "register" && !settings\.public_signup_enabled/);
   assert.match(accountPage, /notFound\(\)/);
   assert.match(accountStyles, /\.accountContainer\s*\{[^}]*width:\s*min\(100%,\s*480px\)/s);
+  assert.match(accountStyles, /font-size: var\\(--md-sys-typescale-headline-small-size\\)/);
   assert.match(accountStyles, /\.form\s*\{[^}]*gap:\s*16px/s);
   assert.match(accountStyles, /\.form button\s*\{[^}]*width:\s*100%/s);
   assert.match(accountStyles, /\.pageDescription\s*\{/);
