@@ -35,7 +35,7 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 ## Contrôle des inscriptions
 
 - Le réglage global est stocké dans `public.namesia_settings.public_signup_enabled`, initialisé à `true` pour conserver les inscriptions actives pendant le pré-lancement.
-- RLS autorise la lecture du seul état public et réserve la mise à jour aux comptes présents dans `private.admin_users`. La colonne `production_origin` conserve l'origine canonique `https://namesia.nabouna.workers.dev`, vérifiée dans Cloudflare : le Worker `namesia` n'a aucun domaine personnalisé et utilise le sous-domaine `nabouna.workers.dev`.
+- RLS autorise la lecture du seul état public. La mise à jour passe par la fonction contrôlée `public.update_namesia_signup_enabled`, qui réserve l'opération aux comptes présents dans `private.admin_users` et à l'origine de production. La colonne `production_origin` conserve l'origine canonique `https://namesia.nabouna.workers.dev`, vérifiée dans Cloudflare : le Worker `namesia` n'a aucun domaine personnalisé et utilise le sous-domaine `nabouna.workers.dev`.
 - La mise à jour passe par `public.update_namesia_signup_enabled` ; la fonction privée vérifie le rôle admin et l'en-tête `Origin`. Le droit SQL `UPDATE` direct est révoqué pour `authenticated`.
 - Les politiques RLS des tables `names`, `name_profiles` et `name_profile_associations` vérifient aussi l'origine de production pour toutes les écritures administrateur. Les mutations directes PostgREST depuis une Preview sont donc refusées, même en contournant les routes Next.js.
 - Le tableau de bord utilise le Switch Material 3. Lorsqu'il est désactivé, le bouton « Créer un compte » est désactivé et `/compte?mode=register` n'est plus accessible.
