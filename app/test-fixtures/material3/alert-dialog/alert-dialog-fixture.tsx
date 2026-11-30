@@ -23,14 +23,20 @@ export function Material3AlertDialogFixture() {
         <AlertDialog
           open={open}
           title="Supprimer le compte ?"
-          description="Cette action est irréversible. Les favoris et les autres données associées à ce compte seront supprimés."
-          confirmLabel="Supprimer"
-          dismissLabel="Annuler"
-          onConfirm={() => {
-            setResult("Action confirmée");
-            setOpen(false);
-          }}
-          onDismiss={() => {
+          text="Cette action est irréversible. Les favoris et les autres données associées à ce compte seront supprimés."
+          confirmButton={
+            <Button variant="text" onClick={() => {
+              setResult("Action confirmée");
+              setOpen(false);
+            }}>Supprimer</Button>
+          }
+          dismissButton={
+            <Button variant="text" onClick={() => {
+              setResult("Action annulée");
+              setOpen(false);
+            }}>Annuler</Button>
+          }
+          onDismissRequest={() => {
             setResult("Action annulée");
             setOpen(false);
           }}
