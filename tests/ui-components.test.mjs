@@ -736,6 +736,10 @@ test("les états vides des favoris composent FilledCard sans surface CSS parall�
   assert.match(favorites, /error \? "Vos favoris sont indisponibles" : unavailableCount > 0 \? "Aucun favori disponible"/);
   assert.doesNotMatch(favoritesStyles, /\.empty \{[^}]*border:|\.empty \{[^}]*background:|\.empty \{[^}]*border-radius:/s);
   assert.match(favoritesPage, /Retrouvez ici les prénoms que vous avez enregistrés\./);
+  assert.match(favorites, /<Button type="button" variant="outlined" onClick=\{ouvrirImport\}>Importer une sauvegarde<\/Button>/);
+  assert.match(favorites, /ref=\{inputImportRef\} className=\{styles\.fileInput\} type="file"/);
+  assert.match(favorites, /if \(!input\) throw new Error\("Le sélecteur de sauvegarde est indisponible\."\)/);
+  assert.doesNotMatch(favoritesStyles, /\.importButton/);
   assert.doesNotMatch(favoritesPage, /Votre sélection reste privée et vous suit sur vos appareils/);
 });
 
