@@ -591,7 +591,7 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(filterChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(inputChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(comparator, /function CompareOption/);
-  assert.match(comparator, /<ListItem[\\s\\S]*?as="label"/);
+  assert.match(comparator, /<ListItem[\s\S]*?as="label"/);
   assert.match(listItem, /useRipple/);
   assert.match(comparator, /ripple=\{false\}/);
   assert.match(cardStyles, /\.interactive > :global\(\.m3-ripple-layer\)/);
