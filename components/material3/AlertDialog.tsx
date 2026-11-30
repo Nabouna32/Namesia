@@ -55,8 +55,8 @@ export function AlertDialog({
         <h2 id={titleId} className={styles.title}>{title}</h2>
         <p id={descriptionId} className={styles.description}>{description}</p>
         <div className={styles.actions}>
-          <Button variant="text" onClick={onDismiss}>{dismissLabel}</Button>
           <Button variant="text" onClick={onConfirm}>{confirmLabel}</Button>
+          <Button variant="text" onClick={onDismiss}>{dismissLabel}</Button>
         </div>
       </section>
     </dialog>
