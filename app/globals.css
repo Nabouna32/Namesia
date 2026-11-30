@@ -1014,10 +1014,6 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   .top-app-bar-inner { width: calc(100% - 32px); }
   .top-app-bar .brand-logo { height: 32px; }
   .top-app-bar-caption { display: none; }
-  @media (max-width: 359px) {
-    .top-app-bar-inner { gap: 16px; }
-    .top-app-bar .brand-logo { width: 116px; height: 24px; }
-  }
   .navigation-bar {
     position: fixed;
     z-index: 40;
@@ -1050,6 +1046,11 @@ a:focus-visible, button:focus-visible, input:not([type="search"]):focus-visible,
   .footer-inner { align-items: flex-start; flex-wrap: wrap; }
   .footer-inner p { flex-basis: 100%; order: 3; }
   .footer-note { margin-left: auto; }
+}
+
+@media (max-width: 359px) {
+  .top-app-bar-inner { gap: 16px; }
+  .top-app-bar .brand-logo { width: 116px; height: 24px; }
 }
 
 @media (min-width: 600px) and (max-width: 839px) {
