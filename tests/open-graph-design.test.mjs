@@ -33,14 +33,14 @@ test("le favicon reprend le monogramme Namesia sans dépendance au DOM", () => {
 });
 
 test("les icônes iOS et PWA utilisent leurs compositions dédiées et les rôles Fidelity", () => {
-  assert.match(appleIcon, /namesiaMarkPaths\\.icon/);
-  assert.doesNotMatch(iconAny, /namesiaMarkPaths\\.icon/);
-  assert.doesNotMatch(iconMaskable, /namesiaMarkPaths\\.icon/);
+  assert.match(appleIcon, /namesiaMarkPaths\.icon/);
+  assert.doesNotMatch(iconAny, /namesiaMarkPaths\.icon/);
+  assert.doesNotMatch(iconMaskable, /namesiaMarkPaths\.icon/);
   for (const source of [appleIcon, iconAny, iconMaskable]) {
-    assert.match(source, /getMaterialThemeTokens\\(false\\)/);
+    assert.match(source, /getMaterialThemeTokens\(false\)/);
     assert.match(source, /primary-container/);
     assert.match(source, /on-primary-container/);
-    assert.doesNotMatch(source, /#[0-9a-f]{3,8}\\b/i);
+    assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b/i);
   }
   assert.match(appleIcon, /width: 180, height: 180/);
   assert.match(iconAny, /width: 512, height: 512/);
