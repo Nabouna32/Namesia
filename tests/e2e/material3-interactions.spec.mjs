@@ -328,7 +328,8 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
     return color;
   });
   await expect(railContainer).toHaveCSS("width", "80px");
-  await expect(railContainer).toHaveCSS("padding-top", "4px");
+  await expect(railContainer).toHaveCSS("top", "0px");
+  await expect(railContainer).toHaveCSS("padding-top", "68px");
   await expect(railContainer).toHaveCSS("padding-bottom", "4px");
   await expect(railContainer).toHaveCSS("padding-left", "0px");
   await expect(railContainer).toHaveCSS("background-color", surfaceColor);
