@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 21:18:22 Europe/Paris",
+  "recordedAt": "2026-11-30 21:22:49 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -252,7 +252,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "L'API à slots, la modalité native, l'ordre des actions, les tokens de précision et les tailles responsives sont contrôlés. Le navigateur rend le document extérieur inerte mais peut déplacer le focus vers son interface chrome ; le test vérifie qu'un focus programmatique ne peut pas atteindre le déclencheur extérieur. Exécuter Playwright sur la Preview, inspecter les captures clair/sombre et responsive en pleine résolution, puis valider la taille de précision sur les appareils tactiles hybrides avant toute promotion du statut.",
+      "nextAudit": "CI et Preview réussies sur 4af2cfcb5f712b9a6ccfb9a5f0902c3e8bd6103b (24 tests Playwright). Captures desktop clair, compact et sombre inspectées ; aucune anomalie géométrique manifeste. Reste à comparer une capture native AndroidX de référence, vérifier les appareils tactiles hybrides et capturer le slot icône.",
       "auditDocument": "docs/design/material3/ALERT-DIALOG.md"
     },
     {
