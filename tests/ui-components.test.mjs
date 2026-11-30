@@ -966,6 +966,8 @@ test("Switch reprend l'anatomie et les états du composant AndroidX Material 3",
   assert.match(materialSwitch, /useRipple\(\["Space"\], "span", 0, 0, false, 20, thumbRef\)/);
   assert.match(materialSwitch, /motionSpecs\.fastSpatial/);
   assert.match(materialSwitch, /useMotionSpring/);
+  assert.match(materialSwitch, /onKeyDown=\{disabled \? undefined : handleKeyDown\}/);
+  assert.match(materialSwitch, /onKeyUp=\{disabled \? undefined : handleKeyUp\}/);
   assert.match(materialSwitch, /pressed \? 28/);
   assert.match(materialSwitch, /width: thumbSize, height: thumbSize/);
   assert.match(materialSwitchStyles, /width: 52px/);
