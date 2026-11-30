@@ -1,7 +1,7 @@
 # Fondations visuelles — Namesia
 
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-30 07:14:00 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-30 07:36:38 (Europe/Paris)
 
 
 Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification Material 3](../MATERIAL-3-VERIFICATION.md) et le [référentiel d'audit des fondations et composants](MATERIAL-3-AUDIT.md).
@@ -11,6 +11,12 @@ Consulter aussi le [système de design](../DESIGN-SYSTEM.md), la [vérification 
 Namesia adopte **Material 3**, avec une palette générale **Fidelity** et une palette complémentaire **Rainbow** réservée aux éléments éditoriaux qui bénéficient d'une différenciation chromatique. L'interface vise la sensation d'une application Pixel : composants familiers, surfaces tonales, formes cohérentes, interactions réactives et navigation adaptative.
 
 Ce choix est une référence de conception et de comportement, pas une prétention à reproduire le système Android natif ou ses barres système. Le navigateur conserve ses conventions, ses capacités et ses limites.
+
+### Surfaces et séparations du shell Web
+
+Le shell Web distingue ses zones structurelles avec le rôle `outline-variant` : séparateur inférieur du `TopAppBar`, séparateur droit de la `NavigationRail`, séparateur supérieur de la `NavigationBar` compacte (y compris le mode paysage qui la substitue au rail), et séparateur supérieur du pied de page. Ces traits discrets clarifient les limites lorsque les surfaces adjacentes (`surface` et `surface-container`) diffèrent ; ils relèvent de la composition du shell Namesia, pas d'une exigence universelle des composants AndroidX. Les surfaces et dimensions propres aux composants restent celles de leurs contrats M3.
+
+Dans la barre supérieure, l'identité reste à gauche et l'action « Mon compte » est poussée à l'extrémité droite par l'espacement flexible ; le slogan occupe l'espace intermédiaire lorsqu'il est affiché et disparaît aux largeurs où il gênerait la lecture. Le libellé et la cible tactile du bouton restent inchangés.
 
 Les composants de `components/material3/` sont des ports Web React/HTML des contrats AndroidX, pas des composants Compose importés dans Next.js. Material Web (`@material/web`) a été évalué comme alternative officielle ; son état source épinglé confirme une maintenance sans nouvelles fonctionnalités planifiées et une couverture stable incomplète pour le shell et les composants utilisés par Namesia. Le projet conserve donc une seule pile React/HTML, avec les noms et contrats AndroidX vérifiés ; aucun mélange de bibliothèques ni composant de laboratoire n'est introduit. Voir [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
