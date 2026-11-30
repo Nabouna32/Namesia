@@ -49,6 +49,7 @@
   font: inherit;
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
 }
 
 .label {
@@ -60,6 +61,7 @@
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
   text-overflow: ellipsis;
   white-space: nowrap;
   transform: translateY(-50%);
@@ -67,7 +69,8 @@
     color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     font-size var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
     line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+    letter-spacing var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
   pointer-events: none;
   z-index: 1;
 }
@@ -75,8 +78,9 @@
 .control:focus + .label,
 .control:not(:placeholder-shown) + .label {
   top: 8px;
-  font-size: var(--md-sys-typescale-label-small-size);
-  line-height: var(--md-sys-typescale-label-small-line-height);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
   transform: none;
 }
 
@@ -159,6 +163,7 @@
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
 }
 
 .errorText {
