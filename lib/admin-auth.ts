@@ -38,5 +38,9 @@ export async function requireAdmin(request: Request): Promise<AdminAccess> {
     return { supabase: null, user: null, error: { message: "Ce compte n'est pas autorisé à administrer Namesia.", status: 403 } };
   }
 
+  if (request.method !== "GET" && request.method !== "HEAD" && process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
+    return { supabase: null, user: null, error: { message: "Cette action est indisponible en mode lecture seule.", status: 409 } };
+  }
+
   return { supabase, user, error: null };
 }
