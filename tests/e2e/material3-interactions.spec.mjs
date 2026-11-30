@@ -946,7 +946,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const switchRippleLayer = switchInput.locator("xpath=..").locator(".m3-ripple-layer");
   await page.keyboard.down("Space");
   await expect(switchRippleLayer, "Le ripple du Switch doit être rendu dans la poignée.").toBeVisible();
-  const switchThumb = switchRippleLayer.locator("xpath=..");
+  const switchThumb = switchInput.locator("xpath=following-sibling::span[1] > span");
   const [layerBounds, thumbBounds] = await Promise.all([
     switchRippleLayer.boundingBox(),
     switchThumb.boundingBox()
