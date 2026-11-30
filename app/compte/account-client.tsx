@@ -103,7 +103,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed }: Props
         if (error) {
           setFeedback({ text: "L'inscription n'a pas pu être finalisée. Vérifiez les informations et réessayez plus tard.", type: "error" });
         } else {
-          setFeedback({ text: "Si cette adresse peut recevoir nos messages, vous recevrez un e-mail de confirmation.", type: "success" });
+          setFeedback({ text: "Consultez votre boîte e-mail pour confirmer votre compte.", type: "success" });
         }
         setPassword("");
         setConfirmation("");
