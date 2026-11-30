@@ -75,7 +75,7 @@ const sources = [
   {
     name: "AndroidX OutlinedTextField",
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/OutlinedTextField.kt",
-    markers: ["OutlinedTextField", "TextFieldLabelPosition.Cutout", "topPaddingForLabelCutout", "outlineCutout", "FocusedBorderThickness", "UnfocusedBorderThickness"],
+    markers: ["OutlinedTextField", "TextFieldLabelPosition.Cutout", "topPaddingForLabelCutout", "outlineCutout"],
   },
   {
     name: "AndroidX TextFieldDefaults",
