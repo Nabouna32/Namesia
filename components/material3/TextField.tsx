@@ -22,6 +22,7 @@ type TextFieldProps = {
   supportingText?: string;
   error?: boolean;
   className?: string;
+  labelContainerSurface?: "surface" | "surface-container-low";
 };
 
 export function TextField({
@@ -42,7 +43,8 @@ export function TextField({
   maxLength,
   supportingText,
   error = false,
-  className
+  className,
+  labelContainerSurface = "surface"
 }: TextFieldProps) {
   const containerClassName = [
     styles.container,
@@ -67,7 +69,7 @@ export function TextField({
   };
 
   return (
-    <div className={[styles.field, className].filter(Boolean).join(" ")}>
+    <div className={[styles.field, className].filter(Boolean).join(" ")} data-label-container-surface={labelContainerSurface}>
       <div className={containerClassName}>
         {multiline
           ? <textarea {...controlProps} className={styles.control} rows={rows} />

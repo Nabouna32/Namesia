@@ -403,7 +403,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
           setImported(null);
         }
       }} />
-      <TextField id="fiche-json" label={`Fiche JSON (version ${FICHE_SCHEMA_VERSION})`} variant="outlined" multiline rows={18} spellCheck={false} required supportingText="Collez ou importez le JSON de la fiche générée en amont." value={json} disabled={readOnly || busy} className={styles.jsonField} onChange={(event) => {
+      <TextField id="fiche-json" label={`Fiche JSON (version ${FICHE_SCHEMA_VERSION})`} variant="outlined" labelContainerSurface="surface-container-low" multiline rows={18} spellCheck={false} required supportingText="Collez ou importez le JSON de la fiche générée en amont." value={json} disabled={readOnly || busy} className={styles.jsonField} onChange={(event) => {
         setJson(event.target.value);
         setPreview(null);
         setImported(null);
