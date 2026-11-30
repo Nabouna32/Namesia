@@ -87,13 +87,6 @@
   background: var(--md-sys-color-primary-container);
 }
 
-.input:not(:disabled):active:not(:checked) + .track .thumb {
-  background: var(--md-sys-color-on-surface-variant);
-}
-
-.input:not(:disabled):active:checked + .track .thumb {
-  background: var(--md-sys-color-primary-container);
-}
 
 .input:disabled {
   cursor: not-allowed;
@@ -125,5 +118,13 @@
   .input:not(:disabled):hover:checked + .track .thumb {
     background: var(--md-sys-color-primary-container);
   }
+}
+
+.root.pressed:not(.checked) .thumb {
+  background: var(--md-sys-color-on-surface-variant);
+}
+
+.root.pressed.checked .thumb {
+  background: var(--md-sys-color-primary-container);
 }
 
