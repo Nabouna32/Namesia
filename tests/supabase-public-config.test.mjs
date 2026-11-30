@@ -88,7 +88,7 @@ test("les clients Supabase partagent la configuration validée sans assertion no
     assert.doesNotMatch(source, /NEXT_PUBLIC_SUPABASE_(?:URL|PUBLISHABLE_KEY)!/);
     assert.doesNotMatch(source, /process\.env\.NEXT_PUBLIC_SUPABASE_/);
   }
-  assert.match(adminAuth, /createSupabaseSessionClient\(\)/);
+  assert.match(adminAuth, /createSupabaseSessionClient\(request\.method/);
   assert.match(adminClient, /createSupabaseBrowserClient\(\)/);
   assert.doesNotMatch(adminClient, /NEXT_PUBLIC_SUPABASE_/);
 });
