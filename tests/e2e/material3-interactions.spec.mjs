@@ -694,7 +694,7 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
     const geometry = await page.evaluate(() => {
       const containerElement = document.querySelector('[data-testid="account-container"]');
       const panelElement = containerElement?.querySelector("section");
-      const titleElement = containerElement?.querySelector(":scope > .pageHeading > .pageTitle");
+      const titleElement = containerElement?.querySelector(":scope > header > h1");
       if (!containerElement || !panelElement || !titleElement) throw new Error("Composition de compte incomplète.");
       const containerBounds = containerElement.getBoundingClientRect();
       const panelBounds = panelElement.getBoundingClientRect();
