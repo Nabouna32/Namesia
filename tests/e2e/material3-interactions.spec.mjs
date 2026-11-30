@@ -1163,7 +1163,7 @@ test("SearchBar respecte le contrat replié AndroidX et ses états Web", async (
   await page.goto("/test-fixtures/material3/search-bar", { waitUntil: "networkidle", timeout: 30_000 });
 
   const searchbox = page.getByRole("searchbox", { name: "Rechercher un prénom" });
-  const container = page.locator(".container").filter({ has: searchbox });
+  const container = searchbox.locator("xpath=..");
   const nextButton = page.getByRole("button", { name: "Bouton suivant" });
 
   await expect(searchbox).toBeVisible();
