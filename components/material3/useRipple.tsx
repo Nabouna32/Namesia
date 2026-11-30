@@ -150,7 +150,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
     releaseRipple(`key:${event.key}`);
   }, [keyboardKeys, releaseRipple, updatePressed]);
 
-  const onBlur = useCallback((event: FocusEvent<HTMLElement>) => {
+  const onBlur = useCallback(() => {
     activeInteractions.current.clear();
     setPressed(false);
     setRipples((current) => current.map((ripple) => (
@@ -174,8 +174,8 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
 
   const rippleContents = ripples.map((ripple) => {
     const style: RippleStyle = {
-      "--ripple-x": `${ripple.x}px`,
-      "--ripple-y": `${ripple.y}px`,
+      "--ripple-x": bounded ? `${ripple.x}px` : "50%",
+      "--ripple-y": bounded ? `${ripple.y}px` : "50%",
       "--ripple-start-radius": `${ripple.startRadius}px`,
       "--ripple-end-radius": `${ripple.endRadius}px`
     };
