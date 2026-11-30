@@ -16,4 +16,5 @@ export { Snackbar } from "./Snackbar";
 export type { SnackbarSeverity } from "./Snackbar";
 export { TopAppBar } from "./TopAppBar";
 export { TextField } from "./TextField";
+export { Switch } from "./Switch";
 export type { TextFieldVariant } from "./TextField";
