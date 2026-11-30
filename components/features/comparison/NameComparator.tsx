@@ -228,6 +228,7 @@ export function NameComparator({ names, initialSelection }: Props) {
             variant="outlined"
             interactive={false}
             className={styles.compareTableScroll}
+            data-testid="compare-table-card"
             role="region"
             tabIndex={0}
             aria-label="Tableau comparatif. Faites défiler horizontalement pour consulter toutes les colonnes."
@@ -325,7 +326,7 @@ export function NameComparator({ names, initialSelection }: Props) {
       <p className={styles.compareDisclaimer}>Les fiches sont générées par IA et peuvent comporter des erreurs. Le comparateur organise les informations publiées sans les vérifier ; les associations symboliques sont des interprétations culturelles.</p>
 
       {selection.length >= 2 && selectionComplete && !chargement && !erreur && (
-        <Card as="div" variant="filled" interactive={false} className={styles.compareShare}>
+        <Card as="div" variant="filled" interactive={false} className={styles.compareShare} data-testid="compare-share-card">
           <p>Cette sélection est enregistrée dans l’adresse de la page : vous pouvez partager la comparaison.</p>
           <ShareLink
             title={`Comparaison de ${selectedProfiles.length} prénoms · Namesia`}
