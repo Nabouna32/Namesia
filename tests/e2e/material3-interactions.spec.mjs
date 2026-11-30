@@ -586,6 +586,32 @@ test("le panneau de connexion Admin utilise Card Outlined en clair et sombre", a
   }
 });
 
+test("ListItem label du comparateur active la Checkbox avec ripple borné", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/comparer", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const row = page.locator('fieldset label[data-lines="two"]').first();
+  const checkbox = row.locator('input[type="checkbox"]');
+  await expect(row).toBeVisible();
+  await expect(checkbox).not.toBeChecked();
+  const restingBackground = await row.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  await row.hover();
+  await expect.poll(() => row.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(restingBackground);
+
+  await page.mouse.down();
+  const ripple = row.locator(".m3-ripple-layer");
+  await expect(ripple).toHaveAttribute("data-phase", "expanding", { timeout: 100 });
+  await page.mouse.up();
+  await expect(checkbox).toBeChecked();
+
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("compare-list-item-selected.png"), fullPage: true });
+  }
+});
+
 test("Checkbox applique le focus Material 3 par couche d'opacité sans anneau alternatif", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
