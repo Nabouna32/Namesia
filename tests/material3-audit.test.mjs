@@ -7,6 +7,7 @@ const sourceVerifier = await readFile(new URL("../scripts/verify-design-sources.
 const auditGuide = await readFile(new URL("../docs/design/MATERIAL-3-AUDIT.md", import.meta.url), "utf8");
 const auditTemplate = await readFile(new URL("../docs/design/COMPONENT-AUDIT-TEMPLATE.md", import.meta.url), "utf8");
 const fidelityPipeline = await readFile(new URL("../docs/design/MATERIAL-3-FIDELITY-PIPELINE.md", import.meta.url), "utf8");
+const motionRipple = await readFile(new URL("../docs/design/material3/MOTION-RIPPLE.md", import.meta.url), "utf8");
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 
 const expectedComponents = [
@@ -99,6 +100,10 @@ test("aucune conformité n’est attribuée sans preuve et le protocole impose u
   assert.match(fidelityPipeline, /Procédure d'inspection des artefacts/);
   assert.match(fidelityPipeline, /Distinguer le nombre de fichiers extraits du nombre de captures réellement examinées/);
   assert.match(fidelityPipeline, /planche-contact sert au tri, pas à valider les détails fins/);
+  assert.match(motionRipple, /FastSpatial \| 0\.9 \| 1400/);
+  assert.match(motionRipple, /FastEffects \| 1\.0 \| 3800/);
+  assert.match(motionRipple, /SnapSpec/);
+  assert.match(motionRipple, /StandardMotionTokens\.kt/);
   assert.match(fidelityPipeline, /ne doit pas être présentée comme une reproduction exacte du spring Compose/);
   for (const item of [...registry.components, ...registry.foundations]) {
     if (item.auditStatus === "conforme") {
