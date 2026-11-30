@@ -477,7 +477,8 @@ test("le hero d'accueil sépare le récit et les outils dans une composition Fid
 
 
 test("la fiche compose ses surfaces et navigations avec les composants Material 3", () => {
-  assert.match(profilePage, /<header className="profile-hero">/);\n  assert.doesNotMatch(profilePage, /<Card as="header"[^>]*profile-hero/);
+  assert.match(profilePage, /<header className="profile-hero">/);
+  assert.doesNotMatch(profilePage, /<Card as="header"[^>]*profile-hero/);
   assert.match(profilePage, /<Button href=\{urlRetour\} variant="text">[\s\S]*?<Icon name="chevron-left" size=\{18\} \/>\s*\{texteRetour\}[\s\S]*?<\/Button>/);
   assert.match(profilePage, /<Button href="#origine" variant="outlined">Origine<\/Button>/);
   assert.match(profilePage, /<Button href="#histoire" variant="outlined">Histoire<\/Button>/);
