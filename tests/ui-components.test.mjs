@@ -463,26 +463,16 @@ test("les actions de catalogue, favoris et comparaison utilisent le bouton commu
   assert.match(globalStyles, /\.filter-action\s*\{[^}]*width: max-content/s);
 });
 
-test("les options de comparaison ont des états tactiles Material sans survol collant", async () => {
-  const checkbox = await readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8");
-  assert.match(comparatorStyles, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.compareOption:hover/);
-  assert.doesNotMatch(globalStyles, /\.name-card:hover|\.featured-card:hover/);
-  assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*min-height: 62px/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption:active/);
-  assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
-  assert.match(comparatorStyles, /\.compareOption > \*/);
-  assert.match(comparator, /function CompareOption/);
-  assert.match(comparator, /useRipple\(\[" "\]\)/);
-  assert.match(comparator, /ripple=\{false\}/);
-  assert.match(checkbox, /useRipple\(\[" "\], "span", 0, 0, false, 20\)/);
-  assert.match(comparatorStyles, /\.compareOption > :global\(\.m3-ripple-layer\)/);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\)\s*\{[^}]*primary-container/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:checked\) \.compareOptionInitial\s*\{[^}]*on-primary/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
-  assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
-  assert.match(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*color: color-mix\(in srgb, var\(--md-sys-color-on-surface\) 38%, transparent\)/s);
+test("les options de comparaison utilisent ListItem et les interactions AndroidX", () => {
+  assert.match(comparator, /<ListItem[\\s\\S]*?as="label"[\\s\\S]*?interactive=\\{!disabled\\}[\\s\\S]*?disabled=\\{disabled\\}/);
+  assert.match(comparator, /ripple=\\{false\\}/);
+  assert.match(listItem, /useRipple\\(\\[" " \\], "span", 0, 0, true, 20\\)/);
+  assert.match(listItemStyles, /@media \\(hover: hover\\) and \\(pointer: fine\\)/);
+  assert.match(listItemStyles, /\\.interactive:hover/);
+  assert.match(listItemStyles, /\\.interactive:focus-within/);
+  assert.doesNotMatch(comparatorStyles, /\\.compareOption/);
+  assert.match(checkbox, /ripple\\?: boolean/);
 });
-
 
 test("les surfaces du catalogue et du comparateur ne dépendent plus de la couche Fidelity finale", () => {
   assert.match(nameSearch, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.filters\}>/);
@@ -494,7 +484,9 @@ test("les surfaces du catalogue et du comparateur ne dépendent plus de la couch
   assert.match(globalStyles, /\.empty-results\s*\{[^}]*padding: 24px;/s);
   assert.doesNotMatch(globalStyles, /\.empty-results\s*\{[^}]*border:|\.empty-results\s*\{[^}]*background:|\.empty-results\s*\{[^}]*border-radius:/s);
   assert.doesNotMatch(globalStyles, /\.name-card\s*\{[^}]*background:/s);
-  assert.match(comparatorStyles, /\.compareOption\s*\{[^}]*surface-container-low/s);
+  assert.doesNotMatch(comparatorStyles, /\.compareOption/);
+  assert.match(comparator, /<Card as="div" variant="outlined" interactive=\{false\} className=\{styles\.compareTableScroll\}/);
+  assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}/);
   assert.doesNotMatch(globalStyles, /\.compare-/);
   assert.doesNotMatch(globalStyles, /\.profile-note\s*\{[^}]*surface-container/s);
   assert.doesNotMatch(globalStyles, /Couche Material 3 Fidelity/);
@@ -557,7 +549,10 @@ test("Checkbox porte le contrat AndroidX dans le comparateur sans contrôle conc
   assert.match(checkboxStyles, /focus-visible/);
   assert.match(comparatorActions, /<Checkbox/);
   assert.match(comparatorActions, /ripple=\{false\}/);
-  assert.match(comparatorActions, /useRipple/);
+  assert.match(comparatorActions, /<ListItem/);
+  assert.match(comparatorActions, /as="label"/);
+  assert.match(comparatorActions, /ripple=\{false\}/);
+  assert.doesNotMatch(comparatorActions, /useRipple/);
   assert.doesNotMatch(comparatorActions, /type="checkbox"/);
   assert.doesNotMatch(comparatorStyles, /\.compareOption input\s*\{[^}]*accent-color:/s);
   assert.doesNotMatch(comparatorStyles, /\.compareOption:has\(input:disabled\)\s*\{[^}]*opacity:/s);
@@ -596,7 +591,8 @@ test("Card centralise les surfaces AndroidX et préserve l’élément HTML choi
   assert.match(filterChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(inputChipStyles, /\.chip > :global\(\.m3-ripple-layer\)[\s\S]*?inset: 8px 0/);
   assert.match(comparator, /function CompareOption/);
-  assert.match(comparator, /useRipple\(\[" "\]\)/);
+  assert.match(comparator, /<ListItem[\\s\\S]*?as="label"/);
+  assert.match(listItem, /useRipple/);
   assert.match(comparator, /ripple=\{false\}/);
   assert.match(cardStyles, /\.interactive > :global\(\.m3-ripple-layer\)/);
   assert.doesNotMatch(cardStyles, /\.interactive\.(?:elevated|filled|outlined):active/);
@@ -621,7 +617,7 @@ test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
   assert.match(listItemStyles, /\.interactive:focus-within/);
   assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?trailingContent=/);
   assert.match(comparator, /<Card\s+as="div"\s+variant="outlined"\s+interactive=\{false\}\s+className=\{styles\.compareTableScroll\}/s);
-  assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\}>/);
+  assert.match(comparator, /<Card as="div" variant="filled" interactive=\{false\} className=\{styles\.compareShare\} data-testid="compare-share-card">/);
   assert.match(comparator, /<ul className=\{styles\.compareAssociations\}>/);
   assert.doesNotMatch(comparator, /\?\?/);
   assert.doesNotMatch(comparatorStyles, /\.compareOption(?:Initial|Name)?\s*\{/);
@@ -820,7 +816,7 @@ test("l’initiale de la fiche reste décorative et n’est pas répétée comme
 
 
 test("les composants interactifs partagent le ripple AndroidX épinglé", async () => {
-  const [rippleHook, rippleStyles, card, button, iconButton, filterChip, inputChip, checkbox, navigation] = await Promise.all([
+  const [rippleHook, rippleStyles, card, button, iconButton, filterChip, inputChip, checkbox, navigation, listItemRipple] = await Promise.all([
     readFile(new URL("../components/material3/useRipple.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/Ripple.module.css", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/Card.tsx", import.meta.url), "utf8"),
@@ -829,7 +825,8 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
     readFile(new URL("../components/material3/FilterChip.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/InputChip.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/material3/Checkbox.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../components/material3/NavigationDestinations.tsx", import.meta.url), "utf8")
+    readFile(new URL("../components/material3/NavigationDestinations.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/material3/ListItem.tsx", import.meta.url), "utf8")
   ]);
 
   assert.match(rippleHook, /const width = bounds\.width - insetX \* 2/);
@@ -855,7 +852,7 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(filterChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
   assert.match(inputChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
 
-  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, comparator]) {
+  for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, listItemRipple]) {
     assert.match(component, /useRipple/);
   }
 
