@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.5
-- **Mis à jour le :** 2026-11-30 09:38:04 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-11-30 17:20:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -34,19 +34,20 @@ La révision épinglée distingue deux composants, qui ne doivent pas être conf
 
 Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessus du contour pour reproduire `topPaddingForLabelCutout`. Le label compact reprend `bodySmall` (12/16 px, tracking 0,4) et non `labelSmall` : `TextFieldImpl.kt` interpole explicitement `bodyLarge` vers `bodySmall`. Le label flottant reçoit la couleur de la surface hôte et un retrait horizontal de 4 px : cette petite surface masque le trait sous le libellé et recrée visuellement la découpe AndroidX. Les parcours Compte utilisent `surface` ; le champ JSON d’administration utilise `surface-container-low`, identique à son panneau. Le conteneur reste transparent, y compris à l’état désactivé. Les états hover et erreur-focus reprennent les rôles `onSurface` et `error`. C'est une adaptation CSS du tracé AndroidX, pas une exécution de son `drawWithContent` Kotlin ; la preuve visuelle reste obligatoire.
 
-## 2. Implémentation Namesia
+## 3. Implémentation Namesia
 
 - `components/material3/TextField.tsx`
 - `components/material3/TextField.module.css`
 
-## 3. Contrôles existants
+## 4. Contrôles et preuves automatisées
 
 - `tests/ui-components.test.mjs`
 - `tests/design-source-pins.test.mjs`
+- `tests/e2e/material3-interactions.spec.mjs` — fixture contrôlée `/test-fixtures/material3/controls`, états réels du Switch et du TextField.
 
 Les contrôles listés sont des points de départ, pas une preuve de conformité complète.
 
-## 4. Périmètre de l'audit
+## 5. Périmètre de l'audit
 
 **Prochaine vérification requise :** Inspecter le rendu réel du label découpé, les états hover/focus/error/disabled, les thèmes clair/sombre, multiline et la saisie.
 
@@ -62,7 +63,7 @@ Les contrôles listés sont des points de départ, pas une preuve de conformité
 
 Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas déduire une valeur depuis une capture lorsqu'une source de token existe.
 
-## 5. Comparaison et écarts
+## 6. Comparaison et écarts
 
 | Point vérifié | Contrat AndroidX | Port Namesia | Écart / justification | Preuve |
 |---|---|---|---|---|
@@ -74,7 +75,7 @@ Marquer explicitement les points non applicables et expliquer pourquoi. Ne pas d
 | Sémantique et accessibilité | À relever | À relever | À auditer | |
 | Responsive et thèmes | À relever | À relever | À auditer | |
 
-## 6. Preuves visuelles et validation
+## 7. Preuves visuelles et validation
 
 Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajouter les chemins d'artefacts/captures, viewport, thème, état observé, SHA Namesia et résultat CI/Preview après inspection réelle.
 
@@ -83,9 +84,9 @@ Aucune preuve visuelle n'est enregistrée dans cette fiche à sa création. Ajou
 - **Run Preview :** non renseigné
 - **Captures inspectées :** aucune pour cette fiche
 
-## 7. Conclusion et suivi
+## 8. Conclusion et suivi
 
-Le statut reste `non-audité` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
+Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte.
 
 **Action suivante :** Auditer filled/outlined, label flottant, supporting text, erreur, disabled, focus, multiline et saisie.
 
