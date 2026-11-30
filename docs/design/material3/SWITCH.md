@@ -41,7 +41,7 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 - `components/material3/useRipple.tsx`
 - Sources de composition de la ligne : `ListItem.kt`, `ListItemDefaults.kt`, `ListTokens.kt`
 
-API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le parent `label` rend toute la ligne activable ; l'input référence séparément le titre via `aria-labelledby` et le texte secondaire via `aria-describedby`. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
+API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le Switch est placé dans le slot trailing du `ListItem`. `aria-labelledby` et `aria-describedby` relient son input natif au headline et au supporting content ; seule la cible du Switch est interactive, le ListItem reste une ligne de présentation statique. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
 Les dimensions et les couleurs proviennent des tokens AndroidX relevés. Le ripple réutilise le moteur partagé avec une cible de poignée et un rayon non borné de 20 px. L'animation CSS de la poignée utilise les tokens de durée/courbe Web disponibles ; elle ne reproduit pas encore mathématiquement le ressort AndroidX `FastSpatial`. Cet écart est explicite et maintient le statut à `partiel`.
 
