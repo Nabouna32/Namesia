@@ -1,8 +1,8 @@
 # Audit Material 3 — Switch
 
 - **Statut :** partiel
-- **Version :** 1.6
-- **Mis à jour le :** 2026-11-30 17:45:00 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-11-30 18:00:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `switch`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -41,11 +41,13 @@ La ligne de préférence du tableau de bord utilise le composant officiel `ListI
 - `components/material3/useRipple.tsx`
 - `components/material3/useMotionSpring.ts`
 - `lib/material3-motion.mjs`
+- `tests/material3-motion.test.mjs`
+- `lib/material3-motion.mjs`
 - Sources de composition de la ligne : `ListItem.kt`, `ListItemDefaults.kt`, `ListTokens.kt`
 
 API actuelle : `checked`, `disabled`, `labelledBy`, `describedBy`, `onChange`. Le Switch est placé dans le slot trailing du `ListItem`. `aria-labelledby` et `aria-describedby` relient son input natif au headline et au supporting content ; seule la cible du Switch est interactive, le ListItem reste une ligne de présentation statique. Le contrôle utilise un `input type="checkbox"` natif avec le rôle `switch`, un état contrôlé et une cible 52 × 48 px.
 
-Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise maintenant `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Le scénario Playwright contrôle la géométrie, le centre, les valeurs finales du ressort et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle de la trajectoire et des états clair/sombre.
+Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poignée utilise `useMotionSpring` avec FastSpatial (damping ratio 0,9 ; stiffness 1400 ; masse 1) pour sa taille et son décalage ; l'état pressé passe à SnapSpec. Le solveur conserve la position et la vitesse courantes quand la cible change et le hook respecte `prefers-reduced-motion`. Le ripple non borné est rendu à l'intérieur de la poignée avec une origine 50 % qui reste centrée pendant le changement de taille. Les tests Node vérifient le ressort et la continuité lors d'une interruption ; Playwright contrôle le focus ring, la couleur pressée, la géométrie, le centre, les valeurs finales et reduced motion. Le statut reste `partiel` jusqu'à l'inspection temporelle comparative et aux preuves clair/sombre.
 
 ## 4. Contrôles
 
@@ -63,12 +65,12 @@ Les dimensions et les couleurs proviennent des tokens AndroidX relevés. La poig
 | Couleurs | Rôles AndroidX et opacités compositées sur Surface | Variables Material 3 Fidelity et `color-mix` sur Surface | À inspecter en clair/sombre |
 | Focus | Indication de focus liée à la piste, couleur Secondary | Contour interne Secondary | Équivalence visuelle à confirmer |
 | Pression | Ripple non borné, centré sur la poignée, rayon 20 dp | Couche partagée rendue dans la poignée, rayon 20 px ; géométrie et origine contrôlées par Playwright | Durées et trajectoire à comparer |
-| Mouvement | Ressort `FastSpatial` (0,9 / 1400) ; `SnapSpec` pendant la pression | `useMotionSpring` analytique, continuité de vitesse, SnapSpec | Comparaison temporelle Compose/Web et interruption réelle à valider |
+| Mouvement | Ressort `FastSpatial` (0,9 / 1400) ; `SnapSpec` pendant la pression | Solveur analytique, vitesse conservée au retarget, SnapSpec et reduced motion | Comparer les échantillons temporels au runtime AndroidX et vérifier l'interruption rapide réelle |
 | Sémantique | Rôle Switch et état checked | Input natif checkbox avec rôle switch | Label parent obligatoire |
 
 ## 6. Preuves visuelles et validation
 
-L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/runs/46461711490/artifacts/15399706158), produit sur le SHA `b3926c92197919a2394ac0bfbe7c0b9dd740cda5`, a été extrait et ses captures Switch dédiées inspectées en pleine résolution : `switch-focus-light.png` et `switch-ripple-pressed.png`. La couche ripple est centrée sur la poignée et le focus ring est visible. Aucun état sombre Switch dédié n'a encore été validé.
+L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/runs/46461711490/artifacts/15399706158), produit sur le SHA `b3926c92197919a2394ac0bfbe7c0b9dd740cda5` avant le moteur de ressort, a été extrait et ses captures Switch dédiées inspectées en pleine résolution : `switch-focus-light.png` et `switch-ripple-pressed.png`. La couche ripple est centrée sur la poignée et le focus ring est visible. Cet artefact ne valide pas le nouveau ressort ; une Preview sur le HEAD courant est requise.
 
 - **SHA Namesia audité :** `b3926c92197919a2394ac0bfbe7c0b9dd740cda5`.
 - **Run CI :** [46461712038](https://github.com/Nabouna32/Namesia/actions/runs/46461712038) — succès.
