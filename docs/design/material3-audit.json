@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-11-30 17:40:00 Europe/Paris",
+  "recordedAt": "2026-11-30 17:45:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -111,7 +111,9 @@
       "implementationFiles": [
         "components/material3/useRipple.tsx",
         "components/material3/Ripple.module.css",
-        "styles/material3/tokens.css"
+        "styles/material3/tokens.css",
+        "components/material3/useMotionSpring.ts",
+        "lib/material3-motion.mjs"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Ripple.kt",
@@ -126,12 +128,13 @@
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
-        "tests/design-source-pins.test.mjs"
+        "tests/design-source-pins.test.mjs",
+        "tests/material3-motion.test.mjs"
       ],
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Produire une preuve temporelle du ripple complet (propagation, relâchement, clipping) et implémenter un moteur de ressort partagé à partir des valeurs AndroidX épinglées : FastSpatial (0,9 / 1400), FastEffects (1,0 / 3800), DefaultSpatial/Effects et SnapSpec pour les états pressés du Switch. Préserver la vitesse lors des changements de cible, respecter prefers-reduced-motion et vérifier focus, hover, pressed, thèmes clair/sombre et navigation clavier.",
+      "nextAudit": "Le solveur et le hook de ressort partagé couvrent les six clés AndroidX ; Switch utilise FastSpatial/SnapSpec et le reduced motion est testé. Poursuivre l'application de FastEffects à TextField et NavigationBar/Rail, puis produire une preuve temporelle du ripple complet (propagation, relâchement, clipping), des interruptions et de la navigation clavier.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -346,7 +349,9 @@
       "implementationFiles": [
         "components/material3/Switch.tsx",
         "components/material3/Switch.module.css",
-        "components/material3/useRipple.tsx"
+        "components/material3/useRipple.tsx",
+        "components/material3/useMotionSpring.ts",
+        "lib/material3-motion.mjs"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Switch.kt",
@@ -362,13 +367,14 @@
       ],
       "existingChecks": [
         "tests/ui-components.test.mjs",
-        "tests/design-source-pins.test.mjs"
+        "tests/design-source-pins.test.mjs",
+        "tests/material3-motion.test.mjs"
       ],
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "Le ripple est désormais rendu dans la poignée et sa géométrie/origine sont vérifiées par Playwright. Comparer les couleurs d'état et le focus en clair/sombre ; porter ensuite le ressort FastSpatial (damping 0,9, stiffness 1400) et SnapSpec pendant la pression. Les transitions CSS medium1 restent non équivalentes.",
+      "nextAudit": "Le Switch utilise maintenant le ressort FastSpatial (0,9 / 1400), préserve position/vitesse lors d'un changement de cible et applique SnapSpec pendant la pression. Le ripple est ancré dans la poignée avec une origine 50 % qui reste centrée pendant le redimensionnement. Comparer les trajectoires et les couleurs d'état en clair/sombre avant toute promotion.",
       "auditDocument": "docs/design/material3/SWITCH.md"
     },
     {
@@ -637,5 +643,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-11-30 17:40:00 Europe/Paris"
+  "updatedAt": "2026-11-30 17:45:00 Europe/Paris"
 }
