@@ -24,6 +24,12 @@
   gap: 0;
 }
 
+.icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
 .title {
   margin: 0 0 16px;
   color: var(--md-sys-color-on-surface);
@@ -32,6 +38,10 @@
   font-weight: var(--md-sys-typescale-headline-small-weight);
   line-height: var(--md-sys-typescale-headline-small-line-height);
   letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+
+.content:has(.icon) .title {
+  text-align: center;
 }
 
 .description {
