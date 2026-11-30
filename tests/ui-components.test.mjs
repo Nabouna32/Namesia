@@ -612,7 +612,7 @@ test("ListItem couvre les lignes statiques et interactives AndroidX", () => {
   assert.match(listItem, /as\?: "div" \| "label"/);
   assert.match(listItem, /interactive\?: boolean/);
   assert.match(listItem, /if \(interactive && as !== "label"\)/);
-  assert.match(listItem, /useRipple\(\[" "\], "span", 0, 0, true, 20\)/);
+  assert.match(listItem, /useRipple(["Space"], "span", 0, 0, true, 20\)/);
   assert.match(listItemStyles, /\.interactive\s*\{/);
   assert.match(listItemStyles, /\.interactive:focus-within/);
   assert.match(comparator, /<ListItem[\s\S]*?as="label"[\s\S]*?interactive=\{!disabled\}[\s\S]*?trailingContent=/);
@@ -848,9 +848,9 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleStyles, /opacity: var\(--md-sys-state-pressed-state-layer-opacity\)/);
   assert.match(rippleStyles, /\.wave\[data-phase="expanding"\]\[data-released="true"\] \.fill/);
   assert.match(button, /"span", 0, 4/);
-  assert.match(iconButton, /useRipple\(\["Enter", " "\], "span", 4, 4\)/);
-  assert.match(filterChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
-  assert.match(inputChip, /useRipple\(\["Enter", " "\], "span", 0, 8\)/);
+  assert.match(iconButton, /useRipple(["Enter", "Space"], "span", 4, 4\)/);
+  assert.match(filterChip, /useRipple(["Enter", "Space"], "span", 0, 8\)/);
+  assert.match(inputChip, /useRipple(["Enter", "Space"], "span", 0, 8\)/);
 
   for (const component of [card, button, iconButton, filterChip, inputChip, checkbox, navigation, listItemRipple]) {
     assert.match(component, /useRipple/);
@@ -938,7 +938,7 @@ test("IconToggleButton suit l’API toggle AndroidX standard sans variante expre
   assert.ok(iconToggleButton.includes("export function IconToggleButton"));
   assert.ok(iconToggleButton.includes("aria-pressed={checked}"));
   assert.ok(iconToggleButton.includes("onCheckedChange(!checked)"));
-  assert.ok(iconToggleButton.includes('useRipple(["Enter", " "], "span", 4, 4)'));
+  assert.ok(iconToggleButton.includes('useRipple(["Enter", "Space"], "span", 4, 4)'));
   assert.ok(iconToggleButton.includes("styles.selected"));
   assert.ok(iconButtonStyles.includes(".selected {"));
   assert.ok(iconButtonStyles.includes("color: var(--md-sys-color-primary)"));
