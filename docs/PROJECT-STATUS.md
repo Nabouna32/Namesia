@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 3.91
-- **Mis à jour le :** 2026-11-30 08:25:13 (Europe/Paris)
+- **Version :** 3.92
+- **Mis à jour le :** 2026-11-30 08:38:37 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -18,7 +18,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - Un seul système Supabase Auth par e-mail et mot de passe sert les visiteurs et les administrateurs.
 - Les formulaires exigent au moins 8 caractères, une majuscule et un chiffre ; aucun symbole n'est obligatoire.
-- La composition exacte des mots de passe est contrôlée dans les formulaires Namesia et peut encore être contournée par un appel direct à l'API Supabase Auth. Les migrations `20261130071356_public_signup_control`, `20261130072321_secure_signup_setting_updates` et `20261130072507_restrict_admin_writes_to_production_origin` sont appliquées ; `public.namesia_settings.public_signup_enabled` est initialisé à `true`, les mises à jour directes sont révoquées et les écritures administrateur vérifient l'origine de production. Le hook `private.before_user_created` doit encore être activé pour refuser les appels directs à Supabase Auth lorsque le Switch est désactivé : [#427](https://github.com/Nabouna32/Namesia/issues/427).
+- La composition exacte des mots de passe est contrôlée dans les formulaires Namesia et peut encore être contournée par un appel direct à l'API Supabase Auth. Les migrations `20261130071356_public_signup_control`, `20261130072321_secure_signup_setting_updates`, `20261130072507_restrict_admin_writes_to_production_origin` et `20261130073837_preserve_legacy_server_admin_origin` sont appliquées ; `public.namesia_settings.public_signup_enabled` est initialisé à `true`, les mises à jour directes sont révoquées et les écritures navigateur d'origine non-production sont refusées. Les requêtes serveur historiques sans `Origin` restent autorisées pendant la transition. Le hook `private.before_user_created` doit encore être activé pour refuser les appels directs à Supabase Auth lorsque le Switch est désactivé : [#427](https://github.com/Nabouna32/Namesia/issues/427).
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
