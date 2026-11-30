@@ -689,11 +689,11 @@ test("la page Compte centre son formulaire dans la largeur réellement disponibl
     const response = await page.goto("/compte", { waitUntil: "domcontentloaded", timeout: 30_000 });
     expect(response?.status(), "HTTP Compte en " + viewport.name).toBeLessThan(400);
     const container = page.locator("main.page-main .accountContainer");
-    const panel = container.locator(":scope > section");
+    const panel = container.locator(":scope > *:not(header)").first();
     await expect(panel).toBeVisible();
     const geometry = await page.evaluate(() => {
       const containerElement = document.querySelector("main.page-main .accountContainer");
-      const panelElement = containerElement?.querySelector(":scope > section");
+      const panelElement = containerElement?.querySelector(":scope > *:not(header)");
       const titleElement = containerElement?.querySelector(":scope > .pageHeading > .pageTitle");
       if (!containerElement || !panelElement || !titleElement) throw new Error("Composition de compte incomplète.");
       const containerBounds = containerElement.getBoundingClientRect();
