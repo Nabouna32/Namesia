@@ -1,8 +1,8 @@
 # Audit Material 3 — ListItem
 
 - **Statut :** partiel
-- **Version :** 1.0
-- **Mis à jour le :** 2026-11-30 09:42:24 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-11-30 09:45:44 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `list-item`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -31,6 +31,8 @@
 ## Port Web
 
 `components/material3/ListItem.tsx` expose les slots headline, overline, supporting, leading et trailing. Le port conserve les rôles de couleur et les tokens typographiques. Le réglage d'inscription de l'administration utilise le gabarit deux lignes avec Switch trailing.
+
+En état désactivé, le texte et le contenu leading utilisent OnSurface à 38 %, conformément aux tokens AndroidX ; le contenu trailing interactif conserve les états propres de son composant (par exemple Switch disabled).
 
 Le composant reste partiel : la mesure Compose des contenus multiline, les variantes interactives/sélectionnées et les formes expressives ne sont pas encore portées. Le port n'ajoute aucun rôle ARIA ou interaction de ligne lorsqu'aucune interaction n'est définie.
 

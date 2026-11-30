@@ -603,6 +603,7 @@ test("ListItem reprend la ligne de liste AndroidX à deux lignes avec contenu tr
   assert.match(listItemStyles, /padding-block: 12px/);
   assert.match(listItemStyles, /md-sys-typescale-body-large-size/);
   assert.match(listItemStyles, /md-sys-typescale-body-medium-size/);
+  assert.match(listItemStyles, /data-disabled="true"[\s\S]*?color: var\(--md-sys-color-on-surface\)[\s\S]*?opacity: 0\.38/);
   assert.match(adminClient, /@\/components\/material3\/ListItem/);
   assert.match(adminClient, /<ListItem[\s\S]*?trailingContent=\{<Switch/);
   assert.doesNotMatch(adminStyles, /\.settingRow\s*\{/);

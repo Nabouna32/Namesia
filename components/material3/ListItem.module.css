@@ -26,6 +26,10 @@
   align-items: center;
 }
 
+.leading {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .content {
   display: grid;
   min-width: 0;
@@ -61,7 +65,9 @@
 
 .root[data-disabled="true"] .headline,
 .root[data-disabled="true"] .supporting,
-.root[data-disabled="true"] .overline {
+.root[data-disabled="true"] .overline,
+.root[data-disabled="true"] .leading {
+  color: var(--md-sys-color-on-surface);
   opacity: 0.38;
 }
 
