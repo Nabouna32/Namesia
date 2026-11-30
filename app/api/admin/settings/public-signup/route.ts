@@ -49,20 +49,17 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Le nouvel état des inscriptions est invalide." }, { status: 400 });
   }
 
-  const { data, error } = await access.supabase
-    .from("namesia_settings")
-    .update({ public_signup_enabled: payload.publicSignupEnabled })
-    .eq("id", 1)
-    .select("public_signup_enabled")
-    .single();
+  const { data, error } = await access.supabase.rpc("update_namesia_signup_enabled", {
+    p_enabled: payload.publicSignupEnabled
+  });
 
-  if (error || !data) {
+  if (error || typeof data !== "boolean") {
     console.error("Impossible de modifier le réglage des inscriptions :", error);
     return NextResponse.json({ error: "Le réglage des inscriptions n'a pas pu être modifié." }, { status: 500 });
   }
 
   return NextResponse.json(
-    { publicSignupEnabled: data.public_signup_enabled },
+    { publicSignupEnabled: data },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }
