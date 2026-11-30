@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/features/favorites/FavoriteButton";
-import { GenderIcon } from "@/components/features/names/GenderIcon";
+import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Icon } from "@/components/material3/Icon";
@@ -118,25 +118,23 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
         </nav>
 
         <article>
-          <Card as="header" variant="elevated" interactive={false} className="profile-hero">
+          <header className="profile-hero">
             <div className="profile-hero-copy">
-              <span className="eyebrow">Découvrir un prénom</span>
-              <h1>{name.name}<span>.</span></h1>
+              <h1>{name.name}</h1>
               <p className="profile-lead">{name.introduction}</p>
               <div className="profile-tags">
-                <GenderIcon gender={name.gender} />
+                <GenderLabel gender={name.gender} className="profile-gender" />
               </div>
               <div className={styles.actions}>
                 <FavoriteButton slug={name.slug} name={name.name} />
-                <Button href={`/comparer?prenoms=${encodeURIComponent(name.slug)}`} variant="outlined">
+                <Button href={`/comparer?prenoms=${encodeURIComponent(name.slug)}`} variant="text">
                   <Icon name="compare-arrows" size={18} />
-                  Comparer ce prénom
+                  Comparer
                 </Button>
+                <ShareProfile name={name.name} />
               </div>
-              <ShareProfile name={name.name} />
             </div>
-            <div className="profile-monogram" aria-hidden="true">{name.initial}</div>
-          </Card>
+          </header>
 
           <NamePopularityCard slug={name.slug} name={name.name} gender={name.gender} />
 
