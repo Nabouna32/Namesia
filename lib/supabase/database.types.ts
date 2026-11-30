@@ -123,6 +123,21 @@ export type Database = {
         }
         Relationships: []
       }
+      namesia_settings: {
+        Row: {
+          id: number
+          public_signup_enabled: boolean
+        }
+        Insert: {
+          id?: number
+          public_signup_enabled?: boolean
+        }
+        Update: {
+          id?: number
+          public_signup_enabled?: boolean
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
