@@ -6,8 +6,24 @@ const verification = await readFile(new URL("../docs/MATERIAL-3-VERIFICATION.md"
 const design = await readFile(new URL("../docs/design/FOUNDATIONS.md", import.meta.url), "utf8");
 const components = await readFile(new URL("../docs/design/COMPONENTS.md", import.meta.url), "utf8");
 const sourceVerifier = await readFile(new URL("../scripts/verify-design-sources.mjs", import.meta.url), "utf8");
+const upstreamCatalog = JSON.parse(await readFile(new URL("../docs/design/material3-upstream-catalog.json", import.meta.url), "utf8"));
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const lock = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url), "utf8"));
+
+test("le catalogue AndroidX couvre la surface composable publique épinglée sans imposer son intégration", () => {
+  assert.equal(upstreamCatalog.framework.version, "1.5.0");
+  assert.equal(upstreamCatalog.framework.revision, "919e948eaa351c590e7e6fc89d4014fad7a6e78c");
+  assert.equal(upstreamCatalog.source.gitBlobSha, "863fc32db157bdc803d2834899b8bbd00bd7de2b");
+  assert.equal(upstreamCatalog.entries.length, 157);
+  assert.equal(new Set(upstreamCatalog.entries.map(({ name }) => name)).size, 157);
+  assert.equal(upstreamCatalog.entries.filter(({ usageStatus }) => usageStatus === "utilisé").length, 17);
+  assert.ok(upstreamCatalog.entries.some(({ apiStatus }) => apiStatus === "experimental-expressive"));
+  assert.ok(upstreamCatalog.entries.some(({ apiStatus }) => apiStatus === "deprecated"));
+  assert.ok(upstreamCatalog.entries.some(({ usageStatus }) => usageStatus === "non-utilisé"));
+  assert.match(sourceVerifier, /material3-upstream-catalog\.json/);
+  assert.match(sourceVerifier, /createHash\("sha1"\)/);
+  assert.match(sourceVerifier, /Catalogue doit couvrir exactement les fonctions composables publiques/);
+});
 
 test("les références de code du contrat M3 pointent vers des révisions immuables", () => {
   const documents = [verification, design, components];
@@ -53,7 +69,7 @@ test("le registre M3 et ses sources de référence restent complets et lisibles"
   assert.match(sourceVerifier, /maybeFallbackSpecVersion/);
   assert.doesNotMatch(verification, new RegExp("2025/2026"));
   assert.match(sourceVerifier, /filter\(\(\{ name \}\) => name\.startsWith\("AndroidX "\)\)/);
-  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 75/);
+  assert.match(sourceVerifier, /assert\.equal\(androidxSourceCount, 76/);
   assert.match(sourceVerifier, /verifySourcesWithLimit\(verifiedSources, 4\)/);
   assert.match(sourceVerifier, /attempt < 3/);
   assert.match(sourceVerifier, /AbortSignal\.timeout\(15_000\)/);
