@@ -17,6 +17,29 @@ async function expectTextFieldLabelSeparated(control, description) {
   expect(geometry.gap, `${description} : le label ne doit pas recouvrir la zone de saisie.`).toBeGreaterThanOrEqual(-0.5);
 }
 
+async function expectFilledTextPositionTracksLabel(control, description) {
+  const container = control.locator("xpath=..");
+  const geometry = await container.evaluate((element) => {
+    const input = element.querySelector("input, textarea");
+    if (!input) throw new Error("Le TextField filled doit exposer son contrôle.");
+    const containerStyle = getComputedStyle(element);
+    const inputStyle = getComputedStyle(input);
+    const progress = Number(containerStyle.getPropertyValue("--text-field-label-progress"));
+    const verticalPadding = Number.parseFloat(containerStyle.getPropertyValue("--text-field-label-top-padding"));
+    const bodyLargeLineHeight = Number.parseFloat(inputStyle.getPropertyValue("--md-sys-typescale-body-large-line-height"));
+    const bodySmallLineHeight = Number.parseFloat(inputStyle.getPropertyValue("--md-sys-typescale-body-small-line-height"));
+    return {
+      progress,
+      actualTop: Number.parseFloat(inputStyle.paddingTop),
+      expectedTop: verticalPadding + bodyLargeLineHeight * (1 - progress) + bodySmallLineHeight * progress,
+      actualBottom: Number.parseFloat(inputStyle.paddingBottom),
+      expectedBottom: verticalPadding * progress
+    };
+  });
+  expect(Math.abs(geometry.actualTop - geometry.expectedTop), `${description} : le texte suit la hauteur interpolée du label.`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(geometry.actualBottom - geometry.expectedBottom), `${description} : le padding inférieur suit la progression du label.`).toBeLessThanOrEqual(0.5);
+}
+
 async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease, rippleLayerSelector = ":scope > .m3-ripple-layer") {
   await target.evaluate((element) => {
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
@@ -1037,6 +1060,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
       }),
       { intervals: [1, 5, 10], timeout: 1_000 }
     ).toBe(true);
+    await expectFilledTextPositionTracksLabel(filled, "Filled pendant FastSpatial");
     await page.screenshot({ path: testInfo.outputPath("textfield-spring-intermediate.png"), fullPage: true });
   }
   const filledLabel = filledContainer.locator("label");
@@ -1044,6 +1068,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
     .toBe("12px");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
     .toBe("1");
+  await expectFilledTextPositionTracksLabel(filled, "Filled stabilisé clair");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
     .toBe("2px");
   await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
@@ -1118,7 +1143,20 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const darkFilled = page.getByRole("textbox", { name: "Nom du prénom" });
   const darkOutlined = page.getByRole("textbox", { name: "Adresse e-mail" });
   await darkFilled.fill("Alice");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    const darkFilledContainer = darkFilled.locator("xpath=..");
+    await expect.poll(
+      () => darkFilledContainer.evaluate((element) => {
+        const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
+        return progress > 0 && progress < 1;
+      }),
+      { intervals: [1, 5, 10], timeout: 1_000 }
+    ).toBe(true);
+    await expectFilledTextPositionTracksLabel(darkFilled, "Filled pendant FastSpatial sombre");
+    await page.screenshot({ path: testInfo.outputPath("textfield-filled-dark-transition.png"), fullPage: true });
+  }
   await expectTextFieldLabelSeparated(darkFilled, "TextField filled sombre");
+  await expectFilledTextPositionTracksLabel(darkFilled, "Filled stabilisé sombre");
   await darkOutlined.fill("benjamin@example.com");
   await expectTextFieldLabelSeparated(darkOutlined, "TextField outlined sombre");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
