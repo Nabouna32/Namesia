@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.31
-- **Mis à jour le :** 2026-12-01 12:06:47 (Europe/Paris)
+- **Version :** 5.33
+- **Mis à jour le :** 2026-12-01 20:23:20 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -38,7 +38,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le déploiement de production du commit `2ec5f328ac1036a28feca920777b811fb003429b` est validé. La CI de vérification a réussi (run [#46518309726](https://github.com/Nabouna32/Namesia/actions/runs/46518309726)) et le déploiement Cloudflare avec contrôles post-déploiement a réussi (run [#46518309786](https://github.com/Nabouna32/Namesia/actions/runs/46518309786)).
+- Le déploiement de production du commit `0a57aa668f3137ba465c853060014d73aab15fac` est validé après les fusions #438 et #439. La CI de vérification [#46722840929](https://github.com/Nabouna32/Namesia/actions/runs/46722840929) et le déploiement Cloudflare avec contrôles post-déploiement [#46722840930](https://github.com/Nabouna32/Namesia/actions/runs/46722840930) ont réussi sur ce SHA exact.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
@@ -326,9 +326,20 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## PR #438 — Cycle de vie des ripples simultanés — 1er décembre 2026
 
-- PR [#438 — Terminer les ripples existants lors d'une nouvelle pression](https://github.com/Nabouna32/Namesia/pull/438), branche `audit/androidx-ripple-lifecycle`, liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), ouverte en brouillon. SHA validé : `69305bd447040354851d9900f8ab96a99c9f0ce8`.
-- AndroidX `CommonRipple.addRipple()` termine toutes les animations existantes avant d'ajouter une nouvelle pression. Namesia marquait auparavant seulement les interactions du même identifiant et laissait les autres ondes actives ; les pointeurs secondaires étaient aussi ignorés.
-- `startRipple()` termine maintenant toutes les ondes existantes sans les supprimer brutalement, et les événements de pointeurs secondaires sont acceptés. Le test Playwright vérifie deux pointeurs, la fin de la première onde et le maintien de la seconde jusqu'à son propre relâchement.
-- CI [#46632687586](https://github.com/Nabouna32/Namesia/actions/runs/46632687586) réussie : **277/277 tests**, audits production et complets, sources AndroidX, TypeScript et build. Preview [#46632687530](https://github.com/Nabouna32/Namesia/actions/runs/46632687530) réussie : build Cloudflare, contrôle HTTP et **26/26 Playwright** ; URL https://pr-438-namesia.nabouna.workers.dev.
-- Diagnostic [#46632687530](https://github.com/Nabouna32/Namesia/actions/runs/46632687530) : artefact [15480231051](https://github.com/Nabouna32/Namesia/actions/runs/46632687530/artifacts/15480231051) (213 fichiers) extrait ; trois captures des phases simultanées inspectées, ainsi que les deux captures unitaires FilterChip. Le label `diagnostic-playwright` a été retiré après ce run. Aucun test ni build local n'a été exécuté.
-- La revue visuelle confirme la persistance de la seconde onde après la disparition de la première ; les captures restent des instantanés et ne démontrent pas la courbe temporelle complète, l'alpha ou l'équivalence physique avec Compose. La fondation Mouvement/ripple reste partielle.
+- PR [#438 — Terminer les ripples existants lors d'une nouvelle pression](https://github.com/Nabouna32/Namesia/pull/438), branche `audit/androidx-ripple-lifecycle`, liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), **fusionnée** dans `main` au commit `cd430945a0ce3e032ce55e7398ccb09c1a301080`.
+- SHA de code audité et capturé : `69305bd447040354851d9900f8ab96a99c9f0ce8`. AndroidX `CommonRipple.addRipple()` termine toutes les animations existantes avant d'ajouter une nouvelle pression ; Namesia termine désormais les ondes existantes sans les supprimer brutalement et accepte les pointeurs secondaires.
+- CI sur le code audité [#46632687586](https://github.com/Nabouna32/Namesia/actions/runs/46632687586) : **277/277 tests**. Preview [#46632687530](https://github.com/Nabouna32/Namesia/actions/runs/46632687530) : **26/26 Playwright**. L'artefact [15480231051](https://github.com/Nabouna32/Namesia/actions/runs/46632687530/artifacts/15480231051) a été extrait et les captures de phases simultanées inspectées ; les images restent des instantanés et ne démontrent pas la trajectoire temporelle complète, l'alpha ou l'équivalence physique avec Compose.
+- CI de fusion [#46722566317](https://github.com/Nabouna32/Namesia/actions/runs/46722566317) et déploiement de production [#46722566337](https://github.com/Nabouna32/Namesia/actions/runs/46722566337) réussis sur le commit de fusion exact. Aucun test ni build local n'a été exécuté.
+- La fondation Mouvement/ripple reste partielle jusqu'à la comparaison des trajectoires temporelles, de l'alpha, du clipping et des interruptions rapides.
+
+## PR #439 — Mise à jour Wrangler — 1er décembre 2026
+
+- PR [#439 — Wrangler 4.166.0 vers 4.167.0](https://github.com/Nabouna32/Namesia/pull/439) fusionnée dans `main` au commit `0a57aa668f3137ba465c853060014d73aab15fac`.
+- La mise à jour du manifeste et du lockfile aligne Wrangler, Miniflare, Workers Utils et Workerd sur les versions compatibles publiées avec Wrangler 4.167.0. Les notes de version ont été examinées ; aucun changement applicatif n'a été introduit.
+- CI de vérification [#46722840929](https://github.com/Nabouna32/Namesia/actions/runs/46722840929) et déploiement Cloudflare [#46722840930](https://github.com/Nabouna32/Namesia/actions/runs/46722840930) réussis sur le SHA exact.
+
+## Fondation Material 3 — Formes
+
+- Les sources AndroidX épinglées `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt` sont désormais contrôlées ensemble. L'échelle CSS couvre none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 px et full/pill.
+- Les coins nuls du Filled TextField, du ListItem et des conteneurs NavigationBar/NavigationRail sont exprimés par `corner-none`. Le rayon 2 px du Checkbox reste l'exception composant source-vérifiée.
+- CI [#46724505646](https://github.com/Nabouna32/Namesia/actions/runs/46724505646) validée sur le SHA de code `74b1f27263f92ce7a4b7a3c527c3baec70508741` : 277/277 tests, 78 sources AndroidX, audits, TypeScript et build réussis. Preview [#46724505493](https://github.com/Nabouna32/Namesia/actions/runs/46724505493) validée : Worker [pr-442-namesia.nabouna.workers.dev](https://pr-442-namesia.nabouna.workers.dev), contrôle HTTP réussi, 24 tests Playwright réussis et deux tests de captures diagnostiques ignorés faute de label. Aucune capture n'a été inspectée ; le statut reste **partiel** jusqu'à la revue visuelle. Fiche canonique : [SHAPES.md](design/material3/SHAPES.md).

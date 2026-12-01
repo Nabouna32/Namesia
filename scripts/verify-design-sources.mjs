@@ -256,7 +256,9 @@ const additionalAndroidxSources = [
   ["TypographyTokens.kt", ["TypographyTokens", "TypeScaleTokens", "BodyLarge"]],
   ["TypeScaleTokens.kt", ["TypeScaleTokens", ...["DisplayLarge","DisplayMedium","DisplaySmall","HeadlineLarge","HeadlineMedium","HeadlineSmall","TitleLarge","TitleMedium","TitleSmall","BodyLarge","BodyMedium","BodySmall","LabelLarge","LabelMedium","LabelSmall"].flatMap((role) => [`${role}Font`, `${role}LineHeight`, `${role}Size`, `${role}Tracking`, `${role}Weight`])]],
   ["TypefaceTokens.kt", ["TypefaceTokens", "Plain", "WeightRegular", "WeightMedium"]],
-  ["ShapeTokens.kt", ["ShapeTokens", "CornerExtraLarge", "CornerSmall"]],
+  ["ShapeTokens.kt", ["ShapeTokens", "CornerExtraLarge", "CornerSmall", "CornerExtraExtraLarge", "CornerLargeIncreased", "CornerExtraLargeIncreased", "CornerValueNone = CornerSize(0.0.dp)", "CornerFull = CircleShape"]],
+  ["ShapeKeyTokens.kt", ["ShapeKeyTokens", "CornerExtraExtraLarge", "CornerExtraLargeIncreased", "CornerLargeIncreased", "CornerNone", "CornerFull"]],
+  ["Shapes.kt", ["public class Shapes(", "ShapeDefaults.LargeIncreased", "ShapeDefaults.ExtraLargeIncreased", "ShapeDefaults.ExtraExtraLarge", "ShapeKeyTokens.CornerNone -> RectangleShape", "ShapeKeyTokens.CornerFull -> CircleShape"]],
   ["ColorLightTokens.kt", ["ColorLightTokens", "Primary", "OnPrimary", "SurfaceContainerHigh"]],
   ["ColorDarkTokens.kt", ["ColorDarkTokens", "Primary", "OnPrimary", "SurfaceContainerHigh"]],
   ["ElevatedButtonTokens.kt", ["ElevatedButtonTokens", "ContainerColor", "LabelTextColor"]],
@@ -271,7 +273,7 @@ const additionalAndroidxSources = [
   ["MotionSchemeKeyTokens.kt", ["MotionSchemeKeyTokens", "DefaultEffects"]],
 ].map(([file, marker]) => ({
   name: `AndroidX ${file}`,
-  url: `https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/${["IconButton.kt", "IconButtonDefaults.kt", "AlertDialog.kt", "Typography.kt", "ColorScheme.kt", "MotionScheme.kt"].includes(file) ? file : `tokens/${file}`}`,
+  url: `https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/${["IconButton.kt", "IconButtonDefaults.kt", "AlertDialog.kt", "Typography.kt", "ColorScheme.kt", "MotionScheme.kt", "Shapes.kt"].includes(file) ? file : `tokens/${file}`}`,
   markers: Array.isArray(marker) ? marker : [marker],
 }));
 
@@ -405,7 +407,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources, apiCatalogSource];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 76, "Le registre doit vérifier exactement les 76 fichiers AndroidX documentés, dont le snapshot API public");
+assert.equal(androidxSourceCount, 78, "Le registre doit vérifier exactement les 78 fichiers AndroidX documentés, dont le snapshot API public");
 assert.equal(googleIconSources.length, 14, "Le registre doit vérifier les 14 glyphes Material Symbols utilisés");
 
 const verifiedContents = await verifySourcesWithLimit(verifiedSources, 4);

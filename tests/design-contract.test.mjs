@@ -51,6 +51,8 @@ const styles = await Promise.all(cssPaths.map(async (path) => ({
 })));
 const allCss = styles.map(({ content }) => content).join("\n");
 const checkboxStyles = styles.find(({ path }) => path === "components/material3/Checkbox.module.css")?.content ?? "";
+const textFieldStyles = styles.find(({ path }) => path === "components/material3/TextField.module.css").content;
+const listItemStyles = styles.find(({ path }) => path === "components/material3/ListItem.module.css").content;
 const trendsStyles = styles.find(({ path }) => path === "app/tendances/trends.module.css")?.content ?? "";
 
 function collectRules(css) {
@@ -113,6 +115,9 @@ test("les feuilles consomment les rôles Material sans alias hérités ni fallba
   assert.match(tokensCss, /--md-sys-typescale-title-large-size:/);
   assert.match(tokensCss, /--md-sys-shape-corner-extra-large:/);
   assert.match(tokensCss, /--md-sys-shape-corner-full: 9999px;/);
+  for (const [name, value] of [["none", "0px"], ["extra-small", "4px"], ["small", "8px"], ["medium", "12px"], ["large", "16px"], ["large-increased", "20px"], ["extra-large", "28px"], ["extra-large-increased", "32px"], ["extra-extra-large", "48px"]]) {
+    assert.ok(tokensCss.includes(`--md-sys-shape-corner-${name}: ${value};`), `Token de forme M3 manquant ou incorrect : ${name}`);
+  }
 });
 
 test("le pied de page reste en bas sur les pages courtes sans hauteur artificielle", () => {
@@ -346,6 +351,10 @@ test("les textes utilisent les interlignes de leur rôle Material 3", () => {
 test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées", () => {
   assert.doesNotMatch(allCss.replace(checkboxStyles, ""), /border-radius:\s*(?:\d+(?:\.\d+)?px|\d+%)/);
   assert.match(checkboxStyles, /border-radius:\s*2px/);
+  assert.ok(textFieldStyles.includes("border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-none) var(--md-sys-shape-corner-none);"));
+  assert.ok(listItemStyles.includes("border-radius: var(--md-sys-shape-corner-none);"));
+  assert.ok(globalCss.includes([".navigation-bar,", ".navigation-rail {", "  display: none;", "  border-radius: var(--md-sys-shape-corner-none);", "}"].join(String.fromCharCode(10))));
+  assert.ok(!allCss.replace(checkboxStyles, "").includes("var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;"));
   const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
   assert.match(navigationItemRule, /gap:\s*6px/);
   const spacingCss = styles.filter(({ path }) => path !== "components/material3/ListItem.module.css").map(({ content }) => content).join("\n").replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
