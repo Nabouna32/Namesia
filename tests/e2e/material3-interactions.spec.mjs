@@ -1,5 +1,22 @@
 import { expect, test } from "@playwright/test";
 
+async function expectTextFieldLabelSeparated(control, description) {
+  const container = control.locator("xpath=..");
+  await expect.poll(
+    () => container.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")),
+    { message: `${description} : le ressort du label doit atteindre sa cible.` }
+  ).toBe("1");
+  const geometry = await container.evaluate((element) => {
+    const input = element.querySelector("input, textarea");
+    const label = element.querySelector("label");
+    if (!input || !label) throw new Error("Le TextField doit exposer son contrôle et son label.");
+    const labelBottom = label.getBoundingClientRect().bottom;
+    const contentTop = input.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(input).paddingTop);
+    return { labelBottom, contentTop, gap: contentTop - labelBottom };
+  });
+  expect(geometry.gap, `${description} : le label ne doit pas recouvrir la zone de saisie.`).toBeGreaterThanOrEqual(-0.5);
+}
+
 async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease, rippleLayerSelector = ":scope > .m3-ripple-layer") {
   await target.evaluate((element) => {
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
@@ -1032,6 +1049,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
     .toBe("2px");
   await filled.fill("Alice");
+  await expectTextFieldLabelSeparated(filled, "TextField filled clair");
   await filled.fill("");
   await filled.blur();
   await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize))
@@ -1058,6 +1076,7 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
     await page.screenshot({ path: testInfo.outputPath("textfield-outlined-focus-light.png"), fullPage: true });
   }
   await outlined.fill("benjamin@example.com");
+  await expectTextFieldLabelSeparated(outlined, "TextField outlined clair");
 
   const invalid = page.getByRole("textbox", { name: "Adresse invalide" });
   await expect(invalid).toHaveAttribute("aria-invalid", "true");
@@ -1096,8 +1115,12 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await darkSwitch.check();
   const darkThumb = darkSwitch.locator("xpath=following-sibling::span[1]/span");
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
-  await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
-  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
+  const darkFilled = page.getByRole("textbox", { name: "Nom du prénom" });
+  const darkOutlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  await darkFilled.fill("Alice");
+  await expectTextFieldLabelSeparated(darkFilled, "TextField filled sombre");
+  await darkOutlined.fill("benjamin@example.com");
+  await expectTextFieldLabelSeparated(darkOutlined, "TextField outlined sombre");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-textfield-dark.png"), fullPage: true });
   }
