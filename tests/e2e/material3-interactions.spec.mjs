@@ -386,7 +386,7 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   }
 });
 
-test("les ressorts AndroidX animent les destinations réelles et gèrent les interruptions", async ({ page }) => {
+test("les ressorts AndroidX animent les destinations réelles et gèrent les interruptions", async ({ page }, testInfo) => {
   for (const viewport of [
     { width: 390, height: 844, shell: ".navigation-bar" },
     { width: 1280, height: 900, shell: ".navigation-rail" }
@@ -405,6 +405,9 @@ test("les ressorts AndroidX animent les destinations réelles et gèrent les int
     const effects = (element) => element.evaluate((node) =>
       Number.parseFloat(node.style.getPropertyValue("--navigation-indicator-alpha"))
     );
+    const colorProgress = (element) => element.evaluate((node) =>
+      Number.parseFloat(node.style.getPropertyValue("--navigation-color-progress"))
+    );
 
     await expect(explorer).toHaveAttribute("aria-current", "page");
     await expect.poll(() => progress(favorites)).toBe(0);
@@ -415,11 +418,20 @@ test("les ressorts AndroidX animent les destinations réelles et gèrent les int
       .toBeGreaterThan(0);
     const interruptedProgress = await progress(favorites);
     expect(interruptedProgress).toBeLessThan(1);
+    await expect.poll(() => colorProgress(favorites), { intervals: [1, 5, 10, 20], timeout: 1_000 })
+      .toBeGreaterThan(0);
+    if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+      const viewportName = viewport.shell === ".navigation-bar" ? "bar" : "rail";
+      await page.screenshot({
+        path: testInfo.outputPath(`navigation-${viewportName}-spring-mid-transition.png`)
+      });
+    }
 
     await compare.click();
     await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
     await expect.poll(() => progress(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(1);
     await expect.poll(() => effects(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(1);
+    await expect.poll(() => colorProgress(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(100);
     await expect.poll(() => progress(favorites), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(0);
     await expect.poll(() => effects(favorites), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(0);
     expect(interruptedProgress).toBeGreaterThan(0);
