@@ -31,9 +31,6 @@
 
 .multiline .label {
   top: var(--text-field-label-top-padding);
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line-height);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
   transform: none;
 }
 
