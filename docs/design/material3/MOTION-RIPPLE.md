@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.5
-- **Mis à jour le :** 2026-12-01 11:32:00 (Europe/Paris)
+- **Version :** 4.6
+- **Mis à jour le :** 2026-12-01 11:51:18 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -345,3 +345,16 @@ Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f` :
 - Le label `diagnostic-playwright` a été retiré après ce run : les captures restent ponctuelles.
 
 La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; la revue visuelle du nouveau mouvement TextField et la trajectoire complète du ripple restent à traiter. La revue de l'artefact #15465862004 a révélé et permis de corriger un écart de placement vertical Filled ; le nouvel artefact doit confirmer la correction.
+
+
+## Validation du mouvement TextField — PR #437 — 1er décembre 2026
+
+Sur le SHA `b210a454bda5b723f825c9c182b2828d45d03a49` :
+
+- CI [#46629618705](https://github.com/Nabouna32/Namesia/actions/runs/46629618705) : 277/277 tests, audits production et complets, vérification des sources AndroidX, TypeScript et build réussis.
+- Preview [#46629618711](https://github.com/Nabouna32/Namesia/actions/runs/46629618711) : 23 tests Playwright réussis.
+- Diagnostic [#46630082409](https://github.com/Nabouna32/Namesia/actions/runs/46630082409) : 25/25 Playwright réussis ; artefact [15477633578](https://github.com/Nabouna32/Namesia/actions/runs/46630082409/artifacts/15477633578) extrait et cinq captures TextField examinées.
+- La comparaison avec `TextFieldImpl.kt` a corrigé le placement du texte Filled : padding supérieur lié à la hauteur interpolée du label, padding inférieur complémentaire. Les assertions Playwright vérifient la relation pendant le ressort et à sa cible.
+- Le label `diagnostic-playwright` a été retiré après cette exécution ; les captures ne sont pas activées sur les builds ordinaires.
+
+La revue valide ce périmètre de placement, pas l'intégralité du composant. NavigationBar/NavigationRail restent non audités, TextField reste partiel et la trajectoire complète du ripple demeure à vérifier.
