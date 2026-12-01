@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 08:34:45 Europe/Paris",
+  "recordedAt": "2026-12-01 08:45:15 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -137,7 +137,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Le solveur et le hook couvrent les six clés AndroidX ; Switch utilise FastSpatial/SnapSpec et NavigationBar/NavigationRail utilisent maintenant FastSpatial/DefaultEffects sur les changements de route réels. Vérifier les captures Preview du SHA de la PR #436 et les interruptions ; appliquer ensuite FastEffects/FastSpatial au TextField, puis produire la preuve temporelle complète du ripple (propagation, relâchement, clipping), des interruptions et de la navigation clavier.",
+      "nextAudit": "Le solveur et le hook couvrent les six clés AndroidX ; Switch utilise FastSpatial/SnapSpec et NavigationBar/NavigationRail utilisent FastSpatial/DefaultEffects sur les changements de route réels. CI/Preview réussies sur le SHA 3699107370f1e405b4f02a4786379692d0832b9f ; le scénario de ressort est vert sur les deux navigations. Inspecter l'artefact diagnostique 15463541259, appliquer ensuite FastEffects/FastSpatial au TextField, puis produire la preuve temporelle complète du ripple (propagation, relâchement, clipping), des interruptions et de la navigation clavier.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -595,7 +595,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "Le hook partagé anime maintenant la sélection réelle avec FastSpatial/DefaultEffects et la cible du ripple reste stable. Inspecter l'artefact Preview du SHA de la PR #436 en compact/paysage, clair/sombre et rail, puis vérifier hover/focus/pressed, les interruptions et la trajectoire ripple complète ; conserver non-audité jusqu'à revue visuelle.",
+      "nextAudit": "CI/Preview réussies sur le SHA 3699107370f1e405b4f02a4786379692d0832b9f ; Playwright 23/23 et scénario spring réel/interrompu vert. L'artefact diagnostique 15463541259 est disponible mais reste à inspecter visuellement. Vérifier ensuite compact/paysage, clair/sombre, hover/focus/pressed et la trajectoire ripple complète ; conserver non-audité jusqu'à revue visuelle.",
       "auditDocument": "docs/design/material3/NAVIGATION-BAR.md"
     },
     {
@@ -626,7 +626,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "Le hook partagé anime maintenant la sélection réelle avec FastSpatial/DefaultEffects et la cible du ripple reste stable. Inspecter l'artefact Preview du SHA de la PR #436 en medium/expanded, clair/sombre, puis vérifier hover/focus/pressed, les interruptions et la trajectoire ripple complète ; conserver non-audité jusqu'à revue visuelle.",
+      "nextAudit": "CI/Preview réussies sur le SHA 3699107370f1e405b4f02a4786379692d0832b9f ; Playwright 23/23 et scénario spring réel/interrompu vert. L'artefact diagnostique 15463541259 est disponible mais reste à inspecter visuellement. Vérifier ensuite medium/expanded, clair/sombre, hover/focus/pressed et la trajectoire ripple complète ; conserver non-audité jusqu'à revue visuelle.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     },
     {
@@ -651,5 +651,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-01 08:34:45 Europe/Paris"
+  "updatedAt": "2026-12-01 08:45:15 Europe/Paris"
 }

@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.0
-- **Mis à jour le :** 2026-12-01 08:40:00 (Europe/Paris)
+- **Version :** 4.1
+- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -332,3 +332,16 @@ Preview [#46253547434](https://github.com/Nabouna32/Namesia/actions/runs/4625354
 **Limite de preuve inchangée :** ces captures sont des images statiques. Elles ne démontrent ni la trajectoire complète du ripple, ni son alpha au cours du temps, ni la conservation de la vitesse lors d'une interruption spring. Le scénario Playwright de sélection mesure une transition CSS après mutation de classes dans le shell ; il vérifie la courbe CSS déclarée et sa continuité géométrique, mais ne constitue pas à lui seul une preuve du comportement React réel ni une comparaison physique avec Compose. Il faut donc conserver les statuts NavigationBar/NavigationRail à `non-audité` et Mouvement/ripple à `partiel`.
 
 La suite doit remplacer cette preuve indirecte par des scénarios de parcours réels et une capture temporelle exploitable, puis comparer les états pressé, relâché, interrompu, focus, hover et reduced motion en clair/sombre. Aucun composant n'est déclaré conforme sur ce lot.
+
+
+## Validation CI/Preview — PR #436 — 1er décembre 2026
+
+Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f` :
+
+- Vérifications [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) : audits de dépendances, **277 tests**, TypeScript et build réussis.
+- Preview Cloudflare [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) : construction, contrôle HTTP et Playwright **23/23** réussis. Les deux tests de captures diagnostiques sont ignorés dans ce run normal.
+- Le scénario « les ressorts AndroidX animent les destinations réelles et gèrent les interruptions » réussit pour NavigationBar et NavigationRail, avec reduced motion.
+- Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a généré l'[artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259), 214 fichiers. Il provient du même code applicatif, avant la correction d'une assertion de sérialisation couleur ; le scénario de ressort y avait réussi. Les images ne sont pas déclarées inspectées visuellement.
+- Le label `diagnostic-playwright` a été retiré après ce run : les captures restent ponctuelles.
+
+La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; TextField et la trajectoire complète du ripple restent à traiter.

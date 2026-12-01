@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.9
-- **Mis à jour le :** 2026-12-01 08:34:45 (Europe/Paris)
+- **Version :** 2.0
+- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -157,6 +157,6 @@ Ces captures confirment ces états ponctuels, pas la trajectoire temporelle du r
 
 ## Animation de sélection — 1er décembre 2026
 
-Les destinations utilisent désormais `useMotionSpring` : FastSpatial pilote la progression de l'indicateur et DefaultEffects son alpha ainsi que les couleurs d'icône et de libellé. La cible du ripple reste fixe pendant le mouvement. Les détails du port, ses limites et le contrat AndroidX sont centralisés dans [Mouvement et ripple](MOTION-RIPPLE.md).
+Les destinations utilisent `useMotionSpring` : FastSpatial pilote la progression de l'indicateur et DefaultEffects son alpha ainsi que les couleurs d'icône et de libellé. La cible du ripple reste fixe pendant le mouvement. Les détails du port et ses limites sont centralisés dans [Mouvement et ripple](MOTION-RIPPLE.md).
 
-Le scénario Playwright utilise les vrais changements de route Next.js et couvre l'état intermédiaire, l'interruption et `prefers-reduced-motion`. Les captures de diagnostic restent conditionnées par `PLAYWRIGHT_DIAGNOSTICS=true`. La CI/Preview et l'inspection des captures du SHA de la PR #436 restent à confirmer ; le statut reste `non-audité`.
+Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f`, la CI [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) et la Preview [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) réussissent ; Playwright valide **23/23**. Le scénario de sélection réelle, interruption et reduced motion réussit pour cette navigation. L'artefact diagnostique ponctuel [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) est disponible ; les images ne sont pas déclarées inspectées visuellement. Le label de capture a été retiré après ce passage. Le statut reste `non-audité` jusqu'à la revue visuelle et la matrice complète des états/thèmes.
