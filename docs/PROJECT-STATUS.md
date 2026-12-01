@@ -1,7 +1,7 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.22
+- **Version :** 5.23
 - **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
@@ -319,9 +319,9 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## PR #437 — Mouvements AndroidX du TextField — 1er décembre 2026
 
 - PR [#437 — Aligner les mouvements de TextField sur AndroidX](https://github.com/Nabouna32/Namesia/pull/437), branche `audit/textfield-androidx-motion`, liée à l'audit permanent [#418](https://github.com/Nabouna32/Namesia/issues/418). PR ouverte en brouillon.
-- SHA courant à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb`.
+- SHA à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb` ; SHA courant après les ajustements de code et de documentation : `115098329537895efeb3a43cf8c3b5fe5ef51f28`.
 - FastSpatial (0,9 / 1400) anime la progression du label et l'épaisseur du contour/indicateur ; FastEffects (1,0 / 3800) anime leurs couleurs. Les tests Playwright couvrent les deux variantes, les valeurs finales, le retour au repos et l'interpolation BodyLarge/BodySmall.
 - Les transitions CSS `short3` sont retirées des propriétés pilotées par les ressorts. Les fiches TextField, Mouvement/ripple, le registre et cet état sont mis à jour.
-- Vérifications et Preview GitHub Actions en cours sur le SHA exact ; aucun résultat n'est encore annoncé. Aucun test ou build local n'a été exécuté.
+- Les premières exécutions déclenchées sur le SHA intermédiaire `a079921792df1d22921e69d0bbc49595546efd58` ont été annulées lors des mises à jour successives. Aucun résultat CI complet n'est disponible pour le SHA courant ; la validation doit être relancée sur ce dernier. Aucun test ou build local n'a été exécuté.
 - Le statut TextField reste `partiel` jusqu'à l'inspection visuelle des états intermédiaires, des thèmes et des viewports. Cette PR ne clôt ni l'audit NavigationBar/NavigationRail ni la preuve temporelle complète du ripple.
 
