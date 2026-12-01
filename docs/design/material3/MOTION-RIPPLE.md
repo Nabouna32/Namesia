@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.6
-- **Mis à jour le :** 2026-12-01 11:51:18 (Europe/Paris)
+- **Version :** 4.7
+- **Mis à jour le :** 2026-12-01 11:58:11 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -358,3 +358,12 @@ Sur le SHA `b210a454bda5b723f825c9c182b2828d45d03a49` :
 - Le label `diagnostic-playwright` a été retiré après cette exécution ; les captures ne sont pas activées sur les builds ordinaires.
 
 La revue valide ce périmètre de placement, pas l'intégralité du composant. NavigationBar/NavigationRail restent non audités, TextField reste partiel et la trajectoire complète du ripple demeure à vérifier.
+
+
+## Cycle de vie des ripples simultanés — PR #438 — 1er décembre 2026
+
+La révision AndroidX épinglée `919e948eaa351c590e7e6fc89d4014fad7a6e78c` termine tous les ripples existants lors de l'ajout d'une nouvelle pression : `CommonRipple.addRipple()` appelle `finish()` sur chaque animation avant d'insérer la nouvelle. `RippleAnimation.finish()` laisse une onde en expansion atteindre son rayon final, puis la fait disparaître ; une onde déjà étendue passe directement au fondu sortant.
+
+Le port Namesia termine maintenant toutes les ondes existantes dans `startRipple()`, sans les supprimer brutalement : les ondes en expansion finissent leur rayon avant le fondu, les ondes étendues passent en phase `releasing`. La garde `isPrimary` est retirée pour accepter les pressions de pointeurs secondaires, comme les multiples `PressInteraction.Press` AndroidX. Les identifiants de pointeur restent indépendants afin que le relâchement d'un doigt ne relâche pas les autres.
+
+Le nouveau scénario Playwright presse une FilterChip avec deux pointeurs, vérifie que le premier ripple est terminé et supprimé tandis que le second reste actif, puis relâche chaque pointeur séparément. La validation CI/Preview du nouveau HEAD reste requise ; l'audit du ripple demeure partiel tant que les trajectoires temporelles, l'alpha et les interruptions rapides ne sont pas comparés visuellement à Compose.
