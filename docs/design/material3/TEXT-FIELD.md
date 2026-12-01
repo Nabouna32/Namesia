@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.10
-- **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-12-01 11:32:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -41,7 +41,7 @@ Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessu
 
 Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété.
 
-Le mouvement utilise désormais `useMotionSpring` et les spécifications AndroidX épinglées : FastSpatial (damping 0,9 ; stiffness 1400) anime la progression du label `bodyLarge` vers `bodySmall` ainsi que l'épaisseur du contour/indicateur de 1 à 2 px ; FastEffects (damping 1 ; stiffness 3800) anime la couleur de l'indicateur et du label. Les valeurs sont exposées par des propriétés CSS calculées ; les transitions CSS `short3` ne pilotent plus ces propriétés. Les couleurs de conteneur par défaut sont identiques entre les états focus/non-focus exposés par ce port, donc aucune animation visible de fond n'est requise. Le `textarea` multiline conserve son placement supérieur ; sa progression typographique suit également FastSpatial.
+Le mouvement utilise désormais `useMotionSpring` et les spécifications AndroidX épinglées : FastSpatial (damping 0,9 ; stiffness 1400) anime la progression du label `bodyLarge` vers `bodySmall` ainsi que l'épaisseur du contour/indicateur de 1 à 2 px ; FastEffects (damping 1 ; stiffness 3800) anime la couleur de l'indicateur et du label. Les valeurs sont exposées par des propriétés CSS calculées ; les transitions CSS `short3` ne pilotent plus ces propriétés. Pour Filled, le padding supérieur du texte suit aussi la hauteur interpolée du label (32 → 24 px) et le padding inférieur progresse de 0 à 8 px : cela reproduit `textPosition = topPadding + labelPlaceable.height` et conserve le chevauchement transitoire prévu par AndroidX. Outlined garde le positionnement de contenu propre à `Cutout`. Les couleurs de conteneur par défaut sont identiques entre les états focus/non-focus exposés par ce port, donc aucune animation visible de fond n'est requise. Le `textarea` multiline conserve son placement supérieur ; sa progression typographique suit également FastSpatial.
 
 ## 4. Contrôles et preuves automatisées
 
@@ -90,11 +90,22 @@ L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/ru
 - **Run Preview :** [46461711490](https://github.com/Nabouna32/Namesia/actions/runs/46461711490) — succès, 22/22 scénarios Playwright.
 - **Captures inspectées :** `textfield-outlined-focus-light.png`, `switch-textfield-compact.png`.
 
+
+### Revue diagnostique PR #437 — 1er décembre 2026
+
+L'artefact [15465862004](https://github.com/Nabouna32/Namesia/actions/runs/46605952996/artifacts/15465862004), généré sur le SHA `7cf96deb1ca62de91e1e9200712f8593e0caa228`, a été extrait et ses quatre captures TextField examinées :
+
+- `textfield-outlined-focus-light.png` : label compact, contour primaire et supporting text visibles ; pas de défaut manifeste à l'état stabilisé.
+- `switch-textfield-compact.png` : aucun débordement horizontal manifeste à 320 px ; le label et la valeur restent lisibles.
+- `textfield-spring-intermediate.png` : état intermédiaire du ressort visible ; une image seule ne prouve pas sa trajectoire.
+- `switch-textfield-dark.png` : capture prise pendant la transition du label après saisie. Le chevauchement transitoire est explicitement prévu par AndroidX (`TextFieldImpl.kt`, `calculateHeight`), mais la comparaison source-à-source a révélé que le port Filled ne déplaçait pas le texte avec la hauteur interpolée du label. Le padding supérieur restait fixe à 24 px au lieu de suivre `topPadding + labelPlaceable.height` (32 → 24 px).
+
+La correction aligne maintenant le padding supérieur et inférieur Filled sur `labelProgress`. Le scénario Playwright vérifie cette relation pendant le ressort et à sa cible, en clair et sombre ; les captures intermédiaires restent conditionnées au label `diagnostic-playwright`. La validation du nouveau SHA et la revue de son nouvel artefact restent requises.
 ## 8. Conclusion et suivi
 
 Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Le port utilise maintenant FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur du contour/indicateur. Les tests Playwright attendent les valeurs finales et les tailles typographiques BodyLarge/BodySmall ; ils ne prouvent pas encore la trajectoire visuelle complète ni la fidélité perceptible à AndroidX.
 
-**Action suivante :** inspecter les captures clair/sombre et les états intermédiaires sur les viewports requis, puis compléter la croissance multiline, le défilement, les états clavier et la comparaison de la trajectoire du label avec `CommonDecorationBox`.
+**Action suivante :** vérifier le nouveau SHA par CI/Preview et inspecter ses captures intermédiaires clair/sombre ; compléter ensuite la croissance multiline, le défilement, les états clavier et la comparaison de la trajectoire du label avec `CommonDecorationBox`.
 
 
 ## Constat transversal — focus Material 3
