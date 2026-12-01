@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.33
-- **Mis à jour le :** 2026-12-01 20:23:20 (Europe/Paris)
+- **Version :** 5.34
+- **Mis à jour le :** 2026-12-01 20:30:06 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -38,7 +38,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le déploiement de production du commit `0a57aa668f3137ba465c853060014d73aab15fac` est validé après les fusions #438 et #439. La CI de vérification [#46722840929](https://github.com/Nabouna32/Namesia/actions/runs/46722840929) et le déploiement Cloudflare avec contrôles post-déploiement [#46722840930](https://github.com/Nabouna32/Namesia/actions/runs/46722840930) ont réussi sur ce SHA exact.
+- Le déploiement de production du commit `9cb2fa3b20ac227d67710f782547d5aa62dc8971` est validé après la fusion #442. La CI [#46726434801](https://github.com/Nabouna32/Namesia/actions/runs/46726434801) et le déploiement Cloudflare avec contrôles post-déploiement [#46726434845](https://github.com/Nabouna32/Namesia/actions/runs/46726434845) ont réussi sur ce SHA exact. Le Worker `namesia` est en version 108 à 100 % ; la ressource Open Graph répond `200 image/png`.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
@@ -338,8 +338,20 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La mise à jour du manifeste et du lockfile aligne Wrangler, Miniflare, Workers Utils et Workerd sur les versions compatibles publiées avec Wrangler 4.167.0. Les notes de version ont été examinées ; aucun changement applicatif n'a été introduit.
 - CI de vérification [#46722840929](https://github.com/Nabouna32/Namesia/actions/runs/46722840929) et déploiement Cloudflare [#46722840930](https://github.com/Nabouna32/Namesia/actions/runs/46722840930) réussis sur le SHA exact.
 
+## PR #442 — Fondation Material 3 : formes
+
+- PR [#442 — Compléter l’échelle des formes AndroidX](https://github.com/Nabouna32/Namesia/pull/442) fusionnée dans `main` au commit `9cb2fa3b20ac227d67710f782547d5aa62dc8971`.
+- Code audité : `74b1f27263f92ce7a4b7a3c527c3baec70508741` ; HEAD final de PR : `9b37e720cda37ec8a29f7a42c4ada75cef7f7c4f` (dernier commit documentaire). CI [#46725824016](https://github.com/Nabouna32/Namesia/actions/runs/46725824016) : 277/277 tests, 78 sources AndroidX, audits, TypeScript et build réussis.
+- Preview [#46725823634](https://github.com/Nabouna32/Namesia/actions/runs/46725823634) : contrôle HTTP et Open Graph réussis, 24 tests Playwright réussis ; deux diagnostics ignorés faute de label. Aucune capture inspectée ; la fondation reste partielle.
+- CI de fusion [#46726434801](https://github.com/Nabouna32/Namesia/actions/runs/46726434801) et déploiement de production [#46726434845](https://github.com/Nabouna32/Namesia/actions/runs/46726434845) réussis. Worker `namesia` version 108 à 100 %.
+
 ## Fondation Material 3 — Formes
 
 - Les sources AndroidX épinglées `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt` sont désormais contrôlées ensemble. L'échelle CSS couvre none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 px et full/pill.
 - Les coins nuls du Filled TextField, du ListItem et des conteneurs NavigationBar/NavigationRail sont exprimés par `corner-none`. Le rayon 2 px du Checkbox reste l'exception composant source-vérifiée.
 - CI [#46724505646](https://github.com/Nabouna32/Namesia/actions/runs/46724505646) validée sur le SHA de code `74b1f27263f92ce7a4b7a3c527c3baec70508741` : 277/277 tests, 78 sources AndroidX, audits, TypeScript et build réussis. Preview [#46724505493](https://github.com/Nabouna32/Namesia/actions/runs/46724505493) validée : Worker [pr-442-namesia.nabouna.workers.dev](https://pr-442-namesia.nabouna.workers.dev), contrôle HTTP réussi, 24 tests Playwright réussis et deux tests de captures diagnostiques ignorés faute de label. Aucune capture n'a été inspectée ; le statut reste **partiel** jusqu'à la revue visuelle. Fiche canonique : [SHAPES.md](design/material3/SHAPES.md).
+
+## Sécurité des dépendances — suivi
+
+- Les PR Dependabot [#440](https://github.com/Nabouna32/Namesia/pull/440) et [#441](https://github.com/Nabouna32/Namesia/pull/441) contenaient exactement les mêmes `package.json` et `package-lock.json` (mêmes SHA de blobs). Leurs CI passaient, mais la Preview Cloudflare est volontairement exclue pour `dependabot[bot]` par `.github/workflows/cloudflare.yml`. Les changements sont rejoués sur une branche Namesia pour obtenir une Preview complète avant fusion.
+- Deux alertes restent à traiter séparément : `terser` 5.46.0 (version corrigée identifiée : 5.51.3) et `ws` 8.21.0 (version corrigée identifiée : 8.23.0). Les mises à jour automatiques ne trouvent pas de chemin compatible dans les dépendances transitives actuelles ; la mise à jour OpenNext/glob/minimatch ne prétend pas résoudre ces alertes. Un suivi dédié doit appliquer les overrides nécessaires et régénérer le lockfile via CI.
