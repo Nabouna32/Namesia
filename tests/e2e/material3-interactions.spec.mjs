@@ -1012,6 +1012,16 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const filledContainer = filled.locator("xpath=..");
   await filled.focus();
   await expect(filled).toBeFocused();
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await expect.poll(
+      () => filledContainer.evaluate((element) => {
+        const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
+        return progress > 0 && progress < 1;
+      }),
+      { intervals: [1, 5, 10], timeout: 1_000 }
+    ).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath("textfield-spring-intermediate.png"), fullPage: true });
+  }
   const filledLabel = filledContainer.locator("label");
   await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize))
     .toBe("12px");
