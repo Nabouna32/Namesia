@@ -1,4 +1,4 @@
- .field[data-variant="outlined"] {
+.field[data-variant="outlined"] {
   padding-top: 8px;
 }
 
@@ -14,17 +14,23 @@
   min-width: 0;
   min-height: 56px;
   border-radius: var(--md-sys-shape-corner-extra-small);
-  transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+  --text-field-label-progress: 0;
+  --text-field-label-top-padding: 8px;
+  --text-field-indicator-width: 1px;
+  --text-field-effects-progress: 0%;
 }
 
 .outlined {
-  border: 1px solid var(--md-sys-color-outline);
+  border: var(--text-field-indicator-width) solid color-mix(
+    in srgb,
+    var(--md-sys-color-outline) calc(100% - var(--text-field-effects-progress)),
+    var(--md-sys-color-primary) var(--text-field-effects-progress)
+  );
   background: transparent;
 }
 
 .multiline .label {
-  top: 8px;
+  top: var(--text-field-label-top-padding);
   transform: none;
 }
 
@@ -34,7 +40,11 @@
 
 .filled {
   border: 0;
-  border-bottom: 1px solid var(--md-sys-color-on-surface-variant);
+  border-bottom: var(--text-field-indicator-width) solid color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface-variant) calc(100% - var(--text-field-effects-progress)),
+    var(--md-sys-color-primary) var(--text-field-effects-progress)
+  );
   border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
   background: var(--md-sys-color-surface-container-highest);
 }
@@ -56,37 +66,36 @@
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
 }
 
+.filled .control {
+  padding-top: calc(
+    var(--text-field-label-top-padding) +
+    var(--md-sys-typescale-body-large-line-height) * (1 - var(--text-field-label-progress)) +
+    var(--md-sys-typescale-body-small-line-height) * var(--text-field-label-progress)
+  );
+  padding-bottom: calc(var(--text-field-label-top-padding) * var(--text-field-label-progress));
+}
+
 .label {
   position: absolute;
-  top: 50%;
   left: 16px;
   max-width: calc(100% - 32px);
   overflow: hidden;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line-height);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface-variant) calc(100% - var(--text-field-effects-progress)),
+    var(--md-sys-color-primary) var(--text-field-effects-progress)
+  );
+  top: calc(50% * (1 - var(--text-field-label-progress)) + var(--text-field-label-top-padding) * var(--text-field-label-progress));
+  font-size: calc(var(--md-sys-typescale-body-large-size) * (1 - var(--text-field-label-progress)) + var(--md-sys-typescale-body-small-size) * var(--text-field-label-progress));
+  line-height: calc(var(--md-sys-typescale-body-large-line-height) * (1 - var(--text-field-label-progress)) + var(--md-sys-typescale-body-small-line-height) * var(--text-field-label-progress));
+  letter-spacing: calc(var(--md-sys-typescale-body-large-tracking) * (1 - var(--text-field-label-progress)) + var(--md-sys-typescale-body-small-tracking) * var(--text-field-label-progress));
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateY(-50%);
-  transition: top var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    font-size var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    letter-spacing var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+  transform: translateY(calc(-50% * (1 - var(--text-field-label-progress))));
   pointer-events: none;
   z-index: 1;
 }
 
-.control:focus + .label,
-.control:not(:placeholder-shown) + .label {
-  top: 8px;
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line-height);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
-  transform: none;
-}
 
 .container .control:focus-visible {
   outline: none;
@@ -94,7 +103,7 @@
 
 .outlined .control:focus + .label,
 .outlined .control:not(:placeholder-shown) + .label {
-  top: 0;
+  top: calc(50% * (1 - var(--text-field-label-progress)));
   left: 12px;
   padding: 0 4px;
   background: var(--md-sys-color-surface);
@@ -106,28 +115,10 @@
   background: var(--md-sys-color-surface-container-low);
 }
 
-.container:focus-within.outlined {
-  border-color: var(--md-sys-color-primary);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
-}
-
-.container.invalid:focus-within.outlined {
-  border-color: var(--md-sys-color-error);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-error);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .container.outlined:hover:not(:focus-within):not(.disabled):not(.invalid) {
     border-color: var(--md-sys-color-on-surface);
   }
-}
-
-.container:focus-within.filled {
-  border-bottom: 2px solid var(--md-sys-color-primary);
-}
-
-.container:focus-within .label {
-  color: var(--md-sys-color-primary);
 }
 
 .invalid.outlined {
@@ -174,9 +165,3 @@
   color: var(--md-sys-color-error);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .container,
-  .label {
-    transition: none;
-  }
-}

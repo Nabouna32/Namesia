@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 08:45:15 Europe/Paris",
+  "recordedAt": "2026-12-01 11:51:18 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -461,7 +461,9 @@
       "name": "TextField",
       "implementationFiles": [
         "components/material3/TextField.tsx",
-        "components/material3/TextField.module.css"
+        "components/material3/TextField.module.css",
+        "components/material3/useMotionSpring.ts",
+        "lib/material3-motion.mjs"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt",
@@ -479,7 +481,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "La fixture contrôlée vérifie Filled/Outlined, focus, erreur, disabled, saisie, multiline et responsive. Le textarea n'affiche plus de poignée native de redimensionnement. Vérifier les thèmes après rechargement et comparer les transitions CSS short3 aux ressorts FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour l'indicateur ; le statut reste partiel.",
+      "nextAudit": "La revue de l'artefact 15477633578 confirme les états Filled/Outlined examinés en clair/sombre et à 320 px ; Playwright 25/25 valide le placement du texte Filled pendant FastSpatial et à sa cible. Statut partiel : compléter la croissance/défilement multiline, les états clavier, les viewports restants et la comparaison temporelle complète avec CommonDecorationBox.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
@@ -651,5 +653,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-01 08:45:15 Europe/Paris"
+  "updatedAt": "2026-12-01 11:51:18 Europe/Paris"
 }

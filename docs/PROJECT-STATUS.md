@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.20
-- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
+- **Version :** 5.27
+- **Mis à jour le :** 2026-12-01 11:51:18 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -308,10 +308,20 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## PR #436 — Springs AndroidX de la navigation — 1er décembre 2026
 
-- PR [#436 — Aligner les animations de navigation sur les ressorts AndroidX](https://github.com/Nabouna32/Namesia/pull/436), branche `audit/material3-navigation-springs`, issue de suivi [#418](https://github.com/Nabouna32/Namesia/issues/418). PR toujours ouverte au moment de cette mise à jour.
+- PR [#436 — Aligner les animations de navigation sur les ressorts AndroidX](https://github.com/Nabouna32/Namesia/pull/436), branche `audit/material3-navigation-springs`, issue de suivi [#418](https://github.com/Nabouna32/Namesia/issues/418), fusionnée dans `main` le 1er décembre 2026 au commit `4d55c553c8fc38cbf1607d11598da22a4087fc08`.
 - Le moteur partagé `useMotionSpring` pilote maintenant les destinations NavigationBar/NavigationRail : FastSpatial pour la progression de l'indicateur, DefaultEffects pour son alpha et les couleurs. Le wrapper du ripple reste fixe ; les courbes CSS échantillonnées sont supprimées.
 - Commit validé : `3699107370f1e405b4f02a4786379692d0832b9f`. Vérifications [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) réussies : audits de dépendances, 277 tests de contrats, TypeScript et build.
 - Preview [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) réussie : build Cloudflare, contrôle HTTP et Playwright **23/23**. Les deux tests de captures diagnostiques sont ignorés sur le run ordinaire, car le label a été retiré.
 - Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a publié [l'artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) (214 fichiers). Il correspond au même code applicatif, avant une correction de sérialisation d'une assertion de couleur uniquement ; le scénario de ressort avait déjà réussi. Les images de cet artefact ne sont pas déclarées inspectées visuellement.
 - Le label `diagnostic-playwright` a été retiré après ce passage. Les builds suivants ne produisent donc pas ces captures.
-- Aucun déploiement de production n'a eu lieu sur la PR. Les statuts NavigationBar/NavigationRail restent `non-audité` et la fondation Mouvement/ripple reste `partiel`. L'animation des TextField, la revue visuelle de l'artefact et la preuve temporelle complète du ripple restent à traiter.
+- La CI de `main` [#46602023511](https://github.com/Nabouna32/Namesia/actions/runs/46602023511) et le déploiement Cloudflare [#46602023454](https://github.com/Nabouna32/Namesia/actions/runs/46602023454) sont réussis ; le Worker et les contrôles post-déploiement sont confirmés. Sur le SHA final de la PR, Playwright a validé 23/23 sans retry. L'artefact diagnostique [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) n'a pas été inspecté visuellement depuis cet environnement. Les statuts NavigationBar/NavigationRail restent `non-audité` et la fondation Mouvement/ripple reste `partiel`. La revue visuelle de l'artefact et la preuve temporelle complète du ripple restent à traiter ; l'alignement des ressorts TextField est engagé dans la PR courante.
+
+## PR #437 — Mouvements AndroidX du TextField — 1er décembre 2026
+
+- PR [#437 — Aligner les mouvements de TextField sur AndroidX](https://github.com/Nabouna32/Namesia/pull/437), branche `audit/textfield-androidx-motion`, liée à l'audit permanent [#418](https://github.com/Nabouna32/Namesia/issues/418). PR ouverte en brouillon.
+- SHA à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb`. Le HEAD réel et ses runs doivent toujours être consultés directement sur la PR ; ce SHA historique ne doit pas être réutilisé comme HEAD courant.
+- FastSpatial (0,9 / 1400) anime la progression du label et l'épaisseur du contour/indicateur ; FastEffects (1,0 / 3800) anime leurs couleurs. Les tests Playwright couvrent les deux variantes, les valeurs finales, le retour au repos et l'interpolation BodyLarge/BodySmall.
+- Les transitions CSS `short3` sont retirées des propriétés pilotées par les ressorts. Les fiches TextField, Mouvement/ripple, le registre et cet état sont mis à jour.
+- HEAD validé : `b210a454bda5b723f825c9c182b2828d45d03a49`. CI [#46629618705](https://github.com/Nabouna32/Namesia/actions/runs/46629618705) réussie : **277/277 tests**, audit production et complet, sources AndroidX, TypeScript et build réussis. Preview [#46629618711](https://github.com/Nabouna32/Namesia/actions/runs/46629618711) réussie : build Cloudflare, contrôle HTTP et **23 tests Playwright**. Diagnostic ponctuel [#46630082409](https://github.com/Nabouna32/Namesia/actions/runs/46630082409) réussi : **25/25 Playwright**, artefact [15477633578](https://github.com/Nabouna32/Namesia/actions/runs/46630082409/artifacts/15477633578) téléchargé, extrait et cinq captures TextField examinées. La comparaison AndroidX a corrigé le placement du texte Filled pendant FastSpatial : padding supérieur 32 → 24 px et inférieur 0 → 8 px selon la hauteur interpolée du label. Les assertions E2E vérifient cette relation pendant le mouvement et à sa cible. Le label `diagnostic-playwright` a été retiré après ce run. TextField reste partiel pour multiline, défilement, clavier et matrice complète de viewports. Aucun test ni build local n'a été exécuté.
+- La revue visuelle des cinq captures TextField de l'artefact [15477633578](https://github.com/Nabouna32/Namesia/actions/runs/46630082409/artifacts/15477633578) est terminée ; TextField reste `partiel` pour multiline, défilement, états clavier et matrice complète de viewports. Cette PR ne clôt ni l'audit NavigationBar/NavigationRail ni la preuve temporelle complète du ripple.
+

@@ -279,9 +279,11 @@ test("l'échelle typographique Material 3 est complète et limitée aux graisses
 
 test("l'approche typographique utilise exclusivement les tokens de rôle Material 3", () => {
   const approches = [...allCss.matchAll(/letter-spacing:\s*([^;]+);/g)].map((match) => match[1].trim());
+  const roleTracking = /^var\(--md-sys-typescale-[\w-]+-tracking\)$/;
+  const interpolatedRoleTracking = /^calc\(var\(--md-sys-typescale-[\w-]+-tracking\) \* \(1 - var\(--text-field-label-progress\)\) \+ var\(--md-sys-typescale-[\w-]+-tracking\) \* var\(--text-field-label-progress\)\)$/;
   assert.ok(
-    approches.every((valeur) => /^var\(--md-sys-typescale-[\w-]+-tracking\)$/.test(valeur)),
-    "Chaque approche doit provenir du token de tracking de son rôle"
+    approches.every((valeur) => roleTracking.test(valeur) || interpolatedRoleTracking.test(valeur)),
+    "Chaque approche doit provenir d'un token de tracking Material 3 ou de son interpolation FastSpatial"
   );
   assert.match(globalCss, /\.section-heading h2\s*\{[^}]*letter-spacing:\s*var\(--md-sys-typescale-headline-medium-tracking\)/s);
   assert.match(globalCss, /\.profile-section-heading h2\s*\{[^}]*letter-spacing:\s*var\(--md-sys-typescale-headline-small-tracking\)/s);

@@ -12,7 +12,8 @@ test("le TextField applique un état structurel dédié aux champs multilignes",
 });
 
 test("le label d’un champ multiligne reste aligné en haut avant saisie", () => {
-  assert.match(styles, /\.multiline \.label\s*\{\s*top:\s*8px;\s*transform:\s*none;/);
+  assert.match(styles, /--text-field-label-top-padding:\s*8px;/);
+  assert.match(styles, /\.multiline \.label\s*\{\s*top:\s*var\(--text-field-label-top-padding\);\s*transform:\s*none;/);
 });
 
 test("l’éditeur JSON administrateur utilise la primitive TextField multiligne", () => {

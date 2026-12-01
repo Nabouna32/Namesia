@@ -1,5 +1,45 @@
 import { expect, test } from "@playwright/test";
 
+async function expectTextFieldLabelSeparated(control, description) {
+  const container = control.locator("xpath=..");
+  await expect.poll(
+    () => container.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")),
+    { message: `${description} : le ressort du label doit atteindre sa cible.` }
+  ).toBe("1");
+  const geometry = await container.evaluate((element) => {
+    const input = element.querySelector("input, textarea");
+    const label = element.querySelector("label");
+    if (!input || !label) throw new Error("Le TextField doit exposer son contrôle et son label.");
+    const labelBottom = label.getBoundingClientRect().bottom;
+    const contentTop = input.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(input).paddingTop);
+    return { labelBottom, contentTop, gap: contentTop - labelBottom };
+  });
+  expect(geometry.gap, `${description} : le label ne doit pas recouvrir la zone de saisie.`).toBeGreaterThanOrEqual(-0.5);
+}
+
+async function expectFilledTextPositionTracksLabel(control, description) {
+  const container = control.locator("xpath=..");
+  const geometry = await container.evaluate((element) => {
+    const input = element.querySelector("input, textarea");
+    if (!input) throw new Error("Le TextField filled doit exposer son contrôle.");
+    const containerStyle = getComputedStyle(element);
+    const inputStyle = getComputedStyle(input);
+    const progress = Number(containerStyle.getPropertyValue("--text-field-label-progress"));
+    const verticalPadding = Number.parseFloat(containerStyle.getPropertyValue("--text-field-label-top-padding"));
+    const bodyLargeLineHeight = Number.parseFloat(inputStyle.getPropertyValue("--md-sys-typescale-body-large-line-height"));
+    const bodySmallLineHeight = Number.parseFloat(inputStyle.getPropertyValue("--md-sys-typescale-body-small-line-height"));
+    return {
+      progress,
+      actualTop: Number.parseFloat(inputStyle.paddingTop),
+      expectedTop: verticalPadding + bodyLargeLineHeight * (1 - progress) + bodySmallLineHeight * progress,
+      actualBottom: Number.parseFloat(inputStyle.paddingBottom),
+      expectedBottom: verticalPadding * progress
+    };
+  });
+  expect(Math.abs(geometry.actualTop - geometry.expectedTop), `${description} : le texte suit la hauteur interpolée du label.`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(geometry.actualBottom - geometry.expectedBottom), `${description} : le padding inférieur suit la progression du label.`).toBeLessThanOrEqual(0.5);
+}
+
 async function pressAndInspectRipple(page, target, testInfo, screenshotName, waitForRelease, rippleLayerSelector = ":scope > .m3-ripple-layer") {
   await target.evaluate((element) => {
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
@@ -1009,21 +1049,59 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeChecked();
 
   const filled = page.getByRole("textbox", { name: "Nom du prénom" });
+  const filledContainer = filled.locator("xpath=..");
   await filled.focus();
   await expect(filled).toBeFocused();
+  await expect.poll(
+    () => filledContainer.evaluate((element) => {
+      const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
+      return progress > 0 && progress < 1;
+    }),
+    { intervals: [1, 5, 10], timeout: 1_000 }
+  ).toBe(true);
+  await expectFilledTextPositionTracksLabel(filled, "Filled pendant FastSpatial");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("textfield-spring-intermediate.png"), fullPage: true });
+  }
+  const filledLabel = filledContainer.locator("label");
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize))
+    .toBe("12px");
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("1");
+  await expectFilledTextPositionTracksLabel(filled, "Filled stabilisé clair");
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("2px");
   await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
     .toBe("2px");
   await filled.fill("Alice");
+  await expectTextFieldLabelSeparated(filled, "TextField filled clair");
+  await filled.fill("");
+  await filled.blur();
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize))
+    .toBe("16px");
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("0");
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("1px");
 
   const outlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  const outlinedContainer = outlined.locator("xpath=..");
   await outlined.focus();
   await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
-  const outlinedShadow = await outlined.evaluate((element) => getComputedStyle(element.parentElement).boxShadow);
-  expect(outlinedShadow).not.toBe("none");
+  const outlinedLabel = outlinedContainer.locator("label");
+  await expect.poll(() => outlinedLabel.evaluate((element) => getComputedStyle(element).fontSize))
+    .toBe("12px");
+  await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("1");
+  await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("2px");
+  await expect.poll(() => outlined.evaluate((element) => getComputedStyle(element.parentElement).borderTopWidth))
+    .toBe("2px");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("textfield-outlined-focus-light.png"), fullPage: true });
   }
   await outlined.fill("benjamin@example.com");
+  await expectTextFieldLabelSeparated(outlined, "TextField outlined clair");
 
   const invalid = page.getByRole("textbox", { name: "Adresse invalide" });
   await expect(invalid).toHaveAttribute("aria-invalid", "true");
@@ -1062,8 +1140,27 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await darkSwitch.check();
   const darkThumb = darkSwitch.locator("xpath=following-sibling::span[1]/span");
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
-  await page.getByRole("textbox", { name: "Nom du prénom" }).fill("Alice");
-  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("benjamin@example.com");
+  const darkFilled = page.getByRole("textbox", { name: "Nom du prénom" });
+  const darkOutlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  const darkFilledContainer = darkFilled.locator("xpath=..");
+  await darkFilled.focus();
+  await expect.poll(
+    () => darkFilledContainer.evaluate((element) => {
+      const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
+      return progress > 0 && progress < 1;
+    }),
+    { intervals: [1, 5, 10], timeout: 1_000 }
+  ).toBe(true);
+  await expectFilledTextPositionTracksLabel(darkFilled, "Filled pendant FastSpatial sombre");
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("textfield-filled-dark-transition.png"), fullPage: true });
+  }
+  await expect.poll(() => darkFilledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress"))).toBe("1");
+  await expectTextFieldLabelSeparated(darkFilled, "TextField filled sombre");
+  await expectFilledTextPositionTracksLabel(darkFilled, "Filled stabilisé sombre");
+  await darkFilled.fill("Alice");
+  await darkOutlined.fill("benjamin@example.com");
+  await expectTextFieldLabelSeparated(darkOutlined, "TextField outlined sombre");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("switch-textfield-dark.png"), fullPage: true });
   }
@@ -1072,6 +1169,19 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await darkSwitch.uncheck();
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("16px");
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).left)).toBe("8px");
+
+  const reducedTextField = page.getByRole("textbox", { name: "Description" });
+  const reducedContainer = reducedTextField.locator("xpath=..");
+  await reducedTextField.focus();
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("1");
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("2px");
+  await reducedTextField.blur();
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("0");
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("1px");
 
   await page.setViewportSize({ width: 320, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
