@@ -678,8 +678,8 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.doesNotMatch(textFieldStyles, /transition:/);
   assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
   assert.match(textFieldComponent, /useMotionSpring\\(labelMinimized \\? 1 : 0, motionSpecs\\.fastSpatial\\)/);
-  assert.match(textFieldComponent, /useMotionSpring\\(focused \\? 1 : 0, motionSpecs\\.fastSpatial\\)/);
-  assert.match(textFieldComponent, /useMotionSpring\\(focused \\? 1 : 0, motionSpecs\\.fastEffects\\)/);
+  assert.match(textFieldComponent, /useMotionSpring\\(activeFocus \\? 1 : 0, motionSpecs\\.fastSpatial\\)/);
+  assert.match(textFieldComponent, /useMotionSpring\\(activeFocus \\? 1 : 0, motionSpecs\\.fastEffects\\)/);
   assert.match(textFieldComponent, /onFocus: \\(\\) => setFocused\\(true\\)/);
   assert.match(textFieldComponent, /onBlur: \\(\\) => setFocused\\(false\\)/);
   assert.match(textFieldStyles, /md-sys-color-error/);
