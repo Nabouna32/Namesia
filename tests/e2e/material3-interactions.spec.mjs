@@ -273,7 +273,7 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   const activeCompactDestination = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
   const secondaryColor = await page.locator("body").evaluate((element) => {
     const probe = document.createElement("span");
-    probe.style.color = "var(--md-sys-color-secondary)";
+    probe.style.color = "color-mix(in srgb, var(--md-sys-color-on-surface-variant) 0%, var(--md-sys-color-secondary) 100%)";
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
