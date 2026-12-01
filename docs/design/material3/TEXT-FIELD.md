@@ -100,7 +100,7 @@ L'artefact [15465862004](https://github.com/Nabouna32/Namesia/actions/runs/46605
 - `textfield-spring-intermediate.png` : état intermédiaire du ressort visible ; une image seule ne prouve pas sa trajectoire.
 - `switch-textfield-dark.png` : capture prise pendant la transition du label après saisie. Le chevauchement transitoire est explicitement prévu par AndroidX (`TextFieldImpl.kt`, `calculateHeight`), mais la comparaison source-à-source a révélé que le port Filled ne déplaçait pas le texte avec la hauteur interpolée du label. Le padding supérieur restait fixe à 24 px au lieu de suivre `topPadding + labelPlaceable.height` (32 → 24 px).
 
-La correction aligne maintenant le padding supérieur et inférieur Filled sur `labelProgress`. Le scénario Playwright vérifie cette relation pendant le ressort et à sa cible, en clair et sombre ; les captures intermédiaires restent conditionnées au label `diagnostic-playwright`. La validation du nouveau SHA et la revue de son nouvel artefact restent requises.
+La correction aligne maintenant le padding supérieur et inférieur Filled sur `labelProgress`. Le scénario Playwright vérifie cette relation pendant le ressort et à sa cible, en clair et sombre ; les captures intermédiaires restent conditionnées au label `diagnostic-playwright`. Le HEAD `b210a454bda5b723f825c9c182b2828d45d03a49` a ensuite passé CI et Preview, et son artefact diagnostique a été inspecté comme consigné ci-dessous.
 
 ### Revue visuelle du HEAD corrigé — 1er décembre 2026
 
@@ -115,6 +115,7 @@ L'artefact [15477633578](https://github.com/Nabouna32/Namesia/actions/runs/46630
 Validation sur ce même SHA : CI [#46629618705](https://github.com/Nabouna32/Namesia/actions/runs/46629618705), 277/277 tests, audit production, sources AndroidX, TypeScript et build réussis ; Preview [#46629618711](https://github.com/Nabouna32/Namesia/actions/runs/46629618711), 23 tests Playwright réussis ; diagnostic [#46630082409](https://github.com/Nabouna32/Namesia/actions/runs/46630082409), 25/25 Playwright réussis. L'artefact diagnostique est ponctuel ; le label `diagnostic-playwright` a été retiré après cette exécution.
 
 Le statut reste `partiel` : la croissance/défilement multiline, l'ensemble des états clavier, les autres viewports et une comparaison temporelle complète avec `CommonDecorationBox` ne sont pas couverts par cette revue.
+
 ## 8. Conclusion et suivi
 
 Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Le port utilise maintenant FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur du contour/indicateur. Les tests Playwright attendent les valeurs finales et les tailles typographiques BodyLarge/BodySmall ; ils ne prouvent pas encore la trajectoire visuelle complète ni la fidélité perceptible à AndroidX.
