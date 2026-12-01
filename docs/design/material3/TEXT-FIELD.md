@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.11
-- **Mis à jour le :** 2026-12-01 11:32:00 (Europe/Paris)
+- **Version :** 1.12
+- **Mis à jour le :** 2026-12-01 11:51:18 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -101,11 +101,25 @@ L'artefact [15465862004](https://github.com/Nabouna32/Namesia/actions/runs/46605
 - `switch-textfield-dark.png` : capture prise pendant la transition du label après saisie. Le chevauchement transitoire est explicitement prévu par AndroidX (`TextFieldImpl.kt`, `calculateHeight`), mais la comparaison source-à-source a révélé que le port Filled ne déplaçait pas le texte avec la hauteur interpolée du label. Le padding supérieur restait fixe à 24 px au lieu de suivre `topPadding + labelPlaceable.height` (32 → 24 px).
 
 La correction aligne maintenant le padding supérieur et inférieur Filled sur `labelProgress`. Le scénario Playwright vérifie cette relation pendant le ressort et à sa cible, en clair et sombre ; les captures intermédiaires restent conditionnées au label `diagnostic-playwright`. La validation du nouveau SHA et la revue de son nouvel artefact restent requises.
+
+### Revue visuelle du HEAD corrigé — 1er décembre 2026
+
+L'artefact [15477633578](https://github.com/Nabouna32/Namesia/actions/runs/46630082409/artifacts/15477633578), généré sur le SHA `b210a454bda5b723f825c9c182b2828d45d03a49`, a été extrait et les cinq captures TextField examinées :
+
+- `textfield-outlined-focus-light.png` : label compact et contour primaire lisibles ; le champ et son supporting text sont correctement espacés.
+- `textfield-spring-intermediate.png` : capture ponctuelle du label pendant FastSpatial ; elle montre l'état intermédiaire, sans constituer une preuve de trajectoire complète.
+- `textfield-filled-dark-transition.png` : état intermédiaire du label Filled en thème sombre ; la progression et les paddings correspondants sont également vérifiés par Playwright à chaque échantillon observé.
+- `switch-textfield-dark.png` : les valeurs Alice et e-mail sont lisibles sous leurs labels stabilisés en thème sombre ; aucun chevauchement résiduel observé.
+- `switch-textfield-compact.png` : composition à 320 px sans débordement horizontal manifeste. La navigation fixe apparaît superposée au document dans la capture fullPage ; cette image ne permet pas de juger sa position réelle par rapport au viewport pendant le défilement.
+
+Validation sur ce même SHA : CI [#46629618705](https://github.com/Nabouna32/Namesia/actions/runs/46629618705), 277/277 tests, audit production, sources AndroidX, TypeScript et build réussis ; Preview [#46629618711](https://github.com/Nabouna32/Namesia/actions/runs/46629618711), 23 tests Playwright réussis ; diagnostic [#46630082409](https://github.com/Nabouna32/Namesia/actions/runs/46630082409), 25/25 Playwright réussis. L'artefact diagnostique est ponctuel ; le label `diagnostic-playwright` a été retiré après cette exécution.
+
+Le statut reste `partiel` : la croissance/défilement multiline, l'ensemble des états clavier, les autres viewports et une comparaison temporelle complète avec `CommonDecorationBox` ne sont pas couverts par cette revue.
 ## 8. Conclusion et suivi
 
 Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Le port utilise maintenant FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur du contour/indicateur. Les tests Playwright attendent les valeurs finales et les tailles typographiques BodyLarge/BodySmall ; ils ne prouvent pas encore la trajectoire visuelle complète ni la fidélité perceptible à AndroidX.
 
-**Action suivante :** vérifier le nouveau SHA par CI/Preview et inspecter ses captures intermédiaires clair/sombre ; compléter ensuite la croissance multiline, le défilement, les états clavier et la comparaison de la trajectoire du label avec `CommonDecorationBox`.
+**Action suivante :** compléter la croissance et le défilement multiline, les états clavier, puis comparer la trajectoire complète du label avec `CommonDecorationBox` sur les viewports restants.
 
 
 ## Constat transversal — focus Material 3
