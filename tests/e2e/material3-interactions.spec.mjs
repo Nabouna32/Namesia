@@ -297,6 +297,55 @@ test("le ripple se libère après annulation, drag et réduction des mouvements"
   await expect(reduced.layer).toHaveCount(0, { timeout: 1_000 });
 });
 
+test("une nouvelle pression termine les ripples précédents sans relâcher les autres pointeurs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const chip = page.locator('button[aria-pressed="false"]').first();
+  await expect(chip).toBeVisible();
+  const bounds = await chip.boundingBox();
+  if (!bounds) throw new Error("La FilterChip doit être visible.");
+
+  const dispatchPointer = async (type, pointerId, isPrimary, offsetX) => {
+    await chip.evaluate((element, event) => {
+      element.dispatchEvent(new PointerEvent(event.type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: event.pointerId,
+        pointerType: "touch",
+        isPrimary: event.isPrimary,
+        button: 0,
+        buttons: event.type === "pointerdown" ? 1 : 0,
+        clientX: event.clientX,
+        clientY: event.clientY
+      }));
+    }, {
+      type,
+      pointerId,
+      isPrimary,
+      clientX: bounds.x + offsetX,
+      clientY: bounds.y + bounds.height / 2
+    });
+  };
+
+  const layer = chip.locator(":scope > .m3-ripple-layer");
+  await dispatchPointer("pointerdown", 31, true, bounds.width * 0.35);
+  await expect(layer.locator('[data-released="false"]')).toHaveCount(1);
+  await dispatchPointer("pointerdown", 32, false, bounds.width * 0.65);
+
+  const previousRipple = layer.locator('[data-released="true"]');
+  await expect(previousRipple).toHaveCount(1);
+  await expect(layer.locator('[data-released="false"]')).toHaveCount(1);
+  await expect(previousRipple).toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  await expect(previousRipple).toHaveCount(0, { timeout: 1_000 });
+
+  await dispatchPointer("pointerup", 31, true, bounds.width * 0.35);
+  await expect(layer.locator('[data-released="false"]')).toHaveCount(1);
+  await dispatchPointer("pointerup", 32, false, bounds.width * 0.65);
+  await expect(layer).toHaveCount(0, { timeout: 1_000 });
+});
+
 test("InputChip et destinations compactes/rail exposent leur ripple", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
