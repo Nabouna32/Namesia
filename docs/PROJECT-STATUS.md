@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.35
-- **Mis à jour le :** 2026-12-01 20:37:09 (Europe/Paris)
+- **Version :** 5.36
+- **Mis à jour le :** 2026-12-01 23:02:16 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -359,6 +359,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Correctifs de sécurité — terser et ws
 
-- Les tentatives Dependabot [#46727924719](https://github.com/Nabouna32/Namesia/actions/runs/46727924719) et [#46727925285](https://github.com/Nabouna32/Namesia/actions/runs/46727925285) ont échoué à cause des versions transitives épinglées par l'arbre OpenNext/Miniflare. Les versions corrigées identifiées sont `terser` 5.51.3 et `ws` 8.23.0.
-- La branche `audit/security-overrides` ajoute des overrides exacts dans `package.json`. Le lockfile a été régénéré par GitHub Actions [#46728489919](https://github.com/Nabouna32/Namesia/actions/runs/46728489919), sur Node 26.13.1 / npm 11.20.0, avec `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`. Les versions résolues dans `package-lock.json` sont bien `terser` 5.51.3 et `ws` 8.23.0. Le workflow temporaire a été retiré après usage ; aucune automatisation permanente n'a été ajoutée.
-- La PR de correctif est en validation ; ne déclarer les alertes closes qu'après CI, Preview, déploiement de production et vérification de l'état des alertes GitHub.
+- La PR #444 est fusionnée dans `main` au commit `2255851e1f2eb6c91f583ba41aa37f1683334c65`. Les vérifications [#46728988069](https://github.com/Nabouna32/Namesia/actions/runs/46728988069) et la Preview [#46728988924](https://github.com/Nabouna32/Namesia/actions/runs/46728988924) sont réussies sur le SHA de la PR ; la vérification [#46752147815](https://github.com/Nabouna32/Namesia/actions/runs/46752147815) et le déploiement de production [#46752147869](https://github.com/Nabouna32/Namesia/actions/runs/46752147869) sont également réussis sur le commit de fusion.
+- Les overrides exacts `terser@5.51.3` et `ws@8.23.0` restent actifs dans `package.json` et les versions sont confirmées dans le lockfile. La résolution des dépendances est corrigée dans le graphe installé, mais l'état de clôture des alertes GitHub n'a pas encore pu être vérifié ; elles ne sont donc pas déclarées résolues.
+- Les runs Dependabot [#46727924719](https://github.com/Nabouna32/Namesia/actions/runs/46727924719) et [#46727925285](https://github.com/Nabouna32/Namesia/actions/runs/46727925285) ont confirmé que les versions parentes actuelles imposent encore les versions vulnérables. Les chemins alternatifs proposés rétrogradent OpenNext vers `0.2.1` ou `0.5.6`, ce qui est rejeté.
+- Le retrait des correctifs est suivi dans [l'issue #447](https://github.com/Nabouna32/Namesia/issues/447). Ne les retirer qu'après publication d'une chaîne stable compatible, régénération du lockfile, CI/Preview et confirmation de fermeture des alertes.
+- Les PR #445 et #446 ont été fermées sans fusion : #445 contenait un arbre Git incomplet qui transformait presque tout le dépôt en suppressions ; #446 proposait un regroupement interdit par le contrat Dependabot déjà testé.
