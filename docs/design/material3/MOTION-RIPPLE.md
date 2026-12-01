@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.7
-- **Mis à jour le :** 2026-12-01 11:58:11 (Europe/Paris)
+- **Version :** 4.8
+- **Mis à jour le :** 2026-12-01 12:06:47 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -366,4 +366,14 @@ La révision AndroidX épinglée `919e948eaa351c590e7e6fc89d4014fad7a6e78c` term
 
 Le port Namesia termine maintenant toutes les ondes existantes dans `startRipple()`, sans les supprimer brutalement : les ondes en expansion finissent leur rayon avant le fondu, les ondes étendues passent en phase `releasing`. La garde `isPrimary` est retirée pour accepter les pressions de pointeurs secondaires, comme les multiples `PressInteraction.Press` AndroidX. Les identifiants de pointeur restent indépendants afin que le relâchement d'un doigt ne relâche pas les autres.
 
-Le nouveau scénario Playwright presse une FilterChip avec deux pointeurs, vérifie que le premier ripple est terminé et supprimé tandis que le second reste actif, puis relâche chaque pointeur séparément. La validation CI/Preview du nouveau HEAD reste requise ; l'audit du ripple demeure partiel tant que les trajectoires temporelles, l'alpha et les interruptions rapides ne sont pas comparés visuellement à Compose.
+Le nouveau scénario Playwright presse une FilterChip avec deux pointeurs, vérifie que le premier ripple est terminé et supprimé tandis que le second reste actif, puis relâche chaque pointeur séparément. Les captures diagnostiques sont conditionnées au label `diagnostic-playwright` et ne sont pas activées sur les builds ordinaires.
+
+
+Validation sur le SHA `69305bd447040354851d9900f8ab96a99c9f0ce8` :
+
+- CI [#46632687586](https://github.com/Nabouna32/Namesia/actions/runs/46632687586) : **277/277 tests**, audits production et complets, vérification AndroidX, TypeScript et build réussis.
+- Preview [#46632687530](https://github.com/Nabouna32/Namesia/actions/runs/46632687530) : build Cloudflare, contrôle HTTP et **26/26 Playwright** réussis ; URL https://pr-438-namesia.nabouna.workers.dev.
+- Artefact diagnostique [15480231051](https://github.com/Nabouna32/Namesia/actions/runs/46632687530/artifacts/15480231051) téléchargé et extrait (213 fichiers). Les trois captures `ripple-simultaneous-start.png`, `ripple-previous-releasing.png` et `ripple-previous-removed.png` ont été examinées : la nouvelle onde reste active après la fin de l'ancienne. Les captures unitaires existantes `filter-chip-ripple-expanding.png` et `filter-chip-ripple-early-release.png` confirment les phases d'expansion et de relâchement.
+- Le label `diagnostic-playwright` a été retiré après cette exécution ponctuelle.
+
+Limite de preuve : les images restent des instantanés ; le scénario E2E confirme les phases et l'indépendance des pointeurs, mais la trajectoire temporelle complète, la courbe d'alpha et l'équivalence physique avec Compose ne sont pas démontrées. La fondation Mouvement/ripple reste `partiel`.
