@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 11:32:00 Europe/Paris",
+  "recordedAt": "2026-12-01 11:51:18 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -481,7 +481,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "FastSpatial anime la progression du label et l'épaisseur du contour/indicateur ; FastEffects anime les couleurs. Le Filled TextField interpole maintenant son padding supérieur/inférieur avec la hauteur du label selon topPadding + labelPlaceable.height. Playwright vérifie cette relation pendant le ressort et à sa cible en clair/sombre. Confirmer sur le nouvel artefact Preview, puis compléter multiline, scroll, clavier et comparaison avec CommonDecorationBox ; statut partiel.",
+      "nextAudit": "La revue de l'artefact 15477633578 confirme les états Filled/Outlined examinés en clair/sombre et à 320 px ; Playwright 25/25 valide le placement du texte Filled pendant FastSpatial et à sa cible. Statut partiel : compléter la croissance/défilement multiline, les états clavier, les viewports restants et la comparaison temporelle complète avec CommonDecorationBox.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
