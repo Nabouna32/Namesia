@@ -1052,15 +1052,15 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const filledContainer = filled.locator("xpath=..");
   await filled.focus();
   await expect(filled).toBeFocused();
+  await expect.poll(
+    () => filledContainer.evaluate((element) => {
+      const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
+      return progress > 0 && progress < 1;
+    }),
+    { intervals: [1, 5, 10], timeout: 1_000 }
+  ).toBe(true);
+  await expectFilledTextPositionTracksLabel(filled, "Filled pendant FastSpatial");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    await expect.poll(
-      () => filledContainer.evaluate((element) => {
-        const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
-        return progress > 0 && progress < 1;
-      }),
-      { intervals: [1, 5, 10], timeout: 1_000 }
-    ).toBe(true);
-    await expectFilledTextPositionTracksLabel(filled, "Filled pendant FastSpatial");
     await page.screenshot({ path: testInfo.outputPath("textfield-spring-intermediate.png"), fullPage: true });
   }
   const filledLabel = filledContainer.locator("label");
@@ -1143,16 +1143,16 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const darkFilled = page.getByRole("textbox", { name: "Nom du prénom" });
   const darkOutlined = page.getByRole("textbox", { name: "Adresse e-mail" });
   await darkFilled.fill("Alice");
+  const darkFilledContainer = darkFilled.locator("xpath=..");
+  await expect.poll(
+    () => darkFilledContainer.evaluate((element) => {
+      const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
+      return progress > 0 && progress < 1;
+    }),
+    { intervals: [1, 5, 10], timeout: 1_000 }
+  ).toBe(true);
+  await expectFilledTextPositionTracksLabel(darkFilled, "Filled pendant FastSpatial sombre");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-    const darkFilledContainer = darkFilled.locator("xpath=..");
-    await expect.poll(
-      () => darkFilledContainer.evaluate((element) => {
-        const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
-        return progress > 0 && progress < 1;
-      }),
-      { intervals: [1, 5, 10], timeout: 1_000 }
-    ).toBe(true);
-    await expectFilledTextPositionTracksLabel(darkFilled, "Filled pendant FastSpatial sombre");
     await page.screenshot({ path: testInfo.outputPath("textfield-filled-dark-transition.png"), fullPage: true });
   }
   await expectTextFieldLabelSeparated(darkFilled, "TextField filled sombre");
