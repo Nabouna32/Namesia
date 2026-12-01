@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.4
-- **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
+- **Version :** 4.5
+- **Mis à jour le :** 2026-12-01 11:32:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -344,4 +344,4 @@ Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f` :
 - Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a généré l'[artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259), 214 fichiers. Il provient du même code applicatif, avant la correction d'une assertion de sérialisation couleur ; le scénario de ressort y avait réussi. Les images ne sont pas déclarées inspectées visuellement.
 - Le label `diagnostic-playwright` a été retiré après ce run : les captures restent ponctuelles.
 
-La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; la revue visuelle de TextField et la trajectoire complète du ripple restent à traiter.
+La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; la revue visuelle du nouveau mouvement TextField et la trajectoire complète du ripple restent à traiter. La revue de l'artefact #15465862004 a révélé et permis de corriger un écart de placement vertical Filled ; le nouvel artefact doit confirmer la correction.
