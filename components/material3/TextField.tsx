@@ -52,10 +52,11 @@ export function TextField({
   labelContainerSurface = "surface"
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
-  const labelMinimized = focused || value.length > 0;
+  const activeFocus = focused && !disabled;
+  const labelMinimized = activeFocus || value.length > 0;
   const labelProgress = useMotionSpring(labelMinimized ? 1 : 0, motionSpecs.fastSpatial);
-  const indicatorProgress = useMotionSpring(focused ? 1 : 0, motionSpecs.fastSpatial);
-  const effectsProgress = useMotionSpring(focused ? 1 : 0, motionSpecs.fastEffects);
+  const indicatorProgress = useMotionSpring(activeFocus ? 1 : 0, motionSpecs.fastSpatial);
+  const effectsProgress = useMotionSpring(activeFocus ? 1 : 0, motionSpecs.fastEffects);
   const motionStyle = {
     "--text-field-label-progress": labelProgress,
     "--text-field-indicator-width": `${1 + indicatorProgress}px`,
