@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 11:51:18 Europe/Paris",
+  "recordedAt": "2026-12-01 11:58:11 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -137,7 +137,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "Le solveur et le hook couvrent les six clés AndroidX ; Switch utilise FastSpatial/SnapSpec et NavigationBar/NavigationRail utilisent FastSpatial/DefaultEffects sur les changements de route réels. CI/Preview réussies sur le SHA 3699107370f1e405b4f02a4786379692d0832b9f ; le scénario de ressort est vert sur les deux navigations. Inspecter l'artefact diagnostique 15463541259, appliquer ensuite FastEffects/FastSpatial au TextField, puis produire la preuve temporelle complète du ripple (propagation, relâchement, clipping), des interruptions et de la navigation clavier.",
+      "nextAudit": "PR #437 fusionnée : TextField utilise FastSpatial/FastEffects et son padding Filled suit la hauteur interpolée du label ; artefact 15477633578 inspecté. PR #438 ajoute la fin de toutes les ondes existantes lors d'une nouvelle pression et accepte les pointeurs secondaires ; le scénario Playwright vérifie que l'ancien ripple disparaît tandis que le second reste actif. Valider CI/Preview puis comparer visuellement les trajectoires temporelles, alpha, clipping, relâchement et interruptions rapides avec AndroidX ; statut partiel.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -653,5 +653,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-01 11:51:18 Europe/Paris"
+  "updatedAt": "2026-12-01 11:58:11 Europe/Paris"
 }
