@@ -273,7 +273,7 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   const activeCompactDestination = page.locator(".navigation-bar a.navigation-item[href='/prenoms']");
   const secondaryColor = await page.locator("body").evaluate((element) => {
     const probe = document.createElement("span");
-    probe.style.color = "var(--md-sys-color-secondary)";
+    probe.style.color = "color-mix(in srgb, var(--md-sys-color-on-surface-variant) 0%, var(--md-sys-color-secondary) 100%)";
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -284,31 +284,40 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(compactDestination).toBeVisible();
   await expect(compactDestination).toHaveCSS("row-gap", "6px");
   await expect(compactDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
-  const indicatorMotion = await activeCompactDestination.locator(".navigation-item-indicator").evaluate((element) => {
-    const indicator = getComputedStyle(element, "::before");
+  const indicatorMotion = await activeCompactDestination.evaluate((element) => {
+    const indicator = element.querySelector(".navigation-item-indicator");
+    if (!indicator) throw new Error("L'indicateur actif doit être présent.");
+    const surface = getComputedStyle(indicator, "::before");
     return {
-      width: indicator.width,
-      opacity: indicator.opacity,
-      transitionProperty: indicator.transitionProperty,
-      transitionDuration: indicator.transitionDuration,
-      transitionTimingFunction: indicator.transitionTimingFunction,
-      iconColorDuration: getComputedStyle(element).transitionDuration
+      width: surface.width,
+      opacity: surface.opacity,
+      progress: element.style.getPropertyValue("--navigation-indicator-progress"),
+      alpha: element.style.getPropertyValue("--navigation-indicator-alpha"),
+      colorProgress: element.style.getPropertyValue("--navigation-color-progress")
     };
   });
   expect(indicatorMotion.width).toBe("56px");
   expect(indicatorMotion.opacity).toBe("1");
-  expect(indicatorMotion.transitionProperty).toContain("width");
-  expect(indicatorMotion.transitionProperty).toContain("opacity");
-  expect(indicatorMotion.transitionDuration).toContain("0.137s");
-  expect(indicatorMotion.transitionDuration).toContain("0.166s");
-  expect(indicatorMotion.transitionTimingFunction).toContain("linear(");
-  expect(indicatorMotion.iconColorDuration).toBe("0.166s");
-  const inactiveIndicator = await compactDestination.locator(".navigation-item-indicator").evaluate((element) => {
-    const indicator = getComputedStyle(element, "::before");
-    return { width: indicator.width, opacity: indicator.opacity };
+  expect(indicatorMotion.progress).toBe("1");
+  expect(indicatorMotion.alpha).toBe("1");
+  expect(indicatorMotion.colorProgress).toBe("100%");
+  const inactiveIndicator = await compactDestination.evaluate((element) => {
+    const indicator = element.querySelector(".navigation-item-indicator");
+    if (!indicator) throw new Error("L'indicateur inactif doit être présent.");
+    const surface = getComputedStyle(indicator, "::before");
+    return {
+      width: surface.width,
+      opacity: surface.opacity,
+      progress: element.style.getPropertyValue("--navigation-indicator-progress"),
+      alpha: element.style.getPropertyValue("--navigation-indicator-alpha"),
+      colorProgress: element.style.getPropertyValue("--navigation-color-progress")
+    };
   });
-  expect(inactiveIndicator.width).toBe("0px");
+  expect(inactiveIndicator.width).toBe("56px");
   expect(inactiveIndicator.opacity).toBe("0");
+  expect(inactiveIndicator.progress).toBe("0");
+  expect(inactiveIndicator.alpha).toBe("0");
+  expect(inactiveIndicator.colorProgress).toBe("0%");
   await pressAndInspectRipple(page, compactDestination, testInfo, "navigation-bar-favoris", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
 
@@ -345,6 +354,9 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   await expect(railDestination.locator(".navigation-item-indicator")).toHaveCSS("width", "56px");
   await pressAndInspectRipple(page, railDestination, testInfo, "navigation-rail-comparer", false, ".navigation-item-indicator > .m3-ripple-layer");
   await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
+  await expect.poll(() => railDestination.evaluate((element) =>
+    Number.parseFloat(element.style.getPropertyValue("--navigation-indicator-progress"))
+  )).toBe(1);
 
   await page.setViewportSize({ width: 768, height: 420 });
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
@@ -374,8 +386,11 @@ test("InputChip et destinations compactes/rail exposent leur ripple", async ({ p
   }
 });
 
-test("l'indicateur de navigation suit sa courbe et reste continu lors d'une interruption", async ({ page }) => {
-  for (const viewport of [{ width: 390, height: 844, shell: ".navigation-bar" }, { width: 1280, height: 900, shell: ".navigation-rail" }]) {
+test("les ressorts AndroidX animent les destinations réelles et gèrent les interruptions", async ({ page }, testInfo) => {
+  for (const viewport of [
+    { width: 390, height: 844, shell: ".navigation-bar" },
+    { width: 1280, height: 900, shell: ".navigation-rail" }
+  ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
@@ -384,68 +399,75 @@ test("l'indicateur de navigation suit sa courbe et reste continu lors d'une inte
     const explorer = destination("/prenoms");
     const favorites = destination("/favoris");
     const compare = destination("/comparer");
-    const favoritesIndicator = favorites.locator(".navigation-item-indicator");
-    const compareIndicator = compare.locator(".navigation-item-indicator");
+    const progress = (element) => element.evaluate((node) =>
+      Number.parseFloat(node.style.getPropertyValue("--navigation-indicator-progress"))
+    );
+    const effects = (element) => element.evaluate((node) =>
+      Number.parseFloat(node.style.getPropertyValue("--navigation-indicator-alpha"))
+    );
+    const colorProgress = (element) => element.evaluate((node) =>
+      Number.parseFloat(node.style.getPropertyValue("--navigation-color-progress"))
+    );
+    const observeTransitionStart = (href, previousHref) => page.evaluate(({ shell, href, previousHref }) =>
+      new Promise((resolve) => {
+        const destination = document.querySelector(`${shell} a.navigation-item[href="${href}"]`);
+        const previous = previousHref
+          ? document.querySelector(`${shell} a.navigation-item[href="${previousHref}"]`)
+          : null;
+        if (!destination) throw new Error("La destination observée doit être présente.");
+        const observe = () => {
+          const value = Number.parseFloat(destination.style.getPropertyValue("--navigation-indicator-progress"));
+          if (value > 0) {
+            resolve({
+              progress: value,
+              previousProgress: previous
+                ? Number.parseFloat(previous.style.getPropertyValue("--navigation-indicator-progress"))
+                : null,
+              pathname: window.location.pathname
+            });
+            return;
+          }
+          requestAnimationFrame(observe);
+        };
+        requestAnimationFrame(observe);
+      }), { shell: viewport.shell, href, previousHref });
+    const clickDestination = async (element) => {
+      await element.scrollIntoViewIfNeeded();
+      const bounds = await element.boundingBox();
+      if (!bounds) throw new Error("La destination à cliquer doit être visible.");
+      await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    };
 
-    await expect(explorer).toHaveClass(/is-active/);
-    await expect(favoritesIndicator).toHaveCSS("width", "56px");
-    const initial = await favoritesIndicator.evaluate((element) => {
-      const indicator = getComputedStyle(element, "::before");
-      return { width: indicator.width, opacity: Number(indicator.opacity) };
-    });
-    expect(initial.width).toBe("0px");
-    expect(initial.opacity).toBe(0);
+    await expect(explorer).toHaveAttribute("aria-current", "page");
+    await expect.poll(() => progress(favorites)).toBe(0);
 
-    await page.evaluate((shell) => {
-      const root = document.querySelector(shell);
-      if (!root) throw new Error("Le shell de navigation testé doit être présent.");
-      root.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
-      root.querySelector(`.navigation-item[href="/favoris"]`)?.classList.add("is-active");
-    }, viewport.shell);
-    await page.waitForTimeout(40);
+    const favoritesStart = observeTransitionStart("/favoris");
+    await clickDestination(favorites);
+    const firstTransition = await favoritesStart;
+    expect(firstTransition.pathname).toBe("/favoris");
+    expect(firstTransition.progress).toBeGreaterThan(0);
+    expect(firstTransition.progress).toBeLessThan(1);
 
-    const transition = await favoritesIndicator.evaluate((element) => {
-      const indicator = getComputedStyle(element, "::before");
-      return {
-        duration: indicator.transitionDuration,
-        property: indicator.transitionProperty,
-        timingFunction: indicator.transitionTimingFunction
-      };
-    });
-    expect(transition.property).toContain("width");
-    expect(transition.duration).toContain("0.137s");
-    expect(transition.timingFunction).toContain("linear(");
-    const intermediate = await favoritesIndicator.evaluate((element) => {
-      const indicator = getComputedStyle(element, "::before");
-      return { width: Number.parseFloat(indicator.width), opacity: Number(indicator.opacity) };
-    });
-    expect(intermediate.width).toBeGreaterThan(0);
-    expect(intermediate.width).toBeLessThan(56);
-    expect(intermediate.opacity).toBeGreaterThan(0);
-    expect(intermediate.opacity).toBeLessThan(1);
+    const compareStart = observeTransitionStart("/comparer", "/favoris");
+    await clickDestination(compare);
+    const interruptedTransition = await compareStart;
+    expect(interruptedTransition.pathname).toBe("/comparer");
+    expect(interruptedTransition.progress).toBeGreaterThan(0);
+    expect(interruptedTransition.progress).toBeLessThan(1);
+    expect(interruptedTransition.previousProgress).toBeGreaterThan(0);
+    expect(interruptedTransition.previousProgress).toBeLessThan(1);
 
-    const continuity = await page.evaluate((shell) => {
-      const root = document.querySelector(shell);
-      const previous = root?.querySelector(`.navigation-item[href="/favoris"] .navigation-item-indicator`);
-      const next = root?.querySelector(`.navigation-item[href="/comparer"] .navigation-item-indicator`);
-      if (!root || !previous || !next) throw new Error("Les indicateurs à interrompre doivent être présents dans le shell visible.");
-      const before = Number.parseFloat(getComputedStyle(previous, "::before").width);
-      root.querySelector(".navigation-item.is-active")?.classList.remove("is-active");
-      next.closest(".navigation-item")?.classList.add("is-active");
-      const after = Number.parseFloat(getComputedStyle(previous, "::before").width);
-      return { before, after, difference: Math.abs(after - before) };
-    }, viewport.shell);
-    expect(continuity.before).toBeGreaterThan(0);
-    expect(continuity.before).toBeLessThan(56);
-    expect(continuity.difference, "Un changement de destination ne doit pas provoquer de saut géométrique de l'indicateur interrompu.")
-      .toBeLessThan(2);
-
-    await expect.poll(() => compareIndicator.evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element, "::before").width)
-    ), { timeout: 1_000 }).toBe(56);
-    await expect.poll(() => favoritesIndicator.evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element, "::before").width)
-    ), { timeout: 1_000 }).toBe(0);
+    await expect.poll(() => progress(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(1);
+    await expect.poll(() => effects(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(1);
+    await expect.poll(() => colorProgress(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(100);
+    await expect.poll(() => progress(favorites), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(0);
+    await expect.poll(() => effects(favorites), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await explorer.click();
+    await expect(page).toHaveURL(/\/prenoms(?:\?|$)/);
+    await expect.poll(() => progress(explorer), { intervals: [1, 5, 10], timeout: 1_000 }).toBe(1);
+    await expect.poll(() => effects(explorer), { intervals: [1, 5, 10], timeout: 1_000 }).toBe(1);
+    await expect.poll(() => progress(compare), { intervals: [1, 5, 10], timeout: 1_000 }).toBe(0);
   }
 });
 

@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
+- **Version :** 2.0
+- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -153,3 +153,10 @@ Ces captures confirment ces états ponctuels, pas la trajectoire temporelle du r
 - Le run Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) a réussi, avec Playwright **15/15 sans retry**.
 - Limites : les images d'états pressés sont ponctuelles ; elles ne prouvent ni le timing, ni l'expansion, ni le relâchement précoce, ni les interruptions répétées. La matrice complète thèmes × états × viewports et l'animation spring restent à auditer. Statut conservé : `non-audité`.
 
+
+
+## Animation de sélection — 1er décembre 2026
+
+Les destinations utilisent `useMotionSpring` : FastSpatial pilote la progression de l'indicateur et DefaultEffects son alpha ainsi que les couleurs d'icône et de libellé. La cible du ripple reste fixe pendant le mouvement. Les détails du port et ses limites sont centralisés dans [Mouvement et ripple](MOTION-RIPPLE.md).
+
+Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f`, la CI [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) et la Preview [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) réussissent ; Playwright valide **23/23**. Le scénario de sélection réelle, interruption et reduced motion réussit pour cette navigation. L'artefact diagnostique ponctuel [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) est disponible ; les images ne sont pas déclarées inspectées visuellement. Le label de capture a été retiré après ce passage. Le statut reste `non-audité` jusqu'à la revue visuelle et la matrice complète des états/thèmes.

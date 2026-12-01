@@ -1,10 +1,10 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 3.9
-- **Mis à jour le :** 2026-11-30 20:51:31 (Europe/Paris)
+- **Version :** 4.1
+- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
-- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
+- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
 ## Sources épinglées
 
@@ -49,7 +49,7 @@ Contrats de composants relevés dans la révision épinglée :
 - **NavigationBar / NavigationRail** : couleurs d'icône et de libellé et alpha de l'indicateur utilisent DefaultEffects ; la progression de taille de l'indicateur utilise FastSpatial.
 - **TextField** : couleur du conteneur et de l'indicateur utilisent FastEffects ; largeur de l'indicateur utilise FastSpatial. Le mouvement du label doit être suivi séparément via la décoration commune.
 
-Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. FastEffects n'est pas encore appliqué à TextField et NavigationBar/Rail ; le ripple conserve ses durées CSS et sa trajectoire doit encore être comparée temporellement. La fondation reste donc partielle.
+Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. Le moteur de ressort est maintenant appliqué aux destinations de NavigationBar et NavigationRail. TextField conserve encore ses transitions CSS `short3` et doit être aligné sur FastEffects/FastSpatial. Le ripple conserve son moteur et ses durées Web ; sa trajectoire complète, son relâchement précoce et ses interruptions doivent encore être comparés temporellement. La fondation reste donc partielle.
 
 
 ## Configuration du focus par défaut
@@ -279,9 +279,17 @@ Le schéma standard AndroidX 1.5.0 fixe :
 - Le ripple reste dans une cible distincte de 56 × 32 dp : AndroidX sépare explicitement la cible d'indication de la surface dont la largeur s'anime.
 - Lorsque alwaysShowLabel est vrai, la position du libellé et de l'icône ne se déplace pas. Namesia garde les libellés visibles ; seule la couleur change. Les variantes home/home-filled et favorite/favorite-filled sont des contenus d'icône fournis par Namesia ; AndroidX ne définit pas de transition de forme automatique, donc le changement de glyphe reste instantané.
 
-Le port Web utilise deux courbes CSS linear() échantillonnées depuis la réponse analytique des springs standards : 137 ms pour la progression spatiale et 166 ms pour les effets, jusqu'à environ 99 % de la réponse. La surface visuelle est un pseudo-élément centré dont la largeur passe de 0 à 56 px et l'alpha de 0 à 1 ; le wrapper de 56 × 32 px reste stable pour le ripple.
+Le port Web utilise maintenant le moteur partagé `useMotionSpring` dans `NavigationDestinations.tsx` :
 
-**Limite explicite :** une transition CSS interrompue repart de sa valeur calculée sans conserver toute la vitesse instantanée du spring Compose. Le port reproduit la réponse standard au repos et au changement de sélection simple, mais ne revendique pas une équivalence physique exacte lors de changements de cible répétés pendant l'animation. prefers-reduced-motion réduit toujours les durées à 0,01 ms.
+- `FastSpatial` anime une progression normalisée de 0 à 1 ; `scaleX` applique cette progression à la largeur maximale de l'indicateur (56 px en compact/rail, 48 px dans la barre paysage).
+- `DefaultEffects` anime l'alpha de l'indicateur et la progression des couleurs d'icône et de libellé via `color-mix` en sRGB.
+- Le wrapper de l'indicateur reste stable à 56 × 32 px (48 × 40 px pour l'adaptation paysage) afin que la cible du ripple ne change pas pendant l'animation.
+- Le changement de route met à jour la cible React réelle. Le hook reprend la position et la vitesse conservées dans son état courant au lieu de repartir de zéro ; la continuité est aussi couverte par le solveur analytique.
+- `prefers-reduced-motion` rejoint directement la cible, sans transition CSS résiduelle.
+
+Les courbes CSS `linear()` échantillonnées précédemment sont supprimées. Les scénarios Playwright interagissent maintenant avec les vrais liens Next.js en NavigationBar et NavigationRail, vérifient les progressions spatiale/effets, interrompent une sélection avant son terme et contrôlent le mode réduit. Les captures de l'état intermédiaire sont conditionnées par `PLAYWRIGHT_DIAGNOSTICS=true` ; elles ne sont donc pas produites à chaque build.
+
+**Limites explicites :** la progression des couleurs est une interpolation CSS sRGB et le port Web reste une adaptation de Compose, pas l'exécution du moteur Compose. La CI/Preview et l'inspection des captures du SHA de la PR #436 restent en attente. Les statuts NavigationBar/NavigationRail restent non audités ; TextField n'utilise pas encore le hook partagé et la trajectoire complète du ripple n'est pas encore prouvée.
 
 La barre paysage à hauteur compacte (48 × 40 px, libellé horizontal) est une adaptation Web Namesia, distincte de la variante verticale AndroidX. Elle reste auditée séparément.
 
@@ -324,3 +332,16 @@ Preview [#46253547434](https://github.com/Nabouna32/Namesia/actions/runs/4625354
 **Limite de preuve inchangée :** ces captures sont des images statiques. Elles ne démontrent ni la trajectoire complète du ripple, ni son alpha au cours du temps, ni la conservation de la vitesse lors d'une interruption spring. Le scénario Playwright de sélection mesure une transition CSS après mutation de classes dans le shell ; il vérifie la courbe CSS déclarée et sa continuité géométrique, mais ne constitue pas à lui seul une preuve du comportement React réel ni une comparaison physique avec Compose. Il faut donc conserver les statuts NavigationBar/NavigationRail à `non-audité` et Mouvement/ripple à `partiel`.
 
 La suite doit remplacer cette preuve indirecte par des scénarios de parcours réels et une capture temporelle exploitable, puis comparer les états pressé, relâché, interrompu, focus, hover et reduced motion en clair/sombre. Aucun composant n'est déclaré conforme sur ce lot.
+
+
+## Validation CI/Preview — PR #436 — 1er décembre 2026
+
+Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f` :
+
+- Vérifications [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) : audits de dépendances, **277 tests**, TypeScript et build réussis.
+- Preview Cloudflare [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) : construction, contrôle HTTP et Playwright **23/23** réussis. Les deux tests de captures diagnostiques sont ignorés dans ce run normal.
+- Le scénario « les ressorts AndroidX animent les destinations réelles et gèrent les interruptions » réussit pour NavigationBar et NavigationRail, avec reduced motion.
+- Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a généré l'[artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259), 214 fichiers. Il provient du même code applicatif, avant la correction d'une assertion de sérialisation couleur ; le scénario de ressort y avait réussi. Les images ne sont pas déclarées inspectées visuellement.
+- Le label `diagnostic-playwright` a été retiré après ce run : les captures restent ponctuelles.
+
+La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; TextField et la trajectoire complète du ripple restent à traiter.
