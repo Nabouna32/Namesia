@@ -2,7 +2,7 @@
 
 - **Statut :** partiel
 - **Version :** 1.1
-- **Mis à jour le :** 2026-12-01 20:11:25 (Europe/Paris)
+- **Mis à jour le :** 2026-12-01 20:15:01 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -17,6 +17,7 @@
 - `styles/material3/tokens.css`
 - `components/material3/TextField.module.css`
 - `components/material3/ListItem.module.css`
+- `app/globals.css`
 
 ## Contrôles existants
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 20:11:25 Europe/Paris",
+  "recordedAt": "2026-12-01 20:15:01 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -67,7 +67,8 @@
       "implementationFiles": [
         "styles/material3/tokens.css",
         "components/material3/TextField.module.css",
-        "components/material3/ListItem.module.css"
+        "components/material3/ListItem.module.css",
+        "app/globals.css"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Shapes.kt",

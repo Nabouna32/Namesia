@@ -353,6 +353,7 @@ test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées",
   assert.match(checkboxStyles, /border-radius:\s*2px/);
   assert.ok(textFieldStyles.includes("border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-none) var(--md-sys-shape-corner-none);"));
   assert.ok(listItemStyles.includes("border-radius: var(--md-sys-shape-corner-none);"));
+  assert.ok(globalCss.includes([".navigation-bar,", ".navigation-rail {", "  display: none;", "  border-radius: var(--md-sys-shape-corner-none);", "}"].join(String.fromCharCode(10))));
   assert.ok(!allCss.replace(checkboxStyles, "").includes("var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;"));
   const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
   assert.match(navigationItemRule, /gap:\s*6px/);

@@ -2,7 +2,7 @@
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
 - **Version :** 5.32
-- **Mis à jour le :** 2026-12-01 20:11:25 (Europe/Paris)
+- **Mis à jour le :** 2026-12-01 20:15:01 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -341,5 +341,5 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## Fondation Material 3 — Formes
 
 - Les sources AndroidX épinglées `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt` sont désormais contrôlées ensemble. L'échelle CSS couvre none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 px et full/pill.
-- Les coins nuls du Filled TextField et du ListItem sont exprimés par `corner-none`. Le rayon 2 px du Checkbox reste l'exception composant source-vérifiée.
+- Les coins nuls du Filled TextField, du ListItem et des conteneurs NavigationBar/NavigationRail sont exprimés par `corner-none`. Le rayon 2 px du Checkbox reste l'exception composant source-vérifiée.
 - Le statut de la fondation reste **partiel** : les valeurs et sources sont vérifiées par contrat, mais aucune revue visuelle de Preview n'a encore été effectuée. La fiche canonique est [SHAPES.md](design/material3/SHAPES.md).
