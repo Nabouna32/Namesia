@@ -1,0 +1,45 @@
+name: Regénérer le lockfile de sécurité
+
+on:
+  push:
+    branches:
+      - audit/security-overrides
+
+permissions:
+  contents: write
+
+concurrency:
+  group: security-lockfile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer la branche
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+
+      - name: Régénérer le lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Committer le lockfile régénéré
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Le lockfile est déjà à jour."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Régénérer le lockfile avec les overrides de sécurité"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
