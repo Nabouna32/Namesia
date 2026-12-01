@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.34
-- **Mis à jour le :** 2026-12-01 20:30:06 (Europe/Paris)
+- **Version :** 5.35
+- **Mis à jour le :** 2026-12-01 20:37:09 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -38,7 +38,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le déploiement de production du commit `9cb2fa3b20ac227d67710f782547d5aa62dc8971` est validé après la fusion #442. La CI [#46726434801](https://github.com/Nabouna32/Namesia/actions/runs/46726434801) et le déploiement Cloudflare avec contrôles post-déploiement [#46726434845](https://github.com/Nabouna32/Namesia/actions/runs/46726434845) ont réussi sur ce SHA exact. Le Worker `namesia` est en version 108 à 100 % ; la ressource Open Graph répond `200 image/png`.
+- Le déploiement de production du commit `806d955688c874e502b1eb8187610a30254972ef` est validé après la fusion #443. La CI [#46727876849](https://github.com/Nabouna32/Namesia/actions/runs/46727876849) et le déploiement Cloudflare avec contrôles post-déploiement [#46727876859](https://github.com/Nabouna32/Namesia/actions/runs/46727876859) ont réussi sur ce SHA exact. Le Worker `namesia` est en version 109 à 100 % ; la ressource Open Graph répond `200 image/png`.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
@@ -345,13 +345,20 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Preview [#46725823634](https://github.com/Nabouna32/Namesia/actions/runs/46725823634) : contrôle HTTP et Open Graph réussis, 24 tests Playwright réussis ; deux diagnostics ignorés faute de label. Aucune capture inspectée ; la fondation reste partielle.
 - CI de fusion [#46726434801](https://github.com/Nabouna32/Namesia/actions/runs/46726434801) et déploiement de production [#46726434845](https://github.com/Nabouna32/Namesia/actions/runs/46726434845) réussis. Worker `namesia` version 108 à 100 %.
 
+## PR #443 — Mise à jour OpenNext, glob et minimatch
+
+- PR [#443](https://github.com/Nabouna32/Namesia/pull/443) fusionnée dans `main` au commit `806d955688c874e502b1eb8187610a30254972ef` : `@opennextjs/cloudflare` 1.20.19, `@opennextjs/aws` 4.2.1, `glob` 14.0.7 et `minimatch` 11.0.10.
+- CI [#46727196167](https://github.com/Nabouna32/Namesia/actions/runs/46727196167) : 277/277 tests, audits npm au seuil high, TypeScript et build réussis. Preview [#46727196252](https://github.com/Nabouna32/Namesia/actions/runs/46727196252) : Worker [pr-443-namesia.nabouna.workers.dev](https://pr-443-namesia.nabouna.workers.dev), contrôles HTTP/Open Graph réussis, 24 tests Playwright réussis ; deux diagnostics ignorés faute de label.
+- CI de fusion [#46727876849](https://github.com/Nabouna32/Namesia/actions/runs/46727876849) et déploiement production [#46727876859](https://github.com/Nabouna32/Namesia/actions/runs/46727876859) réussis. Worker `namesia` version 109 à 100 %. Les PR Dependabot #440 et #441 ont été fermées comme doublons après vérification de l'identité de leurs deux fichiers de dépendances.
+
 ## Fondation Material 3 — Formes
 
 - Les sources AndroidX épinglées `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt` sont désormais contrôlées ensemble. L'échelle CSS couvre none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 px et full/pill.
 - Les coins nuls du Filled TextField, du ListItem et des conteneurs NavigationBar/NavigationRail sont exprimés par `corner-none`. Le rayon 2 px du Checkbox reste l'exception composant source-vérifiée.
 - CI [#46724505646](https://github.com/Nabouna32/Namesia/actions/runs/46724505646) validée sur le SHA de code `74b1f27263f92ce7a4b7a3c527c3baec70508741` : 277/277 tests, 78 sources AndroidX, audits, TypeScript et build réussis. Preview [#46724505493](https://github.com/Nabouna32/Namesia/actions/runs/46724505493) validée : Worker [pr-442-namesia.nabouna.workers.dev](https://pr-442-namesia.nabouna.workers.dev), contrôle HTTP réussi, 24 tests Playwright réussis et deux tests de captures diagnostiques ignorés faute de label. Aucune capture n'a été inspectée ; le statut reste **partiel** jusqu'à la revue visuelle. Fiche canonique : [SHAPES.md](design/material3/SHAPES.md).
 
-## Sécurité des dépendances — suivi
+## Correctifs de sécurité — terser et ws
 
-- Les PR Dependabot [#440](https://github.com/Nabouna32/Namesia/pull/440) et [#441](https://github.com/Nabouna32/Namesia/pull/441) contenaient exactement les mêmes `package.json` et `package-lock.json` (mêmes SHA de blobs). Leurs CI passaient, mais la Preview Cloudflare est volontairement exclue pour `dependabot[bot]` par `.github/workflows/cloudflare.yml`. Les changements sont rejoués sur une branche Namesia pour obtenir une Preview complète avant fusion.
-- Deux alertes restent à traiter séparément : `terser` 5.46.0 (version corrigée identifiée : 5.51.3) et `ws` 8.21.0 (version corrigée identifiée : 8.23.0). Les mises à jour automatiques ne trouvent pas de chemin compatible dans les dépendances transitives actuelles ; la mise à jour OpenNext/glob/minimatch ne prétend pas résoudre ces alertes. Un suivi dédié doit appliquer les overrides nécessaires et régénérer le lockfile via CI.
+- Les tentatives Dependabot [#46727924719](https://github.com/Nabouna32/Namesia/actions/runs/46727924719) et [#46727925285](https://github.com/Nabouna32/Namesia/actions/runs/46727925285) ont échoué à cause des versions transitives épinglées par l'arbre OpenNext/Miniflare. Les versions corrigées identifiées sont `terser` 5.51.3 et `ws` 8.23.0.
+- La branche `audit/security-overrides` ajoute des overrides exacts dans `package.json`. Le lockfile a été régénéré par GitHub Actions [#46728489919](https://github.com/Nabouna32/Namesia/actions/runs/46728489919), sur Node 26.13.1 / npm 11.20.0, avec `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`. Les versions résolues dans `package-lock.json` sont bien `terser` 5.51.3 et `ws` 8.23.0. Le workflow temporaire a été retiré après usage ; aucune automatisation permanente n'a été ajoutée.
+- La PR de correctif est en validation ; ne déclarer les alertes closes qu'après CI, Preview, déploiement de production et vérification de l'état des alertes GitHub.
