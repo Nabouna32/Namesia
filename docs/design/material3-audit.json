@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 12:06:47 Europe/Paris",
+  "recordedAt": "2026-12-01 20:11:25 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -63,18 +63,22 @@
     {
       "id": "shapes",
       "name": "Formes",
-      "auditStatus": "non-audité",
+      "auditStatus": "partiel",
       "implementationFiles": [
-        "styles/material3/tokens.css"
+        "styles/material3/tokens.css",
+        "components/material3/TextField.module.css",
+        "components/material3/ListItem.module.css"
       ],
       "androidxSources": [
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ShapeTokens.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Shapes.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ShapeTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ShapeKeyTokens.kt"
       ],
       "existingChecks": [
         "tests/design-contract.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "Comparer chaque token corner, formes composant, découpe, états et géométries Web.",
+      "nextAudit": "L'échelle Shapes/ShapeDefaults est désormais rapprochée des sources épinglées : none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 dp et full (CircleShape). Les tokens CSS correspondants sont vérifiés en CI ; Filled TextField et ListItem expriment maintenant explicitement leurs coins nuls. Statut partiel : aucune revue visuelle des formes n'a encore été effectuée sur Preview ; inspecter clair/sombre, les composants consommateurs, le clipping et les viewports avant toute promotion.",
       "auditDocument": "docs/design/material3/SHAPES.md"
     },
     {
