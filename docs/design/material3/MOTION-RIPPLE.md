@@ -2,9 +2,9 @@
 
 - **Statut :** partiel
 - **Version :** 4.0
-- **Mis à jour le :** 2026-12-01 08:34:45 (Europe/Paris)
+- **Mis à jour le :** 2026-12-01 08:40:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
-- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
+- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
 ## Sources épinglées
 

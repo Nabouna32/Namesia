@@ -139,13 +139,11 @@ test("les animations globales utilisent les tokens de mouvement", () => {
   assert.doesNotMatch(allCss, /#[0-9a-f]{3,8}\b/i);
   assert.doesNotMatch(allCss, /box-shadow:\s*var\(--md-sys-elevation-/);
   assert.match(globalCss, /\.skip-link\s*\{[^}]*transition: transform var\(--md-sys-motion-duration-short3\) var\(--md-sys-motion-easing-standard\)/s);
-  const cssWithoutNavigationSprings = allCss
-    .replace(/transition: color 166ms linear\([^;]+\);/g, "")
-    .replace(/transition:\s*width 137ms linear\([^;]+\),\s*opacity 166ms linear\([^;]+\);/g, "");
-  assert.doesNotMatch(cssWithoutNavigationSprings, /transition\s*:[^;]*(?:\d+(?:\.\d+)?(?:ms|s))/i);
-  assert.equal((globalCss.match(/transition: color 166ms linear\(/g) ?? []).length, 2);
-  assert.match(globalCss, /width 137ms linear\(/);
-  assert.match(globalCss, /opacity 166ms linear\(/);
+  assert.doesNotMatch(allCss, /transition\s*:[^;]*(?:\d+(?:\.\d+)?(?:ms|s))/i);
+  assert.doesNotMatch(allCss, /137ms linear|166ms linear/);
+  assert.match(navigationComponent, /useMotionSpring\(active \? 1 : 0, motionSpecs\.fastSpatial\)/);
+  assert.match(navigationComponent, /useMotionSpring\(active \? 1 : 0, motionSpecs\.defaultEffects\)/);
+  assert.match(navigationComponent, /style=\{motionStyle\}/);
   assert.match(globalCss, /--navigation-indicator-active-width: 56px/);
   assert.match(globalCss, /--navigation-indicator-active-width: 48px/);
 });
@@ -546,10 +544,12 @@ test("NavigationBar et NavigationRail utilisent le rôle M3 label-medium à tout
   assert.match(navigationRule, /line-height:\s*var\(--md-sys-typescale-label-medium-line-height\)/);
   assert.match(navigationRule, /letter-spacing:\s*var\(--md-sys-typescale-label-medium-tracking\)/);
   assert.match(navigationRule, /gap:\s*6px/);
-  const activeNavigationRule = globalCss.match(/\.navigation-item\.is-active\s*\{([^}]*)\}/s)?.[1] ?? "";
-  assert.match(activeNavigationRule, /color:\s*var\(--md-sys-color-secondary\)/);
+  assert.doesNotMatch(globalCss, /\.navigation-item\.is-active\s*\{/);
+  assert.match(navigationRule, /color:\s*color-mix\(in srgb,[^;]*var\(--md-sys-color-secondary\)/);
+  assert.match(navigationRule, /--navigation-color-progress:\s*0%/);
   const navigationIndicator = globalCss.match(/\.navigation-item-indicator\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(navigationIndicator, /width:\s*56px/);
+  assert.match(navigationIndicator, /color:\s*color-mix\(in srgb,[^;]*var\(--md-sys-color-on-secondary-container\)/);
   const railItemRule = globalCss.match(/\.navigation-rail \.navigation-item\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(railItemRule, /min-height:\s*56px/);
   assert.match(railItemRule, /justify-content:\s*flex-start/);
