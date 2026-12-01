@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-29 18:32:00 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-12-01 08:34:45 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -153,3 +153,10 @@ Ces captures confirment ces états ponctuels, pas la trajectoire temporelle du r
 - Le run Preview [#46285351183](https://github.com/Nabouna32/Namesia/actions/runs/46285351183) a réussi, avec Playwright **15/15 sans retry**.
 - Limites : les images d'états pressés sont ponctuelles ; elles ne prouvent ni le timing, ni l'expansion, ni le relâchement précoce, ni les interruptions répétées. La matrice complète thèmes × états × viewports et l'animation spring restent à auditer. Statut conservé : `non-audité`.
 
+
+
+## Animation de sélection — 1er décembre 2026
+
+Les destinations utilisent désormais `useMotionSpring` : FastSpatial pilote la progression de l'indicateur et DefaultEffects son alpha ainsi que les couleurs d'icône et de libellé. La cible du ripple reste fixe pendant le mouvement. Les détails du port, ses limites et le contrat AndroidX sont centralisés dans [Mouvement et ripple](MOTION-RIPPLE.md).
+
+Le scénario Playwright utilise les vrais changements de route Next.js et couvre l'état intermédiaire, l'interruption et `prefers-reduced-motion`. Les captures de diagnostic restent conditionnées par `PLAYWRIGHT_DIAGNOSTICS=true`. La CI/Preview et l'inspection des captures du SHA de la PR #436 restent à confirmer ; le statut reste `non-audité`.

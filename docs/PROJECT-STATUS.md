@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.18
-- **Mis à jour le :** 2026-11-30 23:29:37 (Europe/Paris)
+- **Version :** 5.19
+- **Mis à jour le :** 2026-12-01 08:34:45 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -304,3 +304,12 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La correction CSS, le test E2E et la documentation sont poussés sur la branche. **La CI du nouveau HEAD reste à confirmer** ; les 22 tests Playwright, l'audit, le build et la sécurité précédemment réussis sur le SHA antérieur ne valident pas ces nouveaux commits.
 - Le contrat permanent reste suivi dans l'issue [#428](https://github.com/Nabouna32/Namesia/issues/428). Ripple, animations et plusieurs composants restent partiels/non audités ; une CI verte ne suffira pas à les déclarer conformes.
 - L'issue [#418](https://github.com/Nabouna32/Namesia/issues/418) reste ouverte comme audit visuel itératif. Les prochaines priorités sont l'inspection des vues fiche/catalogue/comparateur en clair/sombre et la poursuite des preuves de mouvement, d'accessibilité et de responsive. Aucune refonte générale ni changement de promesse produit n'est engagé.
+
+
+## PR #436 — Springs AndroidX de la navigation — 1er décembre 2026
+
+- PR [#436 — Aligner les animations de navigation sur les ressorts AndroidX](https://github.com/Nabouna32/Namesia/pull/436) ouverte depuis `audit/material3-navigation-springs`, rattachée à l'audit itératif [#418](https://github.com/Nabouna32/Namesia/issues/418).
+- Le port NavigationBar/NavigationRail utilise désormais le moteur partagé `useMotionSpring` : FastSpatial pour la progression de l'indicateur et DefaultEffects pour son alpha et les couleurs. La cible du ripple reste fixe ; les anciennes transitions CSS échantillonnées sont supprimées.
+- Les scénarios Playwright changent réellement de route, couvrent la barre compacte et le rail, interrompent une sélection et vérifient `prefers-reduced-motion`. Les captures de l'état intermédiaire ne sont produites que lorsque `PLAYWRIGHT_DIAGNOSTICS=true`.
+- **CI, Preview et inspection de l'artefact du SHA de la PR : en attente.** Aucun résultat de validation n'est présumé.
+- Les statuts NavigationBar/NavigationRail restent `non-audité` et la fondation Mouvement/ripple reste `partiel`. L'animation des TextField et la preuve temporelle complète du ripple restent à traiter.
