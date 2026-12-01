@@ -284,7 +284,8 @@ test("l'approche typographique utilise exclusivement les tokens de rôle Materia
   assert.ok(
     approches.every((valeur) => roleTracking.test(valeur) || interpolatedRoleTracking.test(valeur)),
     "Chaque approche doit provenir d'un token de tracking Material 3 ou de son interpolation FastSpatial"
-  );  assert.match(globalCss, /\.section-heading h2\s*\{[^}]*letter-spacing:\s*var\(--md-sys-typescale-headline-medium-tracking\)/s);
+  );
+  assert.match(globalCss, /\.section-heading h2\s*\{[^}]*letter-spacing:\s*var\(--md-sys-typescale-headline-medium-tracking\)/s);
   assert.match(globalCss, /\.profile-section-heading h2\s*\{[^}]*letter-spacing:\s*var\(--md-sys-typescale-headline-small-tracking\)/s);
   assert.match(globalCss, /\.eyebrow\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-medium-size\)[^}]*line-height:\s*var\(--md-sys-typescale-label-medium-line-height\)/s);
   assert.match(globalCss, /\.profile-section-kicker\s*\{[^}]*font-size:\s*var\(--md-sys-typescale-label-medium-size\)/s);
