@@ -408,34 +408,60 @@ test("les ressorts AndroidX animent les destinations réelles et gèrent les int
     const colorProgress = (element) => element.evaluate((node) =>
       Number.parseFloat(node.style.getPropertyValue("--navigation-color-progress"))
     );
+    const observeTransitionStart = (href, previousHref) => page.evaluate(({ shell, href, previousHref }) =>
+      new Promise((resolve) => {
+        const destination = document.querySelector(`${shell} a.navigation-item[href="${href}"]`);
+        const previous = previousHref
+          ? document.querySelector(`${shell} a.navigation-item[href="${previousHref}"]`)
+          : null;
+        if (!destination) throw new Error("La destination observée doit être présente.");
+        const observe = () => {
+          const value = Number.parseFloat(destination.style.getPropertyValue("--navigation-indicator-progress"));
+          if (value > 0) {
+            resolve({
+              progress: value,
+              previousProgress: previous
+                ? Number.parseFloat(previous.style.getPropertyValue("--navigation-indicator-progress"))
+                : null,
+              pathname: window.location.pathname
+            });
+            return;
+          }
+          requestAnimationFrame(observe);
+        };
+        requestAnimationFrame(observe);
+      }), { shell: viewport.shell, href, previousHref });
+    const clickDestination = async (element) => {
+      await element.scrollIntoViewIfNeeded();
+      const bounds = await element.boundingBox();
+      if (!bounds) throw new Error("La destination à cliquer doit être visible.");
+      await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    };
 
     await expect(explorer).toHaveAttribute("aria-current", "page");
     await expect.poll(() => progress(favorites)).toBe(0);
 
-    await favorites.click();
-    await expect(page).toHaveURL(/\/favoris(?:\?|$)/);
-    await expect.poll(() => progress(favorites), { intervals: [1, 5, 10, 20], timeout: 1_000 })
-      .toBeGreaterThan(0);
-    const interruptedProgress = await progress(favorites);
-    expect(interruptedProgress).toBeLessThan(1);
-    await expect.poll(() => colorProgress(favorites), { intervals: [1, 5, 10, 20], timeout: 1_000 })
-      .toBeGreaterThan(0);
-    if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-      const viewportName = viewport.shell === ".navigation-bar" ? "bar" : "rail";
-      await page.screenshot({
-        path: testInfo.outputPath(`navigation-${viewportName}-spring-mid-transition.png`)
-      });
-    }
+    const favoritesStart = observeTransitionStart("/favoris");
+    await clickDestination(favorites);
+    const firstTransition = await favoritesStart;
+    expect(firstTransition.pathname).toBe("/favoris");
+    expect(firstTransition.progress).toBeGreaterThan(0);
+    expect(firstTransition.progress).toBeLessThan(1);
 
-    await compare.click();
-    await expect(page).toHaveURL(/\/comparer(?:\?|$)/);
+    const compareStart = observeTransitionStart("/comparer", "/favoris");
+    await clickDestination(compare);
+    const interruptedTransition = await compareStart;
+    expect(interruptedTransition.pathname).toBe("/comparer");
+    expect(interruptedTransition.progress).toBeGreaterThan(0);
+    expect(interruptedTransition.progress).toBeLessThan(1);
+    expect(interruptedTransition.previousProgress).toBeGreaterThan(0);
+    expect(interruptedTransition.previousProgress).toBeLessThan(1);
+
     await expect.poll(() => progress(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(1);
     await expect.poll(() => effects(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(1);
     await expect.poll(() => colorProgress(compare), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(100);
     await expect.poll(() => progress(favorites), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(0);
     await expect.poll(() => effects(favorites), { intervals: [5, 10, 20], timeout: 1_000 }).toBe(0);
-    expect(interruptedProgress).toBeGreaterThan(0);
-
     await page.emulateMedia({ reducedMotion: "reduce" });
     await explorer.click();
     await expect(page).toHaveURL(/\/prenoms(?:\?|$)/);
