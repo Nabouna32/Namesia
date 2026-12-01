@@ -781,6 +781,11 @@ test("les composants interactifs partagent le ripple AndroidX épinglé", async 
   assert.match(rippleHook, /const finishExpansion = useCallback/);
   assert.match(rippleHook, /const finishRelease = useCallback/);
   assert.match(rippleHook, /event\.target !== event\.currentTarget/);
+  const startRippleBody = rippleHook.slice(rippleHook.indexOf("const startRipple"), rippleHook.indexOf("const releaseRipple"));
+  assert.match(startRippleBody, /current\.map/);
+  assert.match(startRippleBody, /released: true/);
+  assert.match(startRippleBody, /phase: ripple\.phase === "expanded" \? "releasing" : ripple\.phase/);
+  assert.doesNotMatch(rippleHook, /!event\.isPrimary/);
   assert.match(rippleHook, /className=\{styles\.circle\}[\s\S]*onAnimationEnd=[\s\S]*className=\{styles\.fill\}[\s\S]*onAnimationEnd=/);
   assert.match(rippleStyles, /ripple-center 225ms linear/);
   assert.match(rippleStyles, /ripple-radius 225ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);

@@ -78,7 +78,11 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
 
     const id = ++nextId.current;
     setRipples((current) => [
-      ...current.filter((ripple) => ripple.interactionId !== interactionId),
+      ...current.map((ripple) => ({
+        ...ripple,
+        released: true,
+        phase: ripple.phase === "expanded" ? "releasing" : ripple.phase
+      })),
       {
         id,
         interactionId,
@@ -101,7 +105,7 @@ export function useRipple(keyboardKeys: readonly string[] = defaultKeyboardKeys,
   }, []);
 
   const onPointerDown = useCallback((event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.button !== 0) return;
     const target = rippleTargetRef === undefined ? event.currentTarget : rippleTargetRef.current;
     if (target === null) throw new Error("La cible du ripple Material 3 doit être montée.");
     const bounds = target.getBoundingClientRect();
