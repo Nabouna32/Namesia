@@ -1142,8 +1142,8 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("24px");
   const darkFilled = page.getByRole("textbox", { name: "Nom du prénom" });
   const darkOutlined = page.getByRole("textbox", { name: "Adresse e-mail" });
-  await darkFilled.fill("Alice");
   const darkFilledContainer = darkFilled.locator("xpath=..");
+  await darkFilled.focus();
   await expect.poll(
     () => darkFilledContainer.evaluate((element) => {
       const progress = Number(element.style.getPropertyValue("--text-field-label-progress"));
@@ -1155,8 +1155,10 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("textfield-filled-dark-transition.png"), fullPage: true });
   }
+  await expect.poll(() => darkFilledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress"))).toBe("1");
   await expectTextFieldLabelSeparated(darkFilled, "TextField filled sombre");
   await expectFilledTextPositionTracksLabel(darkFilled, "Filled stabilisé sombre");
+  await darkFilled.fill("Alice");
   await darkOutlined.fill("benjamin@example.com");
   await expectTextFieldLabelSeparated(darkOutlined, "TextField outlined sombre");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
