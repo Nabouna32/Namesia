@@ -14,6 +14,8 @@
   min-width: 0;
   min-height: 56px;
   border-radius: var(--md-sys-shape-corner-extra-small);
+  --text-field-label-progress: 0;
+  --text-field-label-top-padding: 8px;
   --text-field-indicator-width: 1px;
   --text-field-effects-progress: 0%;
 }
