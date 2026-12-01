@@ -344,7 +344,7 @@ Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f` :
 - Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a généré l'[artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259), 214 fichiers. Il provient du même code applicatif, avant la correction d'une assertion de sérialisation couleur ; le scénario de ressort y avait réussi. Les images ne sont pas déclarées inspectées visuellement.
 - Le label `diagnostic-playwright` a été retiré après ce run : les captures restent ponctuelles.
 
-La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; la revue visuelle du nouveau mouvement TextField et la trajectoire complète du ripple restent à traiter. La revue de l'artefact #15465862004 a révélé et permis de corriger un écart de placement vertical Filled ; le nouvel artefact doit confirmer la correction.
+La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; la revue visuelle du mouvement TextField a été réalisée sur l'artefact #15477633578 et le placement Filled corrigé y est confirmé. La trajectoire complète du ripple reste à traiter.
 
 
 ## Validation du mouvement TextField — PR #437 — 1er décembre 2026
