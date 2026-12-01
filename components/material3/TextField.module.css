@@ -28,7 +28,10 @@
 }
 
 .multiline .label {
-  top: 8px;
+  top: var(--text-field-label-top-padding);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
   transform: none;
 }
 
@@ -66,7 +69,6 @@
 
 .label {
   position: absolute;
-  top: 50%;
   left: 16px;
   max-width: calc(100% - 32px);
   overflow: hidden;
@@ -75,29 +77,17 @@
     var(--md-sys-color-on-surface-variant) calc(100% - var(--text-field-effects-progress)),
     var(--md-sys-color-primary) var(--text-field-effects-progress)
   );
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line-height);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  top: calc(50% * (1 - var(--text-field-label-progress)) + var(--text-field-label-top-padding) * var(--text-field-label-progress));
+  font-size: calc(var(--md-sys-typescale-body-large-size) * (1 - var(--text-field-label-progress)) + var(--md-sys-typescale-body-small-size) * var(--text-field-label-progress));
+  line-height: calc(var(--md-sys-typescale-body-large-line-height) * (1 - var(--text-field-label-progress)) + var(--md-sys-typescale-body-small-line-height) * var(--text-field-label-progress));
+  letter-spacing: calc(var(--md-sys-typescale-body-large-tracking) * (1 - var(--text-field-label-progress)) + var(--md-sys-typescale-body-small-tracking) * var(--text-field-label-progress));
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateY(-50%);
-  transition: top var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    font-size var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    line-height var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-    letter-spacing var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+  transform: translateY(calc(-50% * (1 - var(--text-field-label-progress))));
   pointer-events: none;
   z-index: 1;
 }
 
-.control:focus + .label,
-.control:not(:placeholder-shown) + .label {
-  top: 8px;
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line-height);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
-  transform: none;
-}
 
 .container .control:focus-visible {
   outline: none;
@@ -105,7 +95,7 @@
 
 .outlined .control:focus + .label,
 .outlined .control:not(:placeholder-shown) + .label {
-  top: 0;
+  top: calc(50% * (1 - var(--text-field-label-progress)));
   left: 12px;
   padding: 0 4px;
   background: var(--md-sys-color-surface);
@@ -167,8 +157,3 @@
   color: var(--md-sys-color-error);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .label {
-    transition: none;
-  }
-}
