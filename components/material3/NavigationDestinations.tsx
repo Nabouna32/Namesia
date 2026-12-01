@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { CSSProperties } from "react";
 import { useRef } from "react";
 import { Icon } from "@/components/material3/Icon";
+import { motionSpecs } from "@/lib/material3-motion.mjs";
+import { useMotionSpring } from "./useMotionSpring";
 import { useRipple } from "./useRipple";
 
 const destinations = [
@@ -27,6 +30,13 @@ function NavigationDestination({ destination, active }: { destination: Destinati
   const icon = active && "activeIcon" in destination ? destination.activeIcon : destination.icon;
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const { rippleLayer, rippleHandlers } = useRipple(["Enter"], "span", 0, 0, true, undefined, indicatorRef);
+  const indicatorProgress = useMotionSpring(active ? 1 : 0, motionSpecs.fastSpatial);
+  const effectsProgress = useMotionSpring(active ? 1 : 0, motionSpecs.defaultEffects);
+  const motionStyle = {
+    "--navigation-indicator-progress": String(indicatorProgress),
+    "--navigation-indicator-alpha": String(effectsProgress),
+    "--navigation-color-progress": `${effectsProgress * 100}%`
+  } as CSSProperties;
 
   return (
     <li>
@@ -34,6 +44,7 @@ function NavigationDestination({ destination, active }: { destination: Destinati
         className={`navigation-item${active ? " is-active" : ""}`}
         href={destination.href}
         aria-current={active ? "page" : undefined}
+        style={motionStyle}
         {...rippleHandlers}
       >
         <span ref={indicatorRef} className="navigation-item-indicator">
