@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.32
-- **Mis à jour le :** 2026-12-01 20:15:01 (Europe/Paris)
+- **Version :** 5.33
+- **Mis à jour le :** 2026-12-01 20:23:20 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -342,4 +342,4 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - Les sources AndroidX épinglées `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt` sont désormais contrôlées ensemble. L'échelle CSS couvre none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 px et full/pill.
 - Les coins nuls du Filled TextField, du ListItem et des conteneurs NavigationBar/NavigationRail sont exprimés par `corner-none`. Le rayon 2 px du Checkbox reste l'exception composant source-vérifiée.
-- Le statut de la fondation reste **partiel** : les valeurs et sources sont vérifiées par contrat, mais aucune revue visuelle de Preview n'a encore été effectuée. La fiche canonique est [SHAPES.md](design/material3/SHAPES.md).
+- CI [#46724505646](https://github.com/Nabouna32/Namesia/actions/runs/46724505646) validée sur le SHA de code `74b1f27263f92ce7a4b7a3c527c3baec70508741` : 277/277 tests, 78 sources AndroidX, audits, TypeScript et build réussis. Preview [#46724505493](https://github.com/Nabouna32/Namesia/actions/runs/46724505493) validée : Worker [pr-442-namesia.nabouna.workers.dev](https://pr-442-namesia.nabouna.workers.dev), contrôle HTTP réussi, 24 tests Playwright réussis et deux tests de captures diagnostiques ignorés faute de label. Aucune capture n'a été inspectée ; le statut reste **partiel** jusqu'à la revue visuelle. Fiche canonique : [SHAPES.md](design/material3/SHAPES.md).

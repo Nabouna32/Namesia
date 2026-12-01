@@ -1,8 +1,8 @@
 # Audit de fondation Material 3 — Formes
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-12-01 20:15:01 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-01 20:23:20 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -63,7 +63,7 @@ Les variantes increased et extra-extra-large font partie de l'API standard `Shap
 | ListItem | `CornerNone` | coin nul explicite |
 | Checkbox | indicateur `RoundedCornerShape(2.dp)`, anneau de focus `RoundedCornerShape(25)` | exception locale source-vérifiée dans `Checkbox.module.css` |
 
-La vérification de sources inclut maintenant `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt`. Les tests de contrat contrôlent les dix tokens, l'usage des coins nuls sur les composants cités et l'exception Checkbox. Aucune valeur de rayon locale non sourcée n'est admise.
+La vérification de sources inclut maintenant `Shapes.kt`, `ShapeTokens.kt` et `ShapeKeyTokens.kt` (78 fichiers AndroidX contrôlés en CI). Les tests de contrat contrôlent les dix tokens, l'usage des coins nuls sur les composants cités et l'exception Checkbox. Aucune valeur de rayon locale non sourcée n'est admise.
 
 ## Matrice de preuve
 
@@ -77,9 +77,10 @@ La vérification de sources inclut maintenant `Shapes.kt`, `ShapeTokens.kt` et `
 
 ## Preuves et conclusion
 
-- **SHA audité :** non renseigné avant validation CI de cette PR.
-- **CI / Preview :** à renseigner après les runs GitHub Actions du SHA exact.
-- **Captures inspectées :** aucune dans cette passe.
+- **SHA de code audité :** `74b1f27263f92ce7a4b7a3c527c3baec70508741` (le commit documentaire suivant ne modifie pas le code).
+- **CI :** [run #46724505646](https://github.com/Nabouna32/Namesia/actions/runs/46724505646), **277/277 tests**, audits production et complets, vérification des 78 sources AndroidX, TypeScript et build réussis.
+- **Preview :** [run #46724505493](https://github.com/Nabouna32/Namesia/actions/runs/46724505493), [URL Preview](https://pr-442-namesia.nabouna.workers.dev), contrôle HTTP réussi et **24 tests Playwright réussis** ; deux tests de captures diagnostiques ont été ignorés car le label `diagnostic-playwright` n'était pas activé.
+- **Captures inspectées :** aucune. Aucun diagnostic n'a été activé, car cette passe n'introduit aucun changement visuel ; la revue visuelle reste à faire avant de déclarer la fondation conforme.
 
 Le statut reste `partiel`. Les sources et valeurs sont maintenant vérifiables, mais aucune capture de Preview n'a été inspectée. Une CI verte ne suffit pas à déclarer la fondation conforme.
 
