@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.20
-- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
+- **Version :** 5.21
+- **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -308,10 +308,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## PR #436 — Springs AndroidX de la navigation — 1er décembre 2026
 
-- PR [#436 — Aligner les animations de navigation sur les ressorts AndroidX](https://github.com/Nabouna32/Namesia/pull/436), branche `audit/material3-navigation-springs`, issue de suivi [#418](https://github.com/Nabouna32/Namesia/issues/418). PR toujours ouverte au moment de cette mise à jour.
+- PR [#436 — Aligner les animations de navigation sur les ressorts AndroidX](https://github.com/Nabouna32/Namesia/pull/436), branche `audit/material3-navigation-springs`, issue de suivi [#418](https://github.com/Nabouna32/Namesia/issues/418), fusionnée dans `main` le 1er décembre 2026 au commit `4d55c553c8fc38cbf1607d11598da22a4087fc08`.
 - Le moteur partagé `useMotionSpring` pilote maintenant les destinations NavigationBar/NavigationRail : FastSpatial pour la progression de l'indicateur, DefaultEffects pour son alpha et les couleurs. Le wrapper du ripple reste fixe ; les courbes CSS échantillonnées sont supprimées.
 - Commit validé : `3699107370f1e405b4f02a4786379692d0832b9f`. Vérifications [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) réussies : audits de dépendances, 277 tests de contrats, TypeScript et build.
 - Preview [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) réussie : build Cloudflare, contrôle HTTP et Playwright **23/23**. Les deux tests de captures diagnostiques sont ignorés sur le run ordinaire, car le label a été retiré.
 - Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a publié [l'artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) (214 fichiers). Il correspond au même code applicatif, avant une correction de sérialisation d'une assertion de couleur uniquement ; le scénario de ressort avait déjà réussi. Les images de cet artefact ne sont pas déclarées inspectées visuellement.
 - Le label `diagnostic-playwright` a été retiré après ce passage. Les builds suivants ne produisent donc pas ces captures.
-- Aucun déploiement de production n'a eu lieu sur la PR. Les statuts NavigationBar/NavigationRail restent `non-audité` et la fondation Mouvement/ripple reste `partiel`. L'animation des TextField, la revue visuelle de l'artefact et la preuve temporelle complète du ripple restent à traiter.
+- La CI de `main` [#46602023511](https://github.com/Nabouna32/Namesia/actions/runs/46602023511) et le déploiement Cloudflare [#46602023454](https://github.com/Nabouna32/Namesia/actions/runs/46602023454) sont réussis ; le Worker et les contrôles post-déploiement sont confirmés. Sur le SHA final de la PR, Playwright a validé 23/23 sans retry. L'artefact diagnostique [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) n'a pas été inspecté visuellement depuis cet environnement. Les statuts NavigationBar/NavigationRail restent `non-audité` et la fondation Mouvement/ripple reste `partiel`. La revue visuelle de l'artefact et la preuve temporelle complète du ripple restent à traiter ; l'alignement des ressorts TextField est engagé dans la PR courante.
