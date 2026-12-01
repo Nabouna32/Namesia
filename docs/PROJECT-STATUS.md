@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.28
-- **Mis à jour le :** 2026-12-01 11:58:11 (Europe/Paris)
+- **Version :** 5.29
+- **Mis à jour le :** 2026-12-01 11:59:01 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -326,7 +326,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## PR #438 — Cycle de vie des ripples simultanés — 1er décembre 2026
 
-- Branche `audit/androidx-ripple-lifecycle`, liée à l'issue #418 ; PR en préparation.
+- PR [#438 — Terminer les ripples existants lors d'une nouvelle pression](https://github.com/Nabouna32/Namesia/pull/438), branche `audit/androidx-ripple-lifecycle`, liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), ouverte en brouillon. HEAD avant cette mise à jour documentaire : `26ac4a06b5d8726d425ac509ea769123a98ddf71`.
 - AndroidX `CommonRipple.addRipple()` termine toutes les animations existantes avant d'ajouter une nouvelle pression. Namesia marquait auparavant seulement les interactions du même identifiant et laissait les autres ondes actives ; les pointeurs secondaires étaient aussi ignorés.
 - `startRipple()` termine maintenant toutes les ondes existantes sans les supprimer brutalement, et les événements de pointeurs secondaires sont acceptés. Le nouveau test Playwright vérifie deux pointeurs, la fin de la première onde et le maintien de la seconde jusqu'à son propre relâchement.
 - CI/Preview et revue visuelle du nouveau HEAD restent à obtenir. La fondation Mouvement/ripple reste partielle jusqu'à la comparaison des trajectoires temporelles, de l'alpha, du clipping et des interruptions rapides.
