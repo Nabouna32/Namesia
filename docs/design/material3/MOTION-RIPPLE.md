@@ -1,7 +1,7 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.3
+- **Version :** 4.4
 - **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
@@ -60,7 +60,7 @@ Checkbox transmet bien `RoundedCornerShape(25)` à `ripple()`, mais ce paramètr
 
 ## Incident de synchronisation des horloges — 30 novembre 2026
 
-La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a échoué sur le scénario Switch/TextField : 22/23 tests passaient, mais le relâchement clavier déclenchait `RangeError: Paramètres de ressort Material 3 invalides` et la poignée restait à 28 px au lieu de revenir à 24 px. La trace Playwright situe l'erreur dans le premier calcul du ressort après le relâchement. Le défaut provenait du mélange entre `performance.now()` (appelé dans l'effet) et le timestamp fourni par `requestAnimationFrame` ; le timestamp de frame peut être légèrement antérieur à cet appel. Le moteur utilise désormais le premier timestamp RAF comme origine. Le test E2E vérifie aussi l'absence d'erreur runtime. La nouvelle CI/Preview sur le HEAD corrigé reste requise avant de considérer le défaut clos.
+La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a échoué sur le scénario Switch/TextField : 22/23 tests passaient, mais le relâchement clavier déclenchait `RangeError: Paramètres de ressort Material 3 invalides` et la poignée restait à 28 px au lieu de revenir à 24 px. La trace Playwright situe l'erreur dans le premier calcul du ressort après le relâchement. Le défaut provenait du mélange entre `performance.now()` (appelé dans l'effet) et le timestamp fourni par `requestAnimationFrame` ; le timestamp de frame peut être légèrement antérieur à cet appel. Le moteur utilise désormais le premier timestamp RAF comme origine. Le test E2E vérifie aussi l'absence d'erreur runtime. Le défaut d'horloge a ensuite été validé par CI/Preview sur la PR #436 et réexercé sans régression dans la Preview de la PR #437. Cette preuve ne clôt pas l'audit de la fondation ripple, dont les timings, interruptions et interactions simultanées restent à comparer.
 
 ## Implémentation Namesia
 
