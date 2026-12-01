@@ -10,7 +10,7 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 1000
     cooldown:
-      default-days: 1
+      default-days: 7
     groups:
       cloudflare-toolchain:
         applies-to: version-updates
@@ -28,4 +28,4 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 1000
     cooldown:
-      default-days: 1
+      default-days: 7
