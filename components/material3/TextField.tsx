@@ -1,4 +1,9 @@
-import type { ChangeEvent, HTMLInputTypeAttribute } from "react";
+"use client";
+
+import type { ChangeEvent, CSSProperties, HTMLInputTypeAttribute } from "react";
+import { useState } from "react";
+import { motionSpecs } from "@/lib/material3-motion.mjs";
+import { useMotionSpring } from "./useMotionSpring";
 import styles from "./TextField.module.css";
 
 export type TextFieldVariant = "filled" | "outlined";
@@ -46,6 +51,13 @@ export function TextField({
   className,
   labelContainerSurface = "surface"
 }: TextFieldProps) {
+  const [focused, setFocused] = useState(false);
+  const indicatorProgress = useMotionSpring(focused ? 1 : 0, motionSpecs.fastSpatial);
+  const effectsProgress = useMotionSpring(focused ? 1 : 0, motionSpecs.fastEffects);
+  const motionStyle = {
+    "--text-field-indicator-width": `${1 + indicatorProgress}px`,
+    "--text-field-effects-progress": `${effectsProgress * 100}%`
+  } as CSSProperties;
   const containerClassName = [
     styles.container,
     styles[variant],
@@ -58,6 +70,8 @@ export function TextField({
     name,
     value,
     onChange,
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
     required,
     disabled,
     readOnly,
@@ -70,7 +84,7 @@ export function TextField({
 
   return (
     <div className={[styles.field, className].filter(Boolean).join(" ")} data-variant={variant} data-label-container-surface={labelContainerSurface}>
-      <div className={containerClassName}>
+      <div className={containerClassName} style={motionStyle}>
         {multiline
           ? <textarea {...controlProps} className={styles.control} rows={rows} />
           : <input {...controlProps} className={styles.control} type={type} autoComplete={autoComplete} />}
