@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.25
-- **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
+- **Version :** 5.26
+- **Mis à jour le :** 2026-12-01 11:32:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -322,6 +322,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - SHA à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb`. Le HEAD réel et ses runs doivent toujours être consultés directement sur la PR ; ce SHA historique ne doit pas être réutilisé comme HEAD courant.
 - FastSpatial (0,9 / 1400) anime la progression du label et l'épaisseur du contour/indicateur ; FastEffects (1,0 / 3800) anime leurs couleurs. Les tests Playwright couvrent les deux variantes, les valeurs finales, le retour au repos et l'interpolation BodyLarge/BodySmall.
 - Les transitions CSS `short3` sont retirées des propriétés pilotées par les ressorts. Les fiches TextField, Mouvement/ripple, le registre et cet état sont mis à jour.
-- Validation du code sur le SHA `7cf96deb1ca62de91e1e9200712f8593e0caa228` : CI [#46605584200](https://github.com/Nabouna32/Namesia/actions/runs/46605584200) réussie, **277/277 tests**, audit des dépendances de production, vérification des sources AndroidX, typage et build réussis ; Preview [#46605584206](https://github.com/Nabouna32/Namesia/actions/runs/46605584206) réussie, **23/23 Playwright** sans retry ; diagnostic ponctuel [#46605952996](https://github.com/Nabouna32/Namesia/actions/runs/46605952996) réussi, **25/25 Playwright**, artefact [15465862004](https://github.com/Nabouna32/Namesia/actions/runs/46605952996/artifacts/15465862004). Le label `diagnostic-playwright` a été retiré après cette exécution pour ne pas générer de captures à chaque build. L'artefact n'a pas été inspecté visuellement depuis cet environnement : la PR reste en brouillon et ne doit pas être fusionnée avant cette revue. Les commits postérieurs à ce SHA ne modifient que les documents de suivi ; leurs runs doivent être vérifiés sur le HEAD final. Aucun test ou build local n'a été exécuté.
+- Validation du code sur le SHA `7cf96deb1ca62de91e1e9200712f8593e0caa228` : CI [#46605584200](https://github.com/Nabouna32/Namesia/actions/runs/46605584200) réussie, **277/277 tests**, audit production, sources AndroidX, typage et build réussis ; Preview [#46605584206](https://github.com/Nabouna32/Namesia/actions/runs/46605584206) réussie, **23/23 Playwright** ; diagnostic ponctuel [#46605952996](https://github.com/Nabouna32/Namesia/actions/runs/46605952996) réussi, **25/25 Playwright**, artefact [15465862004](https://github.com/Nabouna32/Namesia/actions/runs/46605952996/artifacts/15465862004). Artefact extrait et quatre captures TextField inspectées. La capture sombre révèle un écart réel de placement vertical pendant le ressort Filled : padding supérieur fixe, alors qu'AndroidX lie le placement du texte à la hauteur interpolée du label. Correction engagée : padding supérieur 32 → 24 px et inférieur 0 → 8 px selon FastSpatial ; assertions Playwright vérifient la relation pendant le mouvement et à sa cible. Le label `diagnostic-playwright` a été retiré après le run précédent ; la nouvelle capture ne sera produite qu'après réactivation ponctuelle. Les validations de la correction et le nouvel artefact restent à obtenir. Aucun test ni build local n'a été exécuté.
 - Le statut TextField reste `partiel` jusqu'à l'inspection visuelle des états intermédiaires, des thèmes et des viewports. Cette PR ne clôt ni l'audit NavigationBar/NavigationRail ni la preuve temporelle complète du ripple.
 
