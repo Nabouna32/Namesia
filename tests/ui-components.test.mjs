@@ -660,7 +660,7 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.ok(textFieldStyles.includes('.field[data-variant="outlined"] {\n  padding-top: 8px;'));
   assert.ok(textFieldComponent.includes("data-variant={variant}"));
   assert.match(textFieldStyles, /placeholder-shown/);
-  assert.match(textFieldStyles, /focus-within\\.outlined/);
+  assert.match(textFieldStyles, /:focus-within/);
   assert.ok(textFieldStyles.includes(".outlined .control:focus + .label"));
   assert.ok(textFieldStyles.includes("left: 12px"));
   assert.ok(textFieldStyles.includes("padding: 0 4px"));
@@ -673,8 +673,11 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.ok(textFieldStyles.includes("--text-field-effects-progress"));
   assert.doesNotMatch(textFieldStyles, /transition: background-color|border-color var\\(--md-sys-motion-duration-short3/);
   assert.doesNotMatch(textFieldStyles, /color var\\(--md-sys-motion-duration-short3/);
-  assert.ok(textFieldStyles.includes("transform var(--md-sys-motion-duration-short3)"));
+  assert.ok(textFieldStyles.includes("font-size: calc("));
+  assert.ok(textFieldStyles.includes("top: calc(50% * (1 - var(--text-field-label-progress)))"));
+  assert.doesNotMatch(textFieldStyles, /transition:/);
   assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
+  assert.match(textFieldComponent, /useMotionSpring\\(labelMinimized \\? 1 : 0, motionSpecs\\.fastSpatial\\)/);
   assert.match(textFieldComponent, /useMotionSpring\\(focused \\? 1 : 0, motionSpecs\\.fastSpatial\\)/);
   assert.match(textFieldComponent, /useMotionSpring\\(focused \\? 1 : 0, motionSpecs\\.fastEffects\\)/);
   assert.match(textFieldComponent, /onFocus: \\(\\) => setFocused\\(true\\)/);
