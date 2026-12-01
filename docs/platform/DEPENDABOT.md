@@ -1,7 +1,7 @@
 # Exploitation de Dependabot
 
-- **Version :** 1.2
-- **Mis à jour le :** 2026-12-01 22:57:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-12-01 22:58:00 (Europe/Paris)
 
 ## Périmètre
 
@@ -17,7 +17,7 @@ Deux écosystèmes sont surveillés à la racine du dépôt :
 
 Les deux écosystèmes sont vérifiés chaque jour calendaire à 12 h, fuseau `Europe/Paris`, via une planification cron.
 
-Le délai de refroidissement est d'un jour (`cooldown.default-days: 1`) pour les mises à jour de version. Les mises à jour de sécurité, lorsqu'elles sont activées dans les paramètres GitHub du dépôt, restent traitées par le mécanisme distinct de security updates.
+Le délai de refroidissement est de sept jours (`cooldown.default-days: 7`) pour les mises à jour de version. Cette valeur respecte le contrôle de sécurité `zizmor` exécuté sur les workflows et la configuration Dependabot. Les mises à jour de sécurité, lorsqu'elles sont activées dans les paramètres GitHub du dépôt, restent traitées par le mécanisme distinct de security updates.
 
 Pour npm, le groupe `cloudflare-toolchain` réunit les mises à jour de `@opennextjs/*`, `glob`, `minimatch` et `wrangler`. Ces paquets participent à la chaîne de build et d'exécution Cloudflare ; les mises à jour liées sont ainsi proposées ensemble plutôt qu'en PR redondantes. Les autres dépendances restent isolées. Les actions GitHub restent également traitées séparément.
 
@@ -36,7 +36,7 @@ La limite configurée est de 1 000 PR ouvertes par écosystème. Cette valeur es
 
 ## Diagnostic
 
-Vérifier la configuration dans `.github/dependabot.yml`, puis consulter l'historique des PR Dependabot et les runs GitHub Actions associés. Une PR en attente ne doit pas être fusionnée uniquement parce qu'elle est générée par Dependabot.
+Vérifier la configuration dans `.github/dependabot.yml`, puis consulter l'historique des PR Dependabot et les runs GitHub Actions associés. Une PR en attente ne doit pas être fusionnée uniquement parce qu'elle est générée par le bot.
 
 ## Évolution de la configuration
 
