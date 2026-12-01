@@ -297,7 +297,7 @@ test("le ripple se libère après annulation, drag et réduction des mouvements"
   await expect(reduced.layer).toHaveCount(0, { timeout: 1_000 });
 });
 
-test("une nouvelle pression termine les ripples précédents sans relâcher les autres pointeurs", async ({ page }) => {
+test("une nouvelle pression termine les ripples précédents sans relâcher les autres pointeurs", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
@@ -337,8 +337,17 @@ test("une nouvelle pression termine les ripples précédents sans relâcher les 
   const previousRipple = layer.locator('[data-released="true"]');
   await expect(previousRipple).toHaveCount(1);
   await expect(layer.locator('[data-released="false"]')).toHaveCount(1);
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("ripple-simultaneous-start.png"), fullPage: true });
+  }
   await expect(previousRipple).toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("ripple-previous-releasing.png"), fullPage: true });
+  }
   await expect(previousRipple).toHaveCount(0, { timeout: 1_000 });
+  if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+    await page.screenshot({ path: testInfo.outputPath("ripple-previous-removed.png"), fullPage: true });
+  }
 
   await dispatchPointer("pointerup", 31, true, bounds.width * 0.35);
   await expect(layer.locator('[data-released="false"]')).toHaveCount(1);
