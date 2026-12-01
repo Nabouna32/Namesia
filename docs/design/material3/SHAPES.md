@@ -1,8 +1,8 @@
 # Audit de fondation Material 3 — Formes
 
 - **Statut :** partiel
-- **Version :** 1.2
-- **Mis à jour le :** 2026-12-01 20:23:20 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-12-01 20:30:06 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -80,6 +80,9 @@ La vérification de sources inclut maintenant `Shapes.kt`, `ShapeTokens.kt` et `
 - **SHA de code audité :** `74b1f27263f92ce7a4b7a3c527c3baec70508741` (le commit documentaire suivant ne modifie pas le code).
 - **CI :** [run #46724505646](https://github.com/Nabouna32/Namesia/actions/runs/46724505646), **277/277 tests**, audits production et complets, vérification des 78 sources AndroidX, TypeScript et build réussis.
 - **Preview :** [run #46724505493](https://github.com/Nabouna32/Namesia/actions/runs/46724505493), [URL Preview](https://pr-442-namesia.nabouna.workers.dev), contrôle HTTP réussi et **24 tests Playwright réussis** ; deux tests de captures diagnostiques ont été ignorés car le label `diagnostic-playwright` n'était pas activé.
+- **Fusion main :** commit `9cb2fa3b20ac227d67710f782547d5aa62dc8971`.
+- **CI de fusion :** [#46726434801](https://github.com/Nabouna32/Namesia/actions/runs/46726434801) réussie.
+- **Production :** déploiement [#46726434845](https://github.com/Nabouna32/Namesia/actions/runs/46726434845) réussi ; Worker `namesia` version 108 à 100 %, ressource Open Graph `200 image/png`.
 - **Captures inspectées :** aucune. Aucun diagnostic n'a été activé, car cette passe n'introduit aucun changement visuel ; la revue visuelle reste à faire avant de déclarer la fondation conforme.
 
 Le statut reste `partiel`. Les sources et valeurs sont maintenant vérifiables, mais aucune capture de Preview n'a été inspectée. Une CI verte ne suffit pas à déclarer la fondation conforme.

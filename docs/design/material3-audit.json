@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 20:23:20 Europe/Paris",
+  "recordedAt": "2026-12-01 20:30:06 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -79,7 +79,7 @@
         "tests/design-contract.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "nextAudit": "L'échelle Shapes/ShapeDefaults est rapprochée des sources épinglées : none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 dp et full (CircleShape). CI #46724505646 réussie sur le SHA de code 74b1f27263f92ce7a4b7a3c527c3baec70508741 : 277/277 tests et 78 sources AndroidX vérifiées. Preview #46724505493 réussie : 24 tests Playwright, deux diagnostics ignorés car le label diagnostic-playwright n'était pas activé. Aucun screenshot n'a été inspecté ; statut partiel jusqu'à revue visuelle clair/sombre, clipping et viewports.",
+      "nextAudit": "L'échelle Shapes/ShapeDefaults est rapprochée des sources épinglées : none 0, extra-small 4, small 8, medium 12, large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48 dp et full (CircleShape). CI #46725824016 réussie : 277/277 tests et 78 sources AndroidX ; Preview #46725823634 réussie : 24 tests Playwright. Fusion main 9cb2fa3b20ac227d67710f782547d5aa62dc8971 et déploiement Cloudflare #46726434845 vérifiés : Worker namesia version 108 à 100 %, Open Graph 200 image/png. Aucun screenshot n'a été inspecté ; statut partiel jusqu'à revue visuelle clair/sombre, clipping et viewports.",
       "auditDocument": "docs/design/material3/SHAPES.md"
     },
     {
