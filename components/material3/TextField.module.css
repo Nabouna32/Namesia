@@ -66,6 +66,15 @@
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
 }
 
+.filled .control {
+  padding-top: calc(
+    var(--text-field-label-top-padding) +
+    var(--md-sys-typescale-body-large-line-height) * (1 - var(--text-field-label-progress)) +
+    var(--md-sys-typescale-body-small-line-height) * var(--text-field-label-progress)
+  );
+  padding-bottom: calc(var(--text-field-label-top-padding) * var(--text-field-label-progress));
+}
+
 .label {
   position: absolute;
   left: 16px;
