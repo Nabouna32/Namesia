@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.1
-- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
+- **Version :** 4.2
+- **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -49,7 +49,7 @@ Contrats de composants relevés dans la révision épinglée :
 - **NavigationBar / NavigationRail** : couleurs d'icône et de libellé et alpha de l'indicateur utilisent DefaultEffects ; la progression de taille de l'indicateur utilise FastSpatial.
 - **TextField** : couleur du conteneur et de l'indicateur utilisent FastEffects ; largeur de l'indicateur utilise FastSpatial. Le mouvement du label doit être suivi séparément via la décoration commune.
 
-Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. Le moteur de ressort est maintenant appliqué aux destinations de NavigationBar et NavigationRail. TextField conserve encore ses transitions CSS `short3` et doit être aligné sur FastEffects/FastSpatial. Le ripple conserve son moteur et ses durées Web ; sa trajectoire complète, son relâchement précoce et ses interruptions doivent encore être comparés temporellement. La fondation reste donc partielle.
+Le moteur partagé est maintenant implémenté dans `lib/material3-motion.mjs` et `components/material3/useMotionSpring.ts` : il calcule analytiquement les six ressorts AndroidX, conserve la vitesse lors d'un changement de cible et respecte `prefers-reduced-motion`. Le temps écoulé est mesuré depuis le timestamp du premier callback `requestAnimationFrame`, afin de rester dans la même horloge que les frames calculées ; appeler `performance.now()` dans l'effet puis le comparer au timestamp RAF pouvait produire une durée négative lors de la première frame. La validation du solveur reste stricte : aucune durée négative n'est corrigée ou masquée. Le Switch utilise FastSpatial pour la taille et le décalage, et SnapSpec pendant la pression. Les tests Node vérifient les réponses FastSpatial/FastEffects et la continuité position/vitesse ; Playwright vérifie les valeurs finales, le focus, la pression, le ripple centré et reduced motion. Le moteur de ressort est maintenant appliqué aux destinations de NavigationBar et NavigationRail. TextField utilise désormais FastSpatial pour la progression du label et l'épaisseur de son indicateur/contour, et FastEffects pour les couleurs. Les tests Playwright vérifient les valeurs finales et l'interpolation typographique. Le ripple conserve son moteur et ses durées Web ; sa trajectoire complète, son relâchement précoce et ses interruptions doivent encore être comparés temporellement. La fondation reste donc partielle.
 
 
 ## Configuration du focus par défaut
@@ -70,7 +70,7 @@ La Preview du HEAD `8c28e97991ce5824466767b2406b1c965d49f06f` a échoué sur le 
 - Le Switch rend maintenant sa couche ripple à l'intérieur de la poignée, comme la navigation rend la sienne dans l'indicateur : cible géométrique et conteneur de la couche partagent le même repère.
 - `useMotionSpring` et `solveMotionSpring` implémentent les six paramètres AndroidX ; le Switch utilise FastSpatial/SnapSpec et le test mathématique vérifie la continuité position/vitesse lors d'une interruption.
 - `useRipple` expose l'état pressé ; le Switch utilise ce cycle pour appliquer SnapSpec à la géométrie. Les origines non bornées sont exprimées en 50 % afin de rester centrées lorsque la poignée change de taille.
-- TextField et NavigationBar/Rail conservent encore des transitions CSS pour certaines propriétés FastEffects/FastSpatial ; leur port reste à réaliser.
+- NavigationBar/Rail et TextField utilisent maintenant le hook partagé pour leurs propriétés spatiales et d'effets documentées ; la revue visuelle de TextField et la preuve temporelle complète du ripple restent à réaliser.
 - Les composants Button, IconButton, FilterChip, InputChip, Card, Checkbox et navigation réutilisent ce mécanisme avec leurs paramètres de bornage et d'insets.
 - Le port sépare la géométrie du cercle et l'opacité de remplissage : `.circle` porte l'expansion, `.fill` porte la disparition. Les événements de fin sont attachés à l'élément qui porte l'animation correspondante.
 - Cette séparation évite de comparer les noms de keyframes source avec les noms transformés par CSS Modules. Le cycle de vie ne dépend donc pas d'un nom de keyframe qui change à la compilation.
@@ -289,7 +289,7 @@ Le port Web utilise maintenant le moteur partagé `useMotionSpring` dans `Naviga
 
 Les courbes CSS `linear()` échantillonnées précédemment sont supprimées. Les scénarios Playwright interagissent maintenant avec les vrais liens Next.js en NavigationBar et NavigationRail, vérifient les progressions spatiale/effets, interrompent une sélection avant son terme et contrôlent le mode réduit. Les captures de l'état intermédiaire sont conditionnées par `PLAYWRIGHT_DIAGNOSTICS=true` ; elles ne sont donc pas produites à chaque build.
 
-**Limites explicites :** la progression des couleurs est une interpolation CSS sRGB et le port Web reste une adaptation de Compose, pas l'exécution du moteur Compose. La CI/Preview et l'inspection des captures du SHA de la PR #436 restent en attente. Les statuts NavigationBar/NavigationRail restent non audités ; TextField n'utilise pas encore le hook partagé et la trajectoire complète du ripple n'est pas encore prouvée.
+**Limites explicites :** la progression des couleurs est une interpolation CSS sRGB et le port Web reste une adaptation de Compose, pas l'exécution du moteur Compose. La CI/Preview et l'inspection des captures du SHA de la PR #436 restent en attente. Les statuts NavigationBar/NavigationRail restent non audités ; TextField utilise maintenant le hook partagé mais attend une revue visuelle, et la trajectoire complète du ripple n'est pas encore prouvée.
 
 La barre paysage à hauteur compacte (48 × 40 px, libellé horizontal) est une adaptation Web Namesia, distincte de la variante verticale AndroidX. Elle reste auditée séparément.
 
@@ -344,4 +344,4 @@ Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f` :
 - Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a généré l'[artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259), 214 fichiers. Il provient du même code applicatif, avant la correction d'une assertion de sérialisation couleur ; le scénario de ressort y avait réussi. Les images ne sont pas déclarées inspectées visuellement.
 - Le label `diagnostic-playwright` a été retiré après ce run : les captures restent ponctuelles.
 
-La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; TextField et la trajectoire complète du ripple restent à traiter.
+La CI et la Preview ne suffisent pas à déclarer les composants conformes. NavigationBar/NavigationRail restent non audités ; la revue visuelle de TextField et la trajectoire complète du ripple restent à traiter.
