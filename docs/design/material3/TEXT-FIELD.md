@@ -1,8 +1,8 @@
 # Audit Material 3 — TextField
 
 - **Statut :** partiel
-- **Version :** 1.8
-- **Mis à jour le :** 2026-11-30 17:40:00 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 - **Type :** composant
 - **Identifiant du registre :** `text-field`
 - **Référentiel AndroidX :** AndroidX Compose Material 3 1.5.0
@@ -41,6 +41,8 @@ Le port Web conserve le conteneur outlined transparent et réserve 8 px au-dessu
 
 Le mode multiline s'appuie sur un `textarea` natif, mais désactive explicitement son redimensionnement navigateur (`resize: none`) : le dimensionnement reste piloté par le composant, comme pour le TextField Compose. Le scénario Playwright contrôle cette propriété.
 
+Le mouvement utilise désormais `useMotionSpring` et les spécifications AndroidX épinglées : FastSpatial (damping 0,9 ; stiffness 1400) anime la progression du label `bodyLarge` vers `bodySmall` ainsi que l'épaisseur du contour/indicateur de 1 à 2 px ; FastEffects (damping 1 ; stiffness 3800) anime la couleur de l'indicateur et du label. Les valeurs sont exposées par des propriétés CSS calculées ; les transitions CSS `short3` ne pilotent plus ces propriétés. Les couleurs de conteneur par défaut sont identiques entre les états focus/non-focus exposés par ce port, donc aucune animation visible de fond n'est requise. Le `textarea` multiline garde son label compact et ne suit pas la progression du label simple ligne.
+
 ## 4. Contrôles et preuves automatisées
 
 - `tests/ui-components.test.mjs`
@@ -51,7 +53,7 @@ Les contrôles listés sont des points de départ, pas une preuve de conformité
 
 ## 5. Périmètre de l'audit
 
-**Prochaine vérification requise :** Inspecter le rendu réel du label découpé, les états hover/focus/error/disabled, les thèmes clair/sombre, multiline et la saisie.
+**Prochaine vérification requise :** Inspecter le rendu réel du label découpé et les trajectoires FastSpatial/FastEffects, vérifier la prise en charge du calcul CSS typographique dans les navigateurs de Preview, puis compléter les états hover/focus/error/disabled, les thèmes clair/sombre, multiline et la saisie.
 
 À renseigner pendant l'audit :
 - API publique et anatomie exacte du composant ;
@@ -90,9 +92,9 @@ L'artefact Preview [15399706158](https://github.com/Nabouna32/Namesia/actions/ru
 
 ## 8. Conclusion et suivi
 
-Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Ne jamais passer à `conforme` sur la seule base d'une source référencée ou d'une CI verte. Les transitions CSS `short3` du conteneur/label ne reproduisent pas encore les ressorts AndroidX FastEffects (1,0 / 3800) pour les couleurs ni FastSpatial (0,9 / 1400) pour la largeur de l'indicateur.
+Le statut reste `partiel` tant que tous les critères applicables ne sont pas prouvés. Le port utilise maintenant FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour la progression du label et l'épaisseur du contour/indicateur. Les tests Playwright attendent les valeurs finales et les tailles typographiques BodyLarge/BodySmall ; ils ne prouvent pas encore la trajectoire visuelle complète ni la fidélité perceptible à AndroidX.
 
-**Action suivante :** comparer les transitions CSS short3 aux ressorts FastEffects/FastSpatial AndroidX, puis vérifier la croissance multiline, le défilement, les thèmes après rechargement et les états clavier sur plusieurs navigateurs.
+**Action suivante :** inspecter les captures clair/sombre et les états intermédiaires sur les viewports requis, puis compléter la croissance multiline, le défilement, les états clavier et la comparaison de la trajectoire du label avec `CommonDecorationBox`.
 
 
 ## Constat transversal — focus Material 3
