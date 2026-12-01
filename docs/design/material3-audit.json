@@ -461,7 +461,9 @@
       "name": "TextField",
       "implementationFiles": [
         "components/material3/TextField.tsx",
-        "components/material3/TextField.module.css"
+        "components/material3/TextField.module.css",
+        "components/material3/useMotionSpring.ts",
+        "lib/material3-motion.mjs"
       ],
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/TextField.kt",
@@ -479,7 +481,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "partiel",
-      "nextAudit": "La fixture contrôlée vérifie Filled/Outlined, focus, erreur, disabled, saisie, multiline et responsive. Le textarea n'affiche plus de poignée native de redimensionnement. Vérifier les thèmes après rechargement et comparer les transitions CSS short3 aux ressorts FastEffects (1,0 / 3800) pour les couleurs et FastSpatial (0,9 / 1400) pour l'indicateur ; le statut reste partiel.",
+      "nextAudit": "FastSpatial (0,9 / 1400) anime maintenant la progression du label et l'épaisseur du contour/indicateur ; FastEffects (1,0 / 3800) anime les couleurs. Playwright vérifie les valeurs finales et BodyLarge/BodySmall. Inspecter les trajectoires intermédiaires en clair/sombre, confirmer le calcul CSS typographique dans les navigateurs de Preview, puis compléter multiline, scroll, clavier et comparaison avec CommonDecorationBox ; le statut reste partiel.",
       "auditDocument": "docs/design/material3/TEXT-FIELD.md"
     },
     {
@@ -651,5 +653,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-01 08:45:15 Europe/Paris"
+  "updatedAt": "2026-12-01 08:58:00 Europe/Paris"
 }
