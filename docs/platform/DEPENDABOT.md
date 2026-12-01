@@ -1,7 +1,7 @@
 # Exploitation de Dependabot
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-27 20:07:03 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-01 22:46:31 (Europe/Paris)
 
 ## Périmètre
 
@@ -15,9 +15,9 @@ Deux écosystèmes sont surveillés à la racine du dépôt :
 
 ## Planification et regroupement
 
-Les deux écosystèmes sont vérifiés chaque jour calendaire à 12 h, fuseau `Europe/Paris`, via une planification cron. Le choix de cron évite la limite de la fréquence `daily`, qui ne s'exécute que du lundi au vendredi. Un délai de refroidissement de sept jours (`cooldown.default-days: 7`) est appliqué aux mises à jour de version. Les mises à jour de sécurité, lorsqu'elles sont activées dans les paramètres GitHub du dépôt, restent traitées par le mécanisme distinct de security updates.
+Les deux écosystèmes sont vérifiés chaque jour calendaire à 12 h, fuseau `Europe/Paris`, via une planification cron. Le choix de cron évite la limite de la fréquence `daily`, qui ne s'exécute que du lundi au vendredi. Un délai minimal d'un jour (`cooldown.default-days: 1`) est appliqué aux mises à jour de version afin de limiter l'exposition aux publications compromises sans laisser une semaine de retard. La documentation GitHub indique que le délai configurable doit être compris entre 1 et 90 jours et que le cooldown ne retarde pas les mises à jour de sécurité. Vérification : [options Dependabot — cooldown](https://docs.github.com/fr/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown), le 1 décembre 2026.
 
-La configuration ne regroupe pas les mises à jour en une seule PR : chaque mise à jour dans une PR distincte est proposée et reste isolée.
+Les mises à jour de la chaîne Cloudflare/OpenNext (`@opennextjs/*`, `glob`, `minimatch`, `wrangler`) sont regroupées dans une PR `cloudflare-toolchain`. Ces dépendances interagissent dans le même environnement de build et leurs mises à jour transitives peuvent sinon produire plusieurs PR redondantes. Les autres dépendances restent isolées dans leurs PR respectives.
 
 ## Limite de PR ouvertes
 
@@ -29,7 +29,7 @@ La limite configurée est de 1 000 PR ouvertes par écosystème. Cette valeur es
 - Aucune fusion automatique n'est configurée ni autorisée par ce guide.
 - Examiner le changelog et les notes de version, les changements de comportement, les ruptures potentielles et les avis de sécurité.
 - Vérifier les SHA épinglés pour les actions GitHub et relire le code amont avant toute mise à jour.
-- Laisser GitHub Actions exécuter les contrôles applicables. Les PR Dependabot ne reçoivent pas les secrets Cloudflare et ne créent pas de Preview.
+- Laisser GitHub Actions exécuter les contrôles applicables. Les PR Dependabot ne reçoivent pas les secrets Cloudflare et ne créent pas de Preview ; ne jamais contourner cette frontière de confiance. Pour une Preview complète, reprendre les mêmes changements sur une branche Namesia distincte, sans exposer de secret au bot.
 - Fusionner manuellement uniquement après revue et succès des contrôles requis.
 
 ## Diagnostic

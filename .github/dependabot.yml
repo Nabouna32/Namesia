@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  # Vérification quotidienne ; chaque mise à jour reste isolée dans sa propre PR.
+  # Vérification quotidienne ; la chaîne Cloudflare est regroupée pour éviter les PR redondantes.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -10,7 +10,15 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 1000
     cooldown:
-      default-days: 7
+      default-days: 1
+    groups:
+      cloudflare-toolchain:
+        applies-to: version-updates
+        patterns:
+          - "@opennextjs/*"
+          - glob
+          - minimatch
+          - wrangler
 
   - package-ecosystem: github-actions
     directory: /
@@ -20,4 +28,4 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 1000
     cooldown:
-      default-days: 7
+      default-days: 1
