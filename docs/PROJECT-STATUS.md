@@ -1,7 +1,7 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.21
+- **Version :** 5.22
 - **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
@@ -315,3 +315,13 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le passage diagnostique ponctuel [#46600007837](https://github.com/Nabouna32/Namesia/actions/runs/46600007837) a publié [l'artefact 15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) (214 fichiers). Il correspond au même code applicatif, avant une correction de sérialisation d'une assertion de couleur uniquement ; le scénario de ressort avait déjà réussi. Les images de cet artefact ne sont pas déclarées inspectées visuellement.
 - Le label `diagnostic-playwright` a été retiré après ce passage. Les builds suivants ne produisent donc pas ces captures.
 - La CI de `main` [#46602023511](https://github.com/Nabouna32/Namesia/actions/runs/46602023511) et le déploiement Cloudflare [#46602023454](https://github.com/Nabouna32/Namesia/actions/runs/46602023454) sont réussis ; le Worker et les contrôles post-déploiement sont confirmés. Sur le SHA final de la PR, Playwright a validé 23/23 sans retry. L'artefact diagnostique [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) n'a pas été inspecté visuellement depuis cet environnement. Les statuts NavigationBar/NavigationRail restent `non-audité` et la fondation Mouvement/ripple reste `partiel`. La revue visuelle de l'artefact et la preuve temporelle complète du ripple restent à traiter ; l'alignement des ressorts TextField est engagé dans la PR courante.
+
+## PR #437 — Mouvements AndroidX du TextField — 1er décembre 2026
+
+- PR [#437 — Aligner les mouvements de TextField sur AndroidX](https://github.com/Nabouna32/Namesia/pull/437), branche `audit/textfield-androidx-motion`, liée à l'audit permanent [#418](https://github.com/Nabouna32/Namesia/issues/418). PR ouverte en brouillon.
+- SHA courant à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb`.
+- FastSpatial (0,9 / 1400) anime la progression du label et l'épaisseur du contour/indicateur ; FastEffects (1,0 / 3800) anime leurs couleurs. Les tests Playwright couvrent les deux variantes, les valeurs finales, le retour au repos et l'interpolation BodyLarge/BodySmall.
+- Les transitions CSS `short3` sont retirées des propriétés pilotées par les ressorts. Les fiches TextField, Mouvement/ripple, le registre et cet état sont mis à jour.
+- Vérifications et Preview GitHub Actions en cours sur le SHA exact ; aucun résultat n'est encore annoncé. Aucun test ou build local n'a été exécuté.
+- Le statut TextField reste `partiel` jusqu'à l'inspection visuelle des états intermédiaires, des thèmes et des viewports. Cette PR ne clôt ni l'audit NavigationBar/NavigationRail ni la preuve temporelle complète du ripple.
+
