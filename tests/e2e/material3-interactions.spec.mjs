@@ -1012,6 +1012,9 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const filledContainer = filled.locator("xpath=..");
   await filled.focus();
   await expect(filled).toBeFocused();
+  const filledLabel = filledContainer.locator("label");
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize))
+    .toBe("12px");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
     .toBe("1");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
@@ -1021,6 +1024,8 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await filled.fill("Alice");
   await filled.fill("");
   await filled.blur();
+  await expect.poll(() => filledLabel.evaluate((element) => getComputedStyle(element).fontSize))
+    .toBe("16px");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
     .toBe("0");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
@@ -1030,6 +1035,9 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const outlinedContainer = outlined.locator("xpath=..");
   await outlined.focus();
   await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
+  const outlinedLabel = outlinedContainer.locator("label");
+  await expect.poll(() => outlinedLabel.evaluate((element) => getComputedStyle(element).fontSize))
+    .toBe("12px");
   await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
     .toBe("1");
   await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
