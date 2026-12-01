@@ -21,7 +21,7 @@ Le lockfile est généré par npm dans GitHub Actions, jamais modifié manuellem
 - Runtime utilisé : Node.js 26.13.1 et npm 11.20.0.
 - Commande : `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`.
 - Exécution de génération : [workflow #46728489919](https://github.com/Nabouna32/Namesia/actions/runs/46728489919).
-- Commit automatisé du lockfile : `39489753b478d3b2e3b4cfe64c7b9f4b0d5f7c8a`.
+- Commit automatisé du lockfile : `39489753b478eb0818d8ac8e01ac703f12b6b6c8`.
 - Résolution confirmée dans `package-lock.json` : `node_modules/terser@5.51.3` et `node_modules/ws@8.23.0`.
 
 Le workflow de génération était temporaire et a été supprimé après cette exécution. Il ne fait pas partie de la production ni du dépôt final.
