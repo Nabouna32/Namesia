@@ -1097,6 +1097,19 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).width)).toBe("16px");
   await expect.poll(() => darkThumb.evaluate((element) => getComputedStyle(element).left)).toBe("8px");
 
+  const reducedTextField = page.getByRole("textbox", { name: "Description" });
+  const reducedContainer = reducedTextField.locator("xpath=..");
+  await reducedTextField.focus();
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("1");
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("2px");
+  await reducedTextField.blur();
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("0");
+  await expect.poll(() => reducedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("1px");
+
   await page.setViewportSize({ width: 320, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);
