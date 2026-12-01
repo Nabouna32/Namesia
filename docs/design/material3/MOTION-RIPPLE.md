@@ -1,10 +1,10 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.2
+- **Version :** 4.3
 - **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
-- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
+- **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
 ## Sources épinglées
 
@@ -289,7 +289,7 @@ Le port Web utilise maintenant le moteur partagé `useMotionSpring` dans `Naviga
 
 Les courbes CSS `linear()` échantillonnées précédemment sont supprimées. Les scénarios Playwright interagissent maintenant avec les vrais liens Next.js en NavigationBar et NavigationRail, vérifient les progressions spatiale/effets, interrompent une sélection avant son terme et contrôlent le mode réduit. Les captures de l'état intermédiaire sont conditionnées par `PLAYWRIGHT_DIAGNOSTICS=true` ; elles ne sont donc pas produites à chaque build.
 
-**Limites explicites :** la progression des couleurs est une interpolation CSS sRGB et le port Web reste une adaptation de Compose, pas l'exécution du moteur Compose. La CI/Preview et l'inspection des captures du SHA de la PR #436 restent en attente. Les statuts NavigationBar/NavigationRail restent non audités ; TextField utilise maintenant le hook partagé mais attend une revue visuelle, et la trajectoire complète du ripple n'est pas encore prouvée.
+**Limites explicites :** la progression des couleurs est une interpolation CSS sRGB et le port Web reste une adaptation de Compose, pas l'exécution du moteur Compose. La CI/Preview de la PR #436 a réussi et la PR est fusionnée ; son artefact diagnostique n'a toutefois pas été inspecté visuellement. Les statuts NavigationBar/NavigationRail restent non audités ; TextField utilise maintenant le hook partagé mais attend une revue visuelle, et la trajectoire complète du ripple n'est pas encore prouvée.
 
 La barre paysage à hauteur compacte (48 × 40 px, libellé horizontal) est une adaptation Web Namesia, distincte de la variante verticale AndroidX. Elle reste auditée séparément.
 
