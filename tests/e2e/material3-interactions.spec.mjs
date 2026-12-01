@@ -1012,12 +1012,17 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const filledContainer = filled.locator("xpath=..");
   await filled.focus();
   await expect(filled).toBeFocused();
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("1");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
     .toBe("2px");
   await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
     .toBe("2px");
   await filled.fill("Alice");
+  await filled.fill("");
   await filled.blur();
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("0");
   await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
     .toBe("1px");
 
@@ -1025,6 +1030,8 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   const outlinedContainer = outlined.locator("xpath=..");
   await outlined.focus();
   await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
+  await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-label-progress")))
+    .toBe("1");
   await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
     .toBe("2px");
   await expect.poll(() => outlined.evaluate((element) => getComputedStyle(element.parentElement).borderTopWidth))
