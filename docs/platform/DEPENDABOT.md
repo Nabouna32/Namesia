@@ -1,7 +1,7 @@
 # Exploitation de Dependabot
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-27 20:07:03 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-01 22:57:00 (Europe/Paris)
 
 ## Périmètre
 
@@ -15,9 +15,11 @@ Deux écosystèmes sont surveillés à la racine du dépôt :
 
 ## Planification et regroupement
 
-Les deux écosystèmes sont vérifiés chaque jour calendaire à 12 h, fuseau `Europe/Paris`, via une planification cron. Le choix de cron évite la limite de la fréquence `daily`, qui ne s'exécute que du lundi au vendredi. Un délai de refroidissement de sept jours (`cooldown.default-days: 7`) est appliqué aux mises à jour de version. Les mises à jour de sécurité, lorsqu'elles sont activées dans les paramètres GitHub du dépôt, restent traitées par le mécanisme distinct de security updates.
+Les deux écosystèmes sont vérifiés chaque jour calendaire à 12 h, fuseau `Europe/Paris`, via une planification cron.
 
-La configuration ne regroupe pas les mises à jour en une seule PR : chaque mise à jour dans une PR distincte est proposée et reste isolée.
+Le délai de refroidissement est d'un jour (`cooldown.default-days: 1`) pour les mises à jour de version. Les mises à jour de sécurité, lorsqu'elles sont activées dans les paramètres GitHub du dépôt, restent traitées par le mécanisme distinct de security updates.
+
+Pour npm, le groupe `cloudflare-toolchain` réunit les mises à jour de `@opennextjs/*`, `glob`, `minimatch` et `wrangler`. Ces paquets participent à la chaîne de build et d'exécution Cloudflare ; les mises à jour liées sont ainsi proposées ensemble plutôt qu'en PR redondantes. Les autres dépendances restent isolées. Les actions GitHub restent également traitées séparément.
 
 ## Limite de PR ouvertes
 
@@ -38,4 +40,4 @@ Vérifier la configuration dans `.github/dependabot.yml`, puis consulter l'histo
 
 ## Évolution de la configuration
 
-Toute modification de calendrier, écosystème, cooldown ou limite doit être expliquée dans la PR et ce document doit être actualisé dans la même PR.
+Toute modification de calendrier, écosystème, cooldown, regroupement ou limite doit être expliquée dans la PR et ce document doit être actualisé dans la même PR.
