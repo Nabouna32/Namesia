@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.30
-- **Mis à jour le :** 2026-12-01 12:03:03 (Europe/Paris)
+- **Version :** 5.31
+- **Mis à jour le :** 2026-12-01 12:06:47 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -326,7 +326,9 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## PR #438 — Cycle de vie des ripples simultanés — 1er décembre 2026
 
-- PR [#438 — Terminer les ripples existants lors d'une nouvelle pression](https://github.com/Nabouna32/Namesia/pull/438), branche `audit/androidx-ripple-lifecycle`, liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), ouverte en brouillon. HEAD avant cette mise à jour documentaire : `26ac4a06b5d8726d425ac509ea769123a98ddf71`.
+- PR [#438 — Terminer les ripples existants lors d'une nouvelle pression](https://github.com/Nabouna32/Namesia/pull/438), branche `audit/androidx-ripple-lifecycle`, liée à l'issue [#418](https://github.com/Nabouna32/Namesia/issues/418), ouverte en brouillon. SHA validé : `69305bd447040354851d9900f8ab96a99c9f0ce8`.
 - AndroidX `CommonRipple.addRipple()` termine toutes les animations existantes avant d'ajouter une nouvelle pression. Namesia marquait auparavant seulement les interactions du même identifiant et laissait les autres ondes actives ; les pointeurs secondaires étaient aussi ignorés.
-- `startRipple()` termine maintenant toutes les ondes existantes sans les supprimer brutalement, et les événements de pointeurs secondaires sont acceptés. Le nouveau test Playwright vérifie deux pointeurs, la fin de la première onde et le maintien de la seconde jusqu'à son propre relâchement.
-- SHA de code validé : `0e60ee79dbdb1c69336d0ec768366f28246b799d`. CI [#46632136380](https://github.com/Nabouna32/Namesia/actions/runs/46632136380) réussie : 277/277 tests, audits production/complets, sources AndroidX, TypeScript et build ; Preview [#46632136345](https://github.com/Nabouna32/Namesia/actions/runs/46632136345) réussie : 24 tests Playwright, build Cloudflare et contrôle HTTP. URL : https://pr-438-namesia.nabouna.workers.dev. Le label `diagnostic-playwright` est activé ponctuellement pour une capture des trois phases du ripple ; il sera retiré après ce run. Aucun test ni build local n'a été exécuté. La fondation Mouvement/ripple reste partielle jusqu'à la comparaison des trajectoires temporelles, de l'alpha, du clipping et des interruptions rapides.
+- `startRipple()` termine maintenant toutes les ondes existantes sans les supprimer brutalement, et les événements de pointeurs secondaires sont acceptés. Le test Playwright vérifie deux pointeurs, la fin de la première onde et le maintien de la seconde jusqu'à son propre relâchement.
+- CI [#46632687586](https://github.com/Nabouna32/Namesia/actions/runs/46632687586) réussie : **277/277 tests**, audits production et complets, sources AndroidX, TypeScript et build. Preview [#46632687530](https://github.com/Nabouna32/Namesia/actions/runs/46632687530) réussie : build Cloudflare, contrôle HTTP et **26/26 Playwright** ; URL https://pr-438-namesia.nabouna.workers.dev.
+- Diagnostic [#46632687530](https://github.com/Nabouna32/Namesia/actions/runs/46632687530) : artefact [15480231051](https://github.com/Nabouna32/Namesia/actions/runs/46632687530/artifacts/15480231051) (213 fichiers) extrait ; trois captures des phases simultanées inspectées, ainsi que les deux captures unitaires FilterChip. Le label `diagnostic-playwright` a été retiré après ce run. Aucun test ni build local n'a été exécuté.
+- La revue visuelle confirme la persistance de la seconde onde après la disparition de la première ; les captures restent des instantanés et ne démontrent pas la courbe temporelle complète, l'alpha ou l'équivalence physique avec Compose. La fondation Mouvement/ripple reste partielle.
