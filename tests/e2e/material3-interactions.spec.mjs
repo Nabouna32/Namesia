@@ -1009,17 +1009,26 @@ test("Switch et TextField exposent leurs états M3 sur les vrais contrôles", as
   await expect(page.getByRole("switch", { name: "Préférence verrouillée" })).toBeChecked();
 
   const filled = page.getByRole("textbox", { name: "Nom du prénom" });
+  const filledContainer = filled.locator("xpath=..");
   await filled.focus();
   await expect(filled).toBeFocused();
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("2px");
   await expect.poll(() => filled.evaluate((element) => getComputedStyle(element.parentElement).borderBottomWidth))
     .toBe("2px");
   await filled.fill("Alice");
+  await filled.blur();
+  await expect.poll(() => filledContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("1px");
 
   const outlined = page.getByRole("textbox", { name: "Adresse e-mail" });
+  const outlinedContainer = outlined.locator("xpath=..");
   await outlined.focus();
   await expect(outlined).toHaveAttribute("aria-describedby", "outlined-email-supporting-text");
-  const outlinedShadow = await outlined.evaluate((element) => getComputedStyle(element.parentElement).boxShadow);
-  expect(outlinedShadow).not.toBe("none");
+  await expect.poll(() => outlinedContainer.evaluate((element) => element.style.getPropertyValue("--text-field-indicator-width")))
+    .toBe("2px");
+  await expect.poll(() => outlined.evaluate((element) => getComputedStyle(element.parentElement).borderTopWidth))
+    .toBe("2px");
   if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
     await page.screenshot({ path: testInfo.outputPath("textfield-outlined-focus-light.png"), fullPage: true });
   }
