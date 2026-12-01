@@ -619,6 +619,10 @@ test("TextField reprend l’anatomie et les états AndroidX sans style local con
   assert.ok(textFieldStyles.includes("border-bottom: var(--text-field-indicator-width) solid color-mix("));
   assert.ok(textFieldStyles.includes("--text-field-effects-progress"));
   assert.ok(textFieldStyles.includes("font-size: calc("));
+  assert.ok(textFieldStyles.includes(".filled .control {"));
+  assert.ok(textFieldStyles.includes("var(--md-sys-typescale-body-large-line-height) * (1 - var(--text-field-label-progress))"));
+  assert.ok(textFieldStyles.includes("var(--md-sys-typescale-body-small-line-height) * var(--text-field-label-progress)"));
+  assert.ok(textFieldStyles.includes("padding-bottom: calc(var(--text-field-label-top-padding) * var(--text-field-label-progress));"));
   assert.ok(textFieldStyles.includes("top: calc(50% * (1 - var(--text-field-label-progress)))"));
   assert.doesNotMatch(textFieldStyles, /transition:/);
   assert.ok(textFieldStyles.includes("transform: translateY(-50%)"));
