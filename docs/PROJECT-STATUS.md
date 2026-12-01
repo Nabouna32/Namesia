@@ -1,7 +1,7 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.23
+- **Version :** 5.24
 - **Mis à jour le :** 2026-12-01 08:58:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
@@ -319,9 +319,9 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## PR #437 — Mouvements AndroidX du TextField — 1er décembre 2026
 
 - PR [#437 — Aligner les mouvements de TextField sur AndroidX](https://github.com/Nabouna32/Namesia/pull/437), branche `audit/textfield-androidx-motion`, liée à l'audit permanent [#418](https://github.com/Nabouna32/Namesia/issues/418). PR ouverte en brouillon.
-- SHA à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb` ; SHA courant après les ajustements de code et de documentation : `115098329537895efeb3a43cf8c3b5fe5ef51f28`.
+- SHA à l'ouverture : `9b445a27b2616bb7d199133b11ce90532dbbd0eb`. Le HEAD réel et ses runs doivent toujours être consultés directement sur la PR ; ce SHA historique ne doit pas être réutilisé comme HEAD courant.
 - FastSpatial (0,9 / 1400) anime la progression du label et l'épaisseur du contour/indicateur ; FastEffects (1,0 / 3800) anime leurs couleurs. Les tests Playwright couvrent les deux variantes, les valeurs finales, le retour au repos et l'interpolation BodyLarge/BodySmall.
 - Les transitions CSS `short3` sont retirées des propriétés pilotées par les ressorts. Les fiches TextField, Mouvement/ripple, le registre et cet état sont mis à jour.
-- Les premières exécutions déclenchées sur le SHA intermédiaire `a079921792df1d22921e69d0bbc49595546efd58` ont été annulées lors des mises à jour successives. Aucun résultat CI complet n'est disponible pour le SHA courant ; la validation doit être relancée sur ce dernier. Aucun test ou build local n'a été exécuté.
+- Une première CI sur un SHA intermédiaire a détecté trois contrats de tests à adapter ; audit des dépendances de production, audit complet, typage et build ont réussi. Les contrats ont été corrigés dans la branche. Les exécutions précédentes ont été annulées lors des mises à jour successives ; la validation complète doit être confirmée sur le HEAD final de la PR. Aucun test ou build local n'a été exécuté.
 - Le statut TextField reste `partiel` jusqu'à l'inspection visuelle des états intermédiaires, des thèmes et des viewports. Cette PR ne clôt ni l'audit NavigationBar/NavigationRail ni la preuve temporelle complète du ripple.
 
