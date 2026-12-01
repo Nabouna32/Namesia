@@ -1,7 +1,7 @@
 # Dépendances et correctifs de sécurité
 
 - **Version :** 1.1
-- **Mis à jour le :** 2026-12-01 23:02:02 (Europe/Paris)
+- **Mis à jour le :** 2026-12-01 23:02:47 (Europe/Paris)
 
 Ce document décrit les correctifs temporaires appliqués aux dépendances transitives et les conditions vérifiables de leur retrait.
 
@@ -38,7 +38,7 @@ Le workflow de génération était temporaire et a été supprimé après usage 
 
 ## Validation obligatoire avant retrait
 
-1. Une version stable des dépendances parentes accepte les versions corrigées sans rétrogradation ni ajout d'override.
+1. Une version stable des dépendances parentes accepte les versions corrigées sans rétrogradation ni override résiduel.
 2. Le lockfile est régénéré dans GitHub Actions et confirme les versions transitives réellement résolues.
 3. Les audits npm, les tests, TypeScript et le build réussissent.
 4. La Preview Cloudflare et les parcours Playwright réussissent.
