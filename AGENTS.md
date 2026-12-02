@@ -1,7 +1,7 @@
 # AGENTS.md — Règles communes de Namesia
 
-- **Version :** 2.7
-- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
+- **Version :** 2.8
+- **Mis à jour le :** 2026-12-02 12:45:26 (Europe/Paris)
 
 Ce document est le socle impératif de toute contribution humaine ou assistée par IA. Il définit les règles communes ; les contrats et guides spécialisés détaillent leur application.
 
@@ -45,11 +45,14 @@ Un accord exploratoire ne vaut pas automatiquement ordre de lancer un chantier d
 
 ## 5. CI et déploiement
 
-- GitHub Actions reste la source de vérité pour la validation officielle de chaque SHA et pour le déploiement. Les outils locaux (shell, Python, scripts, navigateur, Playwright, etc.) sont autorisés pour explorer le dépôt, diagnostiquer, tester, builder, inspecter des artefacts ZIP, extraire et afficher des captures, et vérifier le rendu. Les résultats locaux sont diagnostiques et ne remplacent pas les contrôles CI/Preview requis sur GitHub Actions. Aucun déploiement local de production : seule `main` déploie la production via le workflow.
-- Consulter les runs associés au SHA exact. Lire les jobs et logs en cas d'échec ; corriger les causes puis attendre un nouveau run complet.
-- Attendre la fin de tous les contrôles requis avant de fusionner.
-- Ne jamais fusionner tant qu'un contrôle requis est en cours, en attente ou en échec. Ne jamais annoncer une réussite sans confirmation GitHub Actions.
-- Si la CI de `main` est rouge, la corriger avant tout nouveau chantier.
+- GitHub Actions reste la source de vérité pour la validation officielle de chaque SHA et pour le déploiement. Les résultats locaux sont diagnostiques et ne remplacent pas les contrôles CI/Preview requis sur GitHub Actions. Aucun déploiement local de production : seule `main` déploie la production via le workflow.
+- Classer les contrôles selon le risque réel du changement :
+  - **Bloquants pour toute fusion ou mise en service affectée :** sécurité, RLS et permissions, intégrité et migrations de données, authentification, suppression/export de données personnelles, TypeScript, build, contrats couvrant les comportements critiques et contrôles HTTP essentiels de Preview/déploiement.
+  - **Diagnostics facultatifs par défaut :** captures, inspection visuelle de finition, Playwright cosmétique et assertions temporaires de présentation. La suite Chromium complète et ses artefacts sont déclenchés par le label `diagnostic-playwright`, conformément à `docs/TESTING-AND-VALIDATION.md`.
+  - **Échecs intermédiaires :** lire le job et les logs pour distinguer une régression réelle, un contrat devenu obsolète, une panne externe ou un diagnostic secondaire. Un contrôle secondaire rouge ne bloque pas un chantier indépendant ; documenter le contrôle ignoré, le risque et le suivi dans la PR.
+- Consulter les runs associés au SHA exact et ne jamais annoncer une réussite sans confirmation GitHub Actions. Ne pas attendre la revue de captures ou les diagnostics Playwright facultatifs pour avancer sur une fonctionnalité indépendante.
+- Ne jamais contourner un contrôle de sécurité, d'intégrité, d'authentification, de données personnelles, de type ou de build en le qualifiant de finition. Une dérogation ne peut porter que sur un diagnostic secondaire précisément nommé.
+- Si la CI de `main` est rouge, identifier d'abord si elle révèle un incident de sécurité, de données, de build ou de production. Corriger immédiatement ces incidents ; un diagnostic secondaire ne doit pas immobiliser les travaux indépendants.
 - Seule la branche `main`, après fusion, déploie la production Cloudflare. Les previews de PR ne sont pas la production.
 - Ne jamais exposer les secrets Cloudflare aux forks ou aux PR Dependabot. Les previews ne contiennent pas de données privées ni de sessions de production.
 

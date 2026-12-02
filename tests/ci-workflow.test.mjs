@@ -37,8 +37,12 @@ test("la CI restaure le cache Next.js avec une action épinglée", () => {
   assert.ok(workflow.includes("restore-keys:"));
 });
 
-test("la charte impose d'attendre la fin de la CI avant toute fusion", () => {
-  assert.match(agents, /Attendre la fin de tous les contrôles requis avant de fusionner/);
-  assert.match(agents, /Ne jamais fusionner tant qu'un contrôle requis est en cours, en attente ou en échec/);
-  assert.match(actionsGuide, /Corriger la cause et attendre un run complet sur le nouveau SHA/);
+test("la charte distingue les contrôles critiques des diagnostics facultatifs", () => {
+  assert.match(agents, /Bloquants pour toute fusion ou mise en service affectée/);
+  assert.match(agents, /Diagnostics facultatifs par défaut/);
+  assert.match(agents, /Un contrôle secondaire rouge ne bloque pas un chantier indépendant/);
+  assert.match(agents, /Ne jamais contourner un contrôle de sécurité, d'intégrité/);
+  assert.match(actionsGuide, /Les contrôles bloquants sont ceux qui couvrent la sécurité/);
+  assert.match(actionsGuide, /diagnostic-playwright/);
+  assert.match(actionsGuide, /Une dérogation ne peut concerner qu'un contrôle secondaire précisément nommé/);
 });
