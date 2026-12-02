@@ -1,4 +1,4 @@
--- Vérification d'isolation RLS des favoris, préférences et historiques.
+-- Vérification d'isolation RLS et de suppression complète des données personnelles (24 résultats).
 -- À exécuter comme postgres dans le SQL Editor Supabase.
 -- Les deux comptes sont synthétiques ; toute la transaction est annulée à la fin.
 
