@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.27
-- **Mis à jour le :** 2026-12-02 22:36:00 (Europe/Paris)
+- **Version :** 2.28
+- **Mis à jour le :** 2026-12-02 22:45:00 (Europe/Paris)
 
 ## 1. Principes
 
@@ -104,7 +104,7 @@ RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre auto
 
 ### private.institutional_settings
 
-Table singleton du brouillon institutionnel administrable. Elle contient `id = 1`, `draft_content jsonb` et `updated_at`. Le JSON est limité à une liste de champs explicites : identité et présentation du site, éditeur et directeur de publication, hébergeur, contacts publics, propriété intellectuelle, responsable de traitement, DPO facultatif, finalités, catégories et durées de conservation, sous-traitants, cookies et traceurs.
+Table singleton des informations institutionnelles. Elle contient `id = 1`, `draft_content jsonb`, `published_content jsonb` (instantané public nullable), `published_at` (nullable) et `updated_at`. Le JSON est limité à une liste de champs explicites : identité et présentation du site, éditeur et directeur de publication, hébergeur, contacts publics, propriété intellectuelle, responsable de traitement, DPO facultatif, finalités, catégories et durées de conservation, sous-traitants, cookies et traceurs.
 
 La table réside dans le schéma privé, RLS est activé et aucun privilège direct n'est accordé aux rôles clients. Les RPC `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont des wrappers `SECURITY INVOKER` vers des implémentations privées `SECURITY DEFINER` qui vérifient l'administrateur. La sauvegarde exige en plus l'origine de production et valide les clés, les types, les longueurs et les e-mails. Le brouillon n'a pas de colonne de publication et n'est pas consommé par les pages publiques. La route de lecture refuse les environnements Preview afin de ne pas y transférer ces données privées ; les exemples de formulaire ne sont jamais persistés.
 
