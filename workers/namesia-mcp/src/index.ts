@@ -3,6 +3,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { env } from "cloudflare:workers";
 import { handleDefaultRequest } from "./oauth";
 import { createNamesiaMcpServer } from "./tools";
+import { MCP_SCOPES } from "./core";
 
 const mcpHandler = createMcpHandler(createNamesiaMcpServer);
 
@@ -27,12 +28,7 @@ const oauthProvider = new OAuthProvider<Env>({
     resource_name: "Namesia MCP"
   },
   requiredScopes: ["mcp:read"],
-  scopesSupported: [
-    "mcp:read",
-    "mcp:write",
-    "mcp:secrets",
-    "mcp:runner"
-  ],
+  scopesSupported: [...MCP_SCOPES],
   accessTokenTTL: 60 * 60,
   refreshTokenTTL: 30 * 24 * 60 * 60,
   onError: ({ code, status }) => {
