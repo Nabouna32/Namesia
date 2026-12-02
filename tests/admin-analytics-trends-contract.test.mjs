@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const migration = await readFile(new URL("../supabase/migrations/20261202125541_admin_analytics_activity_trend.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261202115642_admin_analytics_activity_trend.sql", import.meta.url), "utf8");
 const analytics = await readFile(new URL("../lib/admin-analytics.ts", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
 const client = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.tsx", import.meta.url), "utf8");
