@@ -412,6 +412,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_namesia_admin_catalogue_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       import_name_profile: {
         Args: {
           p_content: Json
