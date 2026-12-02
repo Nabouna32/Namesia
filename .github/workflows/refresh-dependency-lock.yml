@@ -37,9 +37,8 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      # zizmor: ignore[adhoc-packages] -- lockfile-only resolution; no package installation or lifecycle scripts.
       - name: Régénérer les lockfiles sans installer ni exécuter les scripts
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] -- lockfile-only resolution; no lifecycle scripts.
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund --lockfile-version=3
           if [[ -f workers/namesia-mcp/package.json ]]; then
             npm install --package-lock-only --prefix workers/namesia-mcp --ignore-scripts --no-audit --no-fund --lockfile-version=3
