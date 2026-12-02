@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const allowedOrigin = "https://namesia.nabouna.workers.dev";
