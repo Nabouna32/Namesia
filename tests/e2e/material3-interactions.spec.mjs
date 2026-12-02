@@ -1427,7 +1427,10 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
 
-  const chip = page.locator('button[aria-pressed="false"]').first();
+  const initialChip = page.locator('button[aria-pressed="false"]').first();
+  const chipLabel = await initialChip.innerText();
+  const chip = page.getByRole("button", { name: chipLabel, exact: true });
+  await expect(chip).toHaveCount(1);
   await expect(chip).toBeVisible();
   const bounds = await chip.boundingBox();
   if (!bounds) throw new Error("La FilterChip doit être visible.");
