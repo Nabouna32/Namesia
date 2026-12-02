@@ -60,7 +60,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Installer les dépendances du dépôt
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Installer Chromium et ses dépendances
         run: npx playwright install --with-deps chromium
@@ -72,6 +72,7 @@ jobs:
           MCP_VIEWPORT_JSON: ${{ inputs.viewport_json }}
           MCP_INCLUDE_TRACE: ${{ inputs.include_trace }}
         run: |
+          set +e
           mkdir -p artifacts
           node --input-type=module <<'NODE'
           import { mkdir, writeFile } from "node:fs/promises";
@@ -111,7 +112,9 @@ jobs:
             await browser.close();
           }
           NODE
-          cp -R "$RUNNER_TEMP/namesia-mcp-playwright/." artifacts/
+          status=$?
+          cp -R "$RUNNER_TEMP/namesia-mcp-playwright/." artifacts/ 2>/dev/null || true
+          exit "$status"
 
       - name: Publier les captures, vidéos et traces
         if: always()
