@@ -69,6 +69,16 @@ select set_config(
 );
 
 insert into pg_temp.admin_contribution_probe_results
+select 'admin-account-exists', (data->>'accountExists')
+from (
+  select public.get_namesia_admin_account_contributions(
+    (select user_id from pg_temp.admin_contribution_probe_users where account_label = 'target'),
+    25,
+    0
+  ) as data
+) result;
+
+insert into pg_temp.admin_contribution_probe_results
 select 'admin-comment-count', (data->>'totalComments')
 from (
   select public.get_namesia_admin_account_contributions(
@@ -140,6 +150,9 @@ select 'anon-cannot-execute',
 
 do $assert_admin_contributions$
 begin
+  if (select result_value from pg_temp.admin_contribution_probe_results where result_label='admin-account-exists') <> 'true' then
+    raise exception 'Le compte cible existant n''est pas reconnu.';
+  end if;
   if (select result_value from pg_temp.admin_contribution_probe_results where result_label='admin-comment-count') <> '1' then
     raise exception 'Le commentaire du compte cible est absent de la vue administrateur.';
   end if;
