@@ -110,7 +110,7 @@ export function createNamesiaMcpServer(): McpServer {
   server.registerTool(
     "github_api_request",
     {
-      description: "Exécute une requête REST sur api.github.com avec le PAT finement limité au dépôt Namesia. Aucun en-tête d'authentification n'est exposé ; les valeurs des variables Actions sont masquées à la lecture.",
+      description: "Exécute une requête REST sur api.github.com avec le PAT finement limité au dépôt Namesia. Aucun en-tête d'authentification n'est exposé ; les valeurs des variables GitHub sont masquées à la lecture.",
       inputSchema: {
         method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
         path: z.string().min(1).max(4_000),
