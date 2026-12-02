@@ -101,7 +101,7 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
   }
 
   if (loading) {
-    return <p className={styles.state}>Chargement de la file de modération…</p>;
+    return <p className={styles.adminCommunityState}>Chargement de la file de modération…</p>;
   }
 
   if (!queue) {
@@ -111,36 +111,36 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
   }
 
   return (
-    <div className={styles.dashboard}>
-      <div className={styles.summary}>
-        <Card as="section" variant="filled" interactive={false} className={styles.summaryCard}>
+    <div className={styles.adminCommunityDashboard}>
+      <div className={styles.adminCommunitySummary}>
+        <Card as="section" variant="filled" interactive={false} className={styles.adminCommunitySummaryCard}>
           <p>Commentaires à valider</p>
           <strong>{queue.pendingComments.length}</strong>
         </Card>
-        <Card as="section" variant="filled" interactive={false} className={styles.summaryCard}>
+        <Card as="section" variant="filled" interactive={false} className={styles.adminCommunitySummaryCard}>
           <p>Signalements à examiner</p>
           <strong>{queue.pendingReports.length}</strong>
         </Card>
       </div>
 
-      <p className={styles.guidance}>
+      <p className={styles.adminCommunityGuidance}>
         Les nouveaux commentaires restent privés jusqu'à leur validation. Une modification par leur auteur les renvoie automatiquement en attente.
       </p>
 
-      <section className={styles.section} aria-labelledby="pending-comments-title">
+      <section className={styles.adminCommunitySection} aria-labelledby="pending-comments-title">
         <h2 id="pending-comments-title">Commentaires à valider</h2>
         {queue.pendingComments.length === 0 ? (
-          <p className={styles.empty}>Aucun commentaire en attente.</p>
+          <p className={styles.adminCommunityEmpty}>Aucun commentaire en attente.</p>
         ) : (
-          <div className={styles.items}>
+          <div className={styles.adminCommunityItems}>
             {queue.pendingComments.map((comment: PendingComment) => (
-              <Card key={comment.id} as="section" variant="outlined" interactive={false} className={styles.item}>
-                <div className={styles.itemHeading}>
+              <Card key={comment.id} as="section" variant="outlined" interactive={false} className={styles.adminCommunityItem}>
+                <div className={styles.adminCommunityItemHeading}>
                   <Button href={`/prenoms/${comment.slug}`} variant="text">{comment.name}</Button>
                   <span>{formatDate(comment.createdAt)}</span>
                 </div>
-                <p className={styles.body}>{comment.body}</p>
-                <div className={styles.actions}>
+                <p className={styles.adminCommunityBody}>{comment.body}</p>
+                <div className={styles.adminCommunityActions}>
                   <Button variant="filled" disabled={readOnly || busyId === comment.id} onClick={() => void performAction({ kind: "comment", id: comment.id, action: "publish" })}>
                     Publier
                   </Button>
@@ -168,24 +168,24 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
         )}
       </section>
 
-      <section className={styles.section} aria-labelledby="pending-reports-title">
+      <section className={styles.adminCommunitySection} aria-labelledby="pending-reports-title">
         <h2 id="pending-reports-title">Signalements à examiner</h2>
         {queue.pendingReports.length === 0 ? (
-          <p className={styles.empty}>Aucun signalement en attente.</p>
+          <p className={styles.adminCommunityEmpty}>Aucun signalement en attente.</p>
         ) : (
-          <div className={styles.items}>
+          <div className={styles.adminCommunityItems}>
             {queue.pendingReports.map((report: PendingReport) => (
-              <Card key={report.id} as="section" variant="outlined" interactive={false} className={styles.item}>
-                <div className={styles.itemHeading}>
+              <Card key={report.id} as="section" variant="outlined" interactive={false} className={styles.adminCommunityItem}>
+                <div className={styles.adminCommunityItemHeading}>
                   <strong>{reasonLabels[report.reason]}</strong>
                   <span>{formatDate(report.createdAt)}</span>
                 </div>
-                <p className={styles.body}>{report.comment.body}</p>
-                <p className={styles.meta}>
+                <p className={styles.adminCommunityBody}>{report.comment.body}</p>
+                <p className={styles.adminCommunityMeta}>
                   Commentaire sur <Button href={`/prenoms/${report.comment.slug}`} variant="text">{report.comment.name}</Button>
                 </p>
-                {report.details && <p className={styles.details}>{report.details}</p>}
-                <div className={styles.actions}>
+                {report.details && <p className={styles.adminCommunityDetails}>{report.details}</p>}
+                <div className={styles.adminCommunityActions}>
                   <Button variant="filled" disabled={readOnly || busyId === report.id} onClick={() => void performAction({ kind: "report", id: report.id, action: "review" })}>
                     Marquer comme traité
                   </Button>
