@@ -12,5 +12,11 @@ test("le lockfile est régénéré et vérifié uniquement dans GitHub Actions",
   assert.match(workflow, /retention-days: 1/);
   assert.match(workflow, /concurrency:/);
   assert.match(workflow, /contents: read/);
-  assert.doesNotMatch(workflow, /contents: write/);
+  assert.match(workflow, /contents: write/);
+  assert.match(workflow, /actions: write/);
+  assert.match(workflow, /persist-credentials: false/);
+  assert.match(workflow, /git -c http\.extraheader=.*push origin/);
+  assert.match(workflow, /actions\/workflows\/ci\.yml\/dispatches/);
+  assert.match(workflow, /startsWith\(github\.ref, 'refs\/heads\/chore\/refresh-'\)/);
+  assert.match(workflow, /startsWith\(github\.ref, 'refs\/heads\/chore\/deps-'\)/);
 });
