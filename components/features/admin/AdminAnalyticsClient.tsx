@@ -43,7 +43,11 @@ export function AdminAnalyticsClient() {
       if (typeof payload !== "object" || payload === null || !("analytics" in payload)) {
         throw new Error("La réponse des statistiques est invalide.");
       }
-      return parseAdminAnalytics(payload.analytics);
+      const analyticsPayload = payload.analytics;
+      if (typeof analyticsPayload !== "object" || analyticsPayload === null || !("activityTrend" in analyticsPayload)) {
+        throw new Error("La série quotidienne des statistiques est invalide.");
+      }
+      return parseAdminAnalytics(analyticsPayload, analyticsPayload.activityTrend);
     }).then((data) => {
       if (!active) return;
       setAnalytics(data);
