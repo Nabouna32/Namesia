@@ -25,7 +25,7 @@ function firstParam(value: ParametreUrl): string {
 }
 
 function getRedirectTo(value: string): string {
-  if (value === "/admin" || value === "/favoris" || value === "/historique") return value;
+  if (value === "/admin" || value === "/admin/community" || value === "/admin/analytics" || value === "/favoris" || value === "/historique") return value;
   const separator = value.indexOf("?");
   const pathname = separator === -1 ? value : value.slice(0, separator);
   if (!/^\/prenoms\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname)) return "/";
