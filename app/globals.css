@@ -566,8 +566,10 @@ padding: 24px 0;
   text-underline-offset: 3px;
 }
 
-.footer-links a:hover {
-  color: var(--md-sys-color-on-surface);
+@media (hover: hover) and (pointer: fine) {
+  .footer-links a:hover {
+    color: var(--md-sys-color-on-surface);
+  }
 }
 
 @media (max-width: 720px) {
