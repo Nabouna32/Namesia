@@ -12,7 +12,7 @@ test("le compte présente les notes, commentaires et signalements du membre conn
   assert.match(component, /rpc\("get_my_name_comment_reports"\)/);
   assert.match(component, /readAllPersonalDataPages/);
   assert.match(component, /\.range\(start, end\)/);
-  assert.match(component, /from\("names"\)[\s\S]*?readAllPersonalDataPages/);
+  assert.match(component, /readAllPersonalDataPages[\s\S]*?from\("names"\)/);
   assert.match(component, /from\("names"\)\.select\("id, slug, display_name"\)/);
   assert.match(component, /commentStatusLabels/);
   assert.match(component, /reportStatusLabels/);
@@ -24,9 +24,8 @@ test("le compte présente les notes, commentaires et signalements du membre conn
 });
 
 test("les erreurs de chargement des contributions sont visibles sans résultat de secours", () => {
-  assert.match(component, /if \(ratingsResult\.error\) throw ratingsResult\.error/);
-  assert.match(component, /if \(commentsResult\.error\) throw commentsResult\.error/);
-  assert.match(component, /if \(reportsResult\.error\) throw reportsResult\.error/);
+  assert.match(component, /readAllPersonalDataPages/);
+  assert.match(pagination, /if \(error\) throw error/);
   assert.match(component, /setErrorMessage\("Vos contributions n'ont pas pu être chargées/);
 });
 
