@@ -1445,9 +1445,9 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
       throw new Error("Le ripple doit exposer sa couche, son onde, son cercle et son remplissage.");
     }
 
-    const waveAnimation = waveElement.getAnimations()[0];
-    const radiusAnimation = circle.getAnimations()[0];
-    const fadeInAnimation = fill.getAnimations()[0];
+    const waveAnimation = waveElement.getAnimations().find((animation) => animation.effect?.target === waveElement);
+    const radiusAnimation = circle.getAnimations().find((animation) => animation.effect?.target === circle);
+    const fadeInAnimation = fill.getAnimations().find((animation) => animation.effect?.target === fill);
     if (!waveAnimation || !radiusAnimation || !fadeInAnimation) {
       throw new Error("Les trois animations CSS du ripple doivent être actives.");
     }
@@ -1520,8 +1520,8 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
   await chip.evaluate((element) => {
     const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
     const circle = waveElement?.firstElementChild;
-    const waveAnimation = waveElement?.getAnimations()[0];
-    const radiusAnimation = circle?.getAnimations()[0];
+    const waveAnimation = waveElement?.getAnimations().find((animation) => animation.effect?.target === waveElement);
+    const radiusAnimation = circle?.getAnimations().find((animation) => animation.effect?.target === circle);
     if (!waveAnimation || !radiusAnimation) {
       throw new Error("Les animations de position et de rayon doivent rester actives après le relâchement.");
     }
@@ -1536,7 +1536,7 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     const circle = waveElement?.firstElementChild;
     const fill = circle?.firstElementChild;
     if (!layerElement || !waveElement || !circle || !fill) throw new Error("Le ripple doit rester présent pendant sa disparition.");
-    const fade = fill.getAnimations()[0];
+    const fade = fill.getAnimations().find((animation) => animation.effect?.target === fill);
     if (!fade) throw new Error("La disparition du ripple doit exposer son animation CSS.");
     fade.pause();
     fade.currentTime = 75;
@@ -1566,7 +1566,7 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
     const circle = waveElement?.firstElementChild;
     const fill = circle?.firstElementChild;
-    const fade = fill?.getAnimations()[0];
+    const fade = fill?.getAnimations().find((animation) => animation.effect?.target === fill);
     if (!fade) throw new Error("L'animation de disparition doit être active.");
     fade.play();
   });
