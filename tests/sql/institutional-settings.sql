@@ -32,17 +32,20 @@ begin
     raise exception 'Expected an authenticated admin JWT';
   end if;
 
-  if not pg_catalog.has_table_privilege('authenticated', 'private.institutional_settings', 'SELECT')
-     is false then
-    raise exception 'Authenticated users must not read the private table directly';
+  if pg_catalog.has_table_privilege('authenticated', 'private.institutional_settings', 'SELECT')
+     or pg_catalog.has_table_privilege('authenticated', 'private.institutional_settings', 'INSERT')
+     or pg_catalog.has_table_privilege('authenticated', 'private.institutional_settings', 'UPDATE')
+     or pg_catalog.has_table_privilege('authenticated', 'private.institutional_settings', 'DELETE') then
+    raise exception 'Authenticated users must not access the private table directly';
   end if;
 
   if pg_catalog.has_table_privilege('anon', 'private.institutional_settings', 'SELECT') then
     raise exception 'Anonymous users must not read the private table';
   end if;
 
-  if pg_catalog.has_function_privilege('anon', 'public.get_admin_institutional_settings()', 'EXECUTE') then
-    raise exception 'Anonymous users must not execute the admin read RPC';
+  if pg_catalog.has_function_privilege('anon', 'public.get_admin_institutional_settings()', 'EXECUTE')
+     or pg_catalog.has_function_privilege('anon', 'public.save_admin_institutional_settings(jsonb)', 'EXECUTE') then
+    raise exception 'Anonymous users must not execute the admin RPCs';
   end if;
 
   if not pg_catalog.has_function_privilege('authenticated', 'public.get_admin_institutional_settings()', 'EXECUTE') then
