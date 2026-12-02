@@ -30,6 +30,18 @@ test("les comptes Namesia utilisent une authentification e-mail et mot de passe"
   assert.doesNotMatch(applicationSource, /signInWithOtp/);
 });
 
+test("le changement d’adresse e-mail exige une réauthentification et une confirmation", async () => {
+  const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+  assert.match(accountClient, /async function changeEmail\(/);
+  assert.match(accountClient, /normalizedEmail === session\.user\.email\.toLowerCase\(\)/);
+  assert.match(accountClient, /signInWithPassword\(\{[\s\S]*email: session\.user\.email,[\s\S]*password: emailCurrentPassword/);
+  assert.match(accountClient, /updateUser\([\s\S]*\{ email: normalizedEmail \}[\s\S]*emailRedirectTo:/);
+  assert.match(accountClient, /votre adresse actuelle reste active jusque-là/);
+  assert.match(accountClient, /account-email-current-password/);
+  assert.match(accountClient, /account-new-email/);
+  assert.match(accountClient, /disabled=\{busy \|\| exporting\}/);
+});
+
 test("l'administration réutilise le compte Namesia sans créer une connexion distincte", async () => {
   const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
   const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
