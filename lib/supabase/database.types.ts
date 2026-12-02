@@ -439,6 +439,15 @@ export type Database = {
           version: number
         }[]
       }
+      import_name_profiles_batch: {
+        Args: { p_fiches: Json }
+        Returns: {
+          display_name: string
+          profile_id: string
+          slug: string
+          version: number
+        }[]
+      }
       is_namesia_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       publish_name_profile: {
         Args: { p_profile_id: string }

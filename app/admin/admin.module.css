@@ -296,3 +296,108 @@ padding-left: 0;
     width: 100%;
   }
 }
+
+.batchImport {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 20px;
+}
+
+.batchImport h2 {
+  margin: 0;
+}
+
+.batchImport p {
+  margin: 0;
+}
+
+.batchImport > label {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: 500;
+}
+
+.batchImport input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+.batchImport input[type="file"]::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.batchPreviewList,
+.batchImportResults ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.batchPreviewEntry {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  overflow-wrap: anywhere;
+}
+
+.batchPreviewEntry > span:first-child {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+.batchPreviewValid {
+  color: var(--md-sys-color-primary);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
+
+.batchPreviewError {
+  color: var(--md-sys-color-error);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
+
+.batchImportResults {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.batchImportResults strong,
+.batchImportResults li {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+@media (max-width: 560px) {
+  .batchImport {
+    padding: 16px;
+  }
+
+  .batchImport .actions {
+    flex-direction: column;
+  }
+
+  .batchImport .actions > * {
+    width: 100%;
+  }
+}

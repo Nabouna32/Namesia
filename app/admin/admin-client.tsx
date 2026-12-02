@@ -13,11 +13,13 @@ import { Switch } from "@/components/material3/Switch";
 import { ListItem } from "@/components/material3/ListItem";
 import { Snackbar, type SnackbarSeverity } from "@/components/material3/Snackbar";
 import { parseAdminCatalog, type AdminName, type AdminProfile } from "@/lib/admin-catalog";
+import { parseAdminBatchImportResult, type AdminBatchImportResult } from "@/lib/admin-batch-import";
 import { verifyAdminAccess } from "@/lib/admin-auth-core";
 
 const supabase = createSupabaseBrowserClient();
 
 type ImportResult = { profileId: string; version: number };
+type BatchPreviewEntry = { fileName: string; fiche: FichePrenomImport | null; error: string | null };
 type ProfileRow = AdminProfile;
 type NameRow = AdminName;
 
@@ -52,6 +54,10 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   const [signupEnabled, setSignupEnabled] = useState<boolean | null>(null);
   const [signupLoading, setSignupLoading] = useState(false);
   const [signupSaving, setSignupSaving] = useState(false);
+  const [batchPreview, setBatchPreview] = useState<BatchPreviewEntry[]>([]);
+  const [batchImported, setBatchImported] = useState<AdminBatchImportResult[]>([]);
+  const [batchImporting, setBatchImporting] = useState(false);
+  const [batchDialogOpen, setBatchDialogOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +76,9 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
           setCatalogTotal(0);
           setCatalogOffset(0);
           setCatalogNextOffset(null);
+          setBatchPreview([]);
+          setBatchImported([]);
+          setBatchDialogOpen(false);
           setCatalogLoading(false);
           setMessage(null);
           setChecking(false);
@@ -196,6 +205,92 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       active = false;
     };
   }, [session?.user.id, authorized, refreshKey, catalogOffset, catalogFilter]);
+
+  async function preparerLot(files: FileList | null) {
+    if (!files || files.length === 0) {
+      setBatchPreview([]);
+      setBatchImported([]);
+      return;
+    }
+
+    const selectedFiles = Array.from(files);
+    if (selectedFiles.length > 20) {
+      setBatchPreview([]);
+      setBatchImported([]);
+      afficherMessage("Sélectionnez au maximum 20 fichiers JSON par lot.", "error");
+      return;
+    }
+
+    const totalBytes = selectedFiles.reduce((total, file) => total + file.size, 0);
+    if (totalBytes > 1_048_576) {
+      setBatchPreview([]);
+      setBatchImported([]);
+      afficherMessage("La taille totale du lot ne doit pas dépasser 1 Mo.", "error");
+      return;
+    }
+
+    const entries = await Promise.all(selectedFiles.map(async (file): Promise<BatchPreviewEntry> => {
+      try {
+        const fiche = parseFichePrenom(JSON.parse(await file.text()));
+        return { fileName: file.name, fiche, error: null };
+      } catch (error) {
+        return {
+          fileName: file.name,
+          fiche: null,
+          error: error instanceof Error ? error.message : "Le fichier ne respecte pas le contrat Namesia."
+        };
+      }
+    }));
+
+    const slugCounts = new Map<string, number>();
+    for (const entry of entries) {
+      if (entry.fiche) {
+        slugCounts.set(entry.fiche.identity.slug, (slugCounts.get(entry.fiche.identity.slug) ?? 0) + 1);
+      }
+    }
+
+    setBatchPreview(entries.map((entry) => {
+      if (entry.fiche && (slugCounts.get(entry.fiche.identity.slug) ?? 0) > 1) {
+        return { ...entry, error: "Ce prénom apparaît plusieurs fois dans le lot." };
+      }
+      return entry;
+    }));
+    setBatchImported([]);
+    setMessage(null);
+  }
+
+  async function importerLot() {
+    if (!session || readOnly || batchPreview.length === 0 || batchPreview.some((entry) => !entry.fiche || entry.error)) return;
+
+    setBatchImporting(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/admin/prenoms/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fiches: batchPreview.map((entry) => entry.fiche) }),
+        credentials: "same-origin"
+      });
+      const payload: unknown = await response.json();
+      if (!response.ok) {
+        const errorMessage = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "L'import du lot a échoué.";
+        throw new Error(errorMessage);
+      }
+
+      const imports = parseAdminBatchImportResult(payload, batchPreview.length);
+      setBatchImported(imports);
+      setBatchPreview([]);
+      rechargerCatalogue();
+      afficherMessage(`${imports.length} fiches enregistrées en brouillon dans une seule transaction. Aucune fiche n'a été publiée.`, "success");
+    } catch (error) {
+      console.error("Import par lot impossible :", error);
+      afficherMessage(error instanceof Error ? error.message : "L'import du lot a échoué.", "error");
+    } finally {
+      setBatchImporting(false);
+    }
+  }
 
   function previsualiser() {
     try {
@@ -356,6 +451,9 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     setCatalogSearch("");
     setCatalogFilter("");
     setCatalogNextOffset(null);
+    setBatchPreview([]);
+    setBatchImported([]);
+    setBatchDialogOpen(false);
     afficherMessage("Déconnexion effectuée.", "info");
   }
 
@@ -421,6 +519,70 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
         <Button type="submit" disabled={readOnly || busy || !preview}>{busy ? "Import…" : "Enregistrer en brouillon"}</Button>
       </div>
     </form>
+
+    <Card as="section" variant="outlined" interactive={false} className={styles.batchImport}>
+      <h2 id="batch-import-title">Importer plusieurs fiches</h2>
+      <p>Choisissez jusqu'à 20 fichiers JSON (1 Mo au total). Chaque fiche est contrôlée avant l'envoi ; toutes les versions sont créées en brouillon dans une transaction unique. Une erreur annule le lot entier.</p>
+      <label htmlFor="fiche-lot-fichiers">Fichiers JSON</label>
+      <input
+        id="fiche-lot-fichiers"
+        type="file"
+        accept="application/json,.json"
+        multiple
+        disabled={readOnly || batchImporting}
+        onChange={(event) => void preparerLot(event.target.files)}
+      />
+      {batchPreview.length > 0 && (
+        <>
+          <p>{batchPreview.filter((entry) => entry.fiche !== null && entry.error === null).length} fiche(s) valide(s) sur {batchPreview.length}</p>
+          <ul className={styles.batchPreviewList}>
+            {batchPreview.map((entry, index) => (
+              <li className={styles.batchPreviewEntry} key={`${entry.fileName}-${index}`}>
+                <span>{entry.fileName}{entry.fiche ? ` · ${entry.fiche.identity.display_name}` : ""}</span>
+                {entry.error
+                  ? <span className={styles.batchPreviewError}>{entry.error}</span>
+                  : <span className={styles.batchPreviewValid}>Structure valide</span>}
+              </li>
+            ))}
+          </ul>
+          <div className={styles.actions}>
+            <Button
+              type="button"
+              disabled={readOnly || batchImporting || batchPreview.some((entry) => !entry.fiche || entry.error !== null)}
+              onClick={() => setBatchDialogOpen(true)}
+            >Enregistrer {batchPreview.length} brouillon(s)</Button>
+            <Button type="button" variant="text" disabled={batchImporting} onClick={() => setBatchPreview([])}>Effacer la sélection</Button>
+          </div>
+        </>
+      )}
+      {batchImported.length > 0 && (
+        <div className={styles.batchImportResults}>
+          <strong>{batchImported.length} brouillon(s) enregistré(s)</strong>
+          <ul>
+            {batchImported.map((entry) => <li key={entry.profileId}>{entry.displayName} · version {entry.version}</li>)}
+          </ul>
+          <p>Les fiches sont disponibles dans la bibliothèque ci-dessous pour prévisualisation et publication individuelle.</p>
+        </div>
+      )}
+    </Card>
+
+    {batchDialogOpen && batchPreview.length > 0 && (
+      <AlertDialog
+        open={batchDialogOpen}
+        title={`Enregistrer ${batchPreview.length} brouillon(s) ?`}
+        text="Les fiches seront enregistrées ensemble. Si une seule fiche échoue, toute l'opération sera annulée. Aucune fiche ne sera publiée automatiquement."
+        onDismissRequest={() => setBatchDialogOpen(false)}
+        confirmButton={
+          <Button variant="text" disabled={batchImporting} onClick={() => {
+            setBatchDialogOpen(false);
+            void importerLot();
+          }}>Enregistrer les brouillons</Button>
+        }
+        dismissButton={
+          <Button variant="text" disabled={batchImporting} onClick={() => setBatchDialogOpen(false)}>Annuler</Button>
+        }
+      />
+    )}
 
     {preview && <article><Card as="div" variant="filled" interactive={false} className={styles.preview}>
       <span className={styles.previewLabel}>Aperçu · {preview.identity.gender}</span>
