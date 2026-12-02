@@ -104,12 +104,12 @@ test("le RPC public ne retourne que le snapshot publié et jamais le brouillon",
   assert.ok(publicMigration.includes(`select published_content\n  from private.institutional_settings`));
   assert.ok(!publicMigration.includes(`select draft_content\n  from private.institutional_settings`));
   assert.ok(publicMigration.includes('grant execute on function public.get_public_institutional_content() to anon, authenticated'));
-  assert.match(readGuardMigration, /private\\.is_namesia_production_origin\\(\\)/);
-  assert.match(publicEnvelopeMigration, /case\\s+when published_content is null then null/);
-  assert.match(publicEnvelopeMigration, /'content',\\s*published_content/);
-  assert.match(publicEnvelopeMigration, /'publishedAt',\\s*published_at/);
-  assert.doesNotMatch(publicEnvelopeMigration, /draft_content/);
-  assert.doesNotMatch(publicEnvelopeMigration, /publish_admin_institutional_settings/);
+  assert.ok(readGuardMigration.includes('private.is_namesia_production_origin()'));
+  assert.ok(publicEnvelopeMigration.includes('when published_content is null then null'));
+  assert.ok(publicEnvelopeMigration.includes("'content', published_content"));
+  assert.ok(publicEnvelopeMigration.includes("'publishedAt', published_at"));
+  assert.ok(!publicEnvelopeMigration.includes('draft_content'));
+  assert.ok(!publicEnvelopeMigration.includes('publish_admin_institutional_settings'));
   assert.match(types, /get_public_institutional_content/);
   assert.match(sqlTest, /Public reads must never expose an unpublished private draft/);
   assert.match(sqlTest, /Preview origins must not read institutional drafts/);
