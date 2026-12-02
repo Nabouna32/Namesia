@@ -12,6 +12,20 @@ export interface GitHubApiResult {
   body: unknown;
 }
 
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function redactActionVariableValues(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactActionVariableValues);
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+    key,
+    key === "value" ? "[REDACTED]" : redactActionVariableValues(item)
+  ]));
+}
+
 const SAFE_RESPONSE_HEADERS = [
   "content-type",
   "etag",
@@ -65,11 +79,14 @@ export async function githubApiRequest(
     }
   }
 
-  let safeBody: unknown = parsedBody;
-  if (typeof parsedBody === "string") {
-    safeBody = truncateText(redactSensitiveText(parsedBody));
-  } else if (parsedBody !== null) {
-    const serialized = redactSensitiveText(JSON.stringify(parsedBody));
+  const sanitizedBody = url.pathname.includes("/actions/variables")
+    ? redactActionVariableValues(parsedBody)
+    : parsedBody;
+  let safeBody: unknown = sanitizedBody;
+  if (typeof sanitizedBody === "string") {
+    safeBody = truncateText(redactSensitiveText(sanitizedBody));
+  } else if (sanitizedBody !== null) {
+    const serialized = redactSensitiveText(JSON.stringify(sanitizedBody));
     if (serialized.length > 80_000) {
       safeBody = truncateText(serialized);
     } else {
