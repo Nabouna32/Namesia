@@ -39,6 +39,7 @@ export type InstitutionalSettingField = {
 };
 
 export type InstitutionalSettingsGroup = {
+  id: string;
   title: string;
   description: string;
   fields: readonly InstitutionalSettingField[];
