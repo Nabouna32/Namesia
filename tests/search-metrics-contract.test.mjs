@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const migration = await readFile(new URL("../supabase/migrations/20261202131659_privacy_preserving_search_metrics.sql", import.meta.url), "utf8");
+const route = await readFile(new URL("../app/api/search/metrics/route.ts", import.meta.url), "utf8");
+const search = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
+const analytics = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.tsx", import.meta.url), "utf8");
+const model = await readFile(new URL("../docs/DATA-MODEL.md", import.meta.url), "utf8");
+
+test("la collecte ne conserve que des compteurs quotidiens et protège l'accès SQL", () => {
+  assert.match(migration, /create table public\.search_metrics_daily/);
+  assert.match(migration, /metric_date date not null/);
+  assert.match(migration, /event_type text not null/);
+  assert.match(migration, /event_count bigint not null/);
+  assert.match(migration, /enable row level security/);
+  assert.match(migration, /security definer/);
+  assert.match(migration, /security invoker/);
+  assert.doesNotMatch(migration, /user_id|query_text|ip_address|session_id|cookie_value/i);
+});
+
+test("le navigateur envoie uniquement un type d'événement sans cookie ni référent", () => {
+  assert.match(search, /JSON\.stringify\(\{ eventType \}\)/);
+  assert.match(search, /credentials: "omit"/);
+  assert.match(search, /referrerPolicy: "no-referrer"/);
+  assert.match(search, /search_zero_results/);
+  assert.match(search, /search_reformulated/);
+  assert.doesNotMatch(search, /JSON\.stringify\(\{[^}]*recherche/);
+});
+
+test("l'API refuse les origines étrangères et n'accepte aucun terme de recherche", () => {
+  assert.match(route, /origin !== process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.match(route, /Object\.keys\(payload\)\.length !== 1/);
+  assert.match(route, /getSupabasePublicConfig/);
+  assert.match(route, /headers:\{Origin:origin\}/);
+  assert.match(route, /increment_namesia_search_metric/);
+  assert.match(route, /persistSession:false/);
+  assert.match(route, /Buffer\.byteLength/);
+});
+
+test("le tableau admin expose uniquement les agrégats quotidiens", () => {
+  assert.match(analytics, /Qualité de recherche/);
+  assert.match(analytics, /sans enregistrer les termes/);
+  assert.match(model, /aucun terme de recherche, identifiant utilisateur, adresse IP/i);
+});

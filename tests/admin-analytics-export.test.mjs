@@ -30,6 +30,10 @@ const analytics = {
     namesWithoutPublishedProfile: 2,
     namesWithoutAnyProfile: 0
   },
+  searchMetrics:{
+    searchesLast30Days:12,zeroResultsLast30Days:3,resultClicksLast30Days:5,reformulationsLast30Days:2,
+    daily:[{date:"2026-12-02",searches:12,zeroResults:3,resultClicks:5,reformulations:2}]
+  },
   activityTrend: [{
     date: "2026-12-02",
     newUsers: 1,
@@ -61,6 +65,8 @@ test("l'export contient la synthèse, la santé du catalogue, les tendances et l
   assert.match(csv, /Prénoms référencés/);
   assert.match(csv, /Brouillons à traiter/);
   assert.match(csv, /Activité quotidienne/);
+  assert.match(csv, /Recherches effectuées sur 30 jours/);
+  assert.match(csv, /Recherche quotidienne/);
   assert.match(csv, /2026-12-02/);
   assert.match(csv, /Classement favoris/);
   assert.match(csv, /Classement notes/);
@@ -81,6 +87,8 @@ test("l'export reste agrégé et ne contient aucun identifiant ou e-mail de comp
 
 test("le tableau de bord propose un téléchargement CSV utilisable sur mobile", () => {
   assert.match(client, /Exporter les données \(CSV\)/);
+  assert.match(client, /Qualité de recherche/);
+  assert.match(client, /analytics\.searchMetrics\.daily\.map/);
   assert.match(client, /buildAdminAnalyticsCsv\(currentAnalytics\)/);
   assert.match(client, /text\/csv;charset=utf-8/);
   assert.match(client, /link\.click\(\)/);
