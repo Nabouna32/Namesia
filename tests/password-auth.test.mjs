@@ -61,7 +61,7 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
   assert.match(accountPage, /const allowed = \["retour_vue"/);
   assert.match(accountPage, /new URLSearchParams\(query\)/);
   assert.match(accountPage, /parameters\.getAll\(key\)\.length !== 1/);
-  assert.match(accountPage, /value === "\/admin" \|\| value === "\/favoris"/);
+  assert.match(accountPage, /value === "\/admin" \|\| value === "\/admin\/community" \|\| value === "\/admin\/analytics" \|\| value === "\/favoris" \|\| value === "\/historique"/);
   assert.match(accountPage, /a-z0-9\]\+\(\?:-/);
   assert.match(accountClient, /router\.replace\(redirectTo\)/);
   assert.doesNotMatch(accountClient, /adresses de test autorisées|inscription publique|availabilityNotice/);
