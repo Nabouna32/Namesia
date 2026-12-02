@@ -365,6 +365,17 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_my_name_comments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          name_id: string
+          status: string
+          updated_at: string
+        }[]
+      }
       get_name_rating_summary: {
         Args: { p_name_id: string }
         Returns: {
