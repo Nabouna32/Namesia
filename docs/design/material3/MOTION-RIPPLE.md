@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.8
-- **Mis à jour le :** 2026-12-01 12:06:47 (Europe/Paris)
+- **Version :** 4.9
+- **Mis à jour le :** 2026-12-02 08:52:18 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -377,3 +377,17 @@ Validation sur le SHA `69305bd447040354851d9900f8ab96a99c9f0ce8` :
 - Le label `diagnostic-playwright` a été retiré après cette exécution ponctuelle.
 
 Limite de preuve : les images restent des instantanés ; le scénario E2E confirme les phases et l'indépendance des pointeurs, mais la trajectoire temporelle complète, la courbe d'alpha et l'équivalence physique avec Compose ne sont pas démontrées. La fondation Mouvement/ripple reste `partiel`.
+
+
+## Mesure temporelle du ripple dans le navigateur — 2 décembre 2026
+
+Le scénario Playwright ajouté dans `tests/e2e/material3-interactions.spec.mjs` suspend les animations CSS à des instants déterminés et mesure les géométries et l'opacité calculées, plutôt que de déduire leur fidélité de captures isolées.
+
+Il vérifie :
+- le contrat des animations CSS : centre 225 ms linéaire, rayon 225 ms avec `FastOutSlowIn` (cubic-bezier 0,4 / 0 / 0,2 / 1) et apparition 75 ms linéaire ;
+- la progression du centre depuis le point de pression vers le centre de la surface à 30 ms, ainsi que l'expansion du rayon ;
+- l'alpha proportionnel pendant l'apparition et le passage immédiat à l'alpha pressé lors d'un relâchement précoce ;
+- la fin de l'expansion au rayon cible, le centrage, puis la disparition linéaire de 150 ms ;
+- le clipping de la FilterChip bornée par sa propre couche.
+
+Cette preuve contrôle les paramètres et des instants représentatifs du port navigateur. Elle ne démontre pas une équivalence physique image par image avec Compose ni la conformité de chaque composant qui utilise le moteur partagé. Le statut global reste `partiel` jusqu'à la validation CI sur le SHA exact, à la revue visuelle de la Preview et aux audits distincts des adaptations bornées/non bornées, des interruptions et des autres états.
