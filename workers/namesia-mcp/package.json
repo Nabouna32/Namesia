@@ -1,0 +1,22 @@
+{
+  "name": "namesia-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "wrangler types worker-configuration.d.ts --config wrangler.jsonc && tsc --noEmit -p tsconfig.json",
+    "build": "wrangler deploy --dry-run --outdir ./.build --config wrangler.jsonc",
+    "test": "node --test ../../tests/namesia-mcp-*.test.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "fflate": "0.8.2",
+    "libsodium-wrappers": "0.7.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "wrangler": "4.168.0"
+  }
+}
