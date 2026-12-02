@@ -1,7 +1,7 @@
 # Dépendances et correctifs de sécurité
 
-- **Version :** 1.2
-- **Mis à jour le :** 2026-12-02 20:40:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-12-02 21:30:00 (Europe/Paris)
 
 Ce document décrit les correctifs temporaires appliqués aux dépendances transitives et les conditions vérifiables de leur retrait.
 
@@ -35,7 +35,7 @@ Le lockfile est généré par npm dans GitHub Actions, jamais modifié manuellem
 - Vérification d'installabilité : `npm ci --ignore-scripts --no-audit --no-fund`.
 - Exécution du présent correctif : [workflow #46965382655](https://github.com/Nabouna32/Namesia/actions/runs/46965382655), artefact `dependency-lockfile` produit et vérifié avant intégration.
 
-Le workflow ne pousse aucun commit, possède uniquement `contents: read` et publie un artefact à rétention d'un jour.
+Le workflow commit automatiquement le lockfile généré sur la branche de maintenance, puis déclenche explicitement la CI principale sur le nouveau SHA. Le checkout conserve `persist-credentials: false` ; le jeton `GITHUB_TOKEN` n'est disponible qu'après l'installation npm sans scripts. Les permissions `contents: write` et `actions: write` sont limitées au job et aux branches `chore/refresh-*` / `chore/deps-*`. Le niveau global reste `contents: read`. L'artefact est conservé un jour pour inspection.
 
 ## Validation obligatoire avant retrait
 
