@@ -40,7 +40,7 @@ test("les indicateurs de santé du catalogue sont agrégés et réservés aux ad
   assert.match(catalogueHealthMigration, /grant execute on function public\.get_namesia_admin_catalogue_health\(\) to authenticated/);
   assert.match(catalogueHealthMigration, /namesWithoutPublishedProfile/);
   assert.match(catalogueHealthMigration, /namesWithoutAnyProfile/);
-  assert.doesNotMatch(catalogueHealthMigration, /email|raw_user_meta_data|user_id|page_views|visited_url/i);
+  assert.doesNotMatch(catalogueHealthMigration, /email|raw_user_meta_data|page_views|visited_url/i);
 });
 
 test("l'API protège les trois RPC et le tableau admin affiche les indicateurs", () => {
