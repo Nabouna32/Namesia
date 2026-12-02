@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.72
-- **Mis à jour le :** 2026-12-02 15:48:57 (Europe/Paris)
+- **Version :** 5.73
+- **Mis à jour le :** 2026-12-02 15:52:22 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -46,7 +46,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le dernier déploiement observé est le Worker `namesia` version 135 à 100 % du trafic, publié le 2 décembre 2026 à 14:48:12 UTC après la fusion de la PR #483. La version `13ab9f18-882d-4022-be3c-43adddda8233`, son déploiement et ses bindings ont été vérifiés en lecture seule dans Cloudflare ; le binding `SEARCH_METRICS_RATE_LIMITER` est bien présent en production.
+- Le workflow `cloudflare.yml` déploie la production depuis `main`. Les pushs limités à `docs/**` ou aux fichiers Markdown ne republient pas le Worker ; les PR documentaires conservent leurs vérifications CI et leur Preview. La version active, le pourcentage de trafic et les bindings sont des données d'exploitation volatiles : la source de vérité est Cloudflare, vérifiée en lecture seule, et non ce document.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
