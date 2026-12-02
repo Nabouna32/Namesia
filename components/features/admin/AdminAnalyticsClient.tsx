@@ -49,11 +49,12 @@ export function AdminAnalyticsClient() {
         typeof analyticsPayload !== "object" ||
         analyticsPayload === null ||
         !("activityTrend" in analyticsPayload) ||
-        !("catalogueHealth" in analyticsPayload)
+        !("catalogueHealth" in analyticsPayload) ||
+        !("searchMetrics" in analyticsPayload)
       ) {
         throw new Error("Les indicateurs du catalogue ou la série quotidienne sont invalides.");
       }
-      return parseAdminAnalytics(analyticsPayload, analyticsPayload.activityTrend, analyticsPayload.catalogueHealth);
+      return parseAdminAnalytics(analyticsPayload,analyticsPayload.activityTrend,analyticsPayload.catalogueHealth,analyticsPayload.searchMetrics);
     }).then((data) => {
       if (!active) return;
       setAnalytics(data);
@@ -97,8 +98,8 @@ export function AdminAnalyticsClient() {
     <div className={styles.adminAnalyticsDashboard}>
       <div className={styles.adminAnalyticsHeader}>
         <p className={styles.adminAnalyticsDisclaimer}>
-          Données agrégées issues des comptes, favoris, de l'historique activé, des notes et des commentaires.
-          Namesia ne mesure pas les pages vues et ne profile pas les visiteurs.
+          Données agrégées issues des comptes, favoris, de l'historique activé, des notes, des commentaires et des interactions de recherche.
+          Les recherches sont comptées sans enregistrer les termes, comptes, adresses IP, cookies, sessions ni pages consultées.
         </p>
         <Button type="button" variant="outlined" onClick={exporterCsv}>Exporter les données (CSV)</Button>
       </div>
@@ -136,6 +137,40 @@ export function AdminAnalyticsClient() {
           <MetricCard label="Commentaires refusés" value={numberFormatter.format(analytics.rejectedComments)} />
           <MetricCard label="Signalements en attente" value={numberFormatter.format(analytics.pendingReports)} />
         </div>
+      </section>
+
+      <section className={styles.adminAnalyticsSection} aria-labelledby="analytics-search-title">
+        <h2 id="analytics-search-title">Qualité de recherche</h2>
+        <p className={styles.adminAnalyticsTrendCaption}>Compteurs agrégés sur 30 jours UTC. Aucun terme saisi, compte, adresse IP, cookie ou session n’est conservé.</p>
+        <div className={styles.adminAnalyticsMetricsGrid}>
+          <MetricCard label="Recherches effectuées" value={numberFormatter.format(analytics.searchMetrics.searchesLast30Days)} />
+          <MetricCard label="Sans résultat exact" value={numberFormatter.format(analytics.searchMetrics.zeroResultsLast30Days)} />
+          <MetricCard label="Clics vers une fiche" value={numberFormatter.format(analytics.searchMetrics.resultClicksLast30Days)} />
+          <MetricCard label="Reformulations après zéro résultat" value={numberFormatter.format(analytics.searchMetrics.reformulationsLast30Days)} />
+        </div>
+        <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsTrendCard}>
+          <h3 className={styles.adminAnalyticsTrendTitle} id="analytics-search-trend-title">Activité de recherche quotidienne sur 30 jours</h3>
+          <div className={styles.adminAnalyticsTrendTableContainer}>
+            <table className={styles.adminAnalyticsTrendTable} aria-labelledby="analytics-search-trend-title">
+              <thead><tr>
+                <th className={styles.adminAnalyticsTrendCell} scope="col">Jour UTC</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Recherches</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Zéro résultat</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Clics vers fiche</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Reformulations</th>
+              </tr></thead>
+              <tbody>{analytics.searchMetrics.daily.map((point)=>(
+                <tr key={point.date}>
+                  <th className={styles.adminAnalyticsTrendCell} scope="row">{trendDateFormatter.format(new Date(point.date+"T00:00:00.000Z"))}</th>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.searches)}</td>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.zeroResults)}</td>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.resultClicks)}</td>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.reformulations)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </Card>
       </section>
 
       <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsTrendCard}>

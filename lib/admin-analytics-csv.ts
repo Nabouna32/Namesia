@@ -26,6 +26,10 @@ export function buildAdminAnalyticsCsv(analytics: AdminAnalytics): string {
     ["Synthèse", "", "Commentaires refusés", analytics.rejectedComments, "", ""],
     ["Synthèse", "", "Commentaires déposés sur 30 jours", analytics.commentsLast30Days, "", ""],
     ["Synthèse", "", "Signalements en attente", analytics.pendingReports, "", ""],
+    ["Recherche", "", "Recherches effectuées sur 30 jours", analytics.searchMetrics.searchesLast30Days, "", ""],
+    ["Recherche", "", "Recherches sans résultat exact sur 30 jours", analytics.searchMetrics.zeroResultsLast30Days, "", ""],
+    ["Recherche", "", "Clics vers une fiche sur 30 jours", analytics.searchMetrics.resultClicksLast30Days, "", ""],
+    ["Recherche", "", "Reformulations après zéro résultat sur 30 jours", analytics.searchMetrics.reformulationsLast30Days, "", ""],
     ["Catalogue", "", "Prénoms référencés", analytics.catalogueHealth.totalNames, "", ""],
     ["Catalogue", "", "Fiches publiées", analytics.catalogueHealth.publishedProfiles, "", ""],
     ["Catalogue", "", "Brouillons à traiter", analytics.catalogueHealth.draftProfiles, "", ""],
@@ -34,6 +38,14 @@ export function buildAdminAnalyticsCsv(analytics: AdminAnalytics): string {
     ["Catalogue", "", "Prénoms sans aucune version", analytics.catalogueHealth.namesWithoutAnyProfile, "", ""]
   ];
 
+  for (const point of analytics.searchMetrics.daily) {
+    rows.push(
+      ["Recherche quotidienne",point.date,"Recherches effectuées",point.searches,"",""],
+      ["Recherche quotidienne",point.date,"Sans résultat exact",point.zeroResults,"",""],
+      ["Recherche quotidienne",point.date,"Clics vers une fiche",point.resultClicks,"",""],
+      ["Recherche quotidienne",point.date,"Reformulations",point.reformulations,"",""]
+    );
+  }
   for (const point of analytics.activityTrend) {
     rows.push(
       ["Activité quotidienne", point.date, "Nouveaux comptes", point.newUsers, "", ""],
