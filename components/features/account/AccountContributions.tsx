@@ -139,7 +139,7 @@ export function AccountContributions({ userId }: { userId: string }) {
                 {data.ratings.map((rating) => (
                   <li className={styles.listItem} key={rating.name.id}>
                     <Button href={`/prenoms/${rating.name.slug}`} variant="text">{rating.name.display_name}</Button>
-                    <span>{rating.rating} / 5 · {dateFormatter.format(new Date(rating.updatedAt))}</span>
+                    <span className={styles.supportingText}>{rating.rating} / 5 · {dateFormatter.format(new Date(rating.updatedAt))}</span>
                   </li>
                 ))}
               </ul>
@@ -156,7 +156,7 @@ export function AccountContributions({ userId }: { userId: string }) {
                   <li className={styles.commentItem} key={comment.id}>
                     <div className={styles.itemHeading}>
                       <Button href={`/prenoms/${comment.name.slug}`} variant="text">{comment.name.display_name}</Button>
-                      <span>{commentStatusLabels[comment.status]}</span>
+                      <span className={styles.supportingText}>{commentStatusLabels[comment.status]}</span>
                     </div>
                     <p className={styles.commentBody}>{comment.body}</p>
                     <p className={styles.meta}>Mis à jour le {dateFormatter.format(new Date(comment.updatedAt))}</p>
@@ -174,8 +174,8 @@ export function AccountContributions({ userId }: { userId: string }) {
               <ul className={styles.list}>
                 {data.reports.map((report) => (
                   <li className={styles.listItem} key={report.id}>
-                    <span>{reportReasonLabels[report.reason]}</span>
-                    <span>{reportStatusLabels[report.status]} · {dateFormatter.format(new Date(report.createdAt))}</span>
+                    <span className={styles.supportingText}>{reportReasonLabels[report.reason]}</span>
+                    <span className={styles.supportingText}>{reportStatusLabels[report.status]} · {dateFormatter.format(new Date(report.createdAt))}</span>
                   </li>
                 ))}
               </ul>
