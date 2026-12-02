@@ -201,7 +201,7 @@ export function NameCommunity({
   }
 
   async function saveComment() {
-    if (!session || !isProduction) return;
+    if (!session || !isProduction || !personalDataLoaded) return;
     const body = commentText.trim();
     if (body.length < 10 || body.length > 1000) {
       setFeedback({ severity: "error", message: "Votre commentaire doit contenir entre 10 et 1 000 caractères." });
@@ -370,7 +370,7 @@ export function NameCommunity({
                 multiline
                 rows={5}
                 maxLength={1000}
-                disabled={!session || !isProduction || busy}
+                disabled={!session || !isProduction || !personalDataLoaded || busy}
                 supportingText={`${commentText.length} / 1 000 caractères · 10 caractères minimum`}
               />
               {session && isProduction ? (
@@ -386,7 +386,7 @@ export function NameCommunity({
                     confirmOwnDelete ? (
                       <>
                         <span className={styles.supporting}>Supprimer définitivement votre commentaire ?</span>
-                        <Button variant="outlined" disabled={busy} onClick={() => void deleteOwnComment()}>
+                        <Button variant="outlined" disabled={!personalDataLoaded || busy} onClick={() => void deleteOwnComment()}>
                           Confirmer la suppression
                         </Button>
                         <Button variant="text" disabled={busy} onClick={() => setConfirmOwnDelete(false)}>
