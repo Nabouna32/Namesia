@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.36
-- **Mis à jour le :** 2026-12-01 23:02:16 (Europe/Paris)
+- **Version :** 5.37
+- **Mis à jour le :** 2026-12-02 08:52:18 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -364,3 +364,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Les runs Dependabot [#46727924719](https://github.com/Nabouna32/Namesia/actions/runs/46727924719) et [#46727925285](https://github.com/Nabouna32/Namesia/actions/runs/46727925285) ont confirmé que les versions parentes actuelles imposent encore les versions vulnérables. Les chemins alternatifs proposés rétrogradent OpenNext vers `0.2.1` ou `0.5.6`, ce qui est rejeté.
 - Le retrait des correctifs est suivi dans [l'issue #447](https://github.com/Nabouna32/Namesia/issues/447). Ne les retirer qu'après publication d'une chaîne stable compatible, régénération du lockfile, CI/Preview et confirmation de fermeture des alertes.
 - Les PR #445 et #446 ont été fermées sans fusion : #445 contenait un arbre Git incomplet qui transformait presque tout le dépôt en suppressions ; #446 proposait un regroupement interdit par le contrat Dependabot déjà testé.
+
+
+## Audit Material 3 — mesure temporelle du ripple — 2 décembre 2026
+
+- La branche `audit/ripple-temporal-proof` ajoute un scénario Playwright qui mesure les animations CSS réelles à des instants contrôlés : centre, rayon, alpha, relâchement précoce et fondu de 150 ms ; la couche bornée de FilterChip est également vérifiée.
+- Aucun comportement de production n'est modifié à ce stade : les paramètres CSS existants correspondent aux durées et courbes AndroidX relevées. Le travail vise à rendre cette conformité mesurable et à détecter une dérive future.
+- La validation CI/Preview du SHA de travail et la revue visuelle restent en attente. La fondation Mouvement/ripple conserve son statut `partiel`.
