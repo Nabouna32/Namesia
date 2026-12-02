@@ -41,11 +41,18 @@ function isDate(value: unknown): value is string {
 }
 
 export function parseAdminAccountContributions(value: unknown): AdminAccountContributions {
+  if (!isRecord(value)) {
+    throw new Error("Les contributions du compte sont invalides.");
+  }
+
+  const accountExists = value.accountExists;
+  const totalComments = value.totalComments;
+  const totalRatings = value.totalRatings;
+
   if (
-    !isRecord(value) ||
-    typeof value.accountExists !== "boolean" ||
-    !isCount(value.totalComments) ||
-    !isCount(value.totalRatings) ||
+    typeof accountExists !== "boolean" ||
+    !isCount(totalComments) ||
+    !isCount(totalRatings) ||
     !Array.isArray(value.comments) ||
     !Array.isArray(value.ratings)
   ) {
@@ -112,16 +119,16 @@ export function parseAdminAccountContributions(value: unknown): AdminAccountCont
   if (
     comments.length > 50 ||
     ratings.length > 50 ||
-    comments.length > value.totalComments ||
-    ratings.length > value.totalRatings
+    comments.length > totalComments ||
+    ratings.length > totalRatings
   ) {
     throw new Error("La pagination des contributions est incohérente.");
   }
 
   return {
-    accountExists: value.accountExists,
-    totalComments: value.totalComments,
-    totalRatings: value.totalRatings,
+    accountExists,
+    totalComments,
+    totalRatings,
     comments,
     ratings
   };
