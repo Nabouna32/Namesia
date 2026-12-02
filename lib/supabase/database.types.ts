@@ -380,6 +380,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_admin_institutional_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_my_name_comment: {
         Args: { p_name_id: string }
         Returns: {
@@ -535,6 +539,10 @@ export type Database = {
       }
       restore_namesia_admin_catalogue: {
         Args: { p_backup: Json }
+        Returns: Json
+      }
+      save_admin_institutional_settings: {
+        Args: { p_content: Json }
         Returns: Json
       }
       save_my_public_profile: {
