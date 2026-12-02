@@ -30,7 +30,7 @@ Le serveur n'utilise ni base de données supplémentaire, ni Durable Object, ni 
 | `mcp:read` | Lecture GitHub et consultation des exécutions |
 | `mcp:write` | Écritures GitHub ordinaires via l'API |
 | `mcp:secrets` | Gérer les secrets de dépôt/environnement et les variables GitHub ; les valeurs de variables sont masquées à la lecture |
-| `mcp:runner` | Déclencher shell/Playwright et récupérer logs et artefacts |
+| `mcp:runner` | Gérer les workflows/exécutions Actions, déclencher shell/Playwright et consulter logs/artefacts |
 
 `mcp:read` est obligatoire. Les autres scopes sont accordés explicitement sur l'écran de consentement et contrôlés à nouveau par les outils. Les opérations sur les secrets et les runners ne sont pas autorisées par le seul fait d'être connecté.
 
