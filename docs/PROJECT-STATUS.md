@@ -2,7 +2,7 @@
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
 - **Version :** 5.49
-- **Mis à jour le :** 2026-12-02 13:01:54 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 13:04:19 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -49,7 +49,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - **PR #455 — Communauté et administration :** fusionnée dans `main` le 2 décembre 2026 au commit `a01a36f46082eb83dd6cd8bdb45a5715f7572e74`. Les vérifications et la Preview HTTP sont réussies sur le HEAD `c31a85948016f37caa8ff5da69b1e4759a9aa3b1` ; les tests de contrats (295), TypeScript et build sont verts. Les diagnostics Playwright de finition n'ont pas été lancés, conformément à la validation ciblée.
 - **PR #460 — Contributions personnelles :** fusionnée dans `main` au commit `809fb360353074202b9d9358333906bb35ffeb81`. Les vérifications CI et Preview HTTP sont réussies sur le HEAD `ee35560133cdd03a0f33732cf0f478f8516ebc9f` (295 tests/contrats, TypeScript, build et contrôles HTTP Preview). Les diagnostics Playwright cosmétiques n'ont pas été lancés.
-- **PR #461 — Tendances du tableau de bord administrateur :** en préparation dans `feat/admin-analytics-trends`. La migration `20261202115642_admin_analytics_activity_trend` est appliquée sur Supabase ; elle ajoute une série quotidienne agrégée sur 30 jours UTC (inscriptions, favoris, notes, commentaires), protégée par contrôle administrateur, ainsi que les index temporels utiles. Les types Supabase sont régénérés depuis le schéma actif. La PR n'est pas encore ouverte ni fusionnée.
+- **PR #462 — Tendances du tableau de bord administrateur :** en préparation dans `feat/admin-analytics-trends-v2`. La migration `20261202115642_admin_analytics_activity_trend` est appliquée sur Supabase ; elle ajoute une série quotidienne agrégée sur 30 jours UTC (inscriptions, favoris, notes, commentaires), protégée par contrôle administrateur, ainsi que les index temporels utiles. Les types Supabase sont régénérés depuis le schéma actif. La PR n'est pas encore ouverte ni fusionnée.
 - **PR #452 — Alléger la validation navigateur :** fusionnée dans `main` au commit `af414c88642888c141ad77547dc16e724a640b69`. CI [#46861388424](https://github.com/Nabouna32/Namesia/actions/runs/46861388424), Preview [#46861388426](https://github.com/Nabouna32/Namesia/actions/runs/46861388426) et sécurité des workflows [#46861388431](https://github.com/Nabouna32/Namesia/actions/runs/46861388431) réussies sur le SHA `940e8daeb10a5e6767327cfe7fdaefa2cc889260`. Les vérifications HTTP sont passées ; Chromium et Playwright ont été ignorés faute de label diagnostique. Le Worker `namesia` a été observé en version 114 à 100 % après fusion (10:29:58 UTC).
 - **Mise en service de la suppression :** l'interface vérifie la disponibilité de l'Edge Function avant d'activer le bouton. La fonction n'étant pas encore déployée, aucune suppression de compte n'est actuellement proposée en production. L'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) doit configurer le déploiement CI Supabase ; aucun secret n'est affiché ni contourné.
 
