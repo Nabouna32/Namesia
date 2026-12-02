@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.19
-- **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
+- **Version :** 4.20
+- **Mis à jour le :** 2026-12-02 14:44:24 (Europe/Paris)
 
 ## Structure de la page
 
@@ -75,6 +75,7 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - public.name_ratings conserve une note unique par compte et prénom publié ; RLS ne laisse lire que la note propre au membre et les agrégats sont exposés par get_name_rating_summary(uuid).
 - public.name_comments conserve les propositions avec statut de modération. Les visiteurs anonymes ne lisent que les commentaires publiés sur une fiche publiée ; les colonnes d'identité ne sont pas accordées aux clients. Le membre lit son commentaire personnel via get_my_name_comment(uuid).
 - public.name_comment_reports conserve les signalements authentifiés, uniques par commentaire et membre. Les administrateurs traitent les commentaires et signalements via /api/admin/community, protégé par requireAdmin, RLS et le contrôle de l'origine de production.
+- Le rejet d'un commentaire signalé est réalisé par `public.reject_name_comment_report(uuid)` dans une transaction unique : le commentaire passe à `rejected` et le signalement à `reviewed`, ou aucune des deux modifications n'est conservée. La RPC reste `SECURITY INVOKER` et soumise aux policies RLS.
 - /api/admin/analytics appelle get_namesia_admin_analytics(). La fonction interne vérifie le rôle dans private.admin_users et ne retourne que des métriques agrégées et des classements de prénoms ; aucun e-mail, identifiant Auth, adresse IP ou suivi de pages vues.
 - Les contributions membres et les mutations de modération sont refusées hors de l'origine de production, y compris en Preview. Les fonctions de lecture restent disponibles en Preview.
 
