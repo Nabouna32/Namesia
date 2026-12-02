@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.23
-- **Mis à jour le :** 2026-12-02 15:15:55 (Europe/Paris)
+- **Version :** 1.24
+- **Mis à jour le :** 2026-12-02 15:38:14 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -31,6 +31,16 @@ La clé publishable est destinée au navigateur et n'est pas une clé de service
 
 Les Previews Cloudflare utilisent le même projet Supabase de production que le site principal. Un compte créé depuis une Preview existe donc en production. Une session reste attachée à l'origine du Worker Preview par ses cookies, mais l'identité et les données Auth sont celles du projet partagé. Les URL de confirmation et de récupération utilisent l'origine courante de la Preview ; celle-ci doit figurer dans les URL de redirection autorisées du projet Supabase pour que le parcours e-mail puisse revenir correctement. L'administration reste consultable depuis une Preview pour le rôle autorisé, mais toutes les mutations sont refusées par `requireAdmin` dans les Previews et par les politiques RLS pour toute origine non-production. Toute écriture administrateur doit porter explicitement l'en-tête `Origin` égal à l'origine canonique de production ; une origine absente, une Preview ou toute autre origine est refusée. Les clients serveur transmettent l'origine reçue par la route. L'interface présente un état « Lecture seule » sans avertissement technique. La sécurité reste fondée sur `auth.getUser()`, la vérification du rôle privé et le contrôle CSRF par `Origin`, pas sur le caractère privé de l'URL Preview.
 
+
+## Sessions et déconnexion
+
+L'application distingue explicitement les trois portées Supabase Auth ; elle ne s'appuie jamais sur la portée par défaut de `signOut()`, qui est globale.
+
+- **Se déconnecter** appelle `supabase.auth.signOut({ scope: "local" })` : seul le navigateur courant perd sa session.
+- **Déconnecter les autres appareils** appelle `supabase.auth.signOut({ scope: "others" })` après confirmation ; la session courante reste active.
+- Supabase révoque les jetons de renouvellement des sessions concernées. Les jetons d'accès déjà émis restent valides jusqu'à leur expiration : la révocation ne signifie donc pas une invalidation instantanée de tous les appels déjà authentifiés.
+
+Référence vérifiée le 2 décembre 2026 : [Supabase Auth — Signing out](https://supabase.com/docs/guides/auth/signout).
 
 ## Contrôle des inscriptions
 
