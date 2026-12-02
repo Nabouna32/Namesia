@@ -36,6 +36,7 @@ export type InstitutionalSettingField = {
   multiline?: boolean;
   rows?: number;
   supportingText: string;
+  requiredForPublication: boolean;
 };
 
 export type InstitutionalSettingsGroup = {
@@ -52,3 +53,7 @@ export function createEmptyInstitutionalSettings(): InstitutionalSettingsDraft;
 export function normalizeInstitutionalSettings(
   input: unknown
 ): { ok: true; value: InstitutionalSettingsDraft } | { ok: false; error: string };
+
+export function getInstitutionalPublicationReadiness(
+  input: unknown
+): { ok: boolean; missing: string[]; error?: string };
