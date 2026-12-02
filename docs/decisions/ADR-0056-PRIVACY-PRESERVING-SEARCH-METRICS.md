@@ -1,9 +1,9 @@
 # ADR-0056 — Mesure agrégée et privée de la recherche
 
 - **Statut :** active
-- **Version :** 1.1
+- **Version :** 1.2
 - **Décision prise le :** 2026-12-02 14:43:45 (Europe/Paris)
-- **Mis à jour le :** 2026-12-02 14:43:45 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 14:48:20 (Europe/Paris)
 - **Décideur :** décision technique autonome dans le cadre de la mission déléguée par le propriétaire
 
 ## Contexte
@@ -32,6 +32,7 @@ L'option 3 est retenue.
 - Les indicateurs permettent de repérer les jours avec beaucoup de recherches sans résultat et les reformulations, sans révéler ce que les visiteurs ont recherché.
 - Les compteurs restent approximatifs : la limite Cloudflare est appliquée séparément par localisation et peut être dépassée ; un client HTTP direct peut aussi falsifier l'en-tête `Origin`. Une automatisation distribuée peut donc encore influencer les chiffres. Aucun mécanisme de suivi individuel ou de déduplication inter-pages n'est ajouté.
 - Une limite stricte mondiale exigerait un Durable Object ; cette complexité et ce stockage supplémentaires ne sont pas justifiés pour des indicateurs qualitatifs.
+- La limite Cloudflare ne s'applique qu'aux requêtes qui traversent le Worker Namesia. La RPC Supabase publique reste exécutable avec la clé publishable et peut être appelée directement : ces appels contournent le binding. Le plafond SQL limite chaque compteur à un million par jour, mais les chiffres restent falsifiables. Supprimer ce contournement demanderait une authentification serveur ou un secret dédié ; aucune nouvelle clé ni collecte n'est activée dans cette décision.
 - Le stockage est limité à quatre lignes par jour ; les données ne contiennent aucun identifiant personnel.
 - Toute évolution vers la conservation des termes, des sessions, des adresses IP ou des parcours nécessite une nouvelle décision explicite et un examen de confidentialité.
 
