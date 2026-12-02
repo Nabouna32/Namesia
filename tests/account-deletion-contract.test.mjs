@@ -8,6 +8,7 @@ const deploymentWorkflow = await readFile(new URL("../.github/workflows/supabase
 const accountClient = await readFile(new URL("../components/features/account/DeleteAccountSection.tsx", import.meta.url), "utf8");
 const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+const supabaseConfig = await readFile(new URL("../supabase/config.toml", import.meta.url), "utf8");
 
 test("la base interdit la suppression du dernier administrateur", () => {
   assert.match(migration, /before delete on auth\.users/i);
@@ -41,6 +42,9 @@ test("le déploiement des fonctions est réservé à main et aux secrets prévus
   assert.match(deploymentWorkflow, /vars\.SUPABASE_PROJECT_REF/);
   assert.match(deploymentWorkflow, /supabase functions deploy delete-account/);
   assert.match(ciWorkflow, /deno check supabase\/functions\/delete-account\/index\.ts/);
+  assert.match(supabaseConfig, /project_id = "ftiikxwjaduecvuexlkk"/);
+  assert.match(supabaseConfig, /verify_jwt = true/);
+  assert.match(deploymentWorkflow, /supabase\/config\.toml/);
 });
 
 test("le retour de connexion accepte la destination historique", () => {
