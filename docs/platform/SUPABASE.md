@@ -130,12 +130,6 @@ Les insertions, modifications, suppressions de contributions et mutations de mod
 
 Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid() (lecture unitaire et export de tous les commentaires personnels, notes et signalements), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
 
-### Contributions administrateur par compte
-
-Les migrations `20261202204310_admin_account_contributions` et `20261202204503_fix_admin_account_contributions_coalesce` ajoutent la RPC `public.get_namesia_admin_account_contributions(uuid, integer, integer)`. Son wrapper reste `SECURITY INVOKER` ; l'implémentation `private.get_namesia_admin_account_contributions_impl` est `SECURITY DEFINER`, vérifie `auth.uid()` dans `private.admin_users`, borne la pagination et ne retourne que les commentaires et notes du compte demandé avec le prénom associé, le statut et les dates. Aucun identifiant Auth, e-mail ou jeton n'est retourné. L'exécution anonyme est révoquée ; seul `authenticated` peut appeler le wrapper, et l'autorisation administrateur est contrôlée dans la fonction privée et dans la route `requireAdmin`.
-
-Le script transactionnel `tests/sql/admin-account-contributions.sql` crée un administrateur, un membre cible et un membre ordinaire synthétiques. Il vérifie la lecture des commentaires et notes par l'administrateur, le refus du membre non administrateur, l'absence d'identifiant Auth dans la réponse et l'absence de privilège d'exécution anonyme. Le script se termine par `ROLLBACK`.
-
 ### Consultation des contributions dans l'administration
 
 Les migrations 20261202204310_admin_account_contributions, 20261202204503_fix_admin_account_contributions_coalesce et 20261202204657_admin_account_contributions_account_exists ajoutent la consultation paginée des commentaires et notes d'un compte depuis l'annuaire administrateur.
