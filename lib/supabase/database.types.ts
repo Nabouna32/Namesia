@@ -271,6 +271,28 @@ export type Database = {
         }
         Relationships: []
       }
+      search_metrics_daily: {
+        Row: {
+          event_count: number
+          event_type: string
+          metric_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_count?: number
+          event_type: string
+          metric_date: string
+          updated_at?: string
+        }
+        Update: {
+          event_count?: number
+          event_type?: string
+          metric_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
@@ -420,6 +442,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_namesia_admin_search_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       import_name_profile: {
         Args: {
           p_content: Json
@@ -455,6 +481,10 @@ export type Database = {
           slug: string
           version: number
         }[]
+      }
+      increment_namesia_search_metric: {
+        Args: { p_event_type: string }
+        Returns: undefined
       }
       is_namesia_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       publish_name_profile: {
