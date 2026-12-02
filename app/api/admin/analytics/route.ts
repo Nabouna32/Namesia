@@ -11,9 +11,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: access.error.message }, { status: access.error.status });
   }
 
-  const [analyticsResult, trendResult] = await Promise.all([
+  const [analyticsResult, trendResult, catalogueHealthResult] = await Promise.all([
     access.supabase.rpc("get_namesia_admin_analytics"),
-    access.supabase.rpc("get_namesia_admin_activity_trend")
+    access.supabase.rpc("get_namesia_admin_activity_trend"),
+    access.supabase.rpc("get_namesia_admin_catalogue_health")
   ]);
 
   if (analyticsResult.error) {
@@ -32,8 +33,16 @@ export async function GET(request: Request) {
     );
   }
 
+  if (catalogueHealthResult.error) {
+    console.error("Impossible de charger la santé du catalogue administrateur :", catalogueHealthResult.error);
+    return NextResponse.json(
+      { error: "Les indicateurs du catalogue sont momentanément indisponibles." },
+      { status: catalogueHealthResult.error.code === "42501" ? 403 : 503 }
+    );
+  }
+
   try {
-    const analytics = parseAdminAnalytics(analyticsResult.data, trendResult.data);
+    const analytics = parseAdminAnalytics(analyticsResult.data, trendResult.data, catalogueHealthResult.data);
     return NextResponse.json(
       { analytics },
       { headers: { "Cache-Control": "private, no-store" } }
