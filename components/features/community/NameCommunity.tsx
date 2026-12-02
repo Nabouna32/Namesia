@@ -171,10 +171,11 @@ export function NameCommunity({
           name_id: nameId,
           user_id: session.user.id,
           rating
-        })
-        : await supabase.from("name_ratings").update({ rating }).eq("name_id", nameId);
+        }).select("id").maybeSingle()
+        : await supabase.from("name_ratings").update({ rating }).eq("name_id", nameId).select("id").maybeSingle();
 
       if (result.error) throw result.error;
+      if (!result.data) throw new Error("La note n'a pas été enregistrée.");
 
       const publicData = await loadPublicData(nameId);
       setRatingSummary(publicData.summary);
@@ -202,14 +203,15 @@ export function NameCommunity({
 
     try {
       const result = ownComment
-        ? await supabase.from("name_comments").update({ body }).eq("id", ownComment.id)
+        ? await supabase.from("name_comments").update({ body }).eq("id", ownComment.id).select("id").maybeSingle()
         : await supabase.from("name_comments").insert({
           name_id: nameId,
           user_id: session.user.id,
           body
-        });
+        }).select("id").maybeSingle();
 
       if (result.error) throw result.error;
+      if (!result.data) throw new Error("Le commentaire n'a pas été enregistré.");
 
       const [personalData, publicData] = await Promise.all([
         loadPersonalData(nameId, session.user.id),
@@ -261,12 +263,12 @@ export function NameCommunity({
     setFeedback(null);
 
     try {
-      const { error } = await supabase.from("name_comment_reports").insert({
+      const { data, error } = await supabase.from("name_comment_reports").insert({
         comment_id: reportTarget,
         reporter_id: session.user.id,
         reason: reportReason,
         details: reportDetails.trim() || null
-      });
+      }).select("id").maybeSingle();
 
       if (error) {
         if (error.code === "23505") {
@@ -274,6 +276,7 @@ export function NameCommunity({
         }
         throw error;
       }
+      if (!data) throw new Error("Le signalement n'a pas été enregistré.");
 
       setReportTarget(null);
       setReportDetails("");
