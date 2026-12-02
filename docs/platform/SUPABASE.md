@@ -87,6 +87,10 @@ Sur `name_profile_associations`, les policies actives sont séparées par rôle 
 
 Les fichiers de migration restent la source de vérité des expressions SQL exactes. Les privilèges SQL et RLS doivent être examinés ensemble ; une policy ne remplace pas un privilège minimal.
 
+### Historique personnel
+
+`public.user_name_history` conserve les consultations uniquement après activation explicite de l'utilisateur. RLS limite chaque ligne à son propriétaire ; le rôle `anon` n'a aucun accès. La base conserve au plus 1 000 fiches par compte pendant 30 jours et le job `namesia-purge-user-name-history` purge chaque jour à 03:00 UTC. L'utilisateur peut supprimer une entrée ou tout son historique ; aucun stockage local ni migration des anciennes clés n'est utilisé. La migration `20261202141250_index_user_name_history_name_id` ajoute l'index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade.
+
 ### Données communautaires et statistiques
 
 Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy, 20261202110216_combine_comment_owner_admin_policies, 20261202111722_add_personal_comments_export_rpc, 20261202111955_add_personal_rating_report_export_rpcs, 20261202134358_atomic_comment_report_rejection, 20261202135026_harden_atomic_comment_report_origin et 20261202135516_global_search_metrics_rate_limit ajoutent et sécurisent :
