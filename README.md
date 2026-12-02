@@ -80,7 +80,9 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Configuration exécutée de Dependabot |
 | [`.github/workflows/`](.github/workflows/) | Workflows GitHub Actions |
 | [`wrangler.jsonc`](wrangler.jsonc) | Configuration du Worker Cloudflare |
-| [`supabase/config.toml`](supabase/config.toml) | Configuration minimale du CLI Supabase et vérification JWT des Edge Functions |\n| [`supabase/functions/`](supabase/functions/) | Fonctions Edge déployées par CI depuis `main` |\n| [`supabase/migrations/`](supabase/migrations/) | Migrations SQL versionnées |
+| [`supabase/config.toml`](supabase/config.toml) | Configuration minimale du CLI Supabase et vérification JWT des Edge Functions |
+| [`supabase/functions/`](supabase/functions/) | Fonctions Edge déployées par CI depuis `main` |
+| [`supabase/migrations/`](supabase/migrations/) | Migrations SQL versionnées |
 | [`lib/supabase/`](lib/supabase/) | Clients Supabase et types générés |
 | [`schemas/`](schemas/) | Contrats JSON |
 | [`tests/`](tests/) | Tests de contrats et comportements |
