@@ -153,13 +153,13 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
         <span className={styles.status}>Brouillon privé · non publié</span>
       </header>
 
-      <div className={styles.institutionalNotice} role="note">
+      <div className={`${styles.noticeBase} ${styles.institutionalNotice}`} role="note">
         <strong>Important — rien n'est publié depuis cette section.</strong>
         <p>Les exemples sont fictifs et servent uniquement à expliquer le format attendu. Ne renseignez que des informations exactes, vérifiées et destinées à être publiques. Les pages publiques seront traitées séparément après confirmation des informations de l'éditeur.</p>
       </div>
 
       {readOnly && (
-        <p className={styles.readOnlyNotice} role="status">
+        <p className={`${styles.noticeBase} ${styles.readOnlyNotice}`} role="status">
           Cette prévisualisation ne charge pas le brouillon privé. Les informations institutionnelles sont accessibles uniquement depuis l'administration de production.
         </p>
       )}
@@ -167,7 +167,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
       {readOnly ? null : loading ? (
         <p className={styles.loading} role="status">Chargement du brouillon institutionnel…</p>
       ) : loadError ? (
-        <div className={styles.loadError} role="alert">
+        <div className={`${styles.noticeBase} ${styles.loadError}`} role="alert">
           <p>{loadError}</p>
           <p>Actualisez la page pour réessayer. L'enregistrement reste désactivé tant que le brouillon n'a pas été chargé.</p>
         </div>
@@ -217,7 +217,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
           </footer>
 
           {feedback && (
-            <p className={feedback.kind === "error" ? styles.error : styles.success}
+            <p className={`${styles.feedback} ${feedback.kind === "error" ? styles.feedbackError : styles.feedbackSuccess}`}
               role={feedback.kind === "error" ? "alert" : "status"} aria-live="polite">
               {feedback.text}
             </p>
