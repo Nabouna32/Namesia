@@ -41,6 +41,13 @@ jobs:
         run: test "$(node --version)" = "v$(tr -d '\r\n' < .nvmrc)"
       - name: Installer les dépendances
         run: npm ci --no-audit --no-fund
+      - name: Configurer Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.8
+          cache: true
+      - name: Vérifier les Edge Functions Supabase
+        run: deno check supabase/functions/delete-account/index.ts
       - name: Auditer les dépendances de production
         id: audit
         run: npm audit --omit=dev --audit-level=high
