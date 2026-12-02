@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { redactActionVariableValues } from "../workers/namesia-mcp/src/github.ts";
 import {
   buildGitHubApiUrl,
   hasScope,
   isAllowedGithubLogin,
   normalizeGitHubApiPath,
   parseAllowedGithubLogins,
+  redactActionVariableValues,
   redactSensitiveText,
   requiredScopeForGitHubRequest,
   truncateText
