@@ -1,7 +1,7 @@
 # Environnements et secrets
 
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-30 08:38:37 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
 
 ## Principe
 
@@ -23,6 +23,12 @@ Les secrets Cloudflare utilisés par le workflow sont :
 - `CLOUDFLARE_ACCOUNT_ID`.
 
 La variable `CLOUDFLARE_DEPLOY_ENABLED` active ou désactive les opérations de déploiement et de Preview. Elle n'est pas un secret.
+
+Le déploiement des Edge Functions Supabase utilise :
+- le secret `SUPABASE_ACCESS_TOKEN`, jeton d'accès à la plateforme Supabase utilisé par le CLI ;
+- la variable `SUPABASE_PROJECT_REF`, référence publique du projet Supabase, qui doit correspondre à `project_id` dans `supabase/config.toml`.
+
+Ces deux valeurs sont nécessaires uniquement au workflow de déploiement sur `main`. Si elles ne sont pas configurées, le workflow signale l'absence et ne déploie pas. La clé `SUPABASE_SERVICE_ROLE_KEY` n'est pas un secret GitHub : elle reste dans l'environnement d'exécution Supabase Edge Functions et ne doit jamais être copiée dans GitHub Actions ou dans le dépôt.
 
 Ne jamais :
 - committer un secret dans Git ;
