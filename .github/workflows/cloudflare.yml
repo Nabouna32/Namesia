@@ -113,11 +113,11 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-1.65.1
       - name: Installer Chromium
-        if: steps.preview.outputs.preview_url != '' && (contains(github.event.pull_request.labels.*.name, 'e2e-playwright') || contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright'))
+        if: steps.preview.outputs.preview_url != '' && contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright')
         run: npx playwright install --with-deps chromium
       # La vérification HTTP reste systématique ; la suite navigateur complète est opt-in.
       - name: Vérifier les parcours publics avec Playwright
-        if: steps.preview.outputs.preview_url != '' && (contains(github.event.pull_request.labels.*.name, 'e2e-playwright') || contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright'))
+        if: steps.preview.outputs.preview_url != '' && contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright')
         env:
           PLAYWRIGHT_BASE_URL: ${{ steps.preview.outputs.preview_url }}
           PLAYWRIGHT_DIAGNOSTICS: ${{ contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright') && 'true' || 'false' }}
