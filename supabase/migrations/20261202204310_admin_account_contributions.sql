@@ -43,7 +43,7 @@ begin
   from public.name_ratings r
   where r.user_id = p_user_id;
 
-  select pg_catalog.coalesce(
+  select coalesce(
     pg_catalog.jsonb_agg(
       pg_catalog.jsonb_build_object(
         'id', contribution.id,
@@ -80,7 +80,7 @@ begin
     offset p_offset
   ) contribution;
 
-  select pg_catalog.coalesce(
+  select coalesce(
     pg_catalog.jsonb_agg(
       pg_catalog.jsonb_build_object(
         'id', contribution.id,
@@ -114,6 +114,7 @@ begin
   ) contribution;
 
   return pg_catalog.jsonb_build_object(
+    'accountExists', exists (select 1 from auth.users u where u.id = p_user_id),
     'totalComments', v_total_comments,
     'totalRatings', v_total_ratings,
     'comments', v_comments,
