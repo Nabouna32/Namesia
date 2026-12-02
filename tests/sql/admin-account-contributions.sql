@@ -38,7 +38,8 @@ select
   now(),
   '{}'::jsonb,
   '{}'::jsonb
-from pg_temp.admin_contribution_probe_users;
+from pg_temp.admin_contribution_probe_users
+where account_label <> 'missing';
 
 insert into private.admin_users (user_id)
 select user_id
