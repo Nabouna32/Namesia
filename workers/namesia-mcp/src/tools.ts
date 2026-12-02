@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { McpServer } from "@modelcontextprotocol/server";
 import { getMcpAuthContext } from "agents/mcp/server";
 import { z } from "zod";
@@ -86,7 +87,7 @@ export function createNamesiaMcpServer(): McpServer {
       inputSchema: {}
     },
     async (_input, context) => {
-      const auth = getAuthenticatedUser(context.env as Env);
+      const auth = getAuthenticatedUser(env as unknown as Env);
       if (!auth) return textResult({ error: "Compte GitHub non autorisé" }, true);
 
       return textResult({
@@ -109,13 +110,13 @@ export function createNamesiaMcpServer(): McpServer {
       }
     },
     async ({ method, path, body }, context) => {
-      const env = context.env as Env;
+      const workerEnv = env as unknown as Env;
       const required = requiredScopeForGitHubRequest(method as GitHubMethod, path);
-      const accessError = requireAccess(env, context, required);
+      const accessError = requireAccess(workerEnv, context, required);
       if (accessError) return textResult({ error: accessError }, true);
 
       try {
-        const result = await githubApiRequest(env, method as GitHubMethod, path, body);
+        const result = await githubApiRequest(workerEnv, method as GitHubMethod, path, body);
         return textResult(result, !result.ok);
       } catch (error) {
         return textResult({
@@ -133,11 +134,11 @@ export function createNamesiaMcpServer(): McpServer {
     },
     async (_input, context) => {
       const env = context.env as Env;
-      const accessError = requireAccess(env, context, "mcp:secrets");
+      const accessError = requireAccess(workerEnv, context, "mcp:secrets");
       if (accessError) return textResult({ error: accessError }, true);
 
       try {
-        return textResult(await listGitHubActionSecrets(env));
+        return textResult(await listGitHubActionSecrets(workerEnv));
       } catch (error) {
         return textResult({
           error: error instanceof Error ? error.message : "Unable to list Actions secrets"
@@ -161,7 +162,7 @@ export function createNamesiaMcpServer(): McpServer {
       if (accessError) return textResult({ error: accessError }, true);
 
       try {
-        return textResult(await setGitHubActionSecret(env, name, value));
+        return textResult(await setGitHubActionSecret(workerEnv, name, value));
       } catch (error) {
         return textResult({
           error: error instanceof Error ? error.message : "Unable to update Actions secret"
@@ -184,7 +185,7 @@ export function createNamesiaMcpServer(): McpServer {
       if (accessError) return textResult({ error: accessError }, true);
 
       try {
-        return textResult(await deleteGitHubActionSecret(env, name));
+        return textResult(await deleteGitHubActionSecret(workerEnv, name));
       } catch (error) {
         return textResult({
           error: error instanceof Error ? error.message : "Unable to delete Actions secret"
