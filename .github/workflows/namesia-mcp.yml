@@ -165,7 +165,7 @@ jobs:
           set -euo pipefail
           response="$(mktemp)"
           trap 'rm -f "$response" workers/namesia-mcp/wrangler.deploy.jsonc' EXIT
-          for attempt in {1..10}; do
+          for _ in {1..10}; do
             status="$(curl --silent --show-error --output "$response" --write-out '%{http_code}' --max-time 20 https://namesia-mcp.nabouna.workers.dev/health || true)"
             if [[ "$status" == "200" ]] && jq -e '.status == "ready" and .configured == true' "$response" >/dev/null; then
               cat "$response"
