@@ -1,7 +1,7 @@
 # Dépendances et correctifs de sécurité
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-12-01 23:02:47 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-02 20:40:00 (Europe/Paris)
 
 Ce document décrit les correctifs temporaires appliqués aux dépendances transitives et les conditions vérifiables de leur retrait.
 
@@ -9,10 +9,10 @@ Ce document décrit les correctifs temporaires appliqués aux dépendances trans
 
 | Paquet | Version résolue | Chaîne transitive | Condition de retrait |
 | --- | --- | --- | --- |
-| `terser` | `5.51.3` | `@opennextjs/cloudflare@1.20.19` → `@opennextjs/aws@4.2.1` → `@node-minify/terser@10.5.0` → `terser@5.46.0` | Une version stable d'OpenNext doit accepter une version corrigée de `@node-minify/terser` sans retour de version majeur incompatible. |
-| `ws` | `8.23.0` | `wrangler@4.167.0` / OpenNext → `miniflare@5.20261123.0-beta` → `ws@8.21.0` | Une version stable de Wrangler/Miniflare ou d'OpenNext doit accepter `ws@8.23.0` sans préversion imposée ni rétrogradation d'OpenNext. |
+| `terser` | `5.51.4` | `@opennextjs/cloudflare@1.20.19` → `@opennextjs/aws@4.2.1` → `@node-minify/terser@10.5.0` → `terser@5.46.0` | Une version stable d'OpenNext doit accepter une version corrigée de `@node-minify/terser` sans retour de version majeur incompatible. |
+| `ws` | `8.23.1` | `wrangler@4.167.0` / OpenNext → `miniflare@5.20261123.0-beta` → `ws@8.21.0` | Une version stable de Wrangler/Miniflare ou d'OpenNext doit accepter `ws@8.23.1` sans préversion imposée ni rétrogradation d'OpenNext. |
 
-Les deux valeurs résolues sont confirmées dans `package-lock.json`. Elles restent des correctifs temporaires, pas des versions déclarées directement par Namesia.
+Les deux valeurs résolues sont confirmées dans `package-lock.json`. Les correctifs ont été actualisés vers les derniers patchs stables disponibles ; ils restent des overrides temporaires, pas des versions déclarées directement par Namesia. Aucun parent stable n'a encore supprimé la contrainte transitive identifiée, donc les overrides sont conservés.
 
 ## Blocage Dependabot constaté le 1er décembre 2026
 
@@ -29,12 +29,13 @@ Le suivi du retrait est centralisé dans [l'issue #447](https://github.com/Nabou
 
 Le lockfile est généré par npm dans GitHub Actions, jamais modifié manuellement ni régénéré sur un poste local.
 
-- Runtime utilisé lors du correctif : Node.js 26.13.1 et npm 11.20.0.
-- Commande : `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`.
-- Exécution : [workflow #46728489919](https://github.com/Nabouna32/Namesia/actions/runs/46728489919).
-- Commit automatisé : `39489753b478eb0818d8ac8e01ac703f12b6b6c8`.
+- Workflow permanent : [`refresh-dependency-lock.yml`](../.github/workflows/refresh-dependency-lock.yml).
+- Runtime : Node.js défini par `.nvmrc`.
+- Génération : `npm install --package-lock-only --ignore-scripts --no-audit --no-fund --lockfile-version=3`.
+- Vérification d'installabilité : `npm ci --ignore-scripts --no-audit --no-fund`.
+- Exécution du présent correctif : [workflow #46965382655](https://github.com/Nabouna32/Namesia/actions/runs/46965382655), artefact `dependency-lockfile` produit et vérifié avant intégration.
 
-Le workflow de génération était temporaire et a été supprimé après usage ; il ne fait pas partie des workflows permanents du dépôt.
+Le workflow ne pousse aucun commit, possède uniquement `contents: read` et publie un artefact à rétention d'un jour.
 
 ## Validation obligatoire avant retrait
 
