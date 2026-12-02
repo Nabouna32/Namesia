@@ -44,7 +44,7 @@ test("la lecture publique ne révèle que les commentaires publiés sans identif
   assert.doesNotMatch(anonPolicy, /private\.admin_users/);
   assert.match(migration, /grant select \(id, name_id, body, status, created_at\)\s+on public\.name_comments to anon/);
   assert.doesNotMatch(migration, /grant select \([^)]*user_id[^)]*\)\s+on public\.name_comments to anon/);
-  assert.match(migration, /where c\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /and c\.user_id = \(select auth\.uid\(\)\)/);
 });
 
 test("les fonctions RPC sont limitées et les statistiques ne retournent que des agrégats", () => {
