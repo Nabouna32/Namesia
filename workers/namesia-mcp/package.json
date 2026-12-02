@@ -19,5 +19,10 @@
     "typescript": "7.0.2",
     "wrangler": "4.168.0"
   },
-  "description": "Isolated Cloudflare Worker providing authenticated development tools for Namesia"
+  "description": "Isolated Cloudflare Worker providing authenticated development tools for Namesia",
+  "allowScripts": {
+    "core-js-pure": false,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261123.1": true
+  }
 }
