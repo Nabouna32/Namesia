@@ -2,7 +2,7 @@
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
 - **Version :** 5.49
-- **Mis à jour le :** 2026-12-02 13:00:57 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 13:01:54 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -98,6 +98,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Une seule PR de travail ouverte à la fois.
 - Aucun test, build ou contrôle local : les validations officielles sont celles de GitHub Actions sur le SHA exact.
 - Les contrôles bloquants couvrent sécurité, permissions/RLS, intégrité des données, authentification, données personnelles, types, build et contrôles HTTP essentiels. Captures et Playwright cosmétiques restent facultatifs ; leur échec ne bloque pas un chantier indépendant.
+- **Politique CI graduée :** décision du propriétaire appliquée et issue [#459](https://github.com/Nabouna32/Namesia/issues/459) clôturée. Les diagnostics visuels/Playwright cosmétiques sont facultatifs ; les contrôles de sécurité, d'intégrité, de données personnelles, de types, de build et de Preview essentielle restent bloquants.
 - Ne jamais annoncer une vérification réussie avant le résultat CI correspondant ; toute dérogation secondaire doit être nommée, motivée et suivie.
 
 
