@@ -44,7 +44,7 @@
 .status {
   flex: 0 0 auto;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font-family: var(--md-sys-typescale-label-medium-font);
@@ -54,13 +54,13 @@
   letter-spacing: var(--md-sys-typescale-label-medium-tracking);
 }
 
-.notice,
+.institutionalNotice,
 .readOnlyNotice,
 .loadError {
   display: grid;
   gap: 6px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-body-large-font);
@@ -70,11 +70,11 @@
   letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }
 
-.notice {
+.institutionalNotice {
   border-inline-start: 3px solid var(--md-sys-color-primary);
 }
 
-.notice p,
+.institutionalNotice p,
 .readOnlyNotice p,
 .loadError p {
   margin: 0;
