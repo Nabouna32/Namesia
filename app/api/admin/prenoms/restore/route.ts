@@ -18,8 +18,9 @@ function isJsonRecord(value: unknown): value is Record<string, Json> {
 export async function POST(request: Request) {
   const access = await requireAdmin(request);
   if (access.error) return NextResponse.json({ error: access.error.message }, { status: access.error.status });
-  const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (declaredLength > MAX_BACKUP_BYTES) return NextResponse.json({ error:"La sauvegarde dépasse la limite de 5 Mo." },{status:413});
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null && Number(declaredLength) > MAX_BACKUP_BYTES)
+    return NextResponse.json({ error:"La sauvegarde dépasse la limite de 5 Mo." },{status:413});
   let backup: unknown;
   try {
     const raw = await request.text();
