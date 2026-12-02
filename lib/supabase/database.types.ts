@@ -429,6 +429,10 @@ export type Database = {
           rating_count: number
         }[]
       }
+      get_namesia_admin_account_contributions: {
+        Args: { p_limit?: number; p_offset?: number; p_user_id: string }
+        Returns: Json
+      }
       get_namesia_admin_accounts: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string }
         Returns: Json
