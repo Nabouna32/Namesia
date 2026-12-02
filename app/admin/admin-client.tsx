@@ -58,6 +58,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   const [batchImported, setBatchImported] = useState<AdminBatchImportResult[]>([]);
   const [batchImporting, setBatchImporting] = useState(false);
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
+  const [exportingCatalogue, setExportingCatalogue] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -205,6 +206,42 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       active = false;
     };
   }, [session?.user.id, authorized, refreshKey, catalogOffset, catalogFilter]);
+
+  async function exporterCatalogue() {
+    setExportingCatalogue(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/admin/prenoms/export", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        const payload: unknown = await response.json();
+        const errorMessage = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "La sauvegarde du catalogue a échoué.";
+        throw new Error(errorMessage);
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `namesia-catalogue-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      afficherMessage("La sauvegarde JSON du catalogue a été téléchargée.", "success");
+    } catch (error) {
+      console.error("Export du catalogue impossible :", error);
+      afficherMessage(error instanceof Error ? error.message : "La sauvegarde du catalogue a échoué.", "error");
+    } finally {
+      setExportingCatalogue(false);
+    }
+  }
 
   async function preparerLot(files: FileList | null) {
     if (!files || files.length === 0) {
@@ -620,6 +657,12 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
 
     <section className={styles.library}>
       <h3>Fiches et versions enregistrées</h3>
+      <div className={styles.catalogTools}>
+        <p>Conserve une sauvegarde JSON de toutes les fiches et de leurs versions, y compris les brouillons et les archives.</p>
+        <Button type="button" variant="outlined" disabled={readOnly || exportingCatalogue} onClick={() => void exporterCatalogue()}>
+          {exportingCatalogue ? "Préparation de la sauvegarde…" : "Télécharger une sauvegarde JSON"}
+        </Button>
+      </div>
       <form className={styles.catalogSearch} onSubmit={(event) => {
         event.preventDefault();
         setCatalog([]);
