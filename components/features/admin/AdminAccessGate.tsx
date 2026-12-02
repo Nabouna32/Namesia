@@ -76,17 +76,17 @@ export function AdminAccessGate({
 
   if (checking) {
     return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.stateCard}>
-        <p>Vérification de l'accès administrateur…</p>
+      <Card as="section" variant="outlined" interactive={false} className={styles.adminAccessGateStateCard}>
+        <p className={styles.adminAccessGateDescription}>Vérification de l'accès administrateur…</p>
       </Card>
     );
   }
 
   if (!session) {
     return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.stateCard}>
-        <h2>Connexion requise</h2>
-        <p>Connectez-vous avec un compte administrateur pour accéder à cet espace.</p>
+      <Card as="section" variant="outlined" interactive={false} className={styles.adminAccessGateStateCard}>
+        <h2 className={styles.adminAccessGateTitle}>Connexion requise</h2>
+        <p className={styles.adminAccessGateDescription}>Connectez-vous avec un compte administrateur pour accéder à cet espace.</p>
         <Button href={`/compte?redirect=${encodeURIComponent(redirectPath)}`} variant="filled">
           Se connecter
         </Button>
@@ -96,16 +96,16 @@ export function AdminAccessGate({
 
   if (!authorized) {
     return (
-      <Card as="section" variant="outlined" interactive={false} className={styles.stateCard}>
-        <h2>Accès réservé</h2>
-        <p>{message ?? "Ce compte ne possède pas les droits administrateur."}</p>
+      <Card as="section" variant="outlined" interactive={false} className={styles.adminAccessGateStateCard}>
+        <h2 className={styles.adminAccessGateTitle}>Accès réservé</h2>
+        <p className={styles.adminAccessGateDescription}>{message ?? "Ce compte ne possède pas les droits administrateur."}</p>
         <Button href="/admin" variant="outlined">Retour à l'administration</Button>
       </Card>
     );
   }
 
   return (
-    <div className={styles.content}>
+    <div className={styles.adminAccessGateContent}>
       {readOnly && (
         <Snackbar severity="warning">
           Aperçu en lecture seule : les actions de modération sont désactivées.
