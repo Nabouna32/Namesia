@@ -146,6 +146,7 @@ Historique privé des fiches consultées, synchronisé entre les appareils du co
 
 Contraintes et sécurité :
 - clé primaire `(user_id, name_id)` : une ligne par prénom et compte ;
+- index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade depuis `names` ;
 - RLS limite la lecture, l'insertion, la modification et la suppression au propriétaire ;
 - aucun accès au rôle `anon` ; les écritures passent par `record_name_visit(uuid)` ou les policies personnelles ;
 - le trigger privé vérifie le consentement, exige une fiche publiée, horodate côté base, purge les entrées expirées et conserve au plus 1 000 prénoms ;
