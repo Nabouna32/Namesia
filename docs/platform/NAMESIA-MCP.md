@@ -65,7 +65,7 @@ L'action humaine #469 doit :
 
 1. Créer un namespace KV Cloudflare et relever son identifiant.
 2. Créer une GitHub OAuth App avec l'URL de callback exacte : `https://namesia-mcp.nabouna.workers.dev/oauth/callback`.
-3. Créer un fine-grained PAT limité au seul dépôt `Nabouna32/Namesia`, avec les permissions strictement nécessaires pour les contenus, issues, pull requests, Actions/workflows et secrets Actions.
+3. Créer un fine-grained PAT limité au seul dépôt `Nabouna32/Namesia`, avec `Contents`, `Issues`, `Pull requests`, `Actions`, `Workflows`, `Secrets` et `Variables` en lecture/écriture, et `Metadata` en lecture. Ajouter `Deployments`/`Environments` si ces API doivent être pilotées ; `Administration` en lecture/écriture uniquement si la gestion des paramètres, protections de branches ou webhooks est explicitement requise.
 4. Ajouter les secrets GitHub du dépôt :
    - `NAMESIA_MCP_GITHUB_API_TOKEN`
    - `NAMESIA_MCP_GITHUB_OAUTH_CLIENT_ID`
