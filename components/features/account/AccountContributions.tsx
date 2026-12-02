@@ -120,62 +120,62 @@ export function AccountContributions({ userId }: { userId: string }) {
   }, [userId]);
 
   return (
-    <section className={stylesaccountContributions} aria-labelledby="account-contributions-title">
-      <h3 className={stylesaccountContributionsTitle} id="account-contributions-title">Mes contributions</h3>
+    <section className={styles.accountContributions} aria-labelledby="account-contributions-title">
+      <h3 className={styles.accountContributionsTitle} id="account-contributions-title">Mes contributions</h3>
       {loading ? (
-        <p className={stylesaccountContributionsState} role="status">Chargement de vos contributions…</p>
+        <p className={styles.accountContributionsState} role="status">Chargement de vos contributions…</p>
       ) : errorMessage ? (
-        <p className={stylesaccountContributionsError} role="alert">{errorMessage}</p>
+        <p className={styles.accountContributionsError} role="alert">{errorMessage}</p>
       ) : !data ? (
-        <p className={stylesaccountContributionsState}>Les contributions sont indisponibles.</p>
+        <p className={styles.accountContributionsState}>Les contributions sont indisponibles.</p>
       ) : (
         <>
-          <section className={stylesaccountContributionsGroup} aria-labelledby="account-ratings-title">
-            <h4 className={stylesaccountContributionsGroupTitle} id="account-ratings-title">Mes notes</h4>
+          <section className={styles.accountContributionsGroup} aria-labelledby="account-ratings-title">
+            <h4 className={styles.accountContributionsGroupTitle} id="account-ratings-title">Mes notes</h4>
             {data.ratings.length === 0 ? (
-              <p className={stylesaccountContributionsState}>Vous n'avez pas encore noté de prénom.</p>
+              <p className={styles.accountContributionsState}>Vous n'avez pas encore noté de prénom.</p>
             ) : (
-              <ul className={stylesaccountContributionsList}>
+              <ul className={styles.accountContributionsList}>
                 {data.ratings.map((rating) => (
-                  <li className={stylesaccountContributionsListItem} key={rating.name.id}>
+                  <li className={styles.accountContributionsListItem} key={rating.name.id}>
                     <Button href={`/prenoms/${rating.name.slug}`} variant="text">{rating.name.display_name}</Button>
-                    <span className={stylesaccountContributionsSupportingText}>{rating.rating} / 5 · {dateFormatter.format(new Date(rating.updatedAt))}</span>
+                    <span className={styles.accountContributionsSupportingText}>{rating.rating} / 5 · {dateFormatter.format(new Date(rating.updatedAt))}</span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
 
-          <section className={stylesaccountContributionsGroup} aria-labelledby="account-comments-title">
-            <h4 className={stylesaccountContributionsGroupTitle} id="account-comments-title">Mes commentaires</h4>
+          <section className={styles.accountContributionsGroup} aria-labelledby="account-comments-title">
+            <h4 className={styles.accountContributionsGroupTitle} id="account-comments-title">Mes commentaires</h4>
             {data.comments.length === 0 ? (
-              <p className={stylesaccountContributionsState}>Vous n'avez pas encore publié de commentaire.</p>
+              <p className={styles.accountContributionsState}>Vous n'avez pas encore publié de commentaire.</p>
             ) : (
-              <ul className={stylesaccountContributionsComments}>
+              <ul className={styles.accountContributionsComments}>
                 {data.comments.map((comment) => (
-                  <li className={stylesaccountContributionsCommentItem} key={comment.id}>
-                    <div className={stylesaccountContributionsItemHeading}>
+                  <li className={styles.accountContributionsCommentItem} key={comment.id}>
+                    <div className={styles.accountContributionsItemHeading}>
                       <Button href={`/prenoms/${comment.name.slug}`} variant="text">{comment.name.display_name}</Button>
-                      <span className={stylesaccountContributionsSupportingText}>{commentStatusLabels[comment.status]}</span>
+                      <span className={styles.accountContributionsSupportingText}>{commentStatusLabels[comment.status]}</span>
                     </div>
-                    <p className={stylesaccountContributionsCommentBody}>{comment.body}</p>
-                    <p className={stylesaccountContributionsMeta}>Mis à jour le {dateFormatter.format(new Date(comment.updatedAt))}</p>
+                    <p className={styles.accountContributionsCommentBody}>{comment.body}</p>
+                    <p className={styles.accountContributionsMeta}>Mis à jour le {dateFormatter.format(new Date(comment.updatedAt))}</p>
                   </li>
                 ))}
               </ul>
             )}
           </section>
 
-          <section className={stylesaccountContributionsGroup} aria-labelledby="account-reports-title">
-            <h4 className={stylesaccountContributionsGroupTitle} id="account-reports-title">Mes signalements</h4>
+          <section className={styles.accountContributionsGroup} aria-labelledby="account-reports-title">
+            <h4 className={styles.accountContributionsGroupTitle} id="account-reports-title">Mes signalements</h4>
             {data.reports.length === 0 ? (
-              <p className={stylesaccountContributionsState}>Vous n'avez envoyé aucun signalement.</p>
+              <p className={styles.accountContributionsState}>Vous n'avez envoyé aucun signalement.</p>
             ) : (
-              <ul className={stylesaccountContributionsList}>
+              <ul className={styles.accountContributionsList}>
                 {data.reports.map((report) => (
-                  <li className={stylesaccountContributionsListItem} key={report.id}>
-                    <span className={stylesaccountContributionsSupportingText}>{reportReasonLabels[report.reason]}</span>
-                    <span className={stylesaccountContributionsSupportingText}>{reportStatusLabels[report.status]} · {dateFormatter.format(new Date(report.createdAt))}</span>
+                  <li className={styles.accountContributionsListItem} key={report.id}>
+                    <span className={styles.accountContributionsSupportingText}>{reportReasonLabels[report.reason]}</span>
+                    <span className={styles.accountContributionsSupportingText}>{reportStatusLabels[report.status]} · {dateFormatter.format(new Date(report.createdAt))}</span>
                   </li>
                 ))}
               </ul>
