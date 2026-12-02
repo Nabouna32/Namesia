@@ -9,7 +9,7 @@ import styles from "./AdminCommunityClient.module.css";
 
 type ModerationAction =
   | { kind: "comment"; id: string; action: "publish" | "reject" | "delete" }
-  | { kind: "report"; id: string; action: "review" | "dismiss" };
+  | { kind: "report"; id: string; action: "review" | "dismiss" | "reject-comment" };
 
 const reasonLabels: Record<PendingReport["reason"], string> = {
   spam: "Spam",
@@ -188,6 +188,9 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
                 <div className={styles.actions}>
                   <Button variant="filled" disabled={readOnly || busyId === report.id} onClick={() => void performAction({ kind: "report", id: report.id, action: "review" })}>
                     Marquer comme traité
+                  </Button>
+                  <Button variant="outlined" disabled={readOnly || busyId === report.id} onClick={() => void performAction({ kind: "report", id: report.id, action: "reject-comment" })}>
+                    Retirer le commentaire
                   </Button>
                   <Button variant="outlined" disabled={readOnly || busyId === report.id} onClick={() => void performAction({ kind: "report", id: report.id, action: "dismiss" })}>
                     Ignorer
