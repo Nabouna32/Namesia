@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Snackbar } from "@/components/material3/Snackbar";
-import { parseAdminAccounts } from "@/lib/admin-accounts";
 import { parseAdminAccountContributions, type AdminAccountContributions } from "@/lib/admin-account-contributions";
 import styles from "./AdminAccountContributionsClient.module.css";
 
@@ -35,35 +34,23 @@ export function AdminAccountContributionsClient({ accountId }: Props) {
       setErrorMessage(null);
 
       try {
-        const [accountResponse, contributionsResponse] = await Promise.all([
-          fetch(`/api/admin/accounts?page=1&q=${encodeURIComponent(accountId)}`, {
-            cache: "no-store",
-            credentials: "same-origin"
-          }),
-          fetch(`/api/admin/accounts/${encodeURIComponent(accountId)}/contributions?page=${page}`, {
-            cache: "no-store",
-            credentials: "same-origin"
-          })
-        ]);
+        const response = await fetch(`/api/admin/accounts/${encodeURIComponent(accountId)}/contributions?page=${page}`, {
+          cache: "no-store",
+          credentials: "same-origin"
+        });
+        const payload: unknown = await response.json();
 
-        const [accountPayload, contributionsPayload]: [unknown, unknown] = await Promise.all([
-          accountResponse.json(),
-          contributionsResponse.json()
-        ]);
-
-        if (!accountResponse.ok || !contributionsResponse.ok) {
-          const payload = !accountResponse.ok ? accountPayload : contributionsPayload;
+        if (!response.ok) {
           const message = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
             ? payload.error
             : "Les contributions du compte n'ont pas pu être chargées.";
           throw new Error(message);
         }
 
-        const accountResult = parseAdminAccounts(accountPayload);
-        const matchingAccount = accountResult.accounts.find((item) => item.id === accountId);
-        if (!matchingAccount) throw new Error("Ce compte n'existe pas ou n'est plus disponible.");
-
-        const parsedContributions = parseAdminAccountContributions(contributionsPayload);
+        const parsedContributions = parseAdminAccountContributions(payload);
+        if (!parsedContributions.accountExists) {
+          throw new Error("Ce compte n'existe pas ou n'est plus disponible.");
+        }
         if (active) {
           setResult(parsedContributions);
         }
