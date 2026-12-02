@@ -41,7 +41,13 @@ test("les mesures de recherche sont agrégées, anonymes et réservées à la le
   assert.match(searchMetricsMigration, /event_count between 0 and 1000000/);
   assert.match(searchMetricsMigration, /private\.admin_users/);
   assert.match(searchMetricsMigration, /grant execute on function public\.get_namesia_admin_search_metrics\(\) to authenticated/);
-  assert.doesNotMatch(searchMetricsMigration, /user_id|query_text|ip_address|session_id|page_view/i);
+  const tableDefinition = searchMetricsMigration.match(/create table public\.search_metrics_daily \([\s\S]*?\);/)?.[0];
+  assert.ok(tableDefinition);
+  assert.doesNotMatch(tableDefinition, /user_id|query_text|ip_address|session_id|page_view/i);
+  assert.match(searchMetricsHardeningMigration, /alter table public\.search_metrics_daily set schema private/);
+  assert.match(searchMetricsHardeningMigration, /create policy search_metrics_daily_no_direct_access/);
+  assert.match(searchMetricsHardeningMigration, /using \(false\)/);
+  assert.match(searchMetricsHardeningMigration, /private\.search_metrics_daily/);
 });
 
 test("les indicateurs de santé du catalogue sont agrégés et réservés aux administrateurs", () => {

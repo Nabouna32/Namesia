@@ -52,3 +52,4 @@ Chaque ADR possède un identifiant unique et un statut normalisé. Les 38 décis
 - [ADR-0052 — Dependabot quotidien](ADR-0052-DAILY-DEPENDABOT-UPDATES.md) — `active`
 - [ADR-0053 — Compte utilisateur facultatif](ADR-0053-OPTIONAL-USER-ACCOUNTS.md) — `active`
 - [ADR-0055 — Authentification comptes partages](ADR-0055-SHARED-ACCOUNT-PASSWORD-AUTHENTICATION.md) — `active`
+- [ADR-0056 — Mesure agrégée et privée de la recherche](ADR-0056-PRIVACY-PRESERVING-SEARCH-METRICS.md) — `active`
