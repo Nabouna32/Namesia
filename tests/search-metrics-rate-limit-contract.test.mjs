@@ -9,6 +9,7 @@ const types = await readFile(new URL("../cloudflare-env.d.ts", import.meta.url),
 const cloudflareDocs = await readFile(new URL("../docs/platform/CLOUDFLARE-WORKERS.md", import.meta.url), "utf8");
 const supabaseDocs = await readFile(new URL("../docs/platform/SUPABASE.md", import.meta.url), "utf8");
 const decision = await readFile(new URL("../docs/decisions/ADR-0056-PRIVACY-PRESERVING-SEARCH-METRICS.md", import.meta.url), "utf8");
+const sqlRateLimit = await readFile(new URL("../supabase/migrations/20261202135516_global_search_metrics_rate_limit.sql", import.meta.url), "utf8");
 
 test("la limitation Workers est globale par localisation et n'identifie aucun visiteur", () => {
   assert.deepEqual(wrangler.ratelimits, [{
@@ -22,6 +23,10 @@ test("la limitation Workers est globale par localisation et n'identifie aucun vi
   assert.match(client, /response\.status !== 429/);
   assert.match(types, /SEARCH_METRICS_RATE_LIMITER/);
   assert.doesNotMatch(route, /cf-connecting-ip|x-forwarded-for|user-agent|cookie/i);
+  assert.match(route, /error\.code === "P0001"[\s\S]*?\? 429/);
+  assert.match(route, /request\.body\?\.getReader\(\)/);
+  assert.match(route, /await reader\.cancel\(\)/);
+  assert.doesNotMatch(route, /Buffer\.byteLength/);
 });
 
 test("la documentation présente le seuil comme une protection approximative, pas antifraude", () => {
