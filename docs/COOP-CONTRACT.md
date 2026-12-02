@@ -1,7 +1,7 @@
 # Contrat de travail — Mode coopératif
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-02 12:44:50 (Europe/Paris)
 
 ## Finalité
 
@@ -44,7 +44,7 @@ Lorsqu'un développement est demandé ou clairement autorisé :
 - travailler dans une branche et une PR, avec une seule PR de travail ouverte ;
 - documenter les décisions et mettre à jour les documents canoniques concernés dans la même PR ;
 - utiliser les outils locaux pour l'exploration, les diagnostics, les tests/builds exploratoires et l'inspection des artefacts/captures ; les validations officielles restent celles de GitHub Actions sur le SHA exact ;
-- attendre les contrôles requis avant fusion ;
+- attendre les contrôles bloquants définis par le risque réel du changement ; les diagnostics visuels et Playwright cosmétiques restent facultatifs par défaut, et un échec secondaire ne bloque pas un chantier indépendant ; ne jamais contourner la sécurité, l'intégrité des données, l'authentification, les données personnelles, les types ou le build ;
 - résumer les changements réellement effectués, les résultats confirmés et les limites restantes.
 
 ## Référence
