@@ -153,6 +153,13 @@ test("les animations globales utilisent les tokens de mouvement", () => {
   assert.match(globalCss, /--navigation-indicator-active-width: 48px/);
 });
 
+test("NavigationBar et NavigationRail héritent la couleur de ripple du Surface AndroidX", () => {
+  assert.match(globalCss, /\.navigation-item-indicator > \.m3-ripple-layer\s*\{[^}]*color:\s*var\(--md-sys-color-on-surface\)/s);
+  assert.match(globalCss, /\.navigation-item:hover \.navigation-item-indicator::after\s*\{[^}]*var\(--md-sys-color-on-surface\)/s);
+  assert.match(globalCss, /\.navigation-item:focus-visible \.navigation-item-indicator::after\s*\{[^}]*var\(--md-sys-color-on-surface\)/s);
+  assert.doesNotMatch(globalCss, /\.navigation-item\.is-active:(?:hover|focus-visible)[^{]*\{[^}]*on-secondary-container/s);
+});
+
 test("un seul indicateur global matérialise le focus clavier", () => {
   assert.equal((allCss.match(/outline:\s*3px solid var\(--md-sys-color-primary\)/g) ?? []).length, 1);
   assert.match(globalCss, /\.skip-link:focus-visible/);
