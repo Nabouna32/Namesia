@@ -117,6 +117,12 @@ Les insertions, modifications, suppressions de contributions et mutations de mod
 
 Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid() (lecture unitaire et export de tous les commentaires personnels, notes et signalements), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
 
+## Annuaire des comptes administrateur
+
+La RPC `public.get_namesia_admin_accounts(integer, integer, text)` alimente la page `/admin/accounts`. Elle est appelée avec la session de l'administrateur depuis une route serveur qui vérifie également `requireAdmin`. La fonction SQL revérifie le rôle dans `private.admin_users`, applique une pagination plafonnée à 100 lignes et ne retourne que l'e-mail, l'identifiant interne, les dates de compte, le statut, le rôle administrateur et les compteurs de commentaires/notes. Elle n'expose aucun jeton, mot de passe, métadonnée Auth brute ni contenu privé. Les réponses HTTP sont `private, no-store`.
+
+Les migrations `20261202180332_admin_account_directory` et `20261202180610_fix_admin_accounts_coalesce` ajoutent puis corrigent cette RPC. La seconde est additive : elle corrige l'expression SQL sans réécrire la migration déjà appliquée. Les types TypeScript ont été régénérés depuis le schéma actif.
+
 ## Migrations SQL
 
 Avant toute évolution :
