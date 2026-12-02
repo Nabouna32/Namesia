@@ -1,7 +1,7 @@
 # AGENTS.md — Règles communes de Namesia
 
 - **Version :** 2.8
-- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 12:45:26 (Europe/Paris)
 
 Ce document est le socle impératif de toute contribution humaine ou assistée par IA. Il définit les règles communes ; les contrats et guides spécialisés détaillent leur application.
 
