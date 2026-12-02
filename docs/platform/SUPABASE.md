@@ -155,7 +155,7 @@ Les migrations appliquées sont immuables. Ne pas conserver un doublon horodaté
 
 Le script `tests/sql/public-profile-rls.sql` crée deux comptes synthétiques, un profil privé et un profil public, ainsi que deux commentaires publiés sur une fiche existante. Il vérifie que le propriétaire voit son profil privé, que les visiteurs anonymes ne le voient pas, que le pseudonyme d'un auteur privé est masqué, que seul le commentaire du profil public apparaît sur sa page et que les identifiants Auth et les écritures directes restent interdits. Le script se termine par `ROLLBACK` et ne conserve aucun compte ni commentaire de test.
 
-Exécution Supabase du 2 décembre 2026 : les douze résultats attendus sont conformes. Le contrôle des privilèges confirme également que la fonction trigger privée n'est pas exécutable par les rôles clients.
+Exécution Supabase du 2 décembre 2026 : les quatorze résultats attendus sont conformes. Le contrôle des privilèges confirme également que la fonction trigger privée n'est pas exécutable par les rôles clients.
 
 ### Test d'isolation RLS à deux comptes
 
