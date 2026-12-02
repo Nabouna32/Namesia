@@ -57,7 +57,10 @@ test("MCP log output redacts common credential formats", () => {
   const jsonSafe = redactSensitiveText('{"token":"opaque-value","password":"secret-value"}');
   assert.equal(jsonSafe.includes("opaque-value"), false);
   assert.equal(jsonSafe.includes("secret-value"), false);
-  assert.equal(jsonSafe.includes("opaque-value"), false);
+  const oauthSafe = redactSensitiveText('{"client_secret":"oauth-secret","access_token":"access-secret","cookie":"sid=abc; foo=bar"}');
+  for (const secret of ["oauth-secret", "access-secret", "sid=abc", "foo=bar"]) {
+    assert.equal(oauthSafe.includes(secret), false);
+  }
   const variables = redactActionVariableValues({
     variables: [{ name: "PUBLIC_SETTING", value: "private-value" }]
   });
