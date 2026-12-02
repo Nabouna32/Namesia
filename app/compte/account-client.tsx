@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
+import { AlertDialog } from "@/components/material3/AlertDialog";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { DeleteAccountSection } from "@/components/features/account/DeleteAccountSection";
@@ -42,6 +43,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
   );
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [sessionsDialogOpen, setSessionsDialogOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -256,7 +258,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
 
   async function signOut() {
     setBusy(true);
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     setBusy(false);
     if (error) {
       setFeedback({ text: "La déconnexion n'a pas pu être finalisée. Réessayez.", type: "error" });
@@ -266,6 +268,24 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
     setMode("login");
     setFeedback({ text: "Vous êtes déconnecté.", type: "success" });
     router.refresh();
+  }
+
+  async function signOutOtherSessions() {
+    if (!session || busy) return;
+
+    setBusy(true);
+    setFeedback(null);
+
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "others" });
+      if (error) throw error;
+      setSessionsDialogOpen(false);
+      setFeedback({ text: "Les autres sessions ont été déconnectées. Cette session reste active.", type: "success" });
+    } catch {
+      setFeedback({ text: "Les autres sessions n'ont pas pu être déconnectées. Réessayez.", type: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function exportPersonalData() {
@@ -396,9 +416,18 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
             <Button href="/historique" variant="text">Historique de consultation</Button>
             <Button type="button" variant="outlined" disabled={busy || exporting} onClick={() => void exportPersonalData()}>{exporting ? "Préparation de l’export…" : "Télécharger mes données"}</Button>
             <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
+            <Button variant="text" type="button" disabled={busy || exporting} onClick={() => setSessionsDialogOpen(true)}>Déconnecter les autres appareils</Button>
           </div>
           <AccountContributions userId={session.user.id} />
           <DeleteAccountSection />
+          <AlertDialog
+            open={sessionsDialogOpen}
+            onDismissRequest={() => setSessionsDialogOpen(false)}
+            title="Déconnecter les autres appareils ?"
+            text="Les autres appareils devront se reconnecter. Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration."
+            confirmButton={<Button type="button" disabled={busy} onClick={() => void signOutOtherSessions()}>Déconnecter les autres appareils</Button>}
+            dismissButton={<Button type="button" variant="text" disabled={busy} onClick={() => setSessionsDialogOpen(false)}>Annuler</Button>}
+          />
           {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
         </Card>
       ) : mode === "recovery" && !session ? (
