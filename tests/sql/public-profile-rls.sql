@@ -46,6 +46,8 @@ select set_config(
   true
 );
 select public.save_my_public_profile('profile-private-test', false);
+-- Repeated save exercises the updated_at trigger on the conflict/update path.
+select public.save_my_public_profile('profile-private-test', false);
 
 select set_config(
   'request.jwt.claim.sub',
