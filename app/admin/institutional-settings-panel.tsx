@@ -153,7 +153,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
         <span className={styles.status}>Brouillon privé · non publié</span>
       </header>
 
-      <div className={styles.notice} role="note">
+      <div className={styles.institutionalNotice} role="note">
         <strong>Important — rien n'est publié depuis cette section.</strong>
         <p>Les exemples sont fictifs et servent uniquement à expliquer le format attendu. Ne renseignez que des informations exactes, vérifiées et destinées à être publiques. Les pages publiques seront traitées séparément après confirmation des informations de l'éditeur.</p>
       </div>
