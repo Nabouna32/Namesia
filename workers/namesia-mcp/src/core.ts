@@ -44,8 +44,22 @@ export function buildGitHubApiUrl(path: string): URL {
   return url;
 }
 
+export function normalizeGitHubApiPath(path: string): string {
+  let normalized = path.split("?", 1)[0];
+  try {
+    for (let pass = 0; pass < 3; pass += 1) {
+      const decoded = decodeURIComponent(normalized);
+      if (decoded === normalized) break;
+      normalized = decoded;
+    }
+  } catch {
+    throw new TypeError("GitHub API paths must use valid percent encoding");
+  }
+  return normalized.toLowerCase();
+}
+
 export function requiredScopeForGitHubRequest(method: GitHubMethod, path: string): McpScope {
-  const pathname = path.split("?", 1)[0].toLowerCase();
+  const pathname = normalizeGitHubApiPath(path);
 
   if (pathname.includes("/secrets") || pathname.includes("/variables")) {
     return "mcp:secrets";
