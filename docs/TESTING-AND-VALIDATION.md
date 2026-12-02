@@ -1,7 +1,7 @@
 # Tests et validation — Namesia
 
-- **Version :** 1.5
-- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
+- **Version :** 1.6
+- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
 - **Portée :** stratégie de tests, vérification des comportements et diagnostics
 
 Ce guide définit quels comportements protéger et comment valider les changements. Les workflows exécutés et les résultats CI sont décrits dans [GitHub Actions](platform/GITHUB-ACTIONS.md). Les diagnostics visuels s'exécutent sur les Previews Cloudflare décrites dans [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -23,6 +23,7 @@ Chaque changement est validé au niveau adapté à son risque :
 - Les tests E2E n'ouvrent aucune route d'administration et n'utilisent aucune session ni donnée privée. Les PR issues de forks ne reçoivent pas de Preview Cloudflare ni de secrets.
 - GitHub Actions exécute les vérifications officielles statiques, tests, type-check et build sur le SHA de la PR.
 - Les outils locaux (shell, Python, scripts, navigateur, Playwright, etc.) sont autorisés pour les diagnostics, tests/builds exploratoires, l'extraction d'artefacts ZIP et l'inspection/affichage des captures. Ces résultats aident à diagnostiquer et comparer le rendu, mais ne remplacent pas la validation officielle CI/Preview du SHA sur GitHub Actions.
+- tests/community-contract.test.mjs protège les contraintes d'unicité, les statuts de modération, les politiques RLS, les privilèges de colonnes, les restrictions d'origine, les RPC privés, les routes administrateur et l'intégration sur les fiches. Ces contrats SQL et d'accès sont validés par les tests Node et la CI ; ils ne nécessitent pas une suite Playwright à chaque changement.
 - Les tests de gouvernance documentaire vérifient les métadonnées de tous les Markdown maintenus dans `README.md`, `AGENTS.md`, `docs/` et `licenses/`, le nommage descriptif, l'unicité et les métadonnées des ADR, la cohérence exacte du registre, l'indexation des documents canoniques et l'existence des cibles des liens Markdown locaux.
 - Les outils de build Cloudflare et de test navigateur (`@opennextjs/cloudflare`, `wrangler`, `@playwright/test`, `@axe-core/playwright`) sont des dépendances de développement exactes, verrouillées dans `package-lock.json`. Chaque job utilise `npm ci`. La CI exécute deux périmètres distincts : `npm audit --omit=dev --audit-level=high` bloque sur les vulnérabilités hautes ou critiques du graphe de production ; `npm audit --audit-level=high` audite aussi les dépendances de développement à titre diagnostique non bloquant. Ce second résultat apparaît dans les logs et le résumé du job pour suivre les vulnérabilités de l’outillage sans confondre leur présence avec une exposition du Worker. Il ne constitue pas une acceptation définitive : les avis restent à corriger et à réévaluer, notamment pour Wrangler/Miniflare.
 - Les audits de configuration CI et les contrôles Dependabot sont décrits dans les guides [GitHub Actions](platform/GITHUB-ACTIONS.md) et [Dependabot](platform/DEPENDABOT.md).
