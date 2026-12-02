@@ -133,7 +133,7 @@ export function createNamesiaMcpServer(): McpServer {
       inputSchema: {}
     },
     async (_input, context) => {
-      const env = context.env as Env;
+      const workerEnv = env as unknown as Env;
       const accessError = requireAccess(workerEnv, context, "mcp:secrets");
       if (accessError) return textResult({ error: accessError }, true);
 
@@ -157,8 +157,8 @@ export function createNamesiaMcpServer(): McpServer {
       }
     },
     async ({ name, value }, context) => {
-      const env = context.env as Env;
-      const accessError = requireAccess(env, context, "mcp:secrets");
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:secrets");
       if (accessError) return textResult({ error: accessError }, true);
 
       try {
@@ -180,8 +180,8 @@ export function createNamesiaMcpServer(): McpServer {
       }
     },
     async ({ name }, context) => {
-      const env = context.env as Env;
-      const accessError = requireAccess(env, context, "mcp:secrets");
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:secrets");
       if (accessError) return textResult({ error: accessError }, true);
 
       try {
