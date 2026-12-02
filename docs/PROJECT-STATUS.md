@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.48
-- **Mis à jour le :** 2026-12-02 12:45:26 (Europe/Paris)
+- **Version :** 5.49
+- **Mis à jour le :** 2026-12-02 13:01:54 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -30,6 +30,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - L'ancien stockage local des favoris et de l'historique est purgé au prochain chargement, sans migration ; les anciennes sélections ne sont pas récupérées. L'import/export JSON reste disponible pour les sauvegardes explicites du compte.
 - **Historique :** implémenté et fusionné par la PR [#451](https://github.com/Nabouna32/Namesia/pull/451), commit `15abf8f09e185f5c553ef6c36bfa030f4e85a7ce`. Les tables `user_preferences` et `user_name_history` sont protégées par RLS ; l'activation est explicite et désactivée par défaut ; `record_name_visit` n'enregistre rien sans consentement. La base impose 30 jours et 1 000 fiches par compte, avec purge quotidienne à 03:00 UTC par Supabase Cron, suppression individuelle et effacement complet. La page privée `/historique` est accessible depuis l'espace compte. Aucune ancienne donnée locale n'est migrée.
 - **Communauté :** les notes, commentaires authentifiés avec modération, signalements, retrait de contenu et export JSON des données personnelles sont fusionnés par la PR [#455](https://github.com/Nabouna32/Namesia/pull/455), commit `a01a36f46082eb83dd6cd8bdb45a5715f7572e74`. Les migrations sont appliquées sur Supabase ; les tables et RPC sont protégées par RLS et les privilèges minimaux. Les statistiques administrateur sont agrégées et ne collectent pas les pages vues.
+- **Contributions personnelles :** la PR [#460](https://github.com/Nabouna32/Namesia/pull/460), commit `809fb360353074202b9d9358333906bb35ffeb81`, affiche dans l'espace compte les notes, commentaires et signalements du membre, avec leur statut et des liens vers les fiches. Elle réutilise les RPC existantes et n'ajoute aucune collecte ni table personnelle.
 - **Suppression autonome du compte :** le code de l'interface, de l'API et de l'Edge Function a été fusionné par la PR [#453](https://github.com/Nabouna32/Namesia/pull/453), commit `3a03d35fa3d2e7d675da53c16c0bcf2e60b05f21`. La migration `20261202103116_prevent_last_admin_deletion` est appliquée et protège le dernier administrateur. Le Worker 115 est déployé à 100 %, mais la fonction `delete-account` n'est pas présente dans le projet Supabase ; le bouton reste désactivé. Son déploiement attend l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431). Le suivi fonctionnel reste dans [#404](https://github.com/Nabouna32/Namesia/issues/404).
 
 ## Mise en service
@@ -39,7 +40,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le dernier déploiement observé après la fusion #453 est le Worker `namesia` version 115 à 100 % du trafic, publié le 2 décembre 2026 à 10:46:53 UTC, après le commit de fusion `3a03d35fa3d2e7d675da53c16c0bcf2e60b05f21`. Le connecteur confirme la version et le pourcentage de trafic, mais pas les contrôles HTTP post-déploiement sur ce SHA exact. Les derniers contrôles post-déploiement explicitement documentés restent ceux de la fusion #443.
+- Le dernier déploiement observé est le Worker `namesia` version 116 à 100 % du trafic, publié le 2 décembre 2026 à 11:39:02 UTC. Cette version est antérieure à la fusion de la PR #460 (commit `809fb360353074202b9d9358333906bb35ffeb81`) ; aucun déploiement postérieur à cette fusion n'est confirmé par le connecteur à la mise à jour de ce document. Les derniers contrôles post-déploiement explicitement documentés restent ceux de la fusion #443.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
@@ -47,7 +48,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - **PR #453 — Suppression autonome du compte :** fusionnée dans `main` au commit `3a03d35fa3d2e7d675da53c16c0bcf2e60b05f21`. CI [#46864039826](https://github.com/Nabouna32/Namesia/actions/runs/46864039826) (Deno, tests, types et build), sécurité [#46864039833](https://github.com/Nabouna32/Namesia/actions/runs/46864039833) et Preview [#46864039830](https://github.com/Nabouna32/Namesia/actions/runs/46864039830) réussies sur le SHA `e8924be9ad460e7e37b1f49ca81381bb5e952955`. Les contrôles HTTP Preview sont passés ; Chromium/Playwright ont été ignorés sans label diagnostique. Le Worker 115 est à 100 % ; l'Edge Function reste à déployer via l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431).
 
 - **PR #455 — Communauté et administration :** fusionnée dans `main` le 2 décembre 2026 au commit `a01a36f46082eb83dd6cd8bdb45a5715f7572e74`. Les vérifications et la Preview HTTP sont réussies sur le HEAD `c31a85948016f37caa8ff5da69b1e4759a9aa3b1` ; les tests de contrats (295), TypeScript et build sont verts. Les diagnostics Playwright de finition n'ont pas été lancés, conformément à la validation ciblée.
-- **Espace personnel — contributions :** la branche `feat/account-contributions` ajoute une vue des notes, commentaires et signalements du membre, en réutilisant les RPC privées déjà déployées et en reliant les contributions aux fiches publiques. La fonctionnalité n'est pas encore fusionnée ; aucune donnée personnelle supplémentaire ni table nouvelle n'est créée.
+- **PR #460 — Contributions personnelles :** fusionnée dans `main` au commit `809fb360353074202b9d9358333906bb35ffeb81`. Les vérifications CI et Preview HTTP sont réussies sur le HEAD `ee35560133cdd03a0f33732cf0f478f8516ebc9f` (295 tests/contrats, TypeScript, build et contrôles HTTP Preview). Les diagnostics Playwright cosmétiques n'ont pas été lancés.
+- **PR #461 — Tendances du tableau de bord administrateur :** en préparation dans `feat/admin-analytics-trends`. La migration `20261202115642_admin_analytics_activity_trend` est appliquée sur Supabase ; elle ajoute une série quotidienne agrégée sur 30 jours UTC (inscriptions, favoris, notes, commentaires), protégée par contrôle administrateur, ainsi que les index temporels utiles. Les types Supabase sont régénérés depuis le schéma actif. La PR n'est pas encore ouverte ni fusionnée.
 - **PR #452 — Alléger la validation navigateur :** fusionnée dans `main` au commit `af414c88642888c141ad77547dc16e724a640b69`. CI [#46861388424](https://github.com/Nabouna32/Namesia/actions/runs/46861388424), Preview [#46861388426](https://github.com/Nabouna32/Namesia/actions/runs/46861388426) et sécurité des workflows [#46861388431](https://github.com/Nabouna32/Namesia/actions/runs/46861388431) réussies sur le SHA `940e8daeb10a5e6767327cfe7fdaefa2cc889260`. Les vérifications HTTP sont passées ; Chromium et Playwright ont été ignorés faute de label diagnostique. Le Worker `namesia` a été observé en version 114 à 100 % après fusion (10:29:58 UTC).
 - **Mise en service de la suppression :** l'interface vérifie la disponibilité de l'Edge Function avant d'activer le bouton. La fonction n'étant pas encore déployée, aucune suppression de compte n'est actuellement proposée en production. L'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) doit configurer le déploiement CI Supabase ; aucun secret n'est affiché ni contourné.
 
@@ -94,9 +96,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 ## Règles d'exploitation
 
 - Une seule PR de travail ouverte à la fois.
-- Outils locaux autorisés pour explorer, diagnostiquer, exécuter des tests/builds exploratoires et inspecter les artefacts/captures. Les validations officielles restent celles de GitHub Actions sur le SHA exact ; aucun résultat local ne s'y substitue.
-- Ne pas annoncer une vérification réussie avant le résultat CI correspondant.
-- Ne jamais fusionner ni déployer avant validation de la CI et des prérequis de mise en service.
+- Aucun test, build ou contrôle local : les validations officielles sont celles de GitHub Actions sur le SHA exact.
+- Les contrôles bloquants couvrent sécurité, permissions/RLS, intégrité des données, authentification, données personnelles, types, build et contrôles HTTP essentiels. Captures et Playwright cosmétiques restent facultatifs ; leur échec ne bloque pas un chantier indépendant.
+- **Politique CI graduée :** décision du propriétaire appliquée et issue [#459](https://github.com/Nabouna32/Namesia/issues/459) clôturée. Les diagnostics visuels/Playwright cosmétiques sont facultatifs ; les contrôles de sécurité, d'intégrité, de données personnelles, de types, de build et de Preview essentielle restent bloquants.
+- Ne jamais annoncer une vérification réussie avant le résultat CI correspondant ; toute dérogation secondaire doit être nommée, motivée et suivie.
 
 
 - Revue visuelle complémentaire de l'artefact [15282889543](https://github.com/Nabouna32/Namesia/actions/runs/46194941593/artifacts/15282889543), sur le HEAD documentaire `aabf5e9bdd175d1a36e8ec63cecac9e30db4b318` : 175 captures parcourues, plusieurs états inspectés en pleine résolution. Le focus ElevatedCard est sans contour Chromium, le survol OutlinedCard ne crée pas d'ombre et le ripple borné Card est visible. Le bas de fiche mobile ne présente pas de chevauchement du retour/pied de page dans le viewport observé. Une capture pleine page place la navigation fixe à sa position de viewport : ce n'est pas un défaut de flux documentaire.
