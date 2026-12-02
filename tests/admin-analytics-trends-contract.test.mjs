@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202115642_admin_analytics_activity_trend.sql", import.meta.url), "utf8");
+const catalogueHealthMigration = await readFile(new URL("../supabase/migrations/20261202122420_admin_catalogue_health.sql", import.meta.url), "utf8");
 const analytics = await readFile(new URL("../lib/admin-analytics.ts", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
 const client = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.tsx", import.meta.url), "utf8");
@@ -30,14 +31,31 @@ test("le parseur exige 30 dates consécutives et des compteurs entiers", () => {
   assert.match(analytics, /readCount\(entry, "comments"\)/);
 });
 
-test("l'API protège les deux RPC et le tableau admin affiche les volumes quotidiens", () => {
+test("les indicateurs de santé du catalogue sont agrégés et réservés aux administrateurs", () => {
+  assert.match(catalogueHealthMigration, /security definer/);
+  assert.match(catalogueHealthMigration, /auth\.uid\(\)/);
+  assert.match(catalogueHealthMigration, /private\.admin_users/);
+  assert.match(catalogueHealthMigration, /security invoker/);
+  assert.match(catalogueHealthMigration, /revoke all on function public\.get_namesia_admin_catalogue_health\(\) from public, anon/);
+  assert.match(catalogueHealthMigration, /grant execute on function public\.get_namesia_admin_catalogue_health\(\) to authenticated/);
+  assert.match(catalogueHealthMigration, /namesWithoutPublishedProfile/);
+  assert.match(catalogueHealthMigration, /namesWithoutAnyProfile/);
+  assert.doesNotMatch(catalogueHealthMigration, /email|raw_user_meta_data|user_id|page_views|visited_url/i);
+});
+
+test("l'API protège les trois RPC et le tableau admin affiche les indicateurs", () => {
   assert.match(route, /rpc\("get_namesia_admin_analytics"\)/);
   assert.match(route, /rpc\("get_namesia_admin_activity_trend"\)/);
-  assert.match(route, /parseAdminAnalytics\(analyticsResult\.data, trendResult\.data\)/);
+  assert.match(route, /rpc\("get_namesia_admin_catalogue_health"\)/);
+  assert.match(route, /parseAdminAnalytics\(analyticsResult\.data, trendResult\.data, catalogueHealthResult\.data\)/);
+  assert.match(client, /Santé du catalogue/);
+  assert.match(client, /Brouillons à traiter/);
+  assert.match(client, /Prénoms sans fiche publiée/);
   assert.match(client, /Activité quotidienne sur 30 jours/);
   assert.match(client, /Jour UTC/);
-  assert.match(client, /parseAdminAnalytics\(analyticsPayload, analyticsPayload\.activityTrend\)/);
+  assert.match(client, /parseAdminAnalytics\(analyticsPayload, analyticsPayload\.activityTrend, analyticsPayload\.catalogueHealth\)/);
   assert.match(client, /analytics\.activityTrend\.map/);
   assert.match(client, /aria-labelledby="analytics-trend-title"/);
   assert.match(types, /get_namesia_admin_activity_trend:/);
+  assert.match(types, /get_namesia_admin_catalogue_health:/);
 });
