@@ -57,9 +57,9 @@ test("le test SQL vérifie l'administrateur, le refus non-admin et le rollback",
 
 
 test("la RPC renvoie seulement un booléen d'existence pour distinguer un compte supprimé", () => {
-  assert.match(accountExistsMigration, /'accountExists', exists \\(select 1 from auth\\.users u where u\\.id = p_user_id\\)/);
-  assert.match(accountExistsMigration, /security definer[\\s\\S]*?set search_path = ''/);
-  assert.match(client, /parsedContributions\\.accountExists/);
-  assert.doesNotMatch(client, /api\\/admin\\/accounts\\?page=/);
+  assert.match(accountExistsMigration, /'accountExists', exists \(select 1 from auth\.users u where u\.id = p_user_id\)/);
+  assert.match(accountExistsMigration, /security definer[\s\S]*?set search_path = ''/);
+  assert.match(client, /parsedContributions\.accountExists/);
+  assert.doesNotMatch(client, /api\/admin\/accounts\?page=/);
   assert.match(sqlTest, /admin-account-exists/);
 });
