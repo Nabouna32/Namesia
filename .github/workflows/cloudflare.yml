@@ -20,7 +20,7 @@ jobs:
     name: Construire, prévisualiser et déployer
     outputs:
       preview_url: ${{ steps.preview.outputs.preview_url }}
-    if: github.event_name != 'pull_request' || (github.event.action != 'closed' && (github.event.action != 'labeled' || github.event.label.name == 'diagnostic-playwright' || github.event.label.name == 'e2e-playwright'))
+    if: github.event_name != 'pull_request' || (github.event.action != 'closed' && (github.event.action != 'labeled' || github.event.label.name == 'diagnostic-playwright'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -107,7 +107,7 @@ jobs:
           preview_post_with_origin_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request POST --header "Origin: $PREVIEW_URL" "$PREVIEW_URL/api/admin/prenoms")"
           test "$preview_post_with_origin_status" = "401"
       - name: Restaurer le cache Chromium
-        if: steps.preview.outputs.preview_url != '' && (contains(github.event.pull_request.labels.*.name, 'e2e-playwright') || contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright'))
+        if: steps.preview.outputs.preview_url != '' && contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright')
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
