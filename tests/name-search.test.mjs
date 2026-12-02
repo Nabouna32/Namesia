@@ -133,12 +133,12 @@ test("les suggestions proches autorisent deux modifications pour les recherches 
 });
 
 test("les suggestions conservent le classement alphabétique des ex æquo sans trier tout le catalogue", () => {
-  const names = ["Alix", "Alise", "Aline", "Alina", "Alisa", "Alixe", "Alize", "Alice"]
+  const names = ["Alisj", "Alisf", "Alisi", "Alish", "Alisg", "Alisa"]
     .map((name) => ({ id: name, slug: name.toLowerCase(), name, initial: "A", gender: "Féminin" }));
 
   assert.deepEqual(
-    suggestSimilarNames(names, "Alis").map((name) => name.name),
-    ["Alix", "Alise", "Alisa", "Alixe", "Alize"]
+    suggestSimilarNames(names, "Alisx").map((name) => name.name),
+    ["Alisa", "Alisf", "Alisg", "Alish", "Alisi"]
   );
 });
 
