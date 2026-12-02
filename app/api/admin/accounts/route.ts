@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const page = Number(rawPage);
 
   if (
-    !/^\d+$/.test(rawPage) ||
+    !/^\\d+$/.test(rawPage) ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
     page > 100000 ||
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   const { data, error } = await access.supabase.rpc("get_namesia_admin_accounts", {
     p_limit: pageSize,
     p_offset: (page - 1) * pageSize,
-    p_search: search.length > 0 ? search : null
+    ...(search ? { p_search: search } : {})
   });
 
   if (error) {
