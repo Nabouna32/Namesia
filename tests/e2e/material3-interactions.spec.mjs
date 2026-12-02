@@ -1464,7 +1464,6 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
 
     return {
       timings: animations.map((animation) => ({
-        name: animation.animationName,
         duration: animation.effect?.getTiming().duration,
         easing: animation.effect?.getTiming().easing
       })),
