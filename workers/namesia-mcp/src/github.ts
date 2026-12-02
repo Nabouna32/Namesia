@@ -79,7 +79,7 @@ export async function githubApiRequest(
     }
   }
 
-  const sanitizedBody = url.pathname.toLowerCase().includes("/actions/variables")
+  const sanitizedBody = url.pathname.toLowerCase().includes("/variables")
     ? redactActionVariableValues(parsedBody)
     : parsedBody;
   let safeBody: unknown = sanitizedBody;
