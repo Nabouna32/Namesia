@@ -27,6 +27,7 @@ set local role authenticated;
 do $$
 declare
   v_result jsonb;
+  v_initial_content jsonb;
 begin
   if auth.uid() is null then
     raise exception 'Expected an authenticated admin JWT';
@@ -52,9 +53,18 @@ begin
     raise exception 'Authenticated users must be able to reach the guarded admin read RPC';
   end if;
 
+  select draft_content
+  into v_initial_content
+  from private.institutional_settings
+  where id = 1;
+
+  if not found then
+    raise exception 'The singleton institutional draft row must exist';
+  end if;
+
   v_result := public.get_admin_institutional_settings();
-  if v_result->'content' <> '{}'::jsonb then
-    raise exception 'The initial institutional draft must be empty';
+  if v_result->'content' is distinct from v_initial_content then
+    raise exception 'The admin read RPC must return the current draft unchanged';
   end if;
 
   v_result := public.save_admin_institutional_settings(
@@ -148,11 +158,16 @@ begin
   exception
     when sqlstate '42501' then null;
   end;
+
+  begin
+    perform public.save_admin_institutional_settings(
+      pg_catalog.jsonb_build_object('siteName', 'Non-admin must not save')
+    );
+    raise exception 'Non-admin users must not save institutional drafts';
+  exception
+    when sqlstate '42501' then null;
+  end;
 end;
 $$;
 
 rollback;
-
-select draft_content
-from private.institutional_settings
-where id = 1;
