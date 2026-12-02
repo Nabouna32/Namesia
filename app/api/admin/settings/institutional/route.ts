@@ -49,7 +49,10 @@ export async function GET(request: Request) {
 
   return jsonResponse({
     content: normalized.value,
-    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null
+    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null,
+    publishedAt: typeof data.publishedAt === "string" ? data.publishedAt : null,
+    isPublished: data.isPublished === true,
+    hasUnpublishedChanges: data.hasUnpublishedChanges === true
   });
 }
 
@@ -103,12 +106,17 @@ export async function PATCH(request: Request) {
     return jsonResponse({ error: "L'enregistrement du brouillon a échoué." }, 500);
   }
 
-  if (!isRecord(data)) {
-    return jsonResponse({ error: "La réponse après enregistrement est invalide." }, 500);
+  const { data: current, error: currentError } = await access.supabase.rpc("get_admin_institutional_settings");
+  if (currentError || !isRecord(current)) {
+    console.error("Impossible de relire le statut du brouillon institutionnel :", currentError?.code);
+    return jsonResponse({ error: "Le brouillon a été enregistré, mais son statut est momentanément indisponible." }, 500);
   }
 
   return jsonResponse({
     content: normalized.value,
-    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null
+    updatedAt: typeof current.updatedAt === "string" ? current.updatedAt : null,
+    publishedAt: typeof current.publishedAt === "string" ? current.publishedAt : null,
+    isPublished: current.isPublished === true,
+    hasUnpublishedChanges: current.hasUnpublishedChanges === true
   });
 }
