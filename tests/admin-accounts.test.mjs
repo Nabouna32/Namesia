@@ -5,6 +5,7 @@ import { parseAdminAccounts } from "../lib/admin-accounts.ts";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202180332_admin_account_directory.sql", import.meta.url), "utf8");
 const correction = await readFile(new URL("../supabase/migrations/20261202180610_fix_admin_accounts_coalesce.sql", import.meta.url), "utf8");
+const privateMigration = await readFile(new URL("../supabase/migrations/20261202180744_move_admin_accounts_rpc_private.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/accounts/route.ts", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/admin/accounts/page.tsx", import.meta.url), "utf8");
 const client = await readFile(new URL("../components/features/admin/AdminAccountsClient.tsx", import.meta.url), "utf8");
