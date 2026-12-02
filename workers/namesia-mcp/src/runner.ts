@@ -37,6 +37,10 @@ interface ArtifactListResponse {
   artifacts?: ArtifactMetadata[];
 }
 
+export type McpArtifactContentBlock =
+  | { type: "text"; text: string }
+  | { type: "image"; data: string; mimeType: string };
+
 const MAX_ARCHIVE_BYTES = 25 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 60 * 1024 * 1024;
 
@@ -56,21 +60,6 @@ function getWorkflowRuns(value: unknown): WorkflowRunSummary[] {
     typeof run.created_at === "string" &&
     typeof run.updated_at === "string"
   );
-}
-
-function safeRun(run: WorkflowRunSummary) {
-  return {
-    id: run.id,
-    name: run.name ?? null,
-    display_title: run.display_title ?? null,
-    url: run.html_url,
-    status: run.status,
-    conclusion: run.conclusion,
-    run_number: run.run_number,
-    branch: run.head_branch,
-    created_at: run.created_at,
-    updated_at: run.updated_at
-  };
 }
 
 function requestHeaders(env: Env): Headers {
@@ -306,14 +295,14 @@ export async function downloadWorkflowArtifact(env: Env, artifactId: number): Pr
   artifactId: number;
   archiveUrl: string;
   files: Array<{ name: string; size: number; mimeType: string | null }>;
-  content: Array<Record<string, unknown>>;
+  content: McpArtifactContentBlock[];
 }> {
   const archive = await downloadGitHubZip(
     env,
     namesiaRepositoryPath(env) + "/actions/artifacts/" + artifactId + "/zip"
   );
   const entries = Object.entries(unpackArchive(archive.bytes)).slice(0, 20);
-  const content: Array<Record<string, unknown>> = [];
+  const content: McpArtifactContentBlock[] = [];
   const files = entries.map(([name, bytes]) => {
     const mimeType = mimeTypeForFile(name);
     if (mimeType && bytes.byteLength <= 4 * 1024 * 1024) {
