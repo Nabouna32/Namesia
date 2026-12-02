@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
@@ -13,6 +14,7 @@ type PublicComment = {
   id: string;
   body: string;
   created_at: string;
+  author_handle: string | null;
 };
 
 type OwnComment = {
@@ -42,13 +44,7 @@ const reportReasons: ReadonlyArray<{ value: ReportReason; label: string }> = [
 
 async function loadPublicData(nameId: string) {
   const [commentsResult, summaryResult] = await Promise.all([
-    supabase
-      .from("name_comments")
-      .select("id, body, created_at")
-      .eq("name_id", nameId)
-      .eq("status", "published")
-      .order("created_at", { ascending: false })
-      .limit(20),
+    supabase.rpc("get_public_name_comments", { p_name_id: nameId }),
     supabase.rpc("get_name_rating_summary", { p_name_id: nameId })
   ]);
 
@@ -486,7 +482,11 @@ export function NameCommunity({
                   return (
                     <Card key={comment.id} as="section" variant="outlined" interactive={false} className={styles.nameCommunityComment}>
                       <div className={styles.nameCommunityCommentMeta}>
-                        <strong>{isOwn ? "Votre commentaire" : "Membre"}</strong>
+                        <strong>
+                          {isOwn ? "Votre commentaire" : comment.author_handle
+                            ? <Link className="inline-link" href={`/membres/${encodeURIComponent(comment.author_handle)}`}>@{comment.author_handle}</Link>
+                            : "Membre"}
+                        </strong>
                         <time dateTime={comment.created_at}>{formatDate(comment.created_at)}</time>
                       </div>
                       <p className={styles.nameCommunityCommentBody}>{comment.body}</p>

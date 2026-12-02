@@ -306,7 +306,8 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
         history,
         ratings,
         comments,
-        reports
+        reports,
+        profileResult
       ] = await Promise.all([
         readAllPersonalDataPages((start, end, includeExactCount) =>
           supabase.from("user_favorites")
@@ -340,10 +341,14 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
             .order("created_at", { ascending: false })
             .order("id", { ascending: true })
             .range(start, end)
-        )
+        ),
+        supabase.from("user_profiles")
+          .select("handle, is_public, created_at, updated_at")
+          .maybeSingle()
       ]);
 
       if (preferencesResult.error) throw preferencesResult.error;
+      if (profileResult.error) throw profileResult.error;
 
       const exportData = {
         format: "namesia-personal-data",
@@ -354,6 +359,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           createdAt: session.user.created_at
         },
         preferences: preferencesResult.data,
+        communityProfile: profileResult.data,
         favorites: favorites,
         history: history,
         ratings: ratings,
@@ -435,6 +441,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
               setCurrentPassword("");
               setFeedback(null);
             }}>Modifier le mot de passe</Button>
+            <Button href="/compte/profil" variant="text">Profil communautaire</Button>
             <Button href="/favoris" variant="text">Mes favoris</Button>
             <Button href="/historique" variant="text">Historique de consultation</Button>
             <Button type="button" variant="outlined" disabled={busy || exporting} onClick={() => void exportPersonalData()}>{exporting ? "Préparation de l’export…" : "Télécharger mes données"}</Button>

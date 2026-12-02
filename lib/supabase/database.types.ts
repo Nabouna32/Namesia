@@ -350,6 +350,31 @@ export type Database = {
         }
         Relationships: []
       }
+      user_profiles: {
+        Row: {
+          created_at: string
+          handle: string
+          is_public: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handle: string
+          is_public?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          handle?: string
+          is_public?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -428,6 +453,32 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_public_name_comments: {
+        Args: { p_name_id: string }
+        Returns: {
+          author_handle: string
+          body: string
+          created_at: string
+          id: string
+        }[]
+      }
+      get_public_profile: {
+        Args: { p_handle: string }
+        Returns: {
+          created_at: string
+          handle: string
+        }[]
+      }
+      get_public_profile_comments: {
+        Args: { p_handle: string }
+        Returns: {
+          body: string
+          comment_id: string
+          created_at: string
+          name_display_name: string
+          name_slug: string
+        }[]
+      }
       import_name_profile: {
         Args: {
           p_content: Json
@@ -481,6 +532,10 @@ export type Database = {
       restore_namesia_admin_catalogue: {
         Args: { p_backup: Json }
         Returns: Json
+      }
+      save_my_public_profile: {
+        Args: { p_handle: string; p_is_public: boolean }
+        Returns: undefined
       }
       set_name_history_enabled: {
         Args: { p_enabled: boolean }
