@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.26
-- **Mis à jour le :** 2026-12-02 18:06:59 (Europe/Paris)
+- **Version :** 1.27
+- **Mis à jour le :** 2026-12-02 18:08:22 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -121,7 +121,7 @@ Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et
 
 La RPC `public.get_namesia_admin_accounts(integer, integer, text)` alimente la page `/admin/accounts`. Elle est appelée avec la session de l'administrateur depuis une route serveur qui vérifie également `requireAdmin`. La fonction SQL revérifie le rôle dans `private.admin_users`, applique une pagination plafonnée à 100 lignes et ne retourne que l'e-mail, l'identifiant interne, les dates de compte, le statut, le rôle administrateur et les compteurs de commentaires/notes. Elle n'expose aucun jeton, mot de passe, métadonnée Auth brute ni contenu privé. Les réponses HTTP sont `private, no-store`.
 
-Les migrations `20261202180332_admin_account_directory` et `20261202180610_fix_admin_accounts_coalesce` ajoutent puis corrigent cette RPC. La seconde est additive : elle corrige l'expression SQL sans réécrire la migration déjà appliquée. Les types TypeScript ont été régénérés depuis le schéma actif.
+Les migrations `20261202180332_admin_account_directory`, `20261202180610_fix_admin_accounts_coalesce` et `20261202180744_move_admin_accounts_rpc_private` ajoutent puis corrigent cette RPC. La dernière place la logique `SECURITY DEFINER` dans le schéma `private`, non exposé à la Data API, et conserve une RPC publique `SECURITY INVOKER`. Les migrations sont additives : aucune migration déjà appliquée n'est réécrite. Les types TypeScript ont été régénérés depuis le schéma actif.
 
 ## Migrations SQL
 
