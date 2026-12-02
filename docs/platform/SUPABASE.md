@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.20
-- **Mis à jour le :** 2026-12-02 15:07:11 (Europe/Paris)
+- **Version :** 1.23
+- **Mis à jour le :** 2026-12-02 15:15:55 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -86,6 +86,10 @@ Sur `name_profile_associations`, les policies actives sont séparées par rôle 
 - `admin_insert_profile_associations` : insertion réservée aux administrateurs authentifiés.
 
 Les fichiers de migration restent la source de vérité des expressions SQL exactes. Les privilèges SQL et RLS doivent être examinés ensemble ; une policy ne remplace pas un privilège minimal.
+
+### Historique personnel
+
+`public.user_name_history` conserve les consultations uniquement après activation explicite de l'utilisateur. RLS limite chaque ligne à son propriétaire ; le rôle `anon` n'a aucun accès. La base conserve au plus 1 000 fiches par compte pendant 30 jours et le job `namesia-purge-user-name-history` purge chaque jour à 03:00 UTC. L'utilisateur peut supprimer une entrée ou tout son historique ; aucun stockage local ni migration des anciennes clés n'est utilisé. La migration `20261202141250_index_user_name_history_name_id` ajoute l'index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade. La migration `20261202141250_index_user_name_history_name_id` ajoute l'index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade.
 
 ### Données communautaires et statistiques
 

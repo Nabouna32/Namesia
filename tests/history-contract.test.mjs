@@ -4,6 +4,7 @@ import test from "node:test";
 
 const historyMigration = await readFile(new URL("../supabase/migrations/20261202101454_user_name_history.sql", import.meta.url), "utf8");
 const securityMigration = await readFile(new URL("../supabase/migrations/20261202101527_history_security_hardening.sql", import.meta.url), "utf8");
+const historyIndexMigration = await readFile(new URL("../supabase/migrations/20261202141250_index_user_name_history_name_id.sql", import.meta.url), "utf8");
 const retentionMigration = await readFile(new URL("../supabase/migrations/20261202101711_history_retention_cron.sql", import.meta.url), "utf8");
 const recorder = await readFile(new URL("../components/features/history/HistoryRecorder.tsx", import.meta.url), "utf8");
 const historyPage = await readFile(new URL("../app/historique/page.tsx", import.meta.url), "utf8");
@@ -14,6 +15,8 @@ const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta
 
 test("l’historique est désactivé par défaut et isolé par compte", () => {
   assert.match(historyMigration, /history_enabled boolean not null default false/);
+  assert.match(historyIndexMigration, /create index if not exists user_name_history_name_id_idx/i);
+  assert.match(historyIndexMigration, /on public\.user_name_history \(name_id\)/i);
   assert.match(historyMigration, /alter table public\.user_name_history enable row level security/);
   assert.match(historyMigration, /using \(\(select auth\.uid\(\)\) = user_id\)/);
   assert.match(historyMigration, /interval '30 days'/);
