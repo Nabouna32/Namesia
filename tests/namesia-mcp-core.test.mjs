@@ -5,6 +5,7 @@ import {
   buildGitHubApiUrl,
   hasScope,
   isAllowedGithubLogin,
+  normalizeGitHubApiPath,
   parseAllowedGithubLogins,
   redactSensitiveText,
   requiredScopeForGitHubRequest,
@@ -38,6 +39,9 @@ test("GitHub API operations require the least scope that matches the operation",
   assert.equal(requiredScopeForGitHubRequest("PUT", "/repos/Nabouna32/Namesia/actions/secrets/DEPLOY_KEY"), "mcp:secrets");
   assert.equal(requiredScopeForGitHubRequest("PUT", "/repos/Nabouna32/Namesia/environments/production/secrets/DEPLOY_KEY"), "mcp:secrets");
   assert.equal(requiredScopeForGitHubRequest("GET", "/repos/Nabouna32/Namesia/environments/production/variables"), "mcp:secrets");
+  assert.equal(requiredScopeForGitHubRequest("GET", "/repos/Nabouna32/Namesia/%61ctions/%73ecrets"), "mcp:secrets");
+  assert.equal(normalizeGitHubApiPath("/repos/%4eabouna32/Namesia/actions%2Fvariables"), "/repos/nabouna32/namesia/actions/variables");
+  assert.throws(() => normalizeGitHubApiPath("/repos/%ZZ/secrets"));
   assert.equal(requiredScopeForGitHubRequest("POST", "/repos/Nabouna32/Namesia/actions/workflows/mcp-runner.yml/dispatches"), "mcp:runner");
   assert.equal(hasScope(["mcp:read", "mcp:write"], "mcp:write"), true);
   assert.equal(hasScope(["mcp:read"], "mcp:secrets"), false);
