@@ -4,7 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202204310_admin_account_contributions.sql", import.meta.url), "utf8");
 const correction = await readFile(new URL("../supabase/migrations/20261202204503_fix_admin_account_contributions_coalesce.sql", import.meta.url), "utf8");
-const accountExistsMigration = await readFile(new URL("../supabase/migrations/20261202214300_admin_account_contributions_account_exists.sql", import.meta.url), "utf8");
+const accountExistsMigration = await readFile(new URL("../supabase/migrations/20261202204657_admin_account_contributions_account_exists.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/accounts/[id]/contributions/route.ts", import.meta.url), "utf8");
 const parser = await readFile(new URL("../lib/admin-account-contributions.ts", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/admin/accounts/[id]/page.tsx", import.meta.url), "utf8");
