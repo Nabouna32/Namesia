@@ -11,18 +11,27 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: access.error.message }, { status: access.error.status });
   }
 
-  const offset = Number(new URL(request.url).searchParams.get("offset") ?? "0");
+  const searchParams = new URL(request.url).searchParams;
+  const offset = Number(searchParams.get("offset") ?? "0");
+  const search = searchParams.get("q")?.trim() ?? "";
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1_000_000) {
     return NextResponse.json({ error: "Décalage de pagination invalide." }, { status: 400 });
   }
+  if (search.length > 60 || (search !== "" && !/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s'’\\-]{0,59}$/u.test(search))) {
+    return NextResponse.json({ error: "Recherche invalide : utilisez au maximum 60 lettres, chiffres, espaces, apostrophes ou tirets." }, { status: 400 });
+  }
 
   const pageSize = 100;
-  const { data, error, count } = await access.supabase
+  const catalogQuery = access.supabase
     .from("names")
     .select(`
       id, slug, display_name,
       name_profiles ( id, version, status, created_at )
-    `, { count: "exact" })
+    `, { count: "exact" });
+  const filteredQuery = search
+    ? catalogQuery.or(`display_name.ilike.%${search}%,slug.ilike.%${search}%`)
+    : catalogQuery;
+  const { data, error, count } = await filteredQuery
     .order("display_name", { ascending: true })
     .order("slug", { ascending: true })
     .range(offset, offset + pageSize - 1);
