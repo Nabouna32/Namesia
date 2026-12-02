@@ -1460,7 +1460,7 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     const waveBounds = waveElement.getBoundingClientRect();
     const circleBounds = circle.getBoundingClientRect();
     const waveStyle = getComputedStyle(waveElement);
-    const pressedOpacity = Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"));
+    const pressedOpacity = Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity")) / 100;
 
     return {
       timings: [
@@ -1520,7 +1520,7 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
       phase: waveElement.getAttribute("data-phase"),
       circleWidth: circle.getBoundingClientRect().width,
       opacity: Number(getComputedStyle(fill).opacity),
-      pressedOpacity: Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"))
+      pressedOpacity: Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity")) / 100
     };
   });
   expect(earlyRelease.phase).toBe("expanding");
@@ -1562,7 +1562,7 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
       fadeDuration: fade.effect?.getTiming().duration,
       fadeEasing: fade.effect?.getTiming().easing,
       opacity: Number(getComputedStyle(fill).opacity),
-      pressedOpacity: Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"))
+      pressedOpacity: Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity")) / 100
     };
   });
   expect(released.centerX).toBeCloseTo(released.targetCenterX, 1);
