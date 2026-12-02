@@ -19,7 +19,17 @@ export type AdminActivityTrendPoint = {
   comments: number;
 };
 
+export type AdminCatalogueHealth = {
+  totalNames: number;
+  publishedProfiles: number;
+  draftProfiles: number;
+  archivedProfiles: number;
+  namesWithoutPublishedProfile: number;
+  namesWithoutAnyProfile: number;
+};
+
 export type AdminAnalytics = {
+  catalogueHealth: AdminCatalogueHealth;
   activityTrend: AdminActivityTrendPoint[];
   publishedNames: number;
   registeredUsers: number;
@@ -98,6 +108,21 @@ function readTopRatedNames(value: unknown): TopRatedName[] {
   });
 }
 
+function readCatalogueHealth(value: unknown): AdminCatalogueHealth {
+  if (!isRecord(value)) {
+    throw new Error("Les indicateurs de santé du catalogue sont invalides.");
+  }
+
+  return {
+    totalNames: readCount(value, "totalNames"),
+    publishedProfiles: readCount(value, "publishedProfiles"),
+    draftProfiles: readCount(value, "draftProfiles"),
+    archivedProfiles: readCount(value, "archivedProfiles"),
+    namesWithoutPublishedProfile: readCount(value, "namesWithoutPublishedProfile"),
+    namesWithoutAnyProfile: readCount(value, "namesWithoutAnyProfile")
+  };
+}
+
 function readActivityTrend(value: unknown): AdminActivityTrendPoint[] {
   if (!Array.isArray(value) || value.length !== 30) {
     throw new Error("La tendance quotidienne doit contenir exactement 30 jours.");
@@ -138,12 +163,13 @@ function readActivityTrend(value: unknown): AdminActivityTrendPoint[] {
   return points;
 }
 
-export function parseAdminAnalytics(value: unknown, activityTrendValue: unknown): AdminAnalytics {
+export function parseAdminAnalytics(value: unknown, activityTrendValue: unknown, catalogueHealthValue: unknown): AdminAnalytics {
   if (!isRecord(value)) {
     throw new Error("Les statistiques administrateur sont invalides.");
   }
 
   return {
+    catalogueHealth: readCatalogueHealth(catalogueHealthValue),
     activityTrend: readActivityTrend(activityTrendValue),
     publishedNames: readCount(value, "publishedNames"),
     registeredUsers: readCount(value, "registeredUsers"),
