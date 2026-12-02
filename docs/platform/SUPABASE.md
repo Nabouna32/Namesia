@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.28
-- **Mis à jour le :** 2026-12-02 20:50:00 (Europe/Paris)
+- **Version :** 1.29
+- **Mis à jour le :** 2026-12-02 21:00:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -136,7 +136,7 @@ Les migrations 20261202204310_admin_account_contributions, 20261202204503_fix_ad
 
 La route GET /api/admin/accounts/[id]/contributions vérifie le rôle avec requireAdmin, valide l'UUID et la pagination, désactive le cache et appelle la RPC publique. Le wrapper public.get_namesia_admin_account_contributions est SECURITY INVOKER et délègue à une implémentation SECURITY DEFINER du schéma privé, avec search_path = '' et une vérification SQL indépendante de private.admin_users. Les droits d'exécution sont limités à authenticated ; l'implémentation refuse explicitement les membres non administrateurs. Les résultats ne contiennent ni adresse e-mail, ni jeton, ni métadonnée Auth, ni identifiant Auth du compte cible. Le booléen accountExists permet de distinguer un compte supprimé d'un compte sans contribution sans charger une seconde fois l'annuaire.
 
-Le script tests/sql/admin-account-contributions.sql crée des comptes synthétiques et une contribution de chaque type dans une transaction annulée. Il vérifie l'existence du compte, les compteurs, l'absence d'identifiant Auth dans la réponse, le refus d'un membre standard et l'absence de droit d'exécution pour anon. Il ne conserve aucun compte ni aucune contribution de test.
+Le script tests/sql/admin-account-contributions.sql crée des comptes synthétiques et une contribution de chaque type dans une transaction annulée. Il vérifie 10 résultats : existence d'un compte et absence d'un autre, compteurs, tableaux vides pour un compte supprimé, absence d'identifiant Auth dans la réponse, refus d'un membre standard et absence de droit d'exécution pour anon. Il ne conserve aucun compte ni aucune contribution de test.
 ## Migrations SQL
 
 Avant toute évolution :
