@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.31
-- **Mis à jour le :** 2026-12-02 22:30:00 (Europe/Paris)
+- **Version :** 1.32
+- **Mis à jour le :** 2026-12-02 22:36:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -107,7 +107,7 @@ La migration `20261202212638_admin_institutional_settings_draft` ajoute `private
 
 Les fonctions privées `get_admin_institutional_settings_impl` et `save_admin_institutional_settings_impl` sont `SECURITY DEFINER`, utilisent un `search_path` vide et vérifient indépendamment `auth.uid()` dans `private.admin_users`. L'écriture contrôle aussi `private.is_namesia_production_origin()`, les clés autorisées, les types, les longueurs et les adresses e-mail. Les wrappers `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont `SECURITY INVOKER`, sans exécution pour `anon`, avec exécution réservée à `authenticated`.
 
-La route `GET/PATCH /api/admin/settings/institutional` ajoute le contrôle serveur `requireAdmin`, désactive le cache et borne le corps JSON à 64 Kio. Les lectures administrateur restent disponibles en Preview ; les écritures sont refusées hors de l'origine de production. Le script `tests/sql/institutional-settings.sql` vérifie les privilèges, l'administrateur, le refus d'un membre standard, la validation des valeurs et le refus de l'origine Preview dans une transaction entièrement annulée.
+La route `GET/PATCH /api/admin/settings/institutional` ajoute le contrôle serveur `requireAdmin`, désactive le cache et borne le corps JSON à 64 Kio. La lecture du brouillon institutionnel est également refusée en Preview, même pour un administrateur, afin de ne pas transférer ces données privées vers un environnement public de validation. Les autres lectures administrateur restent disponibles en Preview ; les écritures sont refusées hors de l'origine de production. Le script `tests/sql/institutional-settings.sql` vérifie les privilèges, l'administrateur, le refus d'un membre standard, la validation des valeurs et le refus de l'origine Preview dans une transaction entièrement annulée.
 
 Les valeurs restent un brouillon interne. Aucun écran public ne lit ce contenu et aucune mention légale n'est publiée avant que le propriétaire ait fourni et vérifié les informations exactes (issue #430).
 
