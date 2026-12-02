@@ -19,17 +19,12 @@ interface WorkflowRunSummary {
   updated_at: string;
 }
 
-interface WorkflowRunsResponse {
-  workflow_runs?: WorkflowRunSummary[];
-}
-
 interface ArtifactMetadata {
   id: number;
   name: string;
   size_in_bytes: number;
   expired: boolean;
   expires_at?: string;
-  archive_download_url?: string;
 }
 
 interface ArtifactListResponse {
