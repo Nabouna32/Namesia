@@ -6,6 +6,7 @@ const migration = await readFile(new URL("../supabase/migrations/20261202105402_
 const indexMigration = await readFile(new URL("../supabase/migrations/20261202105428_index_name_community_user_foreign_keys.sql", import.meta.url), "utf8");
 const publicPolicyMigration = await readFile(new URL("../supabase/migrations/20261202110015_split_name_comments_public_policy.sql", import.meta.url), "utf8");
 const exportMigration = await readFile(new URL("../supabase/migrations/20261202111722_add_personal_comments_export_rpc.sql", import.meta.url), "utf8");
+const personalExportMigration = await readFile(new URL("../supabase/migrations/20261202111955_add_personal_rating_report_export_rpcs.sql", import.meta.url), "utf8");
 const nameCommunity = await readFile(new URL("../components/features/community/NameCommunity.tsx", import.meta.url), "utf8");
 const adminCommunityApi = await readFile(new URL("../app/api/admin/community/route.ts", import.meta.url), "utf8");
 const adminAnalyticsApi = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
@@ -74,6 +75,13 @@ test("l’export des commentaires reste limité au compte authentifié", () => {
   assert.match(exportMigration, /public\.get_my_name_comments\(\)[\s\S]*?security invoker/);
   assert.match(exportMigration, /grant execute on function public\.get_my_name_comments\(\) to authenticated/);
   assert.doesNotMatch(exportMigration, /grant execute on function public\.get_my_name_comments\(\) to anon/);
+  assert.match(personalExportMigration, /private\.get_my_name_ratings\(\)[\s\S]*?r\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(personalExportMigration, /private\.get_my_name_comment_reports\(\)[\s\S]*?r\.reporter_id = \(select auth\.uid\(\)\)/);
+  assert.match(personalExportMigration, /public\.get_my_name_ratings\(\)[\s\S]*?security invoker/);
+  assert.match(personalExportMigration, /public\.get_my_name_comment_reports\(\)[\s\S]*?security invoker/);
+  assert.match(accountClient, /rpc\("get_my_name_ratings"\)/);
+  assert.match(accountClient, /rpc\("get_my_name_comment_reports"\)/);
+  assert.doesNotMatch(accountClient, /from\("name_ratings"\)|from\("name_comment_reports"\)/);
 });
 
 test("les outils administrateur protègent la modération et les statistiques", () => {
