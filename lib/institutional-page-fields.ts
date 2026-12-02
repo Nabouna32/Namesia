@@ -19,6 +19,6 @@ export function emailHref(value: string) {
 }
 
 export function phoneHref(value: string) {
-  const number = value.replace(/[^+\\d]/g, "");
+  const number = value.replace(/[^+\d]/g, "");
   return number ? `tel:${number}` : undefined;
 }
