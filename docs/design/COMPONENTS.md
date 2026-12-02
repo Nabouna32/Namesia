@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.20
-- **Mis à jour le :** 2026-12-02 12:23:15 (Europe/Paris)
+- **Version :** 3.21
+- **Mis à jour le :** 2026-12-02 18:12:40 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. Le [catalogue amont des API Material 3](MATERIAL-3-COMPONENT-CATALOG.md) inventorie aussi les composants et variantes non utilisés, sans en faire une obligation d'implémentation. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -100,6 +100,7 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | `AdminAccessGate` | Vérification de session et du rôle administrateur pour les pages privées | `Card`, `Button`, `Snackbar` | Garder la garde métier ; chaque API conserve sa propre vérification serveur |
 | `AdminCommunityClient` | File de validation des commentaires et de traitement des signalements | `Card`, `Button`, `Snackbar` | Garder la modération dans un parcours dédié, avec mutations désactivées en Preview |
 | `AdminAnalyticsClient` | Présentation des indicateurs agrégés du produit | `Card`, `Button`, HTML sémantique | Garder les métriques sans collecte de pages vues ni exposition de données personnelles |
+| `AdminAccountsClient` | Annuaire paginé des comptes réservé aux administrateurs | `TextField`, `Button`, `ListItem` et liste HTML native | Garder la composition de données ; les informations de compte sont chargées par une route serveur protégée et la RPC revalide le rôle administrateur |
 | `Initiale de prénom` (`name-initial`) | Repère visuel de contenu dans les cartes de prénoms | Aucun composant Avatar dans AndroidX Compose Material 3 ; simple contenu typographique dans un conteneur utilisant les rôles M3 | Conserver comme repère de domaine, sans en faire une primitive générique |
 | `profile-hero` | En-tête éditorial d'une fiche | En-tête HTML natif, typographie M3 et actions composées de composants M3 | Aucun Card englobant, badge ou monogramme décoratif ; priorité au nom et au contenu |
 | Libellé de catégorie symbolique | Label statique d'une association | Aucun Chip M3 approprié car il n'est pas interactif ; `LabelSmall` et rôles Rainbow | Conserver comme contenu éditorial, sans le présenter comme AssistChip |
