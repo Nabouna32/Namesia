@@ -123,8 +123,13 @@ function readActivityTrend(value: unknown): AdminActivityTrendPoint[] {
   });
 
   for (let index = 1; index < points.length; index += 1) {
-    const previousDate = new Date(`${points[index - 1].date}T00:00:00.000Z`).getTime();
-    const currentDate = new Date(`${points[index].date}T00:00:00.000Z`).getTime();
+    const previousPoint = points[index - 1];
+    const currentPoint = points[index];
+    if (!previousPoint || !currentPoint) {
+      throw new Error("La tendance administrateur contient une journée manquante.");
+    }
+    const previousDate = new Date(`${previousPoint.date}T00:00:00.000Z`).getTime();
+    const currentDate = new Date(`${currentPoint.date}T00:00:00.000Z`).getTime();
     if (currentDate - previousDate !== 86_400_000) {
       throw new Error("La tendance administrateur doit être chronologique et continue.");
     }
