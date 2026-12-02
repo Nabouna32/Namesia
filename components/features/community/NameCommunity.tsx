@@ -375,7 +375,7 @@ export function NameCommunity({
                     key={value}
                     variant={ownRating === value ? "filled" : "outlined"}
                     aria-pressed={ownRating === value}
-                    disabled={!session || !isProduction || !personalDataLoaded || busy}
+                    disabled={!session || !isProduction || !personalDataLoaded || busy || confirmRatingDelete}
                     onClick={() => void rateName(value)}
                   >
                     {value}
