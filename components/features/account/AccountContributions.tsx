@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/material3/Button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { readAllPersonalDataPages } from "@/lib/personal-data-export";
 import styles from "./AccountContributions.module.css";
 
 const supabase = createSupabaseBrowserClient();
@@ -52,34 +53,49 @@ export function AccountContributions({ userId }: { userId: string }) {
       setLoading(true);
       setErrorMessage(null);
 
-      const [ratingsResult, commentsResult, reportsResult] = await Promise.all([
-        supabase.rpc("get_my_name_ratings"),
-        supabase.rpc("get_my_name_comments"),
-        supabase.rpc("get_my_name_comment_reports")
+      const [ratings, comments, reports] = await Promise.all([
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.rpc("get_my_name_ratings", {}, includeExactCount ? { count: "exact" } : undefined)
+            .order("updated_at", { ascending: false })
+            .order("name_id", { ascending: true })
+            .range(start, end)
+        ),
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.rpc("get_my_name_comments", {}, includeExactCount ? { count: "exact" } : undefined)
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(start, end)
+        ),
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.rpc("get_my_name_comment_reports", {}, includeExactCount ? { count: "exact" } : undefined)
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(start, end)
+        )
       ]);
 
-      if (ratingsResult.error) throw ratingsResult.error;
-      if (commentsResult.error) throw commentsResult.error;
-      if (reportsResult.error) throw reportsResult.error;
-
       const nameIds = Array.from(new Set([
-        ...ratingsResult.data.map((rating) => rating.name_id),
-        ...commentsResult.data.map((comment) => comment.name_id)
+        ...ratings.map((rating) => rating.name_id),
+        ...comments.map((comment) => comment.name_id)
       ]));
 
-      const namesResult = nameIds.length > 0
-        ? await supabase.from("names").select("id, slug, display_name").in("id", nameIds)
-        : { data: [], error: null };
+      const names = nameIds.length > 0
+        ? await readAllPersonalDataPages((start, end, includeExactCount) =>
+            supabase.from("names")
+              .select("id, slug, display_name", includeExactCount ? { count: "exact" } : undefined)
+              .in("id", nameIds)
+              .order("id", { ascending: true })
+              .range(start, end)
+          )
+        : [];
 
-      if (namesResult.error) throw namesResult.error;
-
-      const namesById = new Map(namesResult.data.map((name) => [name.id, name]));
-      const ratings = ratingsResult.data.map((rating) => {
+      const namesById = new Map(names.map((name) => [name.id, name]));
+      const mappedRatings = ratings.map((rating) => {
         const name = namesById.get(rating.name_id);
         if (!name) throw new Error("Un prénom associé à une note personnelle est introuvable.");
         return { name, rating: rating.rating, updatedAt: rating.updated_at };
       });
-      const comments = commentsResult.data.map((comment) => {
+      const mappedComments = comments.map((comment) => {
         const name = namesById.get(comment.name_id);
         if (!name) throw new Error("Un prénom associé à un commentaire personnel est introuvable.");
         if (!(comment.status in commentStatusLabels)) throw new Error("Le statut d'un commentaire personnel est invalide.");
@@ -91,7 +107,7 @@ export function AccountContributions({ userId }: { userId: string }) {
           updatedAt: comment.updated_at
         };
       });
-      const reports = reportsResult.data.map((report) => {
+      const mappedReports = reports.map((report) => {
         if (!(report.reason in reportReasonLabels) || !(report.status in reportStatusLabels)) {
           throw new Error("Un signalement personnel contient un statut ou un motif invalide.");
         }
@@ -103,7 +119,7 @@ export function AccountContributions({ userId }: { userId: string }) {
         };
       });
 
-      if (active) setData({ ratings, comments, reports });
+      if (active) setData({ ratings: mappedRatings, comments: mappedComments, reports: mappedReports });
     }
 
     void loadContributions().catch((error: unknown) => {
