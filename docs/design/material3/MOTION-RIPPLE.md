@@ -2,7 +2,7 @@
 
 - **Statut :** partiel
 - **Version :** 4.9
-- **Mis à jour le :** 2026-12-02 08:52:18 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 08:54:14 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -379,7 +379,7 @@ Validation sur le SHA `69305bd447040354851d9900f8ab96a99c9f0ce8` :
 Limite de preuve : les images restent des instantanés ; le scénario E2E confirme les phases et l'indépendance des pointeurs, mais la trajectoire temporelle complète, la courbe d'alpha et l'équivalence physique avec Compose ne sont pas démontrées. La fondation Mouvement/ripple reste `partiel`.
 
 
-## Mesure temporelle du ripple dans le navigateur — 2 décembre 2026
+## Mesure temporelle du ripple dans le navigateur — PR [#449](https://github.com/Nabouna32/Namesia/pull/449) — 2 décembre 2026
 
 Le scénario Playwright ajouté dans `tests/e2e/material3-interactions.spec.mjs` suspend les animations CSS à des instants déterminés et mesure les géométries et l'opacité calculées, plutôt que de déduire leur fidélité de captures isolées.
 
