@@ -63,4 +63,5 @@ test("la route impose l'accès administrateur, valide la pagination et interdit 
   assert.match(page, /AdminAccessGate/);
   assert.match(client, /cache: "no-store"/);
   assert.match(client, /result\.accounts\.map/);
+  assert.match(client, /<ListItem/);
 });
