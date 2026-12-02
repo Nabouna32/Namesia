@@ -42,6 +42,7 @@ test("GitHub API operations require the least scope that matches the operation",
   assert.equal(requiredScopeForGitHubRequest("GET", "/repos/Nabouna32/Namesia/%61ctions/%73ecrets"), "mcp:secrets");
   assert.equal(normalizeGitHubApiPath("/repos/%4eabouna32/Namesia/actions%2Fvariables"), "/repos/nabouna32/namesia/actions/variables");
   assert.throws(() => normalizeGitHubApiPath("/repos/%ZZ/secrets"));
+  assert.equal(requiredScopeForGitHubRequest("GET", "/repos/Nabouna32/Namesia/actions/runs"), "mcp:runner");
   assert.equal(requiredScopeForGitHubRequest("POST", "/repos/Nabouna32/Namesia/actions/workflows/mcp-runner.yml/dispatches"), "mcp:runner");
   assert.equal(requiredScopeForGitHubRequest("POST", "/repos/Nabouna32/Namesia/actions/runs/123/force-cancel"), "mcp:runner");
   assert.equal(requiredScopeForGitHubRequest("PUT", "/repos/Nabouna32/Namesia/actions/workflows/main.yml/disable"), "mcp:runner");
