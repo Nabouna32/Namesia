@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 3.1
-- **Mis à jour le :** 2026-12-01 20:37:09 (Europe/Paris)
+- **Version :** 3.2
+- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
@@ -80,6 +80,8 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Configuration exécutée de Dependabot |
 | [`.github/workflows/`](.github/workflows/) | Workflows GitHub Actions |
 | [`wrangler.jsonc`](wrangler.jsonc) | Configuration du Worker Cloudflare |
+| [`supabase/config.toml`](supabase/config.toml) | Configuration minimale du CLI Supabase et vérification JWT des Edge Functions |
+| [`supabase/functions/`](supabase/functions/) | Fonctions Edge déployées par CI depuis `main` |
 | [`supabase/migrations/`](supabase/migrations/) | Migrations SQL versionnées |
 | [`lib/supabase/`](lib/supabase/) | Clients Supabase et types générés |
 | [`schemas/`](schemas/) | Contrats JSON |

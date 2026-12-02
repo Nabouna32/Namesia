@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
+import { DeleteAccountSection } from "@/components/features/account/DeleteAccountSection";
 import { Snackbar } from "@/components/material3/Snackbar";
 import { TextField } from "@/components/material3/TextField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -266,6 +267,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
             <Button href="/historique" variant="text">Historique de consultation</Button>
             <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
           </div>
+          <DeleteAccountSection />
           {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
         </Card>
       ) : mode === "recovery" && !session ? (

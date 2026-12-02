@@ -1,11 +1,11 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.9
-- **Mis à jour le :** 2026-11-30 16:09:00 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-12-02 11:44:52 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
-Supabase fournit la base PostgreSQL et Supabase Auth de Namesia. Le dépôt ne contient pas de `supabase/config.toml` ; les migrations SQL versionnées dans [`supabase/migrations/`](../../supabase/migrations/) et le schéma réellement appliqué au projet connecté sont les références pour la base.
+Supabase fournit la base PostgreSQL et Supabase Auth de Namesia. Le dépôt contient un `supabase/config.toml` minimal pour le projet CLI et la configuration JWT de l'Edge Function de suppression. Il ne configure pas le moteur local ni les paramètres Auth ; les migrations SQL versionnées dans [`supabase/migrations/`](../../supabase/migrations/) et le schéma réellement appliqué au projet connecté restent les références pour la base.
 
 Les paramètres exécutés restent dans le Dashboard Supabase et ne doivent pas être supposés à partir de ce document. Ce guide décrit les invariants applicatifs et les procédures de maintenance.
 
@@ -40,6 +40,17 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 - Les politiques RLS des tables `names`, `name_profiles` et `name_profile_associations` refusent toute écriture dont l'en-tête `Origin` n'est pas exactement celui de la production, y compris lorsqu'il est absent. Les migrations additives `20261130151540_require_production_origin` et `20261130152505_require_explicit_production_origin_boolean` suppriment l'exception temporaire de `20261130073837_preserve_legacy_server_admin_origin` sans réécrire une migration déjà appliquée. La seconde garantit que l'absence d'en-tête produit explicitement `false`, et non `NULL`.
 - Le tableau de bord utilise le Switch Material 3. Lorsqu'il est désactivé, le bouton « Créer un compte » est désactivé et `/compte?mode=register` n'est plus accessible.
 - La fonction `private.before_user_created(event jsonb)` est activée dans le hook Auth **Before User Created** du projet de production (URI `pg-functions://postgres/private/before_user_created`). Elle refuse les créations directes lorsque le réglage est fermé. L'activation a été confirmée par le propriétaire le 30 novembre 2026 dans [l'issue #427](https://github.com/Nabouna32/Namesia/issues/427).
+
+## Edge Functions et suppression de compte
+
+La fonction `supabase/functions/delete-account/index.ts` réalise la suppression autonome du compte Auth depuis l'espace personnel.
+
+- La passerelle exige un JWT valide (`verify_jwt = true`) ; la fonction revérifie l'identité avec `auth.getUser()`.
+- La fonction exige l'origine de production exacte `https://namesia.nabouna.workers.dev`, une nouvelle vérification du mot de passe par `signInWithPassword` et la confirmation explicite `SUPPRIMER`. Aucun identifiant de compte cible n'est accepté dans le corps de requête : la suppression porte exclusivement sur l'utilisateur authentifié.
+- La clé `service_role` est lue uniquement depuis l'environnement d'exécution Supabase Edge Functions pour appeler `auth.admin.deleteUser()`. Elle n'est jamais transmise au navigateur, à GitHub Actions ou au dépôt. L'URL et la clé publishable sont également fournies par l'environnement Edge.
+- Le trigger privé `private.prevent_last_admin_deletion` bloque la suppression du dernier administrateur, y compris via l'API Auth Admin, et sérialise les suppressions administrateur concurrentes.
+- La fonction refuse les appels depuis les Previews et toute origine différente de la production. Un GET authentifié expose uniquement un état de disponibilité ; l'interface garde le bouton désactivé tant que la fonction n'est pas déployée et disponible. La réponse ne révèle ni adresse e-mail ni identifiant utilisateur.
+- La CI vérifie le code avec Deno. Le workflow `.github/workflows/supabase-functions.yml` déploie la fonction uniquement depuis `main` (ou un lancement manuel ciblant `main`). Il utilise le secret GitHub `SUPABASE_ACCESS_TOKEN` et la variable `SUPABASE_PROJECT_REF`. Si l'un manque, le déploiement est explicitement ignoré avec un avertissement ; l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) reste nécessaire pour activer le déploiement.
 
 ## E-mails et SMTP
 

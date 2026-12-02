@@ -10,6 +10,7 @@ const historyPage = await readFile(new URL("../app/historique/page.tsx", import.
 const historyClient = await readFile(new URL("../components/features/history/HistoryClient.tsx", import.meta.url), "utf8");
 const profile = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
 const account = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 
 test("l’historique est désactivé par défaut et isolé par compte", () => {
   assert.match(historyMigration, /history_enabled boolean not null default false/);
@@ -33,6 +34,7 @@ test("l’utilisateur peut gérer son historique depuis son compte", () => {
   assert.match(historyClient, /\.delete\(\)/);
   assert.match(historyClient, /Tout effacer/);
   assert.match(account, /href="\/historique"/);
+  assert.match(accountPage, /value === "\/historique"/);
 });
 
 test("la purge quotidienne de l’historique est planifiée dans Supabase", () => {
