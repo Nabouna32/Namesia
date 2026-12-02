@@ -244,13 +244,12 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
         supabase.from("name_comment_reports").select("id, comment_id, reason, details, status, created_at, reviewed_at").order("created_at", { ascending: false })
       ]);
 
-      const queryError = favoritesResult.error
-        ?? preferencesResult.error
-        ?? historyResult.error
-        ?? ratingsResult.error
-        ?? commentsResult.error
-        ?? reportsResult.error;
-      if (queryError) throw queryError;
+      if (favoritesResult.error) throw favoritesResult.error;
+      if (preferencesResult.error) throw preferencesResult.error;
+      if (historyResult.error) throw historyResult.error;
+      if (ratingsResult.error) throw ratingsResult.error;
+      if (commentsResult.error) throw commentsResult.error;
+      if (reportsResult.error) throw reportsResult.error;
 
       const exportData = {
         format: "namesia-personal-data",
