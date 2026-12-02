@@ -1,10 +1,10 @@
 # ADR-0057 — Serveur MCP distant de développement
 
 - **Version :** 1.0
+- **Décision prise le :** 2026-12-02 22:26:00 (Europe/Paris)
 - **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
 - **Statut :** active
-- **Date :** 2026-12-02
-- **Décideurs :** propriétaire du dépôt et mainteneurs
+- **Décideur :** décision technique autonome dans le cadre de la mission déléguée par le propriétaire
 - **Périmètre :** outillage de développement et d'exploitation GitHub de Namesia
 
 ## Contexte
