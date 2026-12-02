@@ -36,6 +36,7 @@ test("l'API protège les deux RPC et le tableau admin affiche les volumes quotid
   assert.match(route, /parseAdminAnalytics\(analyticsResult\.data, trendResult\.data\)/);
   assert.match(client, /Activité quotidienne sur 30 jours/);
   assert.match(client, /Jour UTC/);
+  assert.match(client, /parseAdminAnalytics\\(analyticsPayload, analyticsPayload\\.activityTrend\\)/);
   assert.match(client, /analytics\.activityTrend\.map/);
   assert.match(client, /aria-labelledby="analytics-trend-title"/);
   assert.match(types, /get_namesia_admin_activity_trend:/);
