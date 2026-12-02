@@ -63,6 +63,7 @@ test("le membre contrôle l’activation et la désactivation depuis son espace 
   assert.match(accountPage, /\/compte\/profil/);
   assert.ok(publicPage.includes('rpc("get_public_profile_comments"'));
   assert.ok(publicPage.includes('rpc("get_public_profile"'));
+  assert.doesNotMatch(publicPage, /from\("user_profiles"\)/);
   assert.match(rlsTest, /anon-private-profile/);
   assert.match(rlsTest, /anon-private-profile-rpc/);
   assert.match(rlsTest, /anon-public-profile-rpc/);
