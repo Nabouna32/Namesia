@@ -206,7 +206,7 @@ export function createNamesiaMcpServer(): McpServer {
   server.registerTool(
     "run_shell",
     {
-      description: "Exécute une commande shell arbitraire sur un runner GitHub Actions éphémère. Ne place jamais de valeurs secrètes directement dans la commande ; les secrets du dépôt sont injectés et masqués dans les logs.",
+      description: "Exécute une commande shell arbitraire sur un runner GitHub Actions éphémère. Le runner ne reçoit aucun secret du dépôt ; utilise les outils GitHub MCP pour les opérations authentifiées.",
       inputSchema: {
         command: z.string().min(1).max(10_000),
         ref: z.string().min(1).max(255).default("main"),
@@ -239,17 +239,18 @@ export function createNamesiaMcpServer(): McpServer {
   server.registerTool(
     "run_playwright",
     {
-      description: "Lance un script Playwright arbitraire sur un runner GitHub Actions éphémère et produit captures, traces et vidéos. Ne place jamais de valeurs secrètes directement dans le script.",
+      description: "Lance un script Playwright arbitraire sur un runner GitHub Actions éphémère et produit captures, vidéos et, sur demande, une trace. Aucun secret du dépôt n'est injecté dans le navigateur.",
       inputSchema: {
         url: z.string().url(),
         script: z.string().min(1).max(10_000),
         ref: z.string().min(1).max(255).default("main"),
         timeout_minutes: z.number().int().min(1).max(30).default(15),
         viewport_width: z.number().int().min(320).max(3840).default(1440),
-        viewport_height: z.number().int().min(320).max(3840).default(900)
+        viewport_height: z.number().int().min(320).max(3840).default(900),
+        include_trace: z.boolean().default(false)
       }
     },
-    async ({ url, script, ref, timeout_minutes, viewport_width, viewport_height }, context) => {
+    async ({ url, script, ref, timeout_minutes, viewport_width, viewport_height, include_trace }, context) => {
       const workerEnv = env as unknown as Env;
       const accessError = requireAccess(workerEnv, context, "mcp:runner");
       if (accessError) return textResult({ error: accessError }, true);
@@ -260,7 +261,8 @@ export function createNamesiaMcpServer(): McpServer {
           script,
           ref,
           timeout_minutes: String(timeout_minutes),
-          viewport_json: JSON.stringify({ width: viewport_width, height: viewport_height })
+          viewport_json: JSON.stringify({ width: viewport_width, height: viewport_height }),
+          include_trace: String(include_trace)
         }));
       } catch (error) {
         return textResult({
