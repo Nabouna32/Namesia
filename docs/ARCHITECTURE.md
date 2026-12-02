@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.27
-- **Mis à jour le :** 2026-12-02 15:13:52 (Europe/Paris)
+- **Version :** 4.28
+- **Mis à jour le :** 2026-12-02 15:15:55 (Europe/Paris)
 
 ## Structure de la page
 
