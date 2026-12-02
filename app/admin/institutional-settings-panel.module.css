@@ -23,16 +23,22 @@
 .groupHeading h3 {
   margin: 0;
   color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-title-large-font);
-  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
 }
 
 .heading p,
 .groupHeading p {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-body-medium-font);
-  line-height: 1.5;
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: 400;
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }
 
 .status {
@@ -41,7 +47,11 @@
   border-radius: 999px;
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
-  font: var(--md-sys-typescale-label-medium-font);
+  font-family: var(--md-sys-typescale-label-medium-font);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
 }
 
 .notice,
@@ -53,7 +63,11 @@
   border-radius: 12px;
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-body-medium-font);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: 400;
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
   line-height: 1.5;
 }
 
@@ -100,7 +114,10 @@
 }
 
 .groupHeading h3 {
-  font: var(--md-sys-typescale-title-medium-font);
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
   letter-spacing: var(--md-sys-typescale-title-medium-tracking);
 }
 
@@ -125,8 +142,10 @@
 .savedAt {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-body-small-font);
-  line-height: 1.5;
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-small-size);
+  font-weight: 400;
+  line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
 .error,
