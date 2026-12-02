@@ -13,6 +13,7 @@ const supabase = createSupabaseBrowserClient();
 export function DeleteAccountSection() {
   const router = useRouter();
   const [isProduction, setIsProduction] = useState(false);
+  const [serviceAvailable, setServiceAvailable] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -20,12 +21,33 @@ export function DeleteAccountSection() {
   const [feedback, setFeedback] = useState<{ text: string; severity: SnackbarSeverity } | null>(null);
 
   useEffect(() => {
-    setIsProduction(window.location.origin === process.env.NEXT_PUBLIC_SITE_URL);
+    const productionOrigin = window.location.origin === process.env.NEXT_PUBLIC_SITE_URL;
+    setIsProduction(productionOrigin);
+    if (!productionOrigin) return;
+
+    let active = true;
+    void supabase.functions.invoke("delete-account", { method: "GET" }).then(({ data, error }) => {
+      if (!active) return;
+      if (error || data?.ready !== true) {
+        console.error("Le service de suppression de compte n’est pas disponible.", error instanceof Error ? error.name : "Disponibilité non confirmée");
+        setServiceAvailable(false);
+        return;
+      }
+      setServiceAvailable(true);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      console.error("Impossible de vérifier le service de suppression de compte :", error instanceof Error ? error.name : "Erreur inconnue");
+      setServiceAvailable(false);
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isProduction || confirmation !== "SUPPRIMER" || password.length < 8) return;
+    if (!isProduction || !serviceAvailable || confirmation !== "SUPPRIMER" || password.length < 8) return;
 
     setBusy(true);
     setFeedback(null);
@@ -80,10 +102,11 @@ export function DeleteAccountSection() {
 
       {!expanded ? (
         <div className={styles.actions}>
-          <Button variant="outlined" disabled={!isProduction || busy} onClick={() => setExpanded(true)}>
+          <Button variant="outlined" disabled={!isProduction || !serviceAvailable || busy} onClick={() => setExpanded(true)}>
             Supprimer mon compte
           </Button>
           {!isProduction && <p className={styles.supportingText}>La suppression est disponible uniquement sur l’environnement de production.</p>}
+          {isProduction && !serviceAvailable && <p className={styles.supportingText}>Le service de suppression est temporairement indisponible. Réessayez plus tard.</p>}
         </div>
       ) : (
         <form className={styles.form} onSubmit={submit}>
@@ -112,7 +135,7 @@ export function DeleteAccountSection() {
             onChange={(event) => setConfirmation(event.target.value)}
           />
           <div className={styles.actions}>
-            <Button type="submit" variant="outlined" disabled={busy || confirmation !== "SUPPRIMER" || password.length < 8}>
+            <Button type="submit" variant="outlined" disabled={busy || !serviceAvailable || confirmation !== "SUPPRIMER" || password.length < 8}>
               {busy ? "Suppression…" : "Supprimer définitivement"}
             </Button>
             <Button type="button" variant="text" disabled={busy} onClick={cancel}>Annuler</Button>
