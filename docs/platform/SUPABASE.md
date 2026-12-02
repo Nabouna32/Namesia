@@ -138,7 +138,7 @@ Le script transactionnel `tests/sql/admin-account-contributions.sql` crée un ad
 
 ### Consultation des contributions dans l'administration
 
-Les migrations 20261202204310_admin_account_contributions, 20261202204503_fix_admin_account_contributions_coalesce et 20261202214300_admin_account_contributions_account_exists ajoutent la consultation paginée des commentaires et notes d'un compte depuis l'annuaire administrateur.
+Les migrations 20261202204310_admin_account_contributions, 20261202204503_fix_admin_account_contributions_coalesce et 20261202204657_admin_account_contributions_account_exists ajoutent la consultation paginée des commentaires et notes d'un compte depuis l'annuaire administrateur.
 
 La route GET /api/admin/accounts/[id]/contributions vérifie le rôle avec requireAdmin, valide l'UUID et la pagination, désactive le cache et appelle la RPC publique. Le wrapper public.get_namesia_admin_account_contributions est SECURITY INVOKER et délègue à une implémentation SECURITY DEFINER du schéma privé, avec search_path = '' et une vérification SQL indépendante de private.admin_users. Les droits d'exécution sont limités à authenticated ; l'implémentation refuse explicitement les membres non administrateurs. Les résultats ne contiennent ni adresse e-mail, ni jeton, ni métadonnée Auth, ni identifiant Auth du compte cible. Le booléen accountExists permet de distinguer un compte supprimé d'un compte sans contribution sans charger une seconde fois l'annuaire.
 
