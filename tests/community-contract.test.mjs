@@ -131,4 +131,6 @@ test("un membre peut retirer sa propre note depuis la fiche du prénom", () => {
   assert.match(nameCommunity, /Retirer ma note/);
   assert.match(nameCommunity, /Confirmer le retrait/);
   assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| !personalDataLoaded \|\| busy \|\| confirmRatingDelete\}/);
+  assert.match(nameCommunity, /deletionConfirmed \? "warning" : "error"/);
+  assert.match(nameCommunity, /Votre note a été retirée, mais la synthèse n'a pas pu être actualisée/);
 });
