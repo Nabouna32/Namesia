@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { AlertDialog } from "@/components/material3/AlertDialog";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
@@ -54,11 +54,11 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
     [content]
   );
 
-  function applyPublicationStatus(payload: SettingsResponse) {
+  const applyPublicationStatus = useCallback((payload: SettingsResponse) => {
     setPublishedAt(typeof payload.publishedAt === "string" ? payload.publishedAt : null);
     setIsPublished(payload.isPublished === true);
     setHasUnpublishedChanges(payload.hasUnpublishedChanges === true);
-  }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -108,7 +108,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
 
     void loadSettings();
     return () => { active = false; };
-  }, [readOnly]);
+  }, [applyPublicationStatus, readOnly]);
 
   function updateField(key: InstitutionalSettingsKey, value: string) {
     setContent((current) => ({ ...current, [key]: value }));
