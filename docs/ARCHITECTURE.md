@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.17
-- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
+- **Version :** 4.18
+- **Mis à jour le :** 2026-12-02 14:03:22 (Europe/Paris)
 
 ## Structure de la page
 
@@ -50,6 +50,12 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - Les clients serveur, navigateur et administrateur sont typés avec `Database`, généré depuis le schéma PostgreSQL actif dans `lib/supabase/database.types.ts`. Les relations, colonnes et RPC sont contrôlées à la compilation.
 - `lib/supabase/config.ts` est l'unique frontière de configuration publique : elle exige l'URL et la clé, valide l'origine et impose HTTPS en production et réserve HTTP aux hôtes loopback en développement.
 - Import d'un fichier JSON ou d'un contenu collé, validation du contrat, prévisualisation et publication explicite en opérations distinctes.
+
+### Sauvegarde et restauration du catalogue
+- L’administration peut exporter toutes les identités, versions et associations dans le format JSON versionné 1.0.
+- La restauration accepte uniquement ce format et ajoute les slugs absents. Un slug déjà présent est ignoré dans son intégralité : aucune version existante n’est remplacée, fusionnée ou supprimée.
+- La restauration est une transaction SQL atomique ; elle conserve les numéros de version, statuts, dates de création/publication, contenus et ordre des associations. Les identifiants internes sont recréés et les données personnelles sont exclues de la sauvegarde.
+- La route serveur impose la session administrateur, une taille maximale de 5 Mo et `Cache-Control: private, no-store`. La fonction privée `SECURITY DEFINER` revérifie le rôle et l’origine de production ; son wrapper public reste `SECURITY INVOKER`.
 
 ### API et base de données
 - Routes Next.js côté serveur pour les opérations administratives.

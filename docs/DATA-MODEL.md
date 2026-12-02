@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.12
-- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
+- **Version :** 2.13
+- **Mis à jour le :** 2026-12-02 14:03:22 (Europe/Paris)
 
 ## 1. Principes
 
@@ -67,6 +67,12 @@ Une ligne par association symbolique d'une version de fiche. Cette séparation p
 | context_note | Explication éditoriale |
 
 Les rubriques textuelles restent des colonnes de `name_profiles` : une table supplémentaire par paragraphe n'apporterait rien. Une fiche publiée est immuable : toute correction ou enrichissement crée une nouvelle ligne versionnée, puis archive l'ancienne lors de la publication explicite. Les associations sont copiées vers la nouvelle version lorsqu'elles restent pertinentes. Les associations ont leur table car elles sont répétables, structurées et potentiellement filtrables. Les index ne sont pas ajoutés par anticipation sur chaque colonne : ils seront choisis à partir des filtres réellement proposés et des volumes observés. La recherche plein texte pourra utiliser un index dédié lorsqu'elle fera partie du besoin produit.
+
+### Sauvegarde et restauration du catalogue
+
+Le format de sauvegarde JSON `1.0` contient les identités de prénoms, toutes les versions, leurs statuts, leurs dates, les contenus éditoriaux et les associations dans leur ordre d’origine. Il exclut les identifiants internes, les comptes, les contributions personnelles et les métadonnées privées de génération.
+
+La restauration est strictement additive et transactionnelle : un slug déjà présent entraîne l’ignorance de tout ce prénom sauvegardé, sans fusion ni écrasement ; les slugs absents sont recréés avec leurs versions et statuts conservés. Les identifiants UUID sont régénérés. Une sauvegarde invalide ou une erreur sur une seule version annule toute l’opération. L’accès est réservé à un administrateur depuis l’origine de production ; le fichier est limité à 5 Mo côté API.
 
 ### private.admin_users
 
