@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.13
-- **Mis à jour le :** 2026-12-02 14:03:22 (Europe/Paris)
+- **Version :** 2.14
+- **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
 
 ## 1. Principes
 
@@ -67,6 +67,19 @@ Une ligne par association symbolique d'une version de fiche. Cette séparation p
 | context_note | Explication éditoriale |
 
 Les rubriques textuelles restent des colonnes de `name_profiles` : une table supplémentaire par paragraphe n'apporterait rien. Une fiche publiée est immuable : toute correction ou enrichissement crée une nouvelle ligne versionnée, puis archive l'ancienne lors de la publication explicite. Les associations sont copiées vers la nouvelle version lorsqu'elles restent pertinentes. Les associations ont leur table car elles sont répétables, structurées et potentiellement filtrables. Les index ne sont pas ajoutés par anticipation sur chaque colonne : ils seront choisis à partir des filtres réellement proposés et des volumes observés. La recherche plein texte pourra utiliser un index dédié lorsqu'elle fera partie du besoin produit.
+
+### search_metrics_daily
+
+Compteurs anonymes et agrégés de qualité de recherche, regroupés par jour UTC et type d’événement.
+
+| Colonne | Rôle |
+|---|---|
+| `metric_date` | Jour UTC du compteur |
+| `event_type` | `search_performed`, `search_zero_results`, `search_result_clicked` ou `search_reformulated` |
+| `event_count` | Compteur entier plafonné à 1 000 000 par jour et événement |
+| `updated_at` | Dernière incrémentation |
+
+La clé primaire est `(metric_date, event_type)`. RLS est activé et aucun droit de lecture ou d’écriture directe n’est accordé à `anon` ou `authenticated`. La fonction privée d’incrémentation vérifie l’origine de production et ne reçoit que le type d’événement. La RPC de lecture renvoie 30 jours agrégés et exige un compte présent dans `private.admin_users`. Aucun terme de recherche, identifiant utilisateur, adresse IP, cookie, session ou URL consultée n’est stocké.
 
 ### Sauvegarde et restauration du catalogue
 
