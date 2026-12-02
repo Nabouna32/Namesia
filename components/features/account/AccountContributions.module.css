@@ -32,8 +32,7 @@
 .state,
 .error,
 .meta,
-.itemHeading span,
-.list li > span {
+.supportingText {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
