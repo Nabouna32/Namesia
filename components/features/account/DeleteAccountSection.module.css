@@ -47,10 +47,6 @@
   max-width: 520px;
 }
 
-.deletionNotice {
-  color: var(--md-sys-color-error);
-}
-
 .actions {
   display: flex;
   align-items: center;
