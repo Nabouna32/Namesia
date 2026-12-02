@@ -57,7 +57,7 @@ const analytics = {
 test("l'export contient la synthèse, la santé du catalogue, les tendances et les classements", () => {
   const csv = buildAdminAnalyticsCsv(analytics);
   assert.ok(csv.startsWith("\uFEFF"));
-  assert.match(csv, /Catégorie;Date UTC;Indicateur;Valeur;Prénom;Slug/);
+  assert.match(csv, /\"Catégorie\";\"Date UTC\";\"Indicateur\";\"Valeur\";\"Prénom\";\"Slug\"/);
   assert.match(csv, /Prénoms référencés/);
   assert.match(csv, /Brouillons à traiter/);
   assert.match(csv, /Activité quotidienne/);
