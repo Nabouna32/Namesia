@@ -1,7 +1,7 @@
 # Cloudflare Workers — Hébergement et déploiement
 
 - **Version :** 1.7
-- **Mis à jour le :** 2026-12-02 15:00:45 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 15:02:45 (Europe/Paris)
 
 ## Source de vérité
 
@@ -35,7 +35,7 @@ Les Previews sont accessibles publiquement sur `workers.dev` et portent l'en-tê
 
 Le Worker déclare dans `wrangler.jsonc` le binding natif `SEARCH_METRICS_RATE_LIMITER` (120 événements par 60 secondes et par localisation Cloudflare). La route `/api/search/metrics` utilise une clé constante `search-metrics`, commune à tous les visiteurs, avant tout appel à Supabase. Aucun compte, cookie, session, adresse IP, fingerprint ou terme recherché ne sert de clé. Lorsqu'une limite est atteinte, l'API renvoie 429 et seule la mesure est abandonnée ; la recherche du catalogue continue.
 
-Cette API Cloudflare est approximative et indépendante par localisation : des dépassements restent possibles et elle ne constitue ni une authentification ni une protection antifraude stricte. Le binding ne protège que le chemin qui traverse le Worker. La RPC Supabase publique reste appelable directement avec la clé publishable ; ces appels sont toutefois bornés par le compteur global PostgreSQL `private.search_metrics_rate_limit` (300 événements par minute), qui ne dépend d'aucune identité. Une limite stricte mondiale demanderait des Durable Objects ; cette ressource n'est pas activée. Le binding n'ajoute ni stockage Namesia, ni KV, ni service payant distinct. Les chiffres de recherche restent donc des indicateurs qualitatifs susceptibles d'être influencés par l'automatisation.
+Cette API Cloudflare est approximative et indépendante par localisation : des dépassements restent possibles et elle ne constitue ni une authentification ni une protection antifraude stricte. Le binding ne protège que le chemin qui traverse le Worker. La RPC Supabase publique reste appelable directement avec la clé publishable ; ces appels sont toutefois bornés par le compteur global PostgreSQL `private.search_metrics_rate_limit` (300 événements par minute), qui ne dépend d'aucune identité. Une limite stricte mondiale directement au niveau du Worker demanderait des Durable Objects ; le plafond SQL global couvre déjà les appels directs à la RPC, donc cette ressource n'est pas activée. Le binding n'ajoute ni stockage Namesia, ni KV, ni service payant distinct. Les chiffres de recherche restent donc des indicateurs qualitatifs susceptibles d'être influencés par l'automatisation.
 
 ## Production
 

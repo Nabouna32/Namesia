@@ -85,10 +85,6 @@ La clé primaire est `(metric_date, event_type)`. RLS est activé et aucun droit
 
 Compteur global de limitation, indépendant de tout visiteur. Une ligne unique conserve la minute UTC courante, le nombre d'événements acceptés et l'heure de mise à jour. Le plafond est de 300 appels par minute pour l'ensemble des événements, y compris les appels directs à la RPC publique. RLS est activé, une politique refuse tout accès direct et aucun privilège n'est accordé à `anon` ou `authenticated`. Aucune adresse IP, session, cookie, compte ou empreinte n'est enregistrée.
 
-### private.search_metrics_rate_limit
-
-Compteur global de limitation, indépendant de tout visiteur. Une ligne unique conserve la minute UTC courante, le nombre d'événements acceptés et l'heure de mise à jour. Le plafond est de 300 appels par minute pour l'ensemble des événements, y compris les appels directs à la RPC publique. RLS est activé, une politique refuse tout accès direct et aucun privilège n'est accordé à `anon` ou `authenticated`. Aucune adresse IP, session, cookie, compte ou empreinte n'est enregistrée.
-
 ### Sauvegarde et restauration du catalogue
 
 Le format de sauvegarde JSON `1.0` contient les identités de prénoms, toutes les versions, leurs statuts, leurs dates, les contenus éditoriaux et les associations dans leur ordre d’origine. Il exclut les identifiants internes, les comptes, les contributions personnelles et les métadonnées privées de génération.

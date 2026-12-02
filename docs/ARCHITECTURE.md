@@ -2,7 +2,7 @@
 
 - **Statut :** architecture cible retenue pour la V1
 - **Version :** 4.22
-- **Mis à jour le :** 2026-12-02 15:00:45 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 15:02:45 (Europe/Paris)
 
 ## Structure de la page
 
