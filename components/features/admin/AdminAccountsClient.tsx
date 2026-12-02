@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/material3/Button";
+import { ListItem } from "@/components/material3/ListItem";
 import { TextField } from "@/components/material3/TextField";
 import { Snackbar } from "@/components/material3/Snackbar";
 import { parseAdminAccounts, type AdminAccountsResult } from "@/lib/admin-accounts";
@@ -93,37 +94,17 @@ export function AdminAccountsClient() {
       )}
 
       {result && result.accounts.length > 0 && (
-        <div className={styles.tableScroller}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Compte</th>
-                <th scope="col">Création</th>
-                <th scope="col">Dernière connexion</th>
-                <th scope="col">Statut</th>
-                <th scope="col">Rôle</th>
-                <th scope="col">Commentaires</th>
-                <th scope="col">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.accounts.map((account) => (
-                <tr key={account.id}>
-                  <th scope="row">
-                    <span className={styles.email}>{account.email ?? "Adresse indisponible"}</span>
-                    <code>{account.id.slice(0, 8)}</code>
-                  </th>
-                  <td>{dateFormatter.format(new Date(account.createdAt))}</td>
-                  <td>{account.lastSignInAt ? dateFormatter.format(new Date(account.lastSignInAt)) : "Jamais"}</td>
-                  <td>{account.status === "suspended" ? "Suspendu" : "Actif"}</td>
-                  <td>{account.isAdmin ? "Administrateur" : "Membre"}</td>
-                  <td>{account.commentsCount}</td>
-                  <td>{account.ratingsCount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className={styles.accountList}>
+          {result.accounts.map((account) => (
+            <li key={account.id}>
+              <ListItem
+                overlineContent={`ID interne · ${account.id.slice(0, 8)}`}
+                headline={account.email ?? "Adresse indisponible"}
+                supportingContent={`Créé le ${dateFormatter.format(new Date(account.createdAt))} · Dernière connexion : ${account.lastSignInAt ? dateFormatter.format(new Date(account.lastSignInAt)) : "jamais"} · Statut : ${account.status === "suspended" ? "suspendu" : "actif"} · Rôle : ${account.isAdmin ? "administrateur" : "membre"} · Commentaires : ${account.commentsCount} · Notes : ${account.ratingsCount}`}
+              />
+            </li>
+          ))}
+        </ul>
       )}
 
       <nav className={styles.pagination} aria-label="Pagination des comptes">
