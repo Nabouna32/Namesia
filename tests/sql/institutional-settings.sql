@@ -145,6 +145,13 @@ begin
   );
 
   begin
+    perform public.get_admin_institutional_settings();
+    raise exception 'Preview origins must not read institutional drafts';
+  exception
+    when sqlstate '42501' then null;
+  end;
+
+  begin
     perform public.save_admin_institutional_settings(
       pg_catalog.jsonb_build_object('siteName', 'Preview must not save')
     );
