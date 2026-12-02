@@ -18,7 +18,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function validateSecretName(name: string): string {
   const normalized = name.trim();
-  if (!/^[A-Z_][A-Z0-9_]{0,255}$/.test(normalized)) {
+  if (!/^[A-Z_][A-Z0-9_]{0,254}$/.test(normalized)) {
     throw new TypeError("GitHub Actions secret names must use uppercase letters, digits and underscores");
   }
   if (/^(GITHUB_|ACTIONS_|RUNNER_)/.test(normalized)) {
