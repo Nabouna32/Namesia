@@ -1,0 +1,108 @@
+.main {
+  width: 100%;
+  padding: clamp(32px, 6vw, 72px) 20px;
+}
+
+.container {
+  width: min(100%, 900px);
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(28px, 4vw, 44px);
+}
+
+.header {
+  display: grid;
+  gap: 12px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--md-sys-color-primary);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-display-small-font);
+  font-size: clamp(2rem, 5vw, var(--md-sys-typescale-display-small-size));
+  font-weight: var(--md-sys-typescale-display-small-weight);
+  line-height: 1.12;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: 1.5;
+}
+
+.introduction {
+  max-width: 76ch;
+  margin: 8px 0 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.sections {
+  display: grid;
+  gap: 28px;
+}
+
+.section {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.section h2 {
+  margin: 0 0 18px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+}
+
+.fields {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field dt {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: 600;
+}
+
+.field dd {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.field a {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.publishedAt {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
