@@ -49,6 +49,8 @@ test("le panneau reste un brouillon privé et respecte le mode lecture seule", (
   assert.match(panel, /Aucune information n'a été publiée/);
   assert.match(panel, /disabled=\{readOnly \|\| saving \|\| !isDirty\}/);
   assert.match(panel, /readOnly=\{readOnly\}/);
+  assert.match(panel, /if \(readOnly\)/);
+  assert.match(panel, /ne charge pas le brouillon privé/);
   assert.doesNotMatch(panel, /\/api\/public/);
 });
 
@@ -60,6 +62,8 @@ test("l'API exige l'administration, borne les requêtes et interdit le cache", (
   assert.match(route, /Object\.keys\(body\)\.some\(\(key\) => key !== "content"\)/);
   assert.match(route, /get_admin_institutional_settings/);
   assert.match(route, /save_admin_institutional_settings/);
+  assert.match(route, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.match(route, /accessible uniquement depuis la production/);
 });
 
 test("la base garde le brouillon dans private et réserve les RPC aux administrateurs", () => {
