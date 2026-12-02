@@ -1,7 +1,7 @@
 # Contrat de travail — Mode coopératif
 
 - **Version :** 1.2
-- **Mis à jour le :** 2026-12-02 12:44:50 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 12:45:26 (Europe/Paris)
 
 ## Finalité
 
