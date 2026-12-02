@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.24
-- **Mis à jour le :** 2026-12-02 15:38:14 (Europe/Paris)
+- **Version :** 1.25
+- **Mis à jour le :** 2026-12-02 15:57:51 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -137,3 +137,9 @@ Les migrations appliquées sont immuables. Ne pas conserver un doublon horodaté
 - Ne pas interpréter l'absence d'alerte Advisor comme une preuve complète de sécurité.
 - Ne jamais utiliser des données de production privées dans les Previews.
 - Les paramètres Auth (inscriptions, confirmation e-mail, redirections, limites de débit et SMTP) se vérifient dans le Dashboard ; le dépôt n'en constitue pas une source fiable.
+
+### Test d'isolation RLS à deux comptes
+
+Le script `tests/sql/account-data-rls.sql` vérifie l'isolation des favoris, préférences et historiques entre deux comptes synthétiques. Il doit être exécuté comme `postgres` dans le SQL Editor Supabase : il crée deux utilisateurs `@invalid.example`, passe successivement sous le rôle `authenticated`, vérifie la lecture des données propres, l'invisibilité des données de l'autre compte et l'impossibilité de les supprimer, puis annule toute la transaction avec `ROLLBACK`.
+
+Le contrôle a été exécuté sur le projet Supabase actif le 2 décembre 2026 : les 16 résultats attendus ont été obtenus (données propres visibles : 1 ; données de l'autre compte et suppressions croisées : 0). Le test est une vérification d'intégration manuelle reproductible ; il n'est pas présenté comme un job CI automatisé.
