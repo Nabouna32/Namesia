@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.16
-- **Mis à jour le :** 2026-12-02 14:49:05 (Europe/Paris)
+- **Version :** 1.17
+- **Mis à jour le :** 2026-12-02 14:51:50 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -101,7 +101,7 @@ Les insertions, modifications, suppressions de contributions et mutations de mod
 
 Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid() (lecture unitaire et export de tous les commentaires personnels, notes et signalements), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
 
-Le rejet d'un commentaire à la suite d'un signalement passe par `public.reject_name_comment_report(uuid)`, une RPC `SECURITY INVOKER` accordée uniquement à `authenticated`. Elle vérifie le rôle administrateur et l'origine de production, verrouille le signalement en attente puis met à jour le commentaire et le signalement dans la même transaction PostgreSQL. Une défaillance ne peut donc plus laisser un commentaire retiré avec un signalement toujours en attente.
+Le rejet d'un commentaire à la suite d'un signalement passe par `public.reject_name_comment_report(uuid)`, une RPC `SECURITY INVOKER` accordée uniquement à `authenticated`. Elle vérifie le rôle administrateur et l'origine de production avec un contrôle fail-closed (`IS DISTINCT FROM TRUE`), verrouille le signalement en attente puis met à jour le commentaire et le signalement dans la même transaction PostgreSQL. Une défaillance ne peut donc plus laisser un commentaire retiré avec un signalement toujours en attente.
 
 ## Migrations SQL
 

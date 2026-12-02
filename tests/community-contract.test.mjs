@@ -8,6 +8,7 @@ const publicPolicyMigration = await readFile(new URL("../supabase/migrations/202
 const exportMigration = await readFile(new URL("../supabase/migrations/20261202111722_add_personal_comments_export_rpc.sql", import.meta.url), "utf8");
 const personalExportMigration = await readFile(new URL("../supabase/migrations/20261202111955_add_personal_rating_report_export_rpcs.sql", import.meta.url), "utf8");
 const atomicModerationMigration = await readFile(new URL("../supabase/migrations/20261202134358_atomic_comment_report_rejection.sql", import.meta.url), "utf8");
+const atomicModerationHardeningMigration = await readFile(new URL("../supabase/migrations/20261202135026_harden_atomic_comment_report_origin.sql", import.meta.url), "utf8");
 const nameCommunity = await readFile(new URL("../components/features/community/NameCommunity.tsx", import.meta.url), "utf8");
 const adminCommunityApi = await readFile(new URL("../app/api/admin/community/route.ts", import.meta.url), "utf8");
 const adminAnalyticsApi = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
