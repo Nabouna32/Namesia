@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.24
-- **Mis à jour le :** 2026-12-02 20:50:00 (Europe/Paris)
+- **Version :** 2.25
+- **Mis à jour le :** 2026-12-02 21:00:00 (Europe/Paris)
 
 ## 1. Principes
 
@@ -260,6 +260,6 @@ Le schéma de production correspond au modèle relationnel décrit dans ce docum
 Le contrat JSON reste exclusivement un format d'entrée. La persistance se fait dans les colonnes de `name_profiles` et les lignes de `name_profile_associations`, sans document JSON complet stocké en base.
 ## 7. Administration
 
-La table privée private.admin_users associe un compte Supabase Auth à l'autorisation d'administrer Namesia. Elle ne contient pas de profil utilisateur public ni de rôle générique. La RPC `public.get_namesia_admin_account_contributions(uuid, integer, integer)` fournit aux administrateurs une vue paginée des commentaires et notes d'un compte, avec fiche associée, statut et dates. Son implémentation privée revérifie l'administrateur et ne retourne ni identifiant Auth, ni e-mail, ni métadonnée de session ; la route Next.js applique également `requireAdmin`.
+La table privée private.admin_users associe un compte Supabase Auth à l'autorisation d'administrer Namesia. Elle ne contient pas de profil utilisateur public ni de rôle générique. La RPC `public.get_namesia_admin_account_contributions(uuid, integer, integer)` fournit aux administrateurs une vue paginée des commentaires et notes d'un compte, avec fiche associée, statut et dates, ainsi qu'un booléen `accountExists` pour distinguer un compte supprimé d'un compte sans contribution. Son implémentation privée revérifie l'administrateur et ne retourne ni identifiant Auth, ni e-mail, ni métadonnée de session ; la route Next.js applique également `requireAdmin`.
 
 Aucune lecture anonyme, aucun ajout public et aucune modification de l'autorisation depuis le navigateur. L'identifiant du premier administrateur est ajouté explicitement après création du compte Auth. L'auto-inscription est désactivée.
