@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/features/favorites/FavoriteButton";
+import { HistoryRecorder } from "@/components/features/history/HistoryRecorder";
 import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
@@ -126,6 +127,7 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
                 <GenderLabel gender={name.gender} className="profile-gender" />
               </div>
               <div className={styles.actions}>
+                <HistoryRecorder nameId={name.id} />
                 <FavoriteButton slug={name.slug} name={name.name} />
                 <Button href={`/comparer?prenoms=${encodeURIComponent(name.slug)}`} variant="text">
                   <Icon name="compare-arrows" size={18} />

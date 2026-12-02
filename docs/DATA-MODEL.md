@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.9
-- **Mis à jour le :** 2026-11-28 06:24:20 (Europe/Paris)
+- **Version :** 2.10
+- **Mis à jour le :** 2026-12-02 11:17:24 (Europe/Paris)
 
 ## 1. Principes
 
@@ -100,7 +100,36 @@ Contraintes et sécurité :
 
 Les favoris sont lus et modifiés depuis le client Supabase public, dont les requêtes restent soumises à RLS. Aucune clé privilégiée n'est utilisée. Les anciennes données locales de favoris et d'historique ne sont pas migrées : l'ancien stockage local est supprimé et les sélections antérieures sont abandonnées, Namesia étant encore en phase de développement. L'import/export JSON reste disponible pour sauvegarder explicitement les favoris associés au compte.
 
-L'historique de consultation n'a pas encore de table. Son activation, sa rétention et sa limite sont soumises à l'arbitrage humain #405 ; aucune visite n'est actuellement enregistrée.
+### user_preferences
+
+Préférences personnelles liées au compte. La table est privée, protégée par RLS et accessible uniquement à son propriétaire.
+
+- `user_id` : clé primaire et référence à `auth.users.id`, supprimée en cascade ;
+- `history_enabled` : consentement explicite à l'enregistrement de l'historique, `false` par défaut ;
+- `created_at` et `updated_at` : dates de création et de modification.
+
+La lecture est limitée à `auth.uid()`. Les écritures passent par `set_name_history_enabled(boolean)`, une fonction `SECURITY INVOKER` soumise aux privilèges SQL et aux policies RLS. Désactiver l'historique efface immédiatement toutes les consultations enregistrées.
+
+### user_name_history
+
+Historique privé des fiches consultées, synchronisé entre les appareils du compte.
+
+| Colonne | Rôle |
+|---|---|
+| user_id | Référence au compte propriétaire |
+| name_id | Référence au prénom consulté |
+| last_viewed_at | Date de la dernière consultation |
+| created_at | Date de création de l'entrée |
+
+Contraintes et sécurité :
+- clé primaire `(user_id, name_id)` : une ligne par prénom et compte ;
+- RLS limite la lecture, l'insertion, la modification et la suppression au propriétaire ;
+- aucun accès au rôle `anon` ; les écritures passent par `record_name_visit(uuid)` ou les policies personnelles ;
+- le trigger privé vérifie le consentement, exige une fiche publiée, horodate côté base, purge les entrées expirées et conserve au plus 1 000 prénoms ;
+- les consultations de plus de 30 jours sont purgées chaque jour à 03:00 UTC par le job Supabase Cron `namesia-purge-user-name-history` ;
+- désactiver l'historique ou effacer la liste supprime les lignes immédiatement.
+
+Les fonctions RPC exposées sont `SECURITY INVOKER`. La seule fonction `SECURITY DEFINER` de cette chaîne est le trigger situé dans le schéma privé `private`, non exposé par la Data API. Les visites ne sont jamais enregistrées avant activation explicite.
 
 ## 3. Contrat JSON
 

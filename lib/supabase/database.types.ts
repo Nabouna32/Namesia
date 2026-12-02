@@ -23,6 +23,7 @@ export type Database = {
           profile_id: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           context_note: string
@@ -63,6 +64,7 @@ export type Database = {
           usage_text: string | null
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           history_text?: string | null
@@ -107,6 +109,7 @@ export type Database = {
           id: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -129,6 +132,7 @@ export type Database = {
           production_origin: string
           public_signup_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           id?: number
           production_origin?: string
@@ -147,6 +151,7 @@ export type Database = {
           name_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           name_id: string
@@ -166,6 +171,58 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_name_history: {
+        Row: {
+          created_at: string
+          last_viewed_at: string
+          name_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          last_viewed_at?: string
+          name_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          last_viewed_at?: string
+          name_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_name_history_name_id_fkey"
+            columns: ["name_id"]
+            isOneToOne: false
+            referencedRelation: "names"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_preferences: {
+        Row: {
+          created_at: string
+          history_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          history_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          history_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -199,10 +256,15 @@ export type Database = {
           version: number
         }[]
       }
-      is_namesia_admin: { Args: never; Returns: boolean }
+      is_namesia_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       publish_name_profile: {
         Args: { p_profile_id: string }
         Returns: undefined
+      }
+      record_name_visit: { Args: { p_name_id: string }; Returns: boolean }
+      set_name_history_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: boolean
       }
       update_namesia_signup_enabled: {
         Args: { p_enabled: boolean }

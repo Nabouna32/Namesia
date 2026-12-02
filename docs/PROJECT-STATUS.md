@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.39
-- **Mis à jour le :** 2026-12-02 08:58:47 (Europe/Paris)
+- **Version :** 5.40
+- **Mis à jour le :** 2026-12-02 11:17:24 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -28,7 +28,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - **Favoris :** table `public.user_favorites` créée dans Supabase, versionnée par les migrations `20261127133138`, `20261127133505` et `20261127134241`. RLS isole les lignes par `auth.uid()`, l'insertion exige un prénom publié et est limitée aux colonnes `user_id` et `name_id`, et les suppressions de compte/prénom déclenchent les cascades.
 - L'ancien stockage local des favoris et de l'historique est purgé au prochain chargement, sans migration ; les anciennes sélections ne sont pas récupérées. L'import/export JSON reste disponible pour les sauvegardes explicites du compte.
-- **Historique :** suspendu. L'ancien moteur `sessionStorage`, ses composants d'interface et ses utilitaires sont supprimés ; aucune visite n'est enregistrée et aucune ancienne donnée n'est migrée. L'arbitrage [#405](https://github.com/Nabouna32/Namesia/issues/405) est acté : historique désactivé par défaut, activation explicite, rétention de 30 jours et plafond de 1 000 fiches. La fonctionnalité reste suspendue jusqu'à son implémentation ; aucune visite n'est enregistrée actuellement.
+- **Historique :** implémentation en cours dans la branche `feat/community-account-dashboard`. Les tables `user_preferences` et `user_name_history` sont créées dans Supabase avec RLS par propriétaire. L'activation est explicite et désactivée par défaut ; `record_name_visit` n'enregistre rien sans consentement. La base impose 30 jours maximum et 1 000 fiches par compte, avec purge quotidienne à 03:00 UTC par Supabase Cron, suppression individuelle et effacement complet. L'interface `/historique` et son enregistrement depuis les fiches sont ajoutés dans la PR de travail en préparation. Aucune ancienne donnée locale n'est migrée.
 - La suppression autonome du compte et la gestion complète des données personnelles restent à développer dans [#404](https://github.com/Nabouna32/Namesia/issues/404).
 
 ## Mise en service
@@ -366,11 +366,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Les PR #445 et #446 ont été fermées sans fusion : #445 contenait un arbre Git incomplet qui transformait presque tout le dépôt en suppressions ; #446 proposait un regroupement interdit par le contrat Dependabot déjà testé.
 
 
-## Audit Material 3 — mesure temporelle du ripple — 2 décembre 2026
+## PR #449 — mesure temporelle du ripple — 2 décembre 2026
 
-- La PR [#449 — Mesurer la trajectoire temporelle du ripple](https://github.com/Nabouna32/Namesia/pull/449) est ouverte en brouillon sur `audit/ripple-temporal-proof`. Elle ajoute un scénario Playwright qui mesure les animations CSS réelles à des instants contrôlés : centre, rayon, alpha, relâchement précoce et fondu de 150 ms ; la couche bornée de FilterChip est également vérifiée.
-- Aucun comportement de production n'est modifié à ce stade : les paramètres CSS existants correspondent aux durées et courbes AndroidX relevées. Le travail vise à rendre cette conformité mesurable et à détecter une dérive future.
-- La validation CI/Preview du SHA de travail et la revue visuelle restent en attente. La fondation Mouvement/ripple conserve son statut `partiel`.
-
-
-- La première CI de la PR #449 a fait passer 24 scénarios Playwright mais a échoué sur le nouveau scénario temporel : celui-ci supposait à tort que les noms d'animations CSS conservaient leurs noms source après CSS Modules. Correction commise sur la branche de la PR : sélection directe des animations sur onde/cercle/remplissage. Nouvelle validation CI en attente ; aucun déploiement de production n'a eu lieu.
+- La PR [#449 — Mesurer la trajectoire temporelle du ripple](https://github.com/Nabouna32/Namesia/pull/449) est fusionnée dans `main` au commit `11ba8809be4776772f37fb378424d284157b284b`.
+- La CI [#46855446638](https://github.com/Nabouna32/Namesia/actions/runs/46855446638) et la Preview Cloudflare [#46855446645](https://github.com/Nabouna32/Namesia/actions/runs/46855446645) ont réussi sur le SHA de PR `e93f25d845705b4745583bac0e20f68f8b740d41`. Le scénario Playwright mesure le centre, le rayon, l'alpha, le relâchement précoce, la disparition et le clipping de FilterChip.
+- La CI post-fusion et le déploiement de production sur le commit `11ba8809be4776772f37fb378424d284157b284b` restent à confirmer. La fondation Mouvement/ripple conserve son statut `partiel`.

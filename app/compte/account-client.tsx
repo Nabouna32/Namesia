@@ -263,6 +263,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
               setCurrentPassword("");
               setFeedback(null);
             }}>Modifier le mot de passe</Button>
+            <Button href="/historique" variant="text">Historique de consultation</Button>
             <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
           </div>
           {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
