@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { redactActionVariableValues } from "../workers/namesia-mcp/src/github.ts";
 import {
   buildGitHubApiUrl,
   hasScope,
@@ -54,6 +55,12 @@ test("MCP log output redacts common credential formats", () => {
   const jsonSafe = redactSensitiveText('{"token":"opaque-value","password":"secret-value"}');
   assert.equal(jsonSafe.includes("opaque-value"), false);
   assert.equal(jsonSafe.includes("secret-value"), false);
+  assert.equal(jsonSafe.includes("opaque-value"), false);
+  const variables = redactActionVariableValues({
+    variables: [{ name: "PUBLIC_SETTING", value: "private-value" }]
+  });
+  assert.equal(JSON.stringify(variables).includes("private-value"), false);
+  assert.equal(JSON.stringify(variables).includes("[REDACTED]"), true);
 });
 
 test("MCP text output is bounded before returning it to a client", () => {
