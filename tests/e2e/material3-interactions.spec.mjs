@@ -1638,7 +1638,9 @@ test("NavigationBar et NavigationRail conservent sélection et focus en thème s
     }
 
     await page.mouse.move(0, 0);
-    await inactive.focus();
+    await active.focus();
+    await page.keyboard.press("Tab");
+    await expect(inactive).toBeFocused();
     await expect.poll(() => inactive.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
     await expect(inactive).toHaveCSS("outline-style", "none");
     const focusLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
