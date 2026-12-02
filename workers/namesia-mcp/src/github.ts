@@ -1,5 +1,6 @@
 import {
   buildGitHubApiUrl,
+  normalizeGitHubApiPath,
   redactSensitiveText,
   truncateText,
   type GitHubMethod
@@ -79,7 +80,7 @@ export async function githubApiRequest(
     }
   }
 
-  const sanitizedBody = url.pathname.toLowerCase().includes("/variables")
+  const sanitizedBody = normalizeGitHubApiPath(url.pathname).includes("/variables")
     ? redactActionVariableValues(parsedBody)
     : parsedBody;
   let safeBody: unknown = sanitizedBody;
