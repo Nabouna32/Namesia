@@ -17,7 +17,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export async function GET(request: Request) {
   const access = await requireAdmin(request);
-  if (access.error) return access.error;
+  if (access.error) return jsonResponse({ error: access.error.message }, access.error.status);
 
   if (process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
     return jsonResponse({ error: "Le brouillon institutionnel est accessible uniquement depuis la production." }, 409);
@@ -47,7 +47,7 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   const access = await requireAdmin(request);
-  if (access.error) return access.error;
+  if (access.error) return jsonResponse({ error: access.error.message }, access.error.status);
 
   if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
     return jsonResponse({ error: "Le format attendu est application/json." }, 415);
