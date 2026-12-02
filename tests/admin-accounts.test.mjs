@@ -50,9 +50,9 @@ test("la RPC vérifie l'administrateur, borne la pagination et ne retourne que l
   assert.doesNotMatch(migration, /password|raw_user_meta_data|app_metadata/);
   assert.match(correction, /coalesce\(u\.email, ''\)/);
   assert.doesNotMatch(correction, /pg_catalog\.coalesce/);
-  assert.match(privateMigration, /private\\.get_namesia_admin_accounts_impl/);
+  assert.match(privateMigration, /private\.get_namesia_admin_accounts_impl/);
   assert.match(privateMigration, /security definer/);
-  assert.match(privateMigration, /public\\.get_namesia_admin_accounts[\\s\\S]*?security invoker/);
+  assert.match(privateMigration, /public\.get_namesia_admin_accounts[\s\S]*?security invoker/);
 });
 
 test("la route impose l'accès administrateur, valide la pagination et interdit le cache", () => {
