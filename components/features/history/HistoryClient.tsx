@@ -47,10 +47,8 @@ export function HistoryClient({ userId, initialEnabled, initialEntries }: Props)
         severity: "success"
       });
     } catch (error) {
-      setMessage({
-        text: error instanceof Error ? error.message : "La préférence n’a pas pu être modifiée.",
-        severity: "error"
-      });
+      console.error("Échec de la modification de la préférence d’historique :", error);
+      setMessage({ text: "La préférence n’a pas pu être modifiée. Réessayez.", severity: "error" });
     } finally {
       setBusy(false);
     }
@@ -69,10 +67,8 @@ export function HistoryClient({ userId, initialEnabled, initialEntries }: Props)
       setEntries((current) => current.filter((entry) => entry.nameId !== nameId));
       setMessage({ text: "Cette consultation a été retirée.", severity: "success" });
     } catch (error) {
-      setMessage({
-        text: error instanceof Error ? error.message : "La consultation n’a pas pu être retirée.",
-        severity: "error"
-      });
+      console.error("Échec de la suppression d’une entrée d’historique :", error);
+      setMessage({ text: "La consultation n’a pas pu être retirée. Réessayez.", severity: "error" });
     } finally {
       setBusy(false);
     }
@@ -90,10 +86,8 @@ export function HistoryClient({ userId, initialEnabled, initialEntries }: Props)
       setEntries([]);
       setMessage({ text: "Votre historique a été effacé.", severity: "success" });
     } catch (error) {
-      setMessage({
-        text: error instanceof Error ? error.message : "L’historique n’a pas pu être effacé.",
-        severity: "error"
-      });
+      console.error("Échec de l’effacement de l’historique :", error);
+      setMessage({ text: "L’historique n’a pas pu être effacé. Réessayez.", severity: "error" });
     } finally {
       setBusy(false);
     }
