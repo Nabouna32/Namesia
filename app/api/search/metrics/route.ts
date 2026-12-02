@@ -26,10 +26,29 @@ export async function POST(request: Request) {
   if (request.headers.get("content-type") !== "application/json") {
     return NextResponse.json({error:"Format de mesure invalide."},{status:415,headers:{"Cache-Control":"no-store"}});
   }
-  const raw = await request.text();
-  if (Buffer.byteLength(raw,"utf8") > MAX_EVENT_BODY_BYTES) {
-    return NextResponse.json({error:"Mesure trop volumineuse."},{status:413,headers:{"Cache-Control":"no-store"}});
+  const reader = request.body?.getReader();
+  if (reader === undefined) {
+    return NextResponse.json({ error: "Corps de mesure absent." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_EVENT_BODY_BYTES) {
+      await reader.cancel();
+      return NextResponse.json({ error: "Mesure trop volumineuse." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+    }
+    chunks.push(value);
+  }
+  const bodyBytes = new Uint8Array(totalBytes);
+  let bodyOffset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, bodyOffset);
+    bodyOffset += chunk.byteLength;
+  }
+  const raw = new TextDecoder().decode(bodyBytes);
   let payload: unknown;
   try {
     payload = JSON.parse(raw);
@@ -53,8 +72,21 @@ export async function POST(request: Request) {
   const {error} = await supabase.rpc("increment_namesia_search_metric",{p_event_type:payload.eventType});
   if (error) {
     console.error("Impossible d’enregistrer la mesure agrégée de recherche :",error);
-    const status = error.code==="42501" ? 403 : error.code==="22023" ? 400 : 503;
-    return NextResponse.json({error:status===403?"Origine non autorisée.":status===400?"Type de mesure inconnu.":"Mesure momentanément indisponible."},{status,headers:{"Cache-Control":"no-store"}});
+    const status = error.code === "42501"
+      ? 403
+      : error.code === "22023"
+        ? 400
+        : error.code === "P0001"
+          ? 429
+          : 503;
+    const message = status === 403
+      ? "Origine non autorisée."
+      : status === 400
+        ? "Type de mesure inconnu."
+        : status === 429
+          ? "Limite globale des mesures de recherche atteinte."
+          : "Mesure momentanément indisponible.";
+    return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
   }
   return new NextResponse(null,{status:204,headers:{"Cache-Control":"no-store"}});
 }
