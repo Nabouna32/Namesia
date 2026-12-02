@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Snackbar } from "@/components/material3/Snackbar";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { verifyAdminAccess } from "@/lib/admin-auth-core";
 import styles from "./AdminAccessGate.module.css";
 
