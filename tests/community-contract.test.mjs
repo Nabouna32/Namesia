@@ -12,6 +12,7 @@ const adminAccessGate = await readFile(new URL("../components/features/admin/Adm
 const adminAnalyticsParser = await readFile(new URL("../lib/admin-analytics.ts", import.meta.url), "utf8");
 const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
 const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
+const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
 const communityPage = await readFile(new URL("../app/admin/community/page.tsx", import.meta.url), "utf8");
 const analyticsPage = await readFile(new URL("../app/admin/analytics/page.tsx", import.meta.url), "utf8");
 
@@ -80,4 +81,10 @@ test("les outils administrateur protègent la modération et les statistiques", 
   assert.match(analyticsPage, /index: false, follow: false/);
   assert.match(accountPage, /value === "\/admin\/community"/);
   assert.match(accountPage, /value === "\/admin\/analytics"/);
+  assert.match(accountClient, /async function exportPersonalData/);
+  assert.match(accountClient, /rpc\("get_my_name_comments"\)/);
+  assert.match(accountClient, /name_favorites|user_favorites/);
+  assert.match(accountClient, /name_comment_reports/);
+  assert.match(accountClient, /Télécharger mes données/);
+  assert.doesNotMatch(accountClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/);
 });
