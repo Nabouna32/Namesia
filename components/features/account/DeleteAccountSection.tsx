@@ -110,7 +110,7 @@ export function DeleteAccountSection() {
         </div>
       ) : (
         <form className={styles.form} onSubmit={submit}>
-          <p className={styles.warningText}>
+          <p className={styles.deletionNotice}>
             Pour confirmer, saisissez votre mot de passe actuel puis le mot SUPPRIMER.
             Le dernier compte administrateur ne peut pas être supprimé.
           </p>
