@@ -54,7 +54,7 @@ function missingConfiguration(workerEnv: Env): string[] {
   ];
 
   return required
-    .filter(([, value]) => typeof value !== "string" && value == null || value === "")
+    .filter(([, value]) => value == null || (typeof value === "string" && value.trim() === ""))
     .map(([name]) => name);
 }
 
