@@ -118,7 +118,7 @@ test("les outils administrateur protègent la modération et les statistiques", 
   assert.match(accountPage, /value === "\/admin\/community"/);
   assert.match(accountPage, /value === "\/admin\/analytics"/);
   assert.match(accountClient, /async function exportPersonalData/);
-  assert.match(accountClient, /rpc\("get_my_name_comments"\)/);
+  assert.match(accountClient, /rpc\("get_my_name_comments"/);
   assert.match(accountClient, /name_favorites|user_favorites/);
   assert.match(accountClient, /name_comment_reports/);
   assert.match(accountClient, /Télécharger mes données/);
