@@ -1,7 +1,7 @@
 # Exploitation de Dependabot
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-11-27 20:07:03 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-02 20:30:00 (Europe/Paris)
 
 ## Périmètre
 
@@ -22,6 +22,17 @@ La configuration ne regroupe pas les mises à jour en une seule PR : chaque mise
 ## Limite de PR ouvertes
 
 La limite configurée est de 1 000 PR ouvertes par écosystème. Cette valeur est volontairement très haute et ne constitue pas un mécanisme de maîtrise du flux. Si le volume devient gênant, réévaluer cette limite plutôt que d'ajouter un traitement automatique.
+
+## Régénération du lockfile
+
+Ne jamais modifier `package-lock.json` manuellement ni le régénérer sur un poste local. Pour une mise à jour nécessitant un lockfile neuf, créer une branche dont le nom commence par `chore/refresh-` ou `chore/deps-`, modifier `package.json`, puis pousser la branche.
+
+Le workflow [`refresh-dependency-lock.yml`](../../.github/workflows/refresh-dependency-lock.yml) exécute dans GitHub Actions :
+1. `npm install --package-lock-only --ignore-scripts --no-audit --no-fund --lockfile-version=3` ;
+2. `npm ci --ignore-scripts --no-audit --no-fund` pour vérifier que le lockfile généré est installable ;
+3. publie `package-lock.json` comme artefact `dependency-lockfile`, conservé un jour.
+
+Récupérer cet artefact depuis le run de la branche et intégrer le fichier généré dans la même PR que la modification de `package.json). Le workflow ne pousse aucun commit et ne possède qu'un accès `contents: read`. La CI principale reste responsable des tests, types, audit et build.
 
 ## Revue et fusion
 
