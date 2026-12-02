@@ -23,6 +23,8 @@ test("la suppression Auth exige origine, session, mot de passe et confirmation",
   assert.match(edgeFunction, /https:\/\/namesia\.nabouna\.workers\.dev/);
   assert.match(edgeFunction, /request\.headers\.get\("origin"\)/);
   assert.match(edgeFunction, /auth\.getUser\(accessToken\)/);
+  assert.match(edgeFunction, /request\.method === "GET"/);
+  assert.match(edgeFunction, /JSON\.stringify\(\{ ready: true \}\)/);
   assert.match(edgeFunction, /signInWithPassword/);
   assert.match(edgeFunction, /body\.confirmation !== "SUPPRIMER"/);
   assert.match(edgeFunction, /auth\.admin\.deleteUser\(user\.id\)/);
@@ -30,7 +32,8 @@ test("la suppression Auth exige origine, session, mot de passe et confirmation",
 });
 
 test("le parcours utilisateur demande une confirmation et ne fonctionne qu’en production", () => {
-  assert.match(accountClient, /functions\.invoke\("delete-account"/);
+  assert.match(accountClient, /functions\.invoke\("delete-account", \{ method: "GET" \}\)/);
+  assert.match(accountClient, /serviceAvailable/);
   assert.match(accountClient, /window\.location\.origin === process\.env\.NEXT_PUBLIC_SITE_URL/);
   assert.match(accountClient, /confirmation !== "SUPPRIMER"/);
   assert.match(accountClient, /signOut\(\{ scope: "local" \}\)/);
