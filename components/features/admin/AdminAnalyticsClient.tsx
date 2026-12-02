@@ -15,10 +15,10 @@ function MetricCard({
   supportingText
 }: Readonly<{ label: string; value: string; supportingText?: string }>) {
   return (
-    <Card as="section" variant="filled" interactive={false} className={styles.metric}>
-      <p className={styles.metricLabel}>{label}</p>
-      <p className={styles.metricValue}>{value}</p>
-      {supportingText && <p className={styles.metricSupporting}>{supportingText}</p>}
+    <Card as="section" variant="filled" interactive={false} className={styles.adminAnalyticsMetric}>
+      <p className={styles.adminAnalyticsMetricLabel}>{label}</p>
+      <p className={styles.adminAnalyticsMetricValue}>{value}</p>
+      {supportingText && <p className={styles.adminAnalyticsMetricSupporting}>{supportingText}</p>}
     </Card>
   );
 }
@@ -61,7 +61,7 @@ export function AdminAnalyticsClient() {
   }, []);
 
   if (loading) {
-    return <p className={styles.state}>Chargement des statistiques…</p>;
+    return <p className={styles.adminAnalyticsState}>Chargement des statistiques…</p>;
   }
 
   if (errorMessage || !analytics) {
@@ -69,15 +69,15 @@ export function AdminAnalyticsClient() {
   }
 
   return (
-    <div className={styles.dashboard}>
-      <p className={styles.disclaimer}>
+    <div className={styles.adminAnalyticsDashboard}>
+      <p className={styles.adminAnalyticsDisclaimer}>
         Données agrégées issues des comptes, favoris, de l'historique activé, des notes et des commentaires.
         Namesia ne mesure pas les pages vues et ne profile pas les visiteurs.
       </p>
 
-      <section className={styles.section} aria-labelledby="analytics-catalogue-title">
+      <section className={styles.adminAnalyticsSection} aria-labelledby="analytics-catalogue-title">
         <h2 id="analytics-catalogue-title">Catalogue et comptes</h2>
-        <div className={styles.metricsGrid}>
+        <div className={styles.adminAnalyticsMetricsGrid}>
           <MetricCard label="Prénoms publiés" value={numberFormatter.format(analytics.publishedNames)} />
           <MetricCard label="Comptes inscrits" value={numberFormatter.format(analytics.registeredUsers)} supportingText={`${numberFormatter.format(analytics.usersLast30Days)} nouveaux sur 30 jours`} />
           <MetricCard label="Favoris enregistrés" value={numberFormatter.format(analytics.favoritesTotal)} supportingText={`${numberFormatter.format(analytics.favoritesLast30Days)} nouveaux sur 30 jours`} />
@@ -86,9 +86,9 @@ export function AdminAnalyticsClient() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="analytics-community-title">
+      <section className={styles.adminAnalyticsSection} aria-labelledby="analytics-community-title">
         <h2 id="analytics-community-title">Communauté</h2>
-        <div className={styles.metricsGrid}>
+        <div className={styles.adminAnalyticsMetricsGrid}>
           <MetricCard label="Notes déposées" value={numberFormatter.format(analytics.ratingsTotal)} supportingText={`${numberFormatter.format(analytics.ratingsLast30Days)} nouvelles sur 30 jours`} />
           <MetricCard label="Note moyenne" value={`${analytics.averageRating.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} / 5`} />
           <MetricCard label="Commentaires publiés" value={numberFormatter.format(analytics.publishedComments)} supportingText={`${numberFormatter.format(analytics.commentsLast30Days)} déposés sur 30 jours`} />
@@ -98,13 +98,13 @@ export function AdminAnalyticsClient() {
         </div>
       </section>
 
-      <div className={styles.rankings}>
-        <Card as="section" variant="outlined" interactive={false} className={styles.rankingCard}>
+      <div className={styles.adminAnalyticsRankings}>
+        <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsRankingCard}>
           <h2>Prénoms les plus ajoutés aux favoris</h2>
           {analytics.topFavoritedNames.length === 0 ? (
-            <p className={styles.empty}>Aucun favori enregistré pour le moment.</p>
+            <p className={styles.adminAnalyticsEmpty}>Aucun favori enregistré pour le moment.</p>
           ) : (
-            <ol className={styles.rankingList}>
+            <ol className={styles.adminAnalyticsRankingList}>
               {analytics.topFavoritedNames.map((name) => (
                 <li key={name.slug}>
                   <Button href={`/prenoms/${name.slug}`} variant="text">{name.name}</Button>
@@ -115,12 +115,12 @@ export function AdminAnalyticsClient() {
           )}
         </Card>
 
-        <Card as="section" variant="outlined" interactive={false} className={styles.rankingCard}>
+        <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsRankingCard}>
           <h2>Meilleures notes (3 votes minimum)</h2>
           {analytics.topRatedNames.length === 0 ? (
-            <p className={styles.empty}>Pas encore assez de votes pour établir ce classement.</p>
+            <p className={styles.adminAnalyticsEmpty}>Pas encore assez de votes pour établir ce classement.</p>
           ) : (
-            <ol className={styles.rankingList}>
+            <ol className={styles.adminAnalyticsRankingList}>
               {analytics.topRatedNames.map((name) => (
                 <li key={name.slug}>
                   <Button href={`/prenoms/${name.slug}`} variant="text">{name.name}</Button>
