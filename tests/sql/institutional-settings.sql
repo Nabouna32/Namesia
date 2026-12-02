@@ -3,6 +3,17 @@
 
 begin;
 
+create temporary table institutional_settings_snapshot (
+  draft_content jsonb not null
+) on commit drop;
+
+insert into pg_temp.institutional_settings_snapshot (draft_content)
+select draft_content
+from private.institutional_settings
+where id = 1;
+
+grant select on table pg_temp.institutional_settings_snapshot to authenticated;
+
 select set_config(
   'request.jwt.claim.sub',
   (select user_id::text from private.admin_users order by created_at limit 1),
@@ -55,8 +66,7 @@ begin
 
   select draft_content
   into v_initial_content
-  from private.institutional_settings
-  where id = 1;
+  from pg_temp.institutional_settings_snapshot;
 
   if not found then
     raise exception 'The singleton institutional draft row must exist';
