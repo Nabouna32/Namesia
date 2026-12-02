@@ -16,7 +16,7 @@ test("les contrôles HTTP de Preview restent systématiques", () => {
 test("Chromium et Playwright ne s’exécutent que sur demande explicite", () => {
   const diagnosticCondition = /if: steps\.preview\.outputs\.preview_url != '' && contains\(github\.event\.pull_request\.labels\.\*\.name, 'diagnostic-playwright'\)/g;
   assert.equal([...workflow.matchAll(diagnosticCondition)].length, 3);
-  assert.doesNotMatch(workflow, /npx playwright install --with-deps chromium\n\s*$/);
+  assert.equal(workflow.split("npx playwright install --with-deps chromium").length - 1, 1);
   assert.match(workflow, /github\.event\.label\.name == 'diagnostic-playwright'/);
   assert.match(testingGuide, /Sans ce label, Chromium n'est ni installé ni lancé/);
   assert.match(actionsGuide, /Sans ce label, Chromium n'est pas installé dans le job Preview/);
