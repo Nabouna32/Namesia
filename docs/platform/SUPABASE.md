@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.30
-- **Mis à jour le :** 2026-12-02 21:10:00 (Europe/Paris)
+- **Version :** 1.31
+- **Mis à jour le :** 2026-12-02 22:30:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -100,6 +100,17 @@ Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas
 - Les droits d'administration résident dans le schéma privé.
 - Les clients du navigateur ne reçoivent jamais de secret privilégié.
 - Toute mutation sensible est validée côté serveur ; les politiques RLS restent une seconde frontière de sécurité.
+
+### Brouillon institutionnel administrable
+
+La migration `20261202212638_admin_institutional_settings_draft` ajoute `private.institutional_settings`, une ligne singleton contenant uniquement `draft_content` (JSONB) et `updated_at`. La table est dans le schéma privé, RLS est activé et aucun privilège direct n'est accordé à `anon` ou `authenticated`. Elle ne contient aucune valeur publiée.
+
+Les fonctions privées `get_admin_institutional_settings_impl` et `save_admin_institutional_settings_impl` sont `SECURITY DEFINER`, utilisent un `search_path` vide et vérifient indépendamment `auth.uid()` dans `private.admin_users`. L'écriture contrôle aussi `private.is_namesia_production_origin()`, les clés autorisées, les types, les longueurs et les adresses e-mail. Les wrappers `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont `SECURITY INVOKER`, sans exécution pour `anon`, avec exécution réservée à `authenticated`.
+
+La route `GET/PATCH /api/admin/settings/institutional` ajoute le contrôle serveur `requireAdmin`, désactive le cache et borne le corps JSON à 64 Kio. Les lectures administrateur restent disponibles en Preview ; les écritures sont refusées hors de l'origine de production. Le script `tests/sql/institutional-settings.sql` vérifie les privilèges, l'administrateur, le refus d'un membre standard, la validation des valeurs et le refus de l'origine Preview dans une transaction entièrement annulée.
+
+Les valeurs restent un brouillon interne. Aucun écran public ne lit ce contenu et aucune mention légale n'est publiée avant que le propriétaire ait fourni et vérifié les informations exactes (issue #430).
+
 
 Consulter [`DATA-MODEL.md`](../DATA-MODEL.md) pour le schéma et les relations, et les ADR liés à l'authentification pour les raisons des choix.
 
