@@ -205,6 +205,7 @@ export function NameCommunity({
     if (!session || !isProduction || !personalDataLoaded || ownRating === null) return;
     setBusy(true);
     setFeedback(null);
+    let deletionConfirmed = false;
 
     try {
       const { data, error } = await supabase
@@ -216,15 +217,21 @@ export function NameCommunity({
       if (error) throw error;
       if (!data) throw new Error("La note n'a pas été retirée.");
 
+      deletionConfirmed = true;
+      setOwnRating(null);
+      setConfirmRatingDelete(false);
       const publicData = await loadPublicData(nameId);
       setRatingSummary(publicData.summary);
       setComments(publicData.comments);
-      setOwnRating(null);
-      setConfirmRatingDelete(false);
       setFeedback({ severity: "success", message: "Votre note a été retirée." });
     } catch (error) {
       console.error("Suppression de la note impossible :", error);
-      setFeedback({ severity: "error", message: "Votre note n'a pas pu être retirée." });
+      setFeedback({
+        severity: deletionConfirmed ? "warning" : "error",
+        message: deletionConfirmed
+          ? "Votre note a été retirée, mais la synthèse n'a pas pu être actualisée. Rechargez la fiche."
+          : "Votre note n'a pas pu être retirée."
+      });
     } finally {
       setBusy(false);
     }
