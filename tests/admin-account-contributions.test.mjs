@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202204310_admin_account_contributions.sql", import.meta.url), "utf8");
 const correction = await readFile(new URL("../supabase/migrations/20261202204503_fix_admin_account_contributions_coalesce.sql", import.meta.url), "utf8");
+const wrapperMigration = await readFile(new URL("../supabase/migrations/20261202205159_create_admin_account_contributions_wrapper.sql", import.meta.url), "utf8");
 const accountExistsMigration = await readFile(new URL("../supabase/migrations/20261202204657_admin_account_contributions_account_exists.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/accounts/[id]/contributions/route.ts", import.meta.url), "utf8");
 const parser = await readFile(new URL("../lib/admin-account-contributions.ts", import.meta.url), "utf8");
@@ -15,8 +16,8 @@ const sqlTest = await readFile(new URL("./sql/admin-account-contributions.sql", 
 test("la RPC de contributions est réservée aux administrateurs et ne retourne pas d'identifiant Auth", () => {
   assert.match(migration, /private\.admin_users/);
   assert.match(migration, /security definer/);
-  assert.match(migration, /public\.get_namesia_admin_account_contributions[\s\S]*?security invoker/);
-  assert.match(migration, /grant execute on function public\.get_namesia_admin_account_contributions[\s\S]*?to authenticated/);
+  assert.match(wrapperMigration, /public\.get_namesia_admin_account_contributions[\s\S]*?security invoker/);
+  assert.match(wrapperMigration, /grant execute on function public\.get_namesia_admin_account_contributions[\s\S]*?to authenticated/);
   assert.doesNotMatch(migration, /'user_id'\s*,/);
   assert.match(correction, /select coalesce\(/);
   assert.doesNotMatch(correction, /pg_catalog\.coalesce/);
