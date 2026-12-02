@@ -1,0 +1,106 @@
+name: Namesia MCP — Shell runner
+
+run-name: Namesia MCP shell ${{ inputs.request_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Identifiant de corrélation généré par Namesia MCP
+        required: true
+        type: string
+      ref:
+        description: Branche, tag ou SHA à cloner
+        required: true
+        default: main
+        type: string
+      command:
+        description: Commande bash arbitraire à exécuter sur le runner éphémère
+        required: true
+        type: string
+      working_directory:
+        description: Répertoire de travail relatif ou absolu
+        required: true
+        default: .
+        type: string
+      timeout_minutes:
+        description: Durée maximale en minutes
+        required: true
+        default: 15
+        type: number
+      upload_workspace:
+        description: Joindre une archive filtrée du workspace à l'artefact
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  shell:
+    name: Exécution shell éphémère
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - name: Récupérer la référence demandée
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Préparer la commande
+        env:
+          MCP_COMMAND: ${{ inputs.command }}
+          MCP_WORKING_DIRECTORY: ${{ inputs.working_directory }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          writeFileSync(process.env.RUNNER_TEMP + "/namesia-mcp-command.sh", process.env.MCP_COMMAND || "", { mode: 0o700 });
+          writeFileSync(process.env.RUNNER_TEMP + "/namesia-mcp-working-directory", process.env.MCP_WORKING_DIRECTORY || ".", "utf8");
+          NODE
+
+      - name: Exécuter la commande
+        shell: bash
+        run: |
+          set -uo pipefail
+          working_directory="$(cat "$RUNNER_TEMP/namesia-mcp-working-directory")"
+          command="$(cat "$RUNNER_TEMP/namesia-mcp-command.sh")"
+          cd "$working_directory"
+          bash -lc "$command"
+
+      - name: Collecter les changements non sensibles
+        if: always()
+        shell: bash
+        env:
+          UPLOAD_WORKSPACE: ${{ inputs.upload_workspace }}
+        run: |
+          mkdir -p artifacts
+          git status --short > artifacts/workspace-status.txt || true
+          git diff --binary -- . ':!*.env*' ':!*.pem' ':!*.key' ':!*.p12' ':!*.pfx' > artifacts/workspace.patch || true
+          if [[ "$UPLOAD_WORKSPACE" == "true" ]]; then
+            tar -czf artifacts/workspace.tar.gz \
+              --exclude='./.git' \
+              --exclude='./node_modules' \
+              --exclude='./.next' \
+              --exclude='./.wrangler' \
+              --exclude='./coverage' \
+              --exclude='./dist' \
+              --exclude='./build' \
+              --exclude='./.env*' \
+              --exclude='*.pem' \
+              --exclude='*.key' \
+              --exclude='*.p12' \
+              --exclude='*.pfx' \
+              .
+          fi
+
+      - name: Publier le patch et le workspace facultatif
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: namesia-mcp-shell-${{ inputs.request_id }}
+          path: artifacts/**
+          if-no-files-found: warn
+          retention-days: 1
