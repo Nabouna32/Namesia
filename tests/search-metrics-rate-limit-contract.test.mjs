@@ -7,6 +7,7 @@ const route = await readFile(new URL("../app/api/search/metrics/route.ts", impor
 const client = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
 const types = await readFile(new URL("../cloudflare-env.d.ts", import.meta.url), "utf8");
 const cloudflareDocs = await readFile(new URL("../docs/platform/CLOUDFLARE-WORKERS.md", import.meta.url), "utf8");
+const supabaseDocs = await readFile(new URL("../docs/platform/SUPABASE.md", import.meta.url), "utf8");
 const decision = await readFile(new URL("../docs/decisions/ADR-0056-PRIVACY-PRESERVING-SEARCH-METRICS.md", import.meta.url), "utf8");
 
 test("la limitation Workers est globale par localisation et n'identifie aucun visiteur", () => {
@@ -29,4 +30,5 @@ test("la documentation présente le seuil comme une protection approximative, pa
   assert.match(cloudflareDocs, /Durable Objects/);
   assert.match(decision, /clé constante/);
   assert.match(decision, /approximatifs/);
+  assert.match(supabaseDocs, /RPC Supabase publique reste appelable directement[\s\S]*?contournent le binding/);
 });
