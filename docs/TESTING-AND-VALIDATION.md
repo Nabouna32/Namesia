@@ -1,7 +1,7 @@
 # Tests et validation — Namesia
 
-- **Version :** 1.7
-- **Mis à jour le :** 2026-12-02 12:45:26 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-12-02 16:15:09 (Europe/Paris)
 - **Portée :** stratégie de tests, vérification des comportements et diagnostics
 
 Ce guide définit quels comportements protéger et comment valider les changements. Les workflows exécutés et les résultats CI sont décrits dans [GitHub Actions](platform/GITHUB-ACTIONS.md). Les diagnostics visuels s'exécutent sur les Previews Cloudflare décrites dans [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -20,6 +20,7 @@ La validation doit protéger les comportements critiques sans faire de chaque di
 Chaque changement est validé au niveau adapté à son risque :
 
 - Tests unitaires pour les règles métier et transformations isolées.
+- Les exports et vues de données personnelles doivent parcourir explicitement toutes les pages Supabase avec un compte exact ; un résultat partiel ne doit jamais être présenté comme un export complet. Les tris paginés utilisent une clé secondaire stable.
 - Les tests Node natifs importent les modules TypeScript avec des chemins relatifs et l'extension `.ts`. Les fonctions pures testées par Node vivent dans des modules cœur sans alias `@/`, client Supabase ou runtime Next.js ; la couche applicative peut les réexporter.
 - Tests d'intégration pour les accès aux données, contrats et interactions entre modules.
 - Tests de composants ou E2E pour les parcours utilisateur critiques.
