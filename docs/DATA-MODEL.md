@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.22
-- **Mis à jour le :** 2026-12-02 15:44:09 (Europe/Paris)
+- **Version :** 2.24
+- **Mis à jour le :** 2026-12-02 18:08:22 (Europe/Paris)
 
 ## 1. Principes
 
@@ -101,6 +101,10 @@ Affectation du droit administrateur à un compte Supabase Auth ordinaire. La tab
 Cette table ne stocke aucun mot de passe et ne constitue pas un second système d'identité : Supabase Auth gère l'identité et la session, tandis que `private.admin_users` représente uniquement l'autorisation d'administrer le catalogue. Un compte qui n'y figure pas reste un compte utilisateur ordinaire. Le trigger `private.prevent_last_admin_deletion`, attaché à `auth.users` avant suppression, interdit de supprimer le dernier administrateur. Il sérialise les suppressions administrateur concurrentes avec un verrou transactionnel consultatif afin que deux suppressions simultanées ne puissent pas laisser le projet sans administrateur. La fonction est `SECURITY DEFINER` dans le schéma privé et n'est pas exposée par la Data API.
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
+
+### Consultation administrative des comptes
+
+La RPC publique `public.get_namesia_admin_accounts(integer, integer, text)` est `SECURITY INVOKER` et délègue à `private.get_namesia_admin_accounts_impl`, fonction `SECURITY DEFINER` non exposée par la Data API. L'implémentation privée vérifie elle-même que `auth.uid()` appartient à `private.admin_users`, limite les pages à 100 lignes et recherche uniquement dans l'adresse e-mail ou l'identifiant Auth. Les champs retournés sont l'identifiant interne, l'e-mail, les dates de création et de dernière connexion, le statut calculé depuis `banned_until`, l'indication administrateur et les compteurs de commentaires et de notes. Aucun mot de passe, jeton, métadonnée Auth ou contenu de contribution n'est retourné. L'exécution est accordée à `authenticated`, mais la vérification d'autorisation dans la fonction reste obligatoire.
 
 ### user_favorites
 

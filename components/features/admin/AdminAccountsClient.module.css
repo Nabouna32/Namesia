@@ -1,0 +1,58 @@
+.accounts {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.search > :first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.accountList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.accountList li + li {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.summary {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.pagination span {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+@media (max-width: 600px) {
+  .search,
+  .pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search > *,
+  .pagination > * {
+    width: 100%;
+  }
+}

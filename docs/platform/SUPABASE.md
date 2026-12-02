@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.25
-- **Mis à jour le :** 2026-12-02 15:57:51 (Europe/Paris)
+- **Version :** 1.28
+- **Mis à jour le :** 2026-12-02 18:09:15 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -116,6 +116,12 @@ Le rejet d'un commentaire signalé passe par `public.reject_name_comment_report(
 Les insertions, modifications, suppressions de contributions et mutations de modération exigent private.is_namesia_production_origin(). Les Previews peuvent lire les données publiques et les vues administrateur, mais ne peuvent pas écrire dans les tables de communauté.
 
 Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid() (lecture unitaire et export de tous les commentaires personnels, notes et signalements), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
+
+## Annuaire des comptes administrateur
+
+La RPC `public.get_namesia_admin_accounts(integer, integer, text)` alimente la page `/admin/accounts`. Elle est appelée avec la session de l'administrateur depuis une route serveur qui vérifie également `requireAdmin`. La fonction SQL revérifie le rôle dans `private.admin_users`, applique une pagination plafonnée à 100 lignes et ne retourne que l'e-mail, l'identifiant interne, les dates de compte, le statut, le rôle administrateur et les compteurs de commentaires/notes. Elle n'expose aucun jeton, mot de passe, métadonnée Auth brute ni contenu privé. Les réponses HTTP sont `private, no-store`.
+
+Les migrations `20261202170416_admin_account_directory`, `20261202170604_fix_admin_accounts_coalesce` et `20261202170756_move_admin_accounts_rpc_private` ajoutent puis corrigent cette RPC. La dernière place la logique `SECURITY DEFINER` dans le schéma `private`, non exposé à la Data API, et conserve une RPC publique `SECURITY INVOKER`. Les migrations sont additives : aucune migration déjà appliquée n'est réécrite. Les types TypeScript ont été régénérés depuis le schéma actif.
 
 ## Migrations SQL
 
