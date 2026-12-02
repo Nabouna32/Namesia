@@ -37,6 +37,10 @@ const analytics = {
     name: '=HYPERLINK("https://example.com";"cliquer")',
     slug: "amelie",
     count: 3
+  }, {
+    name: ' =1+1',
+    slug: "formula",
+    count: 1
   }],
   topRatedNames: [{
     name: "Prénom; test",
@@ -61,6 +65,7 @@ test("l'export contient la synthèse, la santé du catalogue, les tendances et l
 test("l'export protège les cellules contre l'injection de formules CSV et échappe les guillemets", () => {
   const csv = buildAdminAnalyticsCsv(analytics);
   assert.ok(csv.includes("\"'=HYPERLINK(\"\"https://example.com\"\";\"\"cliquer\"\")\""));
+  assert.ok(csv.includes("\"' =1+1\""));
   assert.ok(csv.includes("\"Prénom; test\""));
   assert.ok(!csv.includes("\"=HYPERLINK"));
 });
