@@ -35,8 +35,11 @@ on:
         type: boolean
 
 permissions:
-  contents: read
-  actions: write
+  contents: read # Checkout only; artifact upload uses the GitHub Actions runtime token.
+
+concurrency:
+  group: mcp-runner-${{ inputs.request_id || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   shell:
