@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.31
-- **Mis à jour le :** 2026-12-02 21:00:00 (Europe/Paris)
+- **Version :** 4.35
+- **Mis à jour le :** 2026-12-02 22:45:00 (Europe/Paris)
 
 ## Structure de la page
 
@@ -52,6 +52,9 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - Les clients serveur, navigateur et administrateur sont typés avec `Database`, généré depuis le schéma PostgreSQL actif dans `lib/supabase/database.types.ts`. Les relations, colonnes et RPC sont contrôlées à la compilation.
 - `lib/supabase/config.ts` est l'unique frontière de configuration publique : elle exige l'URL et la clé, valide l'origine et impose HTTPS en production et réserve HTTP aux hôtes loopback en développement.
 - Import d'un fichier JSON ou d'un contenu collé, validation du contrat, prévisualisation et publication explicite en opérations distinctes.
+
+- La section « Informations institutionnelles » de `/admin` enregistre un brouillon privé (présentation, éditeur, hébergement, contact, propriété intellectuelle, confidentialité et cookies). `GET/PATCH /api/admin/settings/institutional` passent par `requireAdmin` ; les wrappers publics `get_admin_institutional_settings` et `save_admin_institutional_settings` sont `SECURITY INVOKER` et délèguent à des fonctions privées qui revérifient `auth.uid()` et `private.admin_users`. L'écriture exige aussi l'origine de production. La route de lecture refuse également les Previews : le brouillon privé ne doit pas être chargé dans un environnement public de validation.
+- Le brouillon réside dans `private.institutional_settings`, sans privilège direct de lecture/écriture pour les rôles clients. Un instantané `published_content` distinct est réservé à la future publication ; `get_public_institutional_content()` ne retourne que cet instantané, jamais le brouillon, et renvoie actuellement `null`. Aucun écran public ne consomme encore ce contenu. Les exemples affichés dans les champs sont fictifs et ne sont jamais enregistrés. Aucun contenu du brouillon n'est transféré aux Previews ; la publication reste bloquée jusqu'à confirmation des informations par le propriétaire dans l'issue #430.
 
 ### Sauvegarde et restauration du catalogue
 - L’administration peut exporter toutes les identités, versions et associations dans le format JSON versionné 1.0.

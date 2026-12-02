@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.25
-- **Mis à jour le :** 2026-12-02 21:00:00 (Europe/Paris)
+- **Version :** 2.28
+- **Mis à jour le :** 2026-12-02 22:45:00 (Europe/Paris)
 
 ## 1. Principes
 
@@ -101,6 +101,13 @@ Affectation du droit administrateur à un compte Supabase Auth ordinaire. La tab
 Cette table ne stocke aucun mot de passe et ne constitue pas un second système d'identité : Supabase Auth gère l'identité et la session, tandis que `private.admin_users` représente uniquement l'autorisation d'administrer le catalogue. Un compte qui n'y figure pas reste un compte utilisateur ordinaire. Le trigger `private.prevent_last_admin_deletion`, attaché à `auth.users` avant suppression, interdit de supprimer le dernier administrateur. Il sérialise les suppressions administrateur concurrentes avec un verrou transactionnel consultatif afin que deux suppressions simultanées ne puissent pas laisser le projet sans administrateur. La fonction est `SECURITY DEFINER` dans le schéma privé et n'est pas exposée par la Data API.
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
+
+### private.institutional_settings
+
+Table singleton des informations institutionnelles. Elle contient `id = 1`, `draft_content jsonb`, `published_content jsonb` (instantané public nullable), `published_at` (nullable) et `updated_at`. Le JSON est limité à une liste de champs explicites : identité et présentation du site, éditeur et directeur de publication, hébergeur, contacts publics, propriété intellectuelle, responsable de traitement, DPO facultatif, finalités, catégories et durées de conservation, sous-traitants, cookies et traceurs.
+
+La table réside dans le schéma privé, RLS est activé et aucun privilège direct n'est accordé aux rôles clients. Les RPC `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont des wrappers `SECURITY INVOKER` vers des implémentations privées `SECURITY DEFINER` qui vérifient l'administrateur et l'origine de production, en lecture comme en écriture. La sauvegarde valide aussi les clés, les types, les longueurs et les e-mails. Le wrapper `public.get_public_institutional_content()`, accessible à `anon` et `authenticated`, retourne uniquement une enveloppe `{ content, publishedAt }` issue de `published_content` ; il ne peut jamais retourner `draft_content` et renvoie actuellement `NULL`. Aucun RPC de publication ni écran public n'est inclus dans cette livraison. Les exemples de formulaire ne sont jamais persistés.
+
 
 ### Vue administrateur des contributions par compte
 
@@ -214,7 +221,7 @@ Le membre ne peut lire que ses propres signalements. Les administrateurs dispose
 
 ### Fonctions RPC de communauté et d'administration
 
-Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports, private.get_public_name_comments, private.get_public_profile, private.get_public_profile_comments, private.save_my_public_profile, private.get_namesia_admin_analytics et private.get_namesia_admin_account_contributions_impl utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
+Les fonctions privées `private.get_admin_institutional_settings_impl` et `private.save_admin_institutional_settings_impl` sont également `SECURITY DEFINER`, limitées aux administrateurs authentifiés ; leurs wrappers publics sont `SECURITY INVOKER` et réservés à `authenticated`. Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports, private.get_public_name_comments, private.get_public_profile, private.get_public_profile_comments, private.save_my_public_profile, private.get_namesia_admin_analytics et private.get_namesia_admin_account_contributions_impl utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
 
 La fonction `public.reject_name_comment_report(uuid)` est une RPC `SECURITY INVOKER` réservée aux comptes administrateurs et à l'origine de production. Elle verrouille le signalement en attente puis rejette le commentaire et marque le signalement comme traité dans une seule transaction. Une erreur sur l'une des deux écritures annule l'ensemble ; un signalement déjà traité retourne `false` sans modifier de donnée. La migration suivante `20261202135026_harden_atomic_comment_report_origin` traite une origine absente comme un refus (`IS DISTINCT FROM TRUE`) afin que le contrôle échoue explicitement en cas de valeur SQL `NULL`.
 
