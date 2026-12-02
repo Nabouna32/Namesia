@@ -17,7 +17,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function redactActionVariableValues(value: unknown): unknown {
+export function redactActionVariableValues(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(redactActionVariableValues);
   if (!isRecord(value)) return value;
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [
@@ -79,7 +79,7 @@ export async function githubApiRequest(
     }
   }
 
-  const sanitizedBody = url.pathname.includes("/actions/variables")
+  const sanitizedBody = url.pathname.toLowerCase().includes("/actions/variables")
     ? redactActionVariableValues(parsedBody)
     : parsedBody;
   let safeBody: unknown = sanitizedBody;
