@@ -82,7 +82,7 @@ export function HistoryClient({ userId, initialEnabled, initialEntries }: Props)
     setBusy(true);
     setMessage(null);
     try {
-      const { error } = await (await import("@/lib/supabase/browser")).createSupabaseBrowserClient()
+      const { error } = await supabase
         .from("user_name_history")
         .delete()
         .eq("user_id", userId);
