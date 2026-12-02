@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Installer Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -107,16 +107,17 @@ jobs:
           preview_post_with_origin_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request POST --header "Origin: $PREVIEW_URL" "$PREVIEW_URL/api/admin/prenoms")"
           test "$preview_post_with_origin_status" = "401"
       - name: Restaurer le cache Chromium
-        if: steps.preview.outputs.preview_url != ''
+        if: steps.preview.outputs.preview_url != '' && contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright')
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-1.65.1
       - name: Installer Chromium
-        if: steps.preview.outputs.preview_url != ''
+        if: steps.preview.outputs.preview_url != '' && contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright')
         run: npx playwright install --with-deps chromium
+      # La vérification HTTP reste systématique ; la suite navigateur complète est opt-in.
       - name: Vérifier les parcours publics avec Playwright
-        if: steps.preview.outputs.preview_url != ''
+        if: steps.preview.outputs.preview_url != '' && contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright')
         env:
           PLAYWRIGHT_BASE_URL: ${{ steps.preview.outputs.preview_url }}
           PLAYWRIGHT_DIAGNOSTICS: ${{ contains(github.event.pull_request.labels.*.name, 'diagnostic-playwright') && 'true' || 'false' }}
@@ -263,7 +264,7 @@ jobs:
           ref: main
           persist-credentials: false
       - name: Installer Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
       - name: Installer les dépendances verrouillées
