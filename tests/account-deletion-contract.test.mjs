@@ -61,5 +61,10 @@ test("la suppression Auth efface les favoris, préférences et historiques par c
   assert.ok(accountRlsTest.includes("delete-account-favorites"));
   assert.ok(accountRlsTest.includes("delete-account-preferences"));
   assert.ok(accountRlsTest.includes("delete-account-history"));
+  assert.ok(accountRlsTest.includes("delete-account-comments"));
+  assert.ok(accountRlsTest.includes("delete-account-ratings"));
+  assert.ok(accountRlsTest.includes("delete-account-reports"));
+  assert.ok(accountRlsTest.includes("delete-account-profile"));
+  assert.ok(accountRlsTest.includes("comment-survives-other-deletion"));
   assert.ok(accountRlsTest.includes("rollback;"));
 });
