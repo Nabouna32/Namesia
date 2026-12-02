@@ -1,6 +1,6 @@
 name: Namesia MCP — Shell runner
 
-run-name: Namesia MCP shell ${{ inputs.request_id }}
+run-name: Namesia MCP shell ${{ inputs.request_id }} (${{ inputs.ref }})
 
 on:
   workflow_dispatch:
