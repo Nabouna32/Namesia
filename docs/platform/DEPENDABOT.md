@@ -1,7 +1,7 @@
 # Exploitation de Dependabot
 
-- **Version :** 1.2
-- **Mis à jour le :** 2026-12-02 20:30:00 (Europe/Paris)
+- **Version :** 1.3
+- **Mis à jour le :** 2026-12-02 21:25:00 (Europe/Paris)
 
 ## Périmètre
 
@@ -32,7 +32,7 @@ Le workflow [`refresh-dependency-lock.yml`](../../.github/workflows/refresh-depe
 2. `npm ci --ignore-scripts --no-audit --no-fund` pour vérifier que le lockfile généré est installable ;
 3. publie `package-lock.json` comme artefact `dependency-lockfile`, conservé un jour.
 
-Récupérer cet artefact depuis le run de la branche et intégrer le fichier généré dans la même PR que la modification de `package.json`. Le workflow ne pousse aucun commit et ne possède qu'un accès `contents: read`. La CI principale reste responsable des tests, types, audit et build.
+Le workflow intègre automatiquement le lockfile généré dans la branche avec un commit `github-actions[bot]`, puis déclenche explicitement la CI principale via `workflow_dispatch`. Le checkout conserve `persist-credentials: false` ; le jeton `GITHUB_TOKEN` n'est disponible que dans la dernière étape, après l'installation npm sans scripts. Les permissions `contents: write` et `actions: write` sont limitées à ce job, lui-même limité aux branches `chore/refresh-*` et `chore/deps-*`. L'artefact d'un jour reste disponible pour inspection. La CI principale exécute ensuite tests, types, audit et build sur le commit qui contient le lockfile généré.
 
 ## Revue et fusion
 
