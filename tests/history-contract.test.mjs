@@ -15,7 +15,8 @@ const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta
 
 test("l’historique est désactivé par défaut et isolé par compte", () => {
   assert.match(historyMigration, /history_enabled boolean not null default false/);
-  assert.match(historyIndexMigration, /create index if not exists user_name_history_name_id_idx\\s+on public\\.user_name_history \\(name_id\\)/i);
+  assert.match(historyIndexMigration, /create index if not exists user_name_history_name_id_idx/i);
+  assert.match(historyIndexMigration, /on public\.user_name_history \(name_id\)/i);
   assert.match(historyMigration, /alter table public\.user_name_history enable row level security/);
   assert.match(historyMigration, /using \(\(select auth\.uid\(\)\) = user_id\)/);
   assert.match(historyMigration, /interval '30 days'/);
