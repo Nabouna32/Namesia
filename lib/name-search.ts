@@ -81,17 +81,28 @@ export function suggestSimilarNames(names: NameIndexEntry[], searchTerm: string)
   const term = normalizeSearchTerm(searchTerm);
   if (term.length < 4) return [];
 
-  if (names.some((name) => normalizeSearchTerm(name.name) === term)) return [];
-
   const limit = term.length >= 8 ? 2 : 1;
-  return names
-    .flatMap((name) => {
-      const normalizedName = normalizeSearchTerm(name.name);
-      if (normalizedName.includes(term)) return [];
-      const distance = boundedEditDistance(term, normalizedName, limit);
-      return distance <= limit ? [{ name, distance }] : [];
-    })
-    .sort((a, b) => a.distance - b.distance || a.name.name.localeCompare(b.name.name, "fr"))
-    .slice(0, 5)
-    .map(({ name }) => name);
+  const closest: { name: NameIndexEntry; distance: number }[] = [];
+
+  for (const name of names) {
+    const normalizedName = normalizeSearchTerm(name.name);
+    if (normalizedName === term) return [];
+    if (normalizedName.includes(term)) continue;
+
+    const distance = boundedEditDistance(term, normalizedName, limit);
+    if (distance > limit) continue;
+
+    const candidate = { name, distance };
+    const insertionIndex = closest.findIndex((current) => (
+      distance < current.distance
+      || (distance === current.distance && name.name.localeCompare(current.name.name, "fr") < 0)
+    ));
+
+    if (insertionIndex === -1) closest.push(candidate);
+    else closest.splice(insertionIndex, 0, candidate);
+
+    if (closest.length > 5) closest.pop();
+  }
+
+  return closest.map(({ name }) => name);
 }
