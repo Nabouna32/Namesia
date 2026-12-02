@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.46
-- **Mis à jour le :** 2026-12-02 12:21:15 (Europe/Paris)
+- **Version :** 5.47
+- **Mis à jour le :** 2026-12-02 12:23:15 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -46,7 +46,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - **PR #453 — Suppression autonome du compte :** fusionnée dans `main` au commit `3a03d35fa3d2e7d675da53c16c0bcf2e60b05f21`. CI [#46864039826](https://github.com/Nabouna32/Namesia/actions/runs/46864039826) (Deno, tests, types et build), sécurité [#46864039833](https://github.com/Nabouna32/Namesia/actions/runs/46864039833) et Preview [#46864039830](https://github.com/Nabouna32/Namesia/actions/runs/46864039830) réussies sur le SHA `e8924be9ad460e7e37b1f49ca81381bb5e952955`. Les contrôles HTTP Preview sont passés ; Chromium/Playwright ont été ignorés sans label diagnostique. Le Worker 115 est à 100 % ; l'Edge Function reste à déployer via l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431).
 
-- **PR #455 — Communauté et administration :** PR ouverte sur `main`. Elle ajoute notes, commentaires modérés, signalements, export JSON des données personnelles et statistiques agrégées. Les migrations sont appliquées sur Supabase et les types régénérés depuis le schéma actif. La CI doit être relancée sur le HEAD courant après les corrections successives ; aucun label de diagnostic Playwright n'est posé.
+- **PR #455 — Communauté et administration :** PR ouverte sur `main`. Elle ajoute notes, commentaires modérés, signalements avec retrait de contenu, export JSON des données personnelles et statistiques agrégées. Les migrations sont appliquées sur Supabase et les types régénérés depuis le schéma actif. Le run CI `46870405247` sur le SHA `225fb642835cd15bb76911f1ae3674c3efb7209b` a validé audit production, types et build ; 294 tests sur 295 ont réussi. L'unique échec était le contrat de sélecteurs CSS dupliqués (`.metricLabel`) ; les classes des nouvelles compositions ont été préfixées pour supprimer les collisions. La CI doit être relancée sur le HEAD courant. Aucun label de diagnostic Playwright n'est posé.
 - **PR #452 — Alléger la validation navigateur :** fusionnée dans `main` au commit `af414c88642888c141ad77547dc16e724a640b69`. CI [#46861388424](https://github.com/Nabouna32/Namesia/actions/runs/46861388424), Preview [#46861388426](https://github.com/Nabouna32/Namesia/actions/runs/46861388426) et sécurité des workflows [#46861388431](https://github.com/Nabouna32/Namesia/actions/runs/46861388431) réussies sur le SHA `940e8daeb10a5e6767327cfe7fdaefa2cc889260`. Les vérifications HTTP sont passées ; Chromium et Playwright ont été ignorés faute de label diagnostique. Le Worker `namesia` a été observé en version 114 à 100 % après fusion (10:29:58 UTC).
 - **Mise en service de la suppression :** l'interface vérifie la disponibilité de l'Edge Function avant d'activer le bouton. La fonction n'étant pas encore déployée, aucune suppression de compte n'est actuellement proposée en production. L'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) doit configurer le déploiement CI Supabase ; aucun secret n'est affiché ni contourné.
 
