@@ -100,7 +100,7 @@ export function AdminAnalyticsClient() {
       </section>
 
       <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsTrendCard}>
-        <h2 id="analytics-trend-title">Activité quotidienne sur 30 jours</h2>
+        <h2 className={styles.adminAnalyticsTrendTitle} id="analytics-trend-title">Activité quotidienne sur 30 jours</h2>
         <p className={styles.adminAnalyticsTrendCaption}>Volumes agrégés par jour UTC. Aucun parcours individuel ni page consultée n'est enregistré.</p>
         <div className={styles.adminAnalyticsTrendTableContainer}>
           <table className={styles.adminAnalyticsTrendTable} aria-labelledby="analytics-trend-title">
