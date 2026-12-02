@@ -149,11 +149,12 @@ export async function dispatchWorkflow(
 }> {
   const requestId = crypto.randomUUID();
   const repoPath = namesiaRepositoryPath(env);
+  const dispatchRef = "main";
   const dispatch = await githubApiRequest(
     env,
     "POST",
     repoPath + "/actions/workflows/" + encodeURIComponent(workflowFile) + "/dispatches",
-    { ref, inputs: { ...inputs, request_id: requestId } }
+    { ref: dispatchRef, inputs: { ...inputs, ref, request_id: requestId } }
   );
 
   if (!dispatch.ok) {
@@ -164,11 +165,12 @@ export async function dispatchWorkflow(
     "https://github.com/" + env.NAMESIA_GITHUB_REPOSITORY +
     "/actions/workflows/" + encodeURIComponent(workflowFile);
 
-  const run = await findWorkflowRun(env, workflowFile, ref, requestId);
+  const run = await findWorkflowRun(env, workflowFile, dispatchRef, requestId);
   return {
     requestId,
     workflow: workflowFile,
     ref,
+    dispatchRef,
     runId: run?.id ?? null,
     runUrl: run?.html_url ?? null,
     workflowRunsUrl
