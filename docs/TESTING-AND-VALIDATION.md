@@ -1,10 +1,19 @@
 # Tests et validation — Namesia
 
-- **Version :** 1.6
-- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-12-02 12:43:54 (Europe/Paris)
 - **Portée :** stratégie de tests, vérification des comportements et diagnostics
 
 Ce guide définit quels comportements protéger et comment valider les changements. Les workflows exécutés et les résultats CI sont décrits dans [GitHub Actions](platform/GITHUB-ACTIONS.md). Les diagnostics visuels s'exécutent sur les Previews Cloudflare décrites dans [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
+
+## Priorité des contrôles
+
+La validation doit protéger les comportements critiques sans faire de chaque diagnostic de présentation un prérequis à la livraison.
+
+- **Bloquants :** sécurité et permissions/RLS, intégrité des données et migrations, authentification, suppression et export des données personnelles, tests métier et contrats des comportements modifiés, type-check, build et contrôles HTTP essentiels de Preview/déploiement.
+- **Facultatifs par défaut :** captures, revue visuelle de finition, assertions CSS transitoires et scénarios Playwright purement cosmétiques. La suite navigateur complète s'exécute uniquement sur demande via le label `diagnostic-playwright`.
+- Un diagnostic facultatif rouge doit être qualifié : défaut réel, test obsolète, panne externe ou écart cosmétique. Il peut être suivi séparément et ne bloque pas un chantier indépendant. Toute dérogation est nommée et documentée dans la PR avec son risque et son suivi.
+- Un scénario navigateur qui protège un parcours critique n'est pas cosmétique par nature : sa nécessité doit être évaluée selon le risque du changement. Les tests de sécurité et d'intégrité ne deviennent jamais facultatifs pour accélérer une livraison.
 
 ## Stratégie de validation
 
