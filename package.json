@@ -32,7 +32,7 @@
   },
   "type": "module",
   "overrides": {
-    "terser": "5.51.3",
-    "ws": "8.23.0"
+    "terser": "5.51.4",
+    "ws": "8.23.1"
   }
 }
