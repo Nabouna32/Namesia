@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.42
-- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
+- **Version :** 5.43
+- **Mis à jour le :** 2026-12-02 11:44:52 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -43,6 +43,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Travaux en cours
 
+- **PR #453 — Suppression autonome du compte :** parcours Auth et Edge Function ajoutés ; la migration `20261202103116_prevent_last_admin_deletion` est appliquée. CI [#46864039826](https://github.com/Nabouna32/Namesia/actions/runs/46864039826) (Deno, tests, types et build), sécurité [#46864039833](https://github.com/Nabouna32/Namesia/actions/runs/46864039833) et Preview [#46864039830](https://github.com/Nabouna32/Namesia/actions/runs/46864039830) réussies sur le SHA `e8924be9ad460e7e37b1f49ca81381bb5e952955`. Les contrôles HTTP Preview sont passés ; Chromium/Playwright ont été ignorés sans label diagnostique. La fonction n'est pas encore déployée : l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) reste requise.
+
 - **PR #452 — Alléger la validation navigateur :** fusionnée dans `main` au commit `af414c88642888c141ad77547dc16e724a640b69`. CI [#46861388424](https://github.com/Nabouna32/Namesia/actions/runs/46861388424), Preview [#46861388426](https://github.com/Nabouna32/Namesia/actions/runs/46861388426) et sécurité des workflows [#46861388431](https://github.com/Nabouna32/Namesia/actions/runs/46861388431) réussies sur le SHA `940e8daeb10a5e6767327cfe7fdaefa2cc889260`. Les vérifications HTTP sont passées ; Chromium et Playwright ont été ignorés faute de label diagnostique. Le Worker `namesia` a été observé en version 114 à 100 % après fusion (10:29:58 UTC).
 - **Suppression de compte :** la branche `feat/account-deletion` ajoute le parcours de suppression avec mot de passe courant, confirmation `SUPPRIMER`, vérification d'origine, Edge Function Auth Admin et protection SQL du dernier administrateur. La migration `20261202103116_prevent_last_admin_deletion` est appliquée. La fonction n'est pas encore déployée et l'interface garde le bouton désactivé jusqu'à sa disponibilité : l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) doit configurer les paramètres GitHub requis. Le retour après connexion vers `/historique` est également corrigé.
 
@@ -52,7 +54,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - **PR #426 —** [Finaliser l’identité Namesia et harmoniser l’interface Material 3](https://github.com/Nabouna32/Namesia/pull/426) fusionnée dans `main` le 30 novembre 2026 au commit `6fee624ddd82a5edae24fb3e7e8d449a0cb175f7`. Les vérifications, la sécurité des workflows et le déploiement Cloudflare sont réussis sur ce SHA ; les contrôles post-déploiement du Worker et de la frontière administrateur sont verts.
 - **PR #432 —** [Auditer et aligner AlertDialog sur AndroidX Material 3](https://github.com/Nabouna32/Namesia/pull/432) fusionnée dans `main` au commit `f7e3e605e2a66541b6b2da47aa7cd7ffaf27c50f`. Vérifications, sécurité, Preview, 24 tests Playwright, commentaire Preview et contrôles post-déploiement réussis. L'audit AlertDialog reste partiel jusqu'à comparaison native AndroidX et validation des pointeurs tactiles hybrides.
 - **SearchBar :** l'audit AndroidX de la PR #433 est fusionné dans `main` ; les vérifications, les tests Playwright et le déploiement de production sont réussis sur les SHA documentés ci-dessus.
-- **Données personnelles :** favoris et historique opt-in sont implémentés. La suppression du compte est en cours dans la branche `feat/account-deletion` : Edge Function avec réauthentification, confirmation explicite, contrôle d'origine et protection SQL du dernier administrateur. Le déploiement de la fonction reste conditionné par l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431), qui doit configurer le secret `SUPABASE_ACCESS_TOKEN` et la variable `SUPABASE_PROJECT_REF`. Le suivi fonctionnel est dans [#404](https://github.com/Nabouna32/Namesia/issues/404).
+- **Données personnelles :** favoris et historique opt-in sont implémentés. Le parcours de suppression autonome est proposé dans la PR [#453](https://github.com/Nabouna32/Namesia/pull/453) : Edge Function avec réauthentification, confirmation explicite, contrôle d'origine et protection SQL du dernier administrateur. Le déploiement de la fonction reste conditionné par l'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431), qui doit configurer le secret `SUPABASE_ACCESS_TOKEN` et la variable `SUPABASE_PROJECT_REF`. Le suivi fonctionnel est dans [#404](https://github.com/Nabouna32/Namesia/issues/404).
 - **Pages institutionnelles :** les pages À propos, confidentialité et mentions légales restent à construire ; les informations réelles de l'éditeur et les pratiques à publier sont demandées dans [#430](https://github.com/Nabouna32/Namesia/issues/430). Aucun contenu juridique fictif ne doit être publié.
 
 - **PR #403 —** [Comptes Namesia et favoris liés au compte](https://github.com/Nabouna32/Namesia/pull/403) fusionnée dans `main` le 27 novembre 2026.
