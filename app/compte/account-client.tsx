@@ -12,6 +12,7 @@ import { Snackbar } from "@/components/material3/Snackbar";
 import { TextField } from "@/components/material3/TextField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { validatePassword } from "@/lib/auth-password";
+import { readAllPersonalDataPages } from "@/lib/personal-data-export";
 import styles from "./account.module.css";
 
 export type AccountMode = "login" | "register" | "forgot" | "recovery" | "change";
@@ -300,27 +301,49 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
 
     try {
       const [
-        favoritesResult,
+        favorites,
         preferencesResult,
-        historyResult,
-        ratingsResult,
-        commentsResult,
-        reportsResult
+        history,
+        ratings,
+        comments,
+        reports
       ] = await Promise.all([
-        supabase.from("user_favorites").select("name_id, created_at").order("created_at", { ascending: false }),
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.from("user_favorites")
+            .select("name_id, created_at", includeExactCount ? { count: "exact" } : undefined)
+            .order("created_at", { ascending: false })
+            .order("name_id", { ascending: true })
+            .range(start, end)
+        ),
         supabase.from("user_preferences").select("history_enabled, updated_at").maybeSingle(),
-        supabase.from("user_name_history").select("name_id, last_viewed_at, created_at").order("last_viewed_at", { ascending: false }),
-        supabase.rpc("get_my_name_ratings"),
-        supabase.rpc("get_my_name_comments"),
-        supabase.rpc("get_my_name_comment_reports")
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.from("user_name_history")
+            .select("name_id, last_viewed_at, created_at", includeExactCount ? { count: "exact" } : undefined)
+            .order("last_viewed_at", { ascending: false })
+            .order("name_id", { ascending: true })
+            .range(start, end)
+        ),
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.rpc("get_my_name_ratings", {}, includeExactCount ? { count: "exact" } : undefined)
+            .order("updated_at", { ascending: false })
+            .order("name_id", { ascending: true })
+            .range(start, end)
+        ),
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.rpc("get_my_name_comments", {}, includeExactCount ? { count: "exact" } : undefined)
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(start, end)
+        ),
+        readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.rpc("get_my_name_comment_reports", {}, includeExactCount ? { count: "exact" } : undefined)
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(start, end)
+        )
       ]);
 
-      if (favoritesResult.error) throw favoritesResult.error;
       if (preferencesResult.error) throw preferencesResult.error;
-      if (historyResult.error) throw historyResult.error;
-      if (ratingsResult.error) throw ratingsResult.error;
-      if (commentsResult.error) throw commentsResult.error;
-      if (reportsResult.error) throw reportsResult.error;
 
       const exportData = {
         format: "namesia-personal-data",
@@ -331,11 +354,11 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           createdAt: session.user.created_at
         },
         preferences: preferencesResult.data,
-        favorites: favoritesResult.data,
-        history: historyResult.data,
-        ratings: ratingsResult.data,
-        comments: commentsResult.data,
-        reports: reportsResult.data
+        favorites: favorites,
+        history: history,
+        ratings: ratings,
+        comments: comments,
+        reports: reports
       };
 
       const file = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
