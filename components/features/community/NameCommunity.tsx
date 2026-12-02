@@ -18,7 +18,7 @@ type PublicComment = {
 type OwnComment = {
   id: string;
   body: string;
-  status: "pending" | "published" | "rejected";
+  status: string;
   created_at: string;
   updated_at: string;
 };
@@ -166,13 +166,15 @@ export function NameCommunity({
     setFeedback(null);
 
     try {
-      const { error } = await supabase.from("name_ratings").upsert({
-        name_id: nameId,
-        user_id: session.user.id,
-        rating
-      }, { onConflict: "name_id,user_id" });
+      const result = ownRating === null
+        ? await supabase.from("name_ratings").insert({
+          name_id: nameId,
+          user_id: session.user.id,
+          rating
+        })
+        : await supabase.from("name_ratings").update({ rating }).eq("name_id", nameId);
 
-      if (error) throw error;
+      if (result.error) throw result.error;
 
       const publicData = await loadPublicData(nameId);
       setRatingSummary(publicData.summary);
@@ -258,28 +260,33 @@ export function NameCommunity({
     setBusy(true);
     setFeedback(null);
 
-    const { error } = await supabase.from("name_comment_reports").insert({
-      comment_id: reportTarget,
-      reporter_id: session.user.id,
-      reason: reportReason,
-      details: reportDetails.trim() || null
-    });
+    try {
+      const { error } = await supabase.from("name_comment_reports").insert({
+        comment_id: reportTarget,
+        reporter_id: session.user.id,
+        reason: reportReason,
+        details: reportDetails.trim() || null
+      });
 
-    setBusy(false);
-    if (error) {
+      if (error) {
+        if (error.code === "23505") {
+          throw new Error("Vous avez déjà signalé ce commentaire.");
+        }
+        throw error;
+      }
+
+      setReportTarget(null);
+      setReportDetails("");
+      setFeedback({ severity: "success", message: "Merci. Votre signalement a été transmis à la modération." });
+    } catch (error) {
       console.error("Envoi du signalement impossible :", error);
       setFeedback({
-        severity: error.code === "23505" ? "info" : "error",
-        message: error.code === "23505"
-          ? "Vous avez déjà signalé ce commentaire."
-          : "Le signalement n'a pas pu être envoyé."
+        severity: error instanceof Error && error.message === "Vous avez déjà signalé ce commentaire." ? "info" : "error",
+        message: error instanceof Error ? error.message : "Le signalement n'a pas pu être envoyé."
       });
-      return;
+    } finally {
+      setBusy(false);
     }
-
-    setReportTarget(null);
-    setReportDetails("");
-    setFeedback({ severity: "success", message: "Merci. Votre signalement a été transmis à la modération." });
   }
 
   const loginUrl = `/compte?redirect=${encodeURIComponent(`/prenoms/${slug}`)}`;
