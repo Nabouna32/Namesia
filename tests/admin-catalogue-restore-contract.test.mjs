@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-const migration = await readFile(new URL("../supabase/migrations/20261202135200_admin_catalogue_restore.sql",import.meta.url),"utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261202125554_admin_catalogue_restore.sql",import.meta.url),"utf8");
+const hardening = await readFile(new URL("../supabase/migrations/20261202130106_harden_admin_catalogue_restore_validation.sql",import.meta.url),"utf8");
 const route = await readFile(new URL("../app/api/admin/prenoms/restore/route.ts",import.meta.url),"utf8");
 const client = await readFile(new URL("../app/admin/admin-client.tsx",import.meta.url),"utf8");
 const parser = await readFile(new URL("../lib/admin-catalogue-restore.ts",import.meta.url),"utf8");
@@ -21,6 +22,6 @@ test("l’API borne le fichier, contrôle l’administrateur et renvoie un résu
 });
 test("le contrat valide les versions, statuts et associations avant envoi",()=>{
   assert.match(parser,/formatVersion/); assert.match(parser,/published_at/); assert.match(parser,/symbolic_associations/);
-  assert.match(parser,/namesSkipped/); assert.match(client,/Restaurer depuis une sauvegarde JSON/);
+  assert.match(parser,/namesSkipped/); assert.match(client,/Restaurer une sauvegarde du catalogue/);
   assert.match(client,/slugs déjà présents sont ignorés/); assert.match(client,/api\/admin\/prenoms\/restore/);
 });

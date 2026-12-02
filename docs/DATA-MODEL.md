@@ -2,7 +2,7 @@
 
 - **Statut :** modèle cible retenu pour la V1
 - **Version :** 2.13
-- **Mis à jour le :** 2026-12-02 13:52:00 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 14:01:51 (Europe/Paris)
 
 ## 1. Principes
 
