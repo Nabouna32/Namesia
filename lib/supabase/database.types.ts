@@ -412,6 +412,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_namesia_admin_catalogue_export: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_namesia_admin_catalogue_health: {
         Args: Record<PropertyKey, never>
         Returns: Json
