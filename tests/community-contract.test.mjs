@@ -5,6 +5,7 @@ import test from "node:test";
 const migration = await readFile(new URL("../supabase/migrations/20261202105402_name_community_and_admin_analytics.sql", import.meta.url), "utf8");
 const indexMigration = await readFile(new URL("../supabase/migrations/20261202105428_index_name_community_user_foreign_keys.sql", import.meta.url), "utf8");
 const publicPolicyMigration = await readFile(new URL("../supabase/migrations/20261202110015_split_name_comments_public_policy.sql", import.meta.url), "utf8");
+const exportMigration = await readFile(new URL("../supabase/migrations/20261202111722_add_personal_comments_export_rpc.sql", import.meta.url), "utf8");
 const nameCommunity = await readFile(new URL("../components/features/community/NameCommunity.tsx", import.meta.url), "utf8");
 const adminCommunityApi = await readFile(new URL("../app/api/admin/community/route.ts", import.meta.url), "utf8");
 const adminAnalyticsApi = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
@@ -66,6 +67,13 @@ test("la fiche prénom propose les interactions et masque les écritures hors pr
   assert.match(nameCommunity, /user_id: session\.user\.id/);
   assert.doesNotMatch(nameCommunity, /select\("[^"]*user_id/);
   assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| !personalDataLoaded \|\| busy\}/);
+});
+
+test("l’export des commentaires reste limité au compte authentifié", () => {
+  assert.match(exportMigration, /private\.get_my_name_comments\(\)[\s\S]*?security definer[\s\S]*?c\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(exportMigration, /public\.get_my_name_comments\(\)[\s\S]*?security invoker/);
+  assert.match(exportMigration, /grant execute on function public\.get_my_name_comments\(\) to authenticated/);
+  assert.doesNotMatch(exportMigration, /grant execute on function public\.get_my_name_comments\(\) to anon/);
 });
 
 test("les outils administrateur protègent la modération et les statistiques", () => {
