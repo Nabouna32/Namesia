@@ -30,5 +30,5 @@ test("la documentation présente le seuil comme une protection approximative, pa
   assert.match(cloudflareDocs, /Durable Objects/);
   assert.match(decision, /clé constante/);
   assert.match(decision, /approximatifs/);
-  assert.match(supabaseDocs, /RPC Supabase publique reste appelable directement[\s\S]*?contournent le binding/);
+  assert.match(supabaseDocs, /RPC Supabase publique[\s\S]*?reste appelable directement[\s\S]*?contournent le binding/);
 });
