@@ -59,7 +59,7 @@ Le serveur MCP est un paquet indépendant de l'application web. Son workflow dé
 3. Tests Node des contrats OAuth, allowlist GitHub, scopes, origine API et frontières des runners.
 4. Build Wrangler en `--dry-run` ; aucune publication n'est effectuée par ce job.
 
-Les tests purs du Worker sont également inclus dans `tests/namesia-mcp-core.test.mjs` et `tests/namesia-mcp-contract.test.mjs`. Les workflows racine `ci.yml` et `cloudflare.yml` ignorent les changements MCP-only ; le workflow dédié reste le contrôle obligatoire pour ce périmètre.
+Les tests purs du Worker sont également inclus dans `tests/namesia-mcp-core.test.mjs` et `tests/namesia-mcp-contract.test.mjs`. Le workflow racine `ci.yml` ignore les changements MCP-only ; `cloudflare.yml` ignore ces changements sur push vers `main`, mais conserve la Preview des PR. La suite Playwright complète reste opt-in. Le workflow MCP dédié reste le contrôle obligatoire pour ce périmètre.
 
 Les workflows `mcp-runner.yml` et `mcp-playwright.yml` sont déclenchés uniquement par le serveur MCP après consentement `mcp:runner`. Ils utilisent des runners GitHub Actions éphémères, sans secrets du dépôt injectés dans les commandes ou scripts arbitraires. Les artefacts sont conservés un jour ; les traces Playwright sont facultatives. Les commandes et scripts fournis sont visibles dans l'événement GitHub Actions et ne doivent contenir aucun secret.
 
