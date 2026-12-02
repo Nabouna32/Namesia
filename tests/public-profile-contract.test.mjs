@@ -34,6 +34,7 @@ test("les écritures de profil passent par une RPC authentifiée et contrôlée 
   assert.match(hardeningMigration, /revoke select \(user_id\) on table public\.user_profiles from authenticated/);
   assert.match(hardeningMigration, /revoke all on function private\.set_user_profile_updated_at\(\) from public, anon, authenticated/);
   assert.ok(lookupMigration.includes("create policy user_profiles_select_owner"));
+  assert.ok(lookupMigration.includes("using ((select auth.uid()) = user_id);"));
   assert.ok(lookupMigration.includes("private.get_public_profile(p_handle text)"));
   assert.ok(lookupMigration.includes("public.get_public_profile(p_handle text)"));
 });
@@ -63,6 +64,8 @@ test("le membre contrôle l’activation et la désactivation depuis son espace 
   assert.ok(publicPage.includes('rpc("get_public_profile_comments"'));
   assert.ok(publicPage.includes('rpc("get_public_profile"'));
   assert.match(rlsTest, /anon-private-profile/);
+  assert.match(rlsTest, /anon-private-profile-rpc/);
+  assert.match(rlsTest, /anon-public-profile-rpc/);
   assert.match(rlsTest, /authenticated-public-profile-direct/);
   assert.match(rlsTest, /authenticated-public-profile-rpc/);
   assert.match(rlsTest, /public-name-comment-private-author-redacted/);
