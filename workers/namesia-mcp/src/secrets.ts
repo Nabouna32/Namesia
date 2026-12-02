@@ -89,11 +89,17 @@ export async function setGitHubActionSecret(
   await sodium.ready;
   const keyBytes = sodium.from_base64(publicKey.key, sodium.base64_variants.ORIGINAL);
   const messageBytes = sodium.from_string(value);
-  const encryptedBytes = sodium.crypto_box_seal(messageBytes, keyBytes);
-  const encryptedValue = sodium.to_base64(
-    encryptedBytes,
-    sodium.base64_variants.ORIGINAL
-  );
+  let encryptedValue: string;
+  try {
+    const encryptedBytes = sodium.crypto_box_seal(messageBytes, keyBytes);
+    encryptedValue = sodium.to_base64(
+      encryptedBytes,
+      sodium.base64_variants.ORIGINAL
+    );
+    sodium.memzero(encryptedBytes);
+  } finally {
+    sodium.memzero(messageBytes);
+  }
 
   const response = await githubApiRequest(
     env,
