@@ -101,6 +101,15 @@ begin
     raise exception 'Saving a draft must update its timestamp';
   end if;
 
+  if not pg_catalog.has_function_privilege('anon', 'public.get_public_institutional_content()', 'EXECUTE') then
+    raise exception 'Anonymous users must be able to read the published snapshot endpoint';
+  end if;
+
+  v_public := public.get_public_institutional_content();
+  if v_public is not null then
+    raise exception 'Public reads must never expose an unpublished private draft';
+  end if;
+
   begin
     perform public.save_admin_institutional_settings(
       pg_catalog.jsonb_build_object('unexpectedField', 'not allowed')
