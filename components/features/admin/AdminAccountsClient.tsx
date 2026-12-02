@@ -97,11 +97,14 @@ export function AdminAccountsClient() {
         <ul className={styles.accountList}>
           {result.accounts.map((account) => (
             <li key={account.id}>
-              <ListItem
-                overlineContent={`ID interne · ${account.id.slice(0, 8)}`}
-                headline={account.email ?? "Adresse indisponible"}
-                supportingContent={`Créé le ${dateFormatter.format(new Date(account.createdAt))} · Dernière connexion : ${account.lastSignInAt ? dateFormatter.format(new Date(account.lastSignInAt)) : "jamais"} · Statut : ${account.status === "suspended" ? "suspendu" : "actif"} · Rôle : ${account.isAdmin ? "administrateur" : "membre"} · Commentaires : ${account.commentsCount} · Notes : ${account.ratingsCount}`}
-              />
+              <div className={styles.accountRow}>
+                <ListItem
+                  overlineContent={`ID interne · ${account.id.slice(0, 8)}`}
+                  headline={account.email ?? "Adresse indisponible"}
+                  supportingContent={`Créé le ${dateFormatter.format(new Date(account.createdAt))} · Dernière connexion : ${account.lastSignInAt ? dateFormatter.format(new Date(account.lastSignInAt)) : "jamais"} · Statut : ${account.status === "suspended" ? "suspendu" : "actif"} · Rôle : ${account.isAdmin ? "administrateur" : "membre"} · Commentaires : ${account.commentsCount} · Notes : ${account.ratingsCount}`}
+                />
+                <Button href={`/admin/accounts/${account.id}`} variant="outlined">Contributions</Button>
+              </div>
             </li>
           ))}
         </ul>
