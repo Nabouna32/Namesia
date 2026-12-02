@@ -169,9 +169,9 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
       ) : (
         <form className={styles.form} onSubmit={saveSettings}>
           {INSTITUTIONAL_SETTINGS_GROUPS.map((group) => (
-            <section className={styles.group} key={group.title} aria-labelledby={`institutional-group-${group.title}`}>
+            <section className={styles.group} key={group.id} aria-labelledby={`institutional-group-${group.id}`}>
               <div className={styles.groupHeading}>
-                <h3 id={`institutional-group-${group.title}`}>{group.title}</h3>
+                <h3 id={`institutional-group-${group.id}`}>{group.title}</h3>
                 <p>{group.description}</p>
               </div>
               <div className={styles.fields}>
