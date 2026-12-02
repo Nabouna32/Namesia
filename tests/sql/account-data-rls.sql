@@ -191,7 +191,7 @@ select 'B', 'delete-account-history', count(*)
 from public.user_name_history
 where user_id = (select user_id from pg_temp.rls_probe_users where account_label = 'B');
 
-do $
+do $account_rls$
 begin
   if (select count(*) from pg_temp.rls_probe_results) <> 19 then
     raise exception 'Le test RLS et de suppression doit produire exactement 19 résultats.';
@@ -224,7 +224,7 @@ begin
     raise exception 'Un compte peut lire ou supprimer les données de l’autre compte.';
   end if;
 end;
-$$;
+$account_rls$;
 
 select account_label, resource_label, visible_rows
 from pg_temp.rls_probe_results
