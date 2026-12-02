@@ -461,6 +461,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_public_institutional_content: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_public_name_comments: {
         Args: { p_name_id: string }
         Returns: {
