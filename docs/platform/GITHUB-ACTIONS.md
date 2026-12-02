@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.20
-- **Mis à jour le :** 2026-12-02 12:45:26 (Europe/Paris)
+- **Version :** 1.21
+- **Mis à jour le :** 2026-12-02 15:52:22 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -32,6 +32,7 @@ Déclencheurs : PR ouvertes, synchronisées, réouvertes, labellisées ou fermé
 
 - Les PR internes peuvent obtenir une Preview Cloudflare si le dépôt source est le dépôt Namesia, si l'auteur n'est pas Dependabot et si `CLOUDFLARE_DEPLOY_ENABLED` vaut `true`.
 - Les PR de forks et Dependabot ne reçoivent pas les secrets Cloudflare et ne créent pas de Preview.
+- Les pushes sur `main` qui ne modifient que `docs/**` ou des fichiers Markdown n'exécutent pas le build/déploiement du Worker de production. Les PR documentaires conservent leurs vérifications CI et leur Preview.
 - Chaque Preview est contrôlée par des requêtes HTTP essentielles (routes publiques, Open Graph, compte et frontière administrateur) et doit rester sans données privées et porter `X-Robots-Tag: noindex`.
 - La suite Playwright complète n'est plus exécutée par défaut à chaque PR. Elle est déclenchée à la demande par le label `diagnostic-playwright`, qui active également les captures/traces diagnostiques ponctuelles. Sans ce label, Chromium n'est pas installé dans le job Preview.
 - Le job conserve un commentaire unique de Preview par PR : il met à jour le commentaire existant à chaque nouveau déploiement, crée le commentaire uniquement lors de la première Preview et supprime les doublons historiques du bot. Un marqueur HTML identifie ce commentaire sans polluer son affichage.
