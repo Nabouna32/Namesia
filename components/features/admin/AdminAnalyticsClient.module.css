@@ -146,3 +146,25 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
+
+.adminAnalyticsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.adminAnalyticsHeader .adminAnalyticsDisclaimer {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 640px) {
+  .adminAnalyticsHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .adminAnalyticsHeader button {
+    width: 100%;
+  }
+}
