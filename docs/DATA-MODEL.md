@@ -102,6 +102,10 @@ Cette table ne stocke aucun mot de passe et ne constitue pas un second système 
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
 
+### Consultation administrative des comptes
+
+La RPC `public.get_namesia_admin_accounts(integer, integer, text)` retourne une page de comptes à l'administration uniquement. Elle vérifie elle-même que `auth.uid()` appartient à `private.admin_users`, limite les pages à 100 lignes et recherche uniquement dans l'adresse e-mail ou l'identifiant Auth. Les champs retournés sont l'identifiant interne, l'e-mail, les dates de création et de dernière connexion, le statut calculé depuis `banned_until`, l'indication administrateur et les compteurs de commentaires et de notes. Aucun mot de passe, jeton, métadonnée Auth ou contenu de contribution n'est retourné. L'exécution est accordée à `authenticated`, mais la vérification d'autorisation dans la fonction reste obligatoire.
+
 ### user_favorites
 
 Favoris personnels d'un compte Namesia, synchronisés entre appareils.
