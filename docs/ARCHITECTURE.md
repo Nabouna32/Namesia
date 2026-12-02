@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.30
-- **Mis à jour le :** 2026-12-02 20:50:00 (Europe/Paris)
+- **Version :** 4.31
+- **Mis à jour le :** 2026-12-02 21:00:00 (Europe/Paris)
 
 ## Structure de la page
 
@@ -47,7 +47,7 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - Les sessions sont gérées par `@supabase/ssr` dans des cookies de même origine (`SameSite=Lax`, `Secure` en production) avec le flux PKCE. Ces cookies ne sont pas `HttpOnly`, car le client navigateur Supabase doit les lire ; la prévention des XSS reste donc essentielle. Les routes API lisent la session depuis les cookies et vérifient l'identité avec `auth.getUser()` avant de réévaluer les droits administrateur côté serveur ; aucun jeton Bearer n'est transmis manuellement par l'interface. Les mutations administrateur exigent un `Origin` identique à l'origine de la requête. Le navigateur ne décide jamais du rôle.
 - Les comptes ordinaires n'ont aucun droit d'administration. L'attribution du droit administrateur reste une opération privée explicite dans `private.admin_users`, séparée de l'identité Auth et inaccessible aux métadonnées modifiables par l'utilisateur.
 - Les comptes administrateurs existants conservent leur identifiant Auth et leur autorisation ; ils doivent définir leur premier mot de passe via le parcours « Mot de passe oublié ».
-- L'annuaire `/admin/accounts` ouvre une vue `/admin/accounts/[id]` des commentaires et notes d'un compte. La route API `GET /api/admin/accounts/[id]/contributions` utilise `requireAdmin`, valide l'UUID et la pagination, désactive le cache et appelle une RPC `SECURITY INVOKER` dont l'implémentation privée vérifie une seconde fois `private.admin_users`. La réponse n'inclut aucun identifiant Auth ni e-mail.
+- L'annuaire `/admin/accounts` ouvre une vue `/admin/accounts/[id]` des commentaires et notes d'un compte. La route API `GET /api/admin/accounts/[id]/contributions` utilise `requireAdmin`, valide l'UUID et la pagination, désactive le cache et appelle une RPC `SECURITY INVOKER` dont l'implémentation privée vérifie une seconde fois `private.admin_users`. La réponse n'inclut aucun identifiant Auth ni e-mail ; le booléen `accountExists` distingue un compte supprimé d'un compte existant sans contribution.
 - Les profils communautaires sont facultatifs et privés par défaut. Le membre choisit un pseudonyme unique depuis `/compte/profil` et active séparément sa visibilité ; aucune adresse e-mail, identité civile, avatar ou biographie n'est publiée. Les commentaires ne renvoient vers `/membres/[handle]` que si le membre a activé cette visibilité. La désactivation retire les liens sans supprimer les commentaires ; la suppression du compte efface le profil en cascade.
 - Les clients serveur, navigateur et administrateur sont typés avec `Database`, généré depuis le schéma PostgreSQL actif dans `lib/supabase/database.types.ts`. Les relations, colonnes et RPC sont contrôlées à la compilation.
 - `lib/supabase/config.ts` est l'unique frontière de configuration publique : elle exige l'URL et la clé, valide l'origine et impose HTTPS en production et réserve HTTP aux hôtes loopback en développement.
