@@ -313,33 +313,33 @@ export function NameCommunity({
   const loginUrl = `/compte?redirect=${encodeURIComponent(`/prenoms/${slug}`)}`;
 
   return (
-    <section id="communaute" className={styles.community} aria-labelledby="community-title">
-      <div className={styles.heading}>
+    <section id="communaute" className={styles.nameCommunityRoot} aria-labelledby="community-title">
+      <div className={styles.nameCommunityHeading}>
         <span className="profile-section-kicker">La communauté</span>
         <h2 id="community-title">Avis & notes sur {name}</h2>
         <p>Les notes sont personnelles. Les commentaires sont relus avant leur publication.</p>
       </div>
 
       {loading ? (
-        <p className={styles.state}>Chargement des avis et des notes…</p>
+        <p className={styles.nameCommunityState}>Chargement des avis et des notes…</p>
       ) : !publicDataLoaded ? (
         <Snackbar severity="error">Les avis et les notes n'ont pas pu être chargés.</Snackbar>
       ) : (
         <>
-          <div className={styles.panels}>
-            <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <div className={styles.nameCommunityPanels}>
+            <Card as="section" variant="outlined" interactive={false} className={styles.nameCommunityPanel}>
               <h3>Note de la communauté</h3>
-              <p className={styles.average}>
+              <p className={styles.nameCommunityAverage}>
                 {ratingSummary.rating_count > 0
                   ? `${ratingSummary.average_rating.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} / 5`
                   : "Pas encore de note"}
               </p>
-              <p className={styles.supporting}>
+              <p className={styles.nameCommunitySupporting}>
                 {ratingSummary.rating_count > 0
                   ? `${ratingSummary.rating_count.toLocaleString("fr-FR")} note(s)`
                   : "Soyez le premier à donner votre avis."}
               </p>
-              <div className={styles.ratingOptions} role="group" aria-label="Votre note sur cinq">
+              <div className={styles.nameCommunityRatingOptions} role="group" aria-label="Votre note sur cinq">
                 {[1, 2, 3, 4, 5].map((value) => (
                   <Button
                     key={value}
@@ -352,12 +352,12 @@ export function NameCommunity({
                   </Button>
                 ))}
               </div>
-              {session && ownRating !== null && <p className={styles.supporting}>Votre note : {ownRating} / 5</p>}
+              {session && ownRating !== null && <p className={styles.nameCommunitySupporting}>Votre note : {ownRating} / 5</p>}
               {!session && <Button href={loginUrl} variant="text">Connectez-vous pour noter</Button>}
-              {session && !isProduction && <p className={styles.supporting}>La participation est disponible sur le site de production.</p>}
+              {session && !isProduction && <p className={styles.nameCommunitySupporting}>La participation est disponible sur le site de production.</p>}
             </Card>
 
-            <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+            <Card as="section" variant="outlined" interactive={false} className={styles.nameCommunityPanel}>
               <h3>{ownComment ? "Votre commentaire" : "Écrire un commentaire"}</h3>
               {ownComment && (
                 <Snackbar severity={ownComment.status === "published" ? "success" : "warning"}>
@@ -381,7 +381,7 @@ export function NameCommunity({
                 supportingText={`${Array.from(commentText).length} / 1 000 caractères · 10 caractères minimum`}
               />
               {session && isProduction ? (
-                <div className={styles.commentActions}>
+                <div className={styles.nameCommunityCommentActions}>
                   <Button
                     variant="filled"
                     disabled={!personalDataLoaded || busy || Array.from(commentText.trim()).length < 10 || Array.from(commentText.trim()).length > 1000}
@@ -392,7 +392,7 @@ export function NameCommunity({
                   {ownComment && (
                     confirmOwnDelete ? (
                       <>
-                        <span className={styles.supporting}>Supprimer définitivement votre commentaire ?</span>
+                        <span className={styles.nameCommunitySupporting}>Supprimer définitivement votre commentaire ?</span>
                         <Button variant="outlined" disabled={!personalDataLoaded || busy} onClick={() => void deleteOwnComment()}>
                           Confirmer la suppression
                         </Button>
@@ -408,7 +408,7 @@ export function NameCommunity({
                   )}
                 </div>
               ) : (
-                <p className={styles.supporting}>
+                <p className={styles.nameCommunitySupporting}>
                   {session
                     ? "Les contributions sont disponibles sur le site de production."
                     : "Connectez-vous pour commenter ce prénom."}
@@ -417,32 +417,32 @@ export function NameCommunity({
             </Card>
           </div>
 
-          <section className={styles.commentsSection} aria-labelledby="published-comments-title">
+          <section className={styles.nameCommunityCommentsSection} aria-labelledby="published-comments-title">
             <h3 id="published-comments-title">Commentaires publiés</h3>
             {comments.length === 0 ? (
-              <p className={styles.empty}>Aucun commentaire publié pour le moment.</p>
+              <p className={styles.nameCommunityEmpty}>Aucun commentaire publié pour le moment.</p>
             ) : (
-              <div className={styles.commentsList}>
+              <div className={styles.nameCommunityCommentsList}>
                 {comments.map((comment) => {
                   const isOwn = ownComment?.id === comment.id;
                   return (
-                    <Card key={comment.id} as="section" variant="outlined" interactive={false} className={styles.comment}>
-                      <div className={styles.commentMeta}>
+                    <Card key={comment.id} as="section" variant="outlined" interactive={false} className={styles.nameCommunityComment}>
+                      <div className={styles.nameCommunityCommentMeta}>
                         <strong>{isOwn ? "Votre commentaire" : "Membre"}</strong>
                         <time dateTime={comment.created_at}>{formatDate(comment.created_at)}</time>
                       </div>
-                      <p className={styles.commentBody}>{comment.body}</p>
+                      <p className={styles.nameCommunityCommentBody}>{comment.body}</p>
                       {session && isProduction && personalDataLoaded && !isOwn && (
-                        <div className={styles.reportActions}>
+                        <div className={styles.nameCommunityReportActions}>
                           <Button variant="text" disabled={busy} onClick={() => setReportTarget(reportTarget === comment.id ? null : comment.id)}>
                             Signaler
                           </Button>
                         </div>
                       )}
                       {reportTarget === comment.id && (
-                        <div className={styles.reportForm}>
-                          <p className={styles.reportLabel}>Pourquoi signalez-vous ce commentaire ?</p>
-                          <div className={styles.reportReasons} role="group" aria-label="Motif du signalement">
+                        <div className={styles.nameCommunityReportForm}>
+                          <p className={styles.nameCommunityReportLabel}>Pourquoi signalez-vous ce commentaire ?</p>
+                          <div className={styles.nameCommunityReportReasons} role="group" aria-label="Motif du signalement">
                             {reportReasons.map((reason) => (
                               <Button
                                 key={reason.value}
@@ -467,7 +467,7 @@ export function NameCommunity({
                             disabled={busy}
                             supportingText={`${Array.from(reportDetails).length} / 500 caractères`}
                           />
-                          <div className={styles.commentActions}>
+                          <div className={styles.nameCommunityCommentActions}>
                             <Button variant="filled" disabled={busy} onClick={() => void submitReport()}>
                               Envoyer le signalement
                             </Button>
