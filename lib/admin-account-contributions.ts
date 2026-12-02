@@ -21,6 +21,7 @@ export type AdminAccountRating = {
 };
 
 export type AdminAccountContributions = {
+  accountExists: boolean;
   totalComments: number;
   totalRatings: number;
   comments: AdminAccountComment[];
@@ -42,6 +43,7 @@ function isDate(value: unknown): value is string {
 export function parseAdminAccountContributions(value: unknown): AdminAccountContributions {
   if (
     !isRecord(value) ||
+    typeof value.accountExists !== "boolean" ||
     !isCount(value.totalComments) ||
     !isCount(value.totalRatings) ||
     !Array.isArray(value.comments) ||
@@ -117,6 +119,7 @@ export function parseAdminAccountContributions(value: unknown): AdminAccountCont
   }
 
   return {
+    accountExists: value.accountExists,
     totalComments: value.totalComments,
     totalRatings: value.totalRatings,
     comments,
