@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.23
-- **Mis à jour le :** 2026-12-02 18:06:59 (Europe/Paris)
+- **Version :** 2.24
+- **Mis à jour le :** 2026-12-02 18:08:22 (Europe/Paris)
 
 ## 1. Principes
 
@@ -104,7 +104,7 @@ RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre auto
 
 ### Consultation administrative des comptes
 
-La RPC `public.get_namesia_admin_accounts(integer, integer, text)` retourne une page de comptes à l'administration uniquement. Elle vérifie elle-même que `auth.uid()` appartient à `private.admin_users`, limite les pages à 100 lignes et recherche uniquement dans l'adresse e-mail ou l'identifiant Auth. Les champs retournés sont l'identifiant interne, l'e-mail, les dates de création et de dernière connexion, le statut calculé depuis `banned_until`, l'indication administrateur et les compteurs de commentaires et de notes. Aucun mot de passe, jeton, métadonnée Auth ou contenu de contribution n'est retourné. L'exécution est accordée à `authenticated`, mais la vérification d'autorisation dans la fonction reste obligatoire.
+La RPC publique `public.get_namesia_admin_accounts(integer, integer, text)` est `SECURITY INVOKER` et délègue à `private.get_namesia_admin_accounts_impl`, fonction `SECURITY DEFINER` non exposée par la Data API. L'implémentation privée vérifie elle-même que `auth.uid()` appartient à `private.admin_users`, limite les pages à 100 lignes et recherche uniquement dans l'adresse e-mail ou l'identifiant Auth. Les champs retournés sont l'identifiant interne, l'e-mail, les dates de création et de dernière connexion, le statut calculé depuis `banned_until`, l'indication administrateur et les compteurs de commentaires et de notes. Aucun mot de passe, jeton, métadonnée Auth ou contenu de contribution n'est retourné. L'exécution est accordée à `authenticated`, mais la vérification d'autorisation dans la fonction reste obligatoire.
 
 ### user_favorites
 
