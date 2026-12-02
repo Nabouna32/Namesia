@@ -35,5 +35,9 @@ test("la documentation présente le seuil comme une protection approximative, pa
   assert.match(cloudflareDocs, /Durable Objects/);
   assert.match(decision, /clé constante/);
   assert.match(decision, /approximatifs/);
-  assert.match(supabaseDocs, /RPC Supabase publique[\s\S]*?reste appelable directement[\s\S]*?contournent le binding/);
+  assert.match(supabaseDocs, /plafond global PostgreSQL de 300 événements par minute/);
+  assert.match(decision, /300 événements par minute/);
+  assert.match(sqlRateLimit, /existing\.request_count < 300/);
+  assert.match(sqlRateLimit, /errcode = 'P0001'/);
+  assert.match(sqlRateLimit, /private\.search_metrics_rate_limit/);
 });
