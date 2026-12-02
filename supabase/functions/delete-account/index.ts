@@ -4,7 +4,7 @@ const allowedOrigin = "https://namesia.nabouna.workers.dev";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin"
 };
 
@@ -28,7 +28,7 @@ Deno.serve(async (request: Request) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  if (request.method !== "POST") {
+  if (request.method !== "GET" && request.method !== "POST") {
     return jsonResponse(405, "Méthode non autorisée.");
   }
 
@@ -40,28 +40,6 @@ Deno.serve(async (request: Request) => {
   const accessToken = authorization.slice("Bearer ".length).trim();
   if (!accessToken) {
     return jsonResponse(401, "Session authentifiée requise.");
-  }
-
-  let payload: unknown;
-  try {
-    payload = await request.json();
-  } catch {
-    return jsonResponse(400, "Corps de requête invalide.");
-  }
-
-  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
-    return jsonResponse(400, "Confirmation de suppression invalide.");
-  }
-
-  const body = payload as Record<string, unknown>;
-  if (
-    Object.keys(body).length !== 2 ||
-    body.confirmation !== "SUPPRIMER" ||
-    typeof body.password !== "string" ||
-    body.password.length < 8 ||
-    body.password.length > 256
-  ) {
-    return jsonResponse(400, "Saisissez votre mot de passe et la confirmation demandée.");
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -85,6 +63,35 @@ Deno.serve(async (request: Request) => {
     const { data: { user }, error: userError } = await authClient.auth.getUser(accessToken);
     if (userError || !user) {
       return jsonResponse(401, "Votre session a expiré. Reconnectez-vous.");
+    }
+
+    if (request.method === "GET") {
+      return new Response(JSON.stringify({ ready: true }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+    let payload: unknown;
+    try {
+      payload = await request.json();
+    } catch {
+      return jsonResponse(400, "Corps de requête invalide.");
+    }
+
+    if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+      return jsonResponse(400, "Confirmation de suppression invalide.");
+    }
+
+    const body = payload as Record<string, unknown>;
+    if (
+      Object.keys(body).length !== 2 ||
+      body.confirmation !== "SUPPRIMER" ||
+      typeof body.password !== "string" ||
+      body.password.length < 8 ||
+      body.password.length > 256
+    ) {
+      return jsonResponse(400, "Saisissez votre mot de passe et la confirmation demandée.");
     }
 
     if (!user.email) {
