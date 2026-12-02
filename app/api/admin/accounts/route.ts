@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const page = Number(rawPage);
 
   if (
-    !/^\\d+$/.test(rawPage) ||
+    !/^\d+$/.test(rawPage) ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
     page > 100000 ||
