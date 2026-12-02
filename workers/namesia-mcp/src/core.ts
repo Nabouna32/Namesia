@@ -95,3 +95,16 @@ export function redactSensitiveText(value: string): string {
     .replace(/(["']?\b(?:authorization|cookie)["']?\s*[:=]\s*["']?)([^"'\r\n]+)(["']?)/gi, "$1[REDACTED]$3")
     .replace(/(["']?\b(?:access[_-]?token|refresh[_-]?token|client[_-]?secret|private[_-]?key|token|secret|password|api[_-]?key)["']?\s*[:=]\s*["']?)([^"',;\s}]+)(["']?)/gi, "$1[REDACTED]$3");
 }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function redactActionVariableValues(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactActionVariableValues);
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+    key,
+    key === "value" ? "[REDACTED]" : redactActionVariableValues(item)
+  ]));
+}
