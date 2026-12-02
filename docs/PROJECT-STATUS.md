@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.37
-- **Mis à jour le :** 2026-12-02 08:52:18 (Europe/Paris)
+- **Version :** 5.38
+- **Mis à jour le :** 2026-12-02 08:54:14 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -368,6 +368,6 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Audit Material 3 — mesure temporelle du ripple — 2 décembre 2026
 
-- La branche `audit/ripple-temporal-proof` ajoute un scénario Playwright qui mesure les animations CSS réelles à des instants contrôlés : centre, rayon, alpha, relâchement précoce et fondu de 150 ms ; la couche bornée de FilterChip est également vérifiée.
+- La PR [#449 — Mesurer la trajectoire temporelle du ripple](https://github.com/Nabouna32/Namesia/pull/449) est ouverte en brouillon sur `audit/ripple-temporal-proof`. Elle ajoute un scénario Playwright qui mesure les animations CSS réelles à des instants contrôlés : centre, rayon, alpha, relâchement précoce et fondu de 150 ms ; la couche bornée de FilterChip est également vérifiée.
 - Aucun comportement de production n'est modifié à ce stade : les paramètres CSS existants correspondent aux durées et courbes AndroidX relevées. Le travail vise à rendre cette conformité mesurable et à détecter une dérive future.
 - La validation CI/Preview du SHA de travail et la revue visuelle restent en attente. La fondation Mouvement/ripple conserve son statut `partiel`.
