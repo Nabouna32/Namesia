@@ -69,6 +69,6 @@ Le serveur de développement distant est un second Worker nommé `namesia-mcp`, 
 - `MCP_ENABLED=false` est la valeur versionnée par défaut. Le Worker ne sert que le health check tant qu'il n'a pas été activé.
 - Le workflow [`namesia-mcp.yml`](../../.github/workflows/namesia-mcp.yml) valide le bundle en CI et ne déploie qu'après déclenchement manuel depuis `main`, avec la variable `NAMESIA_MCP_DEPLOY_ENABLED=true`.
 - Le déploiement installe d'abord le binding KV et les secrets, puis active le Worker et contrôle `/health`.
-- Le workflow principal [`cloudflare.yml`](../../.github/workflows/cloudflare.yml) ignore les changements MCP-only : ils ne provoquent pas de rebuild ni de redéploiement du site web.
+- Le workflow principal [`cloudflare.yml`](../../.github/workflows/cloudflare.yml) ignore les changements MCP-only sur les push vers `main`, ce qui évite un déploiement web de production sans rapport. Les Previews PR restent actives pour toutes les PR ; la suite Playwright navigateur demeure opt-in via le label `diagnostic-playwright`.
 
 Ce Worker n'ajoute pas de produit payant ; son utilisation reste dans les quotas du compte Cloudflare et de GitHub. Les prérequis OAuth, PAT et KV restent une action humaine suivie dans l'issue [#469](https://github.com/Nabouna32/Namesia/issues/469). Il ne faut pas activer le Worker avant la fin de cette configuration.
