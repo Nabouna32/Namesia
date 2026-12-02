@@ -1,12 +1,14 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.75
-- **Mis à jour le :** 2026-12-02 16:15:09 (Europe/Paris)
+- **Version :** 5.76
+- **Mis à jour le :** 2026-12-02 17:25:43 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
 ## Produit
+
+- **Recherche — suggestions de proximité :** le moteur conserve désormais uniquement les cinq meilleurs candidats pendant le parcours, au lieu de créer une liste complète puis de trier toutes les correspondances. Chaque prénom est normalisé une seule fois par recherche ; l'ordre distance puis ordre alphabétique et la règle qui supprime les suggestions lorsqu'une correspondance exacte existe restent inchangés. Les tests de contrat couvrent les ex æquo et une correspondance exacte rencontrée tardivement.
 
 - Le catalogue, la recherche et toutes les fiches publiques restent gratuits et accessibles sans compte.
 - Le compte est facultatif pour explorer Namesia.
