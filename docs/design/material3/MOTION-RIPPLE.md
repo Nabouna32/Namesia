@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.9
-- **Mis à jour le :** 2026-12-02 08:54:14 (Europe/Paris)
+- **Version :** 5.9
+- **Mis à jour le :** 2026-12-02 08:58:26 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -391,3 +391,8 @@ Il vérifie :
 - le clipping de la FilterChip bornée par sa propre couche.
 
 Cette preuve contrôle les paramètres et des instants représentatifs du port navigateur. Elle ne démontre pas une équivalence physique image par image avec Compose ni la conformité de chaque composant qui utilise le moteur partagé. Le statut global reste `partiel` jusqu'à la validation CI sur le SHA exact, à la revue visuelle de la Preview et aux audits distincts des adaptations bornées/non bornées, des interruptions et des autres états.
+
+
+### Correction du scénario de mesure — 2026-12-02 08:58:26 (Europe/Paris)
+
+La première exécution CI a révélé que le test cherchait des noms d'animations non prévisibles après transformation CSS Modules. Le test a été corrigé pour récupérer les animations directement sur les éléments concernés (onde, cercle, remplissage), puis vérifier leurs durées et courbes dans cet ordre. Il ne dépend plus des noms internes générés par CSS Modules. La nouvelle révision doit encore passer la CI et Playwright ; aucun résultat n'est présumé.
