@@ -86,6 +86,8 @@ test("MCP-only changes do not trigger the web build or production deployment", a
 
   assert.match(ci, /workers\/namesia-mcp\/\*\*/);
   assert.match(cloudflare, /workers\/namesia-mcp\/\*\*/);
+  const pullRequestTrigger = cloudflare.slice(cloudflare.indexOf("  pull_request:"), cloudflare.indexOf("  push:"));
+  assert.doesNotMatch(pullRequestTrigger, /paths-ignore/);
   assert.match(packageJson, /"name": "namesia-mcp"/);
   assert.match(docs, /n'injectent aucun secret du dépôt/);
 });
