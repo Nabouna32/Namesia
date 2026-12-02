@@ -39,6 +39,7 @@ do $$
 declare
   v_result jsonb;
   v_initial_content jsonb;
+  v_public jsonb;
 begin
   if auth.uid() is null then
     raise exception 'Expected an authenticated admin JWT';
