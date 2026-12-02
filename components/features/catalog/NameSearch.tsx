@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { NameIndexEntry } from "@/lib/names";
 import { GenderLabel } from "@/components/features/names/GenderLabel";
 import styles from "./NameSearch.module.css";
@@ -13,6 +13,23 @@ import { ShareLink } from "@/components/features/sharing/ShareLink";
 import { FilterChip } from "@/components/material3/FilterChip";
 import { Snackbar } from "@/components/material3/Snackbar";
 import { Card } from "@/components/material3/Card";
+
+type SearchMetricEvent = "search_performed" | "search_zero_results" | "search_result_clicked" | "search_reformulated";
+
+function envoyerMesureRecherche(eventType: SearchMetricEvent) {
+  if (window.location.origin !== process.env.NEXT_PUBLIC_SITE_URL) return;
+  void fetch("/api/search/metrics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventType }),
+    credentials: "omit",
+    cache: "no-store",
+    keepalive: true,
+    referrerPolicy: "no-referrer"
+  }).then((response) => {
+    if (!response.ok) console.error("La mesure agrégée de recherche n’a pas été enregistrée.", response.status);
+  }).catch((error: unknown) => console.error("La mesure agrégée de recherche est indisponible.", error));
+}
 
 type Props = {
   names: NameIndexEntry[];
@@ -42,6 +59,8 @@ export function NameSearch({
   const [messageCopie, setMessageCopie] = useState("");
   const [erreurCopie, setErreurCopie] = useState("");
   const generationCopie = useRef(0);
+  const derniereRechercheMesuree = useRef("");
+  const precedenteRechercheSansResultat = useRef(false);
 
   const genres = useMemo(
     () => [...new Set(names.map((name) => name.gender))].sort((a, b) => a.localeCompare(b, "fr")),
@@ -72,6 +91,26 @@ export function NameSearch({
     ));
     return suggestSimilarNames(candidats, recherche);
   }, [genreActif, lettreActive, names, recherche, resultats.length]);
+
+  useEffect(() => {
+    if (compact || !syncUrl || window.location.origin !== process.env.NEXT_PUBLIC_SITE_URL) return;
+    const termeNormalise = normalizeSearchTerm(recherche);
+    if (termeNormalise.length < 2) {
+      derniereRechercheMesuree.current = "";
+      precedenteRechercheSansResultat.current = false;
+      return;
+    }
+    if (termeNormalise === derniereRechercheMesuree.current) return;
+    const timeout = window.setTimeout(() => {
+      if (termeNormalise === derniereRechercheMesuree.current) return;
+      if (precedenteRechercheSansResultat.current) envoyerMesureRecherche("search_reformulated");
+      envoyerMesureRecherche("search_performed");
+      if (resultats.length === 0) envoyerMesureRecherche("search_zero_results");
+      precedenteRechercheSansResultat.current = resultats.length === 0;
+      derniereRechercheMesuree.current = termeNormalise;
+    }, 500);
+    return () => window.clearTimeout(timeout);
+  }, [compact, recherche, resultats.length, syncUrl]);
 
   const filtresActifs = Boolean(recherche.trim() || genreActif || lettreActive);
   const contexteRetour = syncUrl
@@ -136,6 +175,11 @@ export function NameSearch({
     setGenreActif(null);
     setLettreActive(null);
     mettreAJourUrl("", null, null);
+  }
+
+  function enregistrerClicResultat() {
+    if (compact || !syncUrl || normalizeSearchTerm(recherche).length < 2) return;
+    envoyerMesureRecherche("search_result_clicked");
   }
 
   function chargerPlus() {
@@ -253,7 +297,7 @@ export function NameSearch({
             <>
               <div className={styles.resultsGrid}>
                 {resultats.slice(0, nombreVisible).map((name) => (
-                  <article className={styles.resultCard} key={name.slug}>
+                  <article className={styles.resultCard} key={name.slug} onClick={enregistrerClicResultat}>
                     <Card variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
                       <span className="name-initial">{name.initial}</span>
                       <span>
@@ -290,7 +334,7 @@ export function NameSearch({
               </Card>
               <div className={styles.resultsGrid}>
                 {suggestions.map((name) => (
-                  <article className={styles.resultCard} key={name.slug}>
+                  <article className={styles.resultCard} key={name.slug} onClick={enregistrerClicResultat}>
                     <Card variant="elevated" interactive className="name-card" href={creerUrlFicheDepuisCatalogue(name.slug, contexteRetour)}>
                       <span className="name-initial">{name.initial}</span>
                       <span>
