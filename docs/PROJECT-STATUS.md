@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.38
-- **Mis à jour le :** 2026-12-02 08:58:26 (Europe/Paris)
+- **Version :** 5.39
+- **Mis à jour le :** 2026-12-02 08:58:47 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
