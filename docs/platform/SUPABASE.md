@@ -77,7 +77,7 @@ Les fichiers de migration restent la source de vérité des expressions SQL exac
 
 ### Données communautaires et statistiques
 
-Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy et 20261202110216_combine_comment_owner_admin_policies ajoutent :
+Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy et 20261202110216_combine_comment_owner_admin_policies et 20261202111722_add_personal_comments_export_rpc ajoutent :
 
 - public.name_ratings : une note de 1 à 5 par compte et prénom ;
 - public.name_comments : un commentaire de 10 à 1 000 caractères par compte et prénom, privé jusqu'à validation ;
@@ -87,7 +87,7 @@ Les tables ont RLS activée, des privilèges SQL limités aux colonnes nécessai
 
 Les insertions, modifications, suppressions de contributions et mutations de modération exigent private.is_namesia_production_origin(). Les Previews peuvent lire les données publiques et les vues administrateur, mais ne peuvent pas écrire dans les tables de communauté.
 
-Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid(), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
+Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid() (lecture unitaire et export de tous les commentaires personnels), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
 
 ## Migrations SQL
 
