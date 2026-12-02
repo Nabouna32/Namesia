@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.26
-- **Mis à jour le :** 2026-12-02 20:10:00 (Europe/Paris)
+- **Version :** 1.27
+- **Mis à jour le :** 2026-12-02 20:27:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -112,7 +112,7 @@ Les fichiers de migration restent la source de vérité des expressions SQL exac
 
 ### Historique personnel
 
-`public.user_name_history` conserve les consultations uniquement après activation explicite de l'utilisateur. RLS limite chaque ligne à son propriétaire ; le rôle `anon` n'a aucun accès. La base conserve au plus 1 000 fiches par compte pendant 30 jours et le job `namesia-purge-user-name-history` purge chaque jour à 03:00 UTC. L'utilisateur peut supprimer une entrée ou tout son historique ; aucun stockage local ni migration des anciennes clés n'est utilisé. La migration `20261202141250_index_user_name_history_name_id` ajoute l'index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade. La migration `20261202141250_index_user_name_history_name_id` ajoute l'index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade.
+`public.user_name_history` conserve les consultations uniquement après activation explicite de l'utilisateur. RLS limite chaque ligne à son propriétaire ; le rôle `anon` n'a aucun accès. La base conserve au plus 1 000 fiches par compte pendant 30 jours et le job `namesia-purge-user-name-history` purge chaque jour à 03:00 UTC. L'utilisateur peut supprimer une entrée ou tout son historique ; aucun stockage local ni migration des anciennes clés n'est utilisé. La migration `20261202141250_index_user_name_history_name_id` ajoute l'index `user_name_history_name_id_idx(name_id)` pour les recherches par prénom et les suppressions en cascade.
 
 ### Données communautaires et statistiques
 
@@ -159,6 +159,6 @@ Exécution Supabase du 2 décembre 2026 : les quatorze résultats attendus sont 
 
 ### Test d'isolation RLS à deux comptes
 
-Le script `tests/sql/account-data-rls.sql` vérifie l'isolation des favoris, préférences et historiques entre deux comptes synthétiques. Il doit être exécuté comme `postgres` dans le SQL Editor Supabase : il crée deux utilisateurs `@invalid.example`, passe successivement sous le rôle `authenticated`, vérifie la lecture des données propres, l'invisibilité des données de l'autre compte et l'impossibilité de les supprimer, puis annule toute la transaction avec `ROLLBACK`.
+Le script `tests/sql/account-data-rls.sql` vérifie l'isolation des favoris, préférences et historiques entre deux comptes synthétiques. Il crée deux utilisateurs `@invalid.example`, passe successivement sous le rôle `authenticated`, vérifie la lecture des données propres, l'invisibilité des données de l'autre compte et l'impossibilité de les supprimer, supprime ensuite le compte B dans la transaction et vérifie la cascade sur ses favoris, préférences et historiques. Le script se termine par `ROLLBACK` et ne conserve aucune donnée de test.
 
-Le contrôle a été exécuté sur le projet Supabase actif le 2 décembre 2026 : les 16 résultats attendus ont été obtenus (données propres visibles : 1 ; données de l'autre compte et suppressions croisées : 0). Le test est une vérification d'intégration manuelle reproductible ; il n'est pas présenté comme un job CI automatisé.
+Le contrôle a été exécuté sur le projet Supabase actif le 2 décembre 2026 : les 19 résultats attendus ont été obtenus (données propres visibles : 1 ; données de l'autre compte, suppressions croisées et lignes restantes après suppression Auth : 0). Le test est une vérification d'intégration manuelle reproductible ; il n'est pas présenté comme un job CI automatisé.

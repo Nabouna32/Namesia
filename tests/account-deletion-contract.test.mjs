@@ -9,6 +9,7 @@ const accountClient = await readFile(new URL("../components/features/account/Del
 const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 const supabaseConfig = await readFile(new URL("../supabase/config.toml", import.meta.url), "utf8");
+const accountRlsTest = await readFile(new URL("./sql/account-data-rls.sql", import.meta.url), "utf8");
 
 test("la base interdit la suppression du dernier administrateur", () => {
   assert.match(migration, /before delete on auth\.users/i);
@@ -52,4 +53,13 @@ test("le déploiement des fonctions est réservé à main et aux secrets prévus
 
 test("le retour de connexion accepte la destination historique", () => {
   assert.match(accountPage, /value === "\/historique"/);
+});
+
+
+test("la suppression Auth efface les favoris, préférences et historiques par cascade", () => {
+  assert.ok(accountRlsTest.includes("delete from auth.users"));
+  assert.ok(accountRlsTest.includes("delete-account-favorites"));
+  assert.ok(accountRlsTest.includes("delete-account-preferences"));
+  assert.ok(accountRlsTest.includes("delete-account-history"));
+  assert.ok(accountRlsTest.includes("rollback;"));
 });

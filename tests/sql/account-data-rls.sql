@@ -172,10 +172,29 @@ select 'B', 'delete-other-history', count(*) from deleted;
 
 reset role;
 
-do $$
+-- La suppression Auth doit effacer les données personnelles du compte B.
+delete from auth.users
+where id = (select user_id from pg_temp.rls_probe_users where account_label = 'B');
+
+insert into pg_temp.rls_probe_results
+select 'B', 'delete-account-favorites', count(*)
+from public.user_favorites
+where user_id = (select user_id from pg_temp.rls_probe_users where account_label = 'B');
+
+insert into pg_temp.rls_probe_results
+select 'B', 'delete-account-preferences', count(*)
+from public.user_preferences
+where user_id = (select user_id from pg_temp.rls_probe_users where account_label = 'B');
+
+insert into pg_temp.rls_probe_results
+select 'B', 'delete-account-history', count(*)
+from public.user_name_history
+where user_id = (select user_id from pg_temp.rls_probe_users where account_label = 'B');
+
+do $account_rls$
 begin
-  if (select count(*) from pg_temp.rls_probe_results) <> 16 then
-    raise exception 'Le test RLS doit produire exactement 16 résultats.';
+  if (select count(*) from pg_temp.rls_probe_results) <> 19 then
+    raise exception 'Le test RLS et de suppression doit produire exactement 19 résultats.';
   end if;
 
   if exists (
@@ -195,14 +214,17 @@ begin
       'preferences-other',
       'history-other',
       'delete-other-favorite',
-      'delete-other-history'
+      'delete-other-history',
+      'delete-account-favorites',
+      'delete-account-preferences',
+      'delete-account-history'
     )
       and visible_rows <> 0
   ) then
     raise exception 'Un compte peut lire ou supprimer les données de l’autre compte.';
   end if;
 end;
-$$;
+$account_rls$;
 
 select account_label, resource_label, visible_rows
 from pg_temp.rls_probe_results
