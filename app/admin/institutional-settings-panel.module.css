@@ -154,8 +154,11 @@
 .error,
 .success {
   margin: 0;
-  font: var(--md-sys-typescale-body-medium-font);
-  line-height: 1.5;
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: 400;
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }
 
 .error {
