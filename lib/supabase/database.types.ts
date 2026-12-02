@@ -420,6 +420,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_namesia_admin_search_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       import_name_profile: {
         Args: {
           p_content: Json
@@ -455,6 +459,10 @@ export type Database = {
           slug: string
           version: number
         }[]
+      }
+      increment_namesia_search_metric: {
+        Args: { p_event_type: string }
+        Returns: undefined
       }
       is_namesia_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       publish_name_profile: {

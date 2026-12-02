@@ -30,6 +30,14 @@ const trend = Array.from({ length: 30 }, (_, index) => ({
   comments: 0
 }));
 
+const searchMetrics = {
+  searchesLast30Days:0, zeroResultsLast30Days:0, resultClicksLast30Days:0, reformulationsLast30Days:0,
+  daily:Array.from({length:30},(_,index)=>({
+    date:new Date(Date.UTC(2026,0,index+1)).toISOString().slice(0,10),
+    searches:0,zeroResults:0,resultClicks:0,reformulations:0
+  }))
+};
+
 const catalogueHealth = {
   totalNames: 6,
   publishedProfiles: 4,
@@ -40,7 +48,7 @@ const catalogueHealth = {
 };
 
 test("le parseur retourne les indicateurs de santé du catalogue", () => {
-  const result = parseAdminAnalytics(baseAnalytics, trend, catalogueHealth);
+  const result = parseAdminAnalytics(baseAnalytics, trend, catalogueHealth, searchMetrics);
   assert.deepEqual(result.catalogueHealth, catalogueHealth);
 });
 
@@ -52,6 +60,11 @@ test("le parseur refuse une métrique de catalogue absente, négative ou mal typ
     { ...catalogueHealth, totalNames: "6" },
     { ...catalogueHealth, namesWithoutAnyProfile: 1.5 }
   ]) {
-    assert.throws(() => parseAdminAnalytics(baseAnalytics, trend, value));
+    assert.throws(() => parseAdminAnalytics(baseAnalytics, trend, value, searchMetrics));
   }
+});
+
+test("le parseur exige des compteurs de recherche cohérents sur 30 jours",()=>{
+  assert.throws(()=>parseAdminAnalytics(baseAnalytics,trend,catalogueHealth,{...searchMetrics,daily:[]}));
+  assert.throws(()=>parseAdminAnalytics(baseAnalytics,trend,catalogueHealth,{...searchMetrics,searchesLast30Days:1}));
 });
