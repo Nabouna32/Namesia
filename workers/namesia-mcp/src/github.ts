@@ -1,5 +1,6 @@
 import {
   buildGitHubApiUrl,
+  redactActionVariableValues,
   normalizeGitHubApiPath,
   redactSensitiveText,
   truncateText,
@@ -13,19 +14,6 @@ export interface GitHubApiResult {
   body: unknown;
 }
 
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function redactActionVariableValues(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(redactActionVariableValues);
-  if (!isRecord(value)) return value;
-  return Object.fromEntries(Object.entries(value).map(([key, item]) => [
-    key,
-    key === "value" ? "[REDACTED]" : redactActionVariableValues(item)
-  ]));
-}
 
 const SAFE_RESPONSE_HEADERS = [
   "content-type",
