@@ -43,6 +43,8 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogTotal, setCatalogTotal] = useState(0);
   const [catalogOffset, setCatalogOffset] = useState(0);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [catalogFilter, setCatalogFilter] = useState("");
   const [catalogNextOffset, setCatalogNextOffset] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [imported, setImported] = useState<ImportResult | null>(null);
@@ -163,7 +165,9 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     async function chargerCatalogue() {
       setCatalogLoading(true);
       try {
-        const response = await fetch(`/api/admin/prenoms?offset=${offset}`, {
+        const searchParams = new URLSearchParams({ offset: String(offset) });
+        if (catalogFilter) searchParams.set("q", catalogFilter);
+        const response = await fetch(`/api/admin/prenoms?${searchParams.toString()}`, {
           credentials: "same-origin",
           cache: "no-store"
         });
@@ -191,7 +195,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     return () => {
       active = false;
     };
-  }, [session?.user.id, authorized, refreshKey, catalogOffset]);
+  }, [session?.user.id, authorized, refreshKey, catalogOffset, catalogFilter]);
 
   function previsualiser() {
     try {
@@ -349,6 +353,8 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     setCatalog([]);
     setCatalogTotal(0);
     setCatalogOffset(0);
+    setCatalogSearch("");
+    setCatalogFilter("");
     setCatalogNextOffset(null);
     afficherMessage("Déconnexion effectuée.", "info");
   }
@@ -452,9 +458,40 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
 
     <section className={styles.library}>
       <h3>Fiches et versions enregistrées</h3>
+      <form className={styles.catalogSearch} onSubmit={(event) => {
+        event.preventDefault();
+        setCatalog([]);
+        setCatalogTotal(0);
+        setCatalogOffset(0);
+        setCatalogNextOffset(null);
+        setCatalogFilter(catalogSearch.trim());
+        setRefreshKey((current) => current + 1);
+      }}>
+        <TextField
+          id="admin-catalog-search"
+          label="Rechercher un prénom ou un slug"
+          variant="outlined"
+          value={catalogSearch}
+          disabled={catalogLoading}
+          onChange={(event) => setCatalogSearch(event.target.value)}
+        />
+        <Button type="submit" variant="outlined" disabled={catalogLoading}>Rechercher</Button>
+        {catalogFilter && (
+          <Button type="button" variant="text" disabled={catalogLoading} onClick={() => {
+            setCatalogSearch("");
+            setCatalogFilter("");
+            setCatalog([]);
+            setCatalogTotal(0);
+            setCatalogOffset(0);
+            setCatalogNextOffset(null);
+            setRefreshKey((current) => current + 1);
+          }}>Effacer la recherche</Button>
+        )}
+      </form>
+      {catalogFilter && <p>Résultats pour « {catalogFilter} »</p>}
       <p>{catalog.length} fiche{catalog.length > 1 ? "s" : ""} affichée{catalog.length > 1 ? "s" : ""} sur {catalogTotal}</p>
       {catalogLoading && <p className={styles.notice} role="status">Chargement du catalogue…</p>}
-      {!catalogLoading && catalog.length === 0 && <p className={styles.notice} role="status">Aucune fiche enregistrée.</p>}
+      {!catalogLoading && catalog.length === 0 && <p className={styles.notice} role="status">{catalogFilter ? "Aucun prénom ne correspond à cette recherche." : "Aucune fiche enregistrée."}</p>}
       {catalog.map((name) => <article className={styles.entry} key={name.id}>
         <div className={styles.entryHeading}>
           <strong>{name.display_name}</strong>
