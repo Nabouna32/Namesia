@@ -74,6 +74,7 @@ test("institutional settings API is admin-only, uncached and production-write gu
   assert.match(adminRoute, /Cache-Control.*no-store, private/);
   assert.match(adminRoute, /save_admin_institutional_settings/);
   assert.match(adminRoute, /64 \* 1024/);
+  assert.match(adminRoute, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
 });
 
 test("institutional settings panel saves a private draft without a publish action", () => {
