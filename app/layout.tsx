@@ -6,6 +6,7 @@ import { NavigationBar } from "@/components/material3/NavigationBar";
 import { NavigationRail } from "@/components/material3/NavigationRail";
 import { TopAppBar } from "@/components/material3/TopAppBar";
 import { NamesiaLogo } from "@/components/brand/NamesiaLogo";
+import { InstitutionalFooterLinks } from "@/components/features/institutional/InstitutionalFooterLinks";
 import "./globals.css";
 import { jsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/site-url";
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <NamesiaLogo className="brand-logo" height={32} />
               </Link>
               <p>Les prénoms ont des histoires. Prenons le temps de les raconter.</p>
+              <InstitutionalFooterLinks />
               <span className="footer-note">© {new Date().getFullYear()} Namesia</span>
             </div>
           </footer>
