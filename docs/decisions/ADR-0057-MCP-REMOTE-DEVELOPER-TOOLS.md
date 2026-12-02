@@ -1,5 +1,7 @@
 # ADR-0057 — Serveur MCP distant de développement
 
+- **Version :** 1.0
+- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
 - **Statut :** active
 - **Date :** 2026-12-02
 - **Décideurs :** propriétaire du dépôt et mainteneurs
