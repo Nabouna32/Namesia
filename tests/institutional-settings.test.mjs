@@ -11,6 +11,17 @@ const migration = readFileSync(
   new URL("../supabase/migrations/20261202212638_admin_institutional_settings_draft.sql", import.meta.url),
   "utf8"
 );
+const publicMigration = readFileSync(
+  new URL("../supabase/migrations/20261202213516_institutional_public_content_boundary.sql", import.meta.url),
+  "utf8"
+);
+const aboutPage = readFileSync(new URL("../app/a-propos/page.tsx", import.meta.url), "utf8");
+const legalPage = readFileSync(new URL("../app/mentions-legales/page.tsx", import.meta.url), "utf8");
+const privacyPage = readFileSync(new URL("../app/confidentialite/page.tsx", import.meta.url), "utf8");
+const cookiesPage = readFileSync(new URL("../app/cookies/page.tsx", import.meta.url), "utf8");
+const publicPage = readFileSync(new URL("../components/features/institutional/InstitutionalPublicPage.tsx", import.meta.url), "utf8");
+const publicHelper = readFileSync(new URL("../lib/institutional-public-content.ts", import.meta.url), "utf8");
+const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const adminRoute = readFileSync(
   new URL("../app/api/admin/settings/institutional/route.ts", import.meta.url),
   "utf8"
@@ -83,4 +94,20 @@ test("institutional settings panel saves a private draft without a publish actio
   assert.match(adminPanel, /Aucune information n'a été publiée/);
   assert.match(adminPanel, /readOnly/);
   assert.doesNotMatch(adminPanel, /Publier les informations/);
+});
+
+test("public institutional pages expose only a published snapshot and stay noindex while unverified", () => {
+  assert.match(publicMigration, /published_content jsonb/);
+  assert.match(publicMigration, /select published_content\s+from private\.institutional_settings/);
+  assert.match(publicMigration, /public\.get_public_institutional_content/);
+  assert.doesNotMatch(publicMigration, /select draft_content\s+from private\.institutional_settings/);
+  assert.match(publicHelper, /get_public_institutional_content/);
+  assert.match(publicPage, /Aucun renseignement provisoire ou exemple n'est affiché/);
+  for (const page of [aboutPage, legalPage, privacyPage, cookiesPage]) {
+    assert.match(page, /robots: \{ index: false, follow: false \}/);
+    assert.match(page, /getPublishedInstitutionalContent/);
+  }
+  assert.match(layout, /footer-links/);
+  assert.match(layout, /href="\/mentions-legales"/);
+  assert.match(layout, /href="\/confidentialite"/);
 });
