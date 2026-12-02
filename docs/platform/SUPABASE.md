@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.16
-- **Mis à jour le :** 2026-12-02 14:48:20 (Europe/Paris)
+- **Version :** 1.19
+- **Mis à jour le :** 2026-12-02 15:02:38 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -89,13 +89,15 @@ Les fichiers de migration restent la source de vérité des expressions SQL exac
 
 ### Données communautaires et statistiques
 
-Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy et 20261202110216_combine_comment_owner_admin_policies et 20261202111722_add_personal_comments_export_rpc et 20261202111955_add_personal_rating_report_export_rpcs ajoutent :
+Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy, 20261202110216_combine_comment_owner_admin_policies, 20261202111722_add_personal_comments_export_rpc, 20261202111955_add_personal_rating_report_export_rpcs, 20261202134358_atomic_comment_report_rejection et 20261202135026_harden_atomic_comment_report_origin ajoutent et sécurisent :
 
 - public.name_ratings : une note de 1 à 5 par compte et prénom ;
 - public.name_comments : un commentaire de 10 à 1 000 caractères par compte et prénom, privé jusqu'à validation ;
 - public.name_comment_reports : un signalement par compte et commentaire, avec motif contrôlé et statut de traitement.
 
 Les tables ont RLS activée, des privilèges SQL limités aux colonnes nécessaires et des index sur les clés étrangères utilisées par les suppressions en cascade. Le rôle anon ne peut lire que les colonnes publiques de commentaires publiés pour une fiche actuellement publiée ; ni user_id, ni reporter_id, ni les métadonnées de modération ne sont accordés aux clients. Les membres ne lisent que leurs propres notes, commentaires en attente/refusés et signalements. Les administrateurs lisent les files de modération et les métriques via leurs droits explicites.
+
+Le rejet d'un commentaire signalé passe par `public.reject_name_comment_report(uuid)`, une RPC `SECURITY INVOKER` accordée uniquement à `authenticated`. Elle vérifie l'identité, l'appartenance à `private.admin_users` et l'origine de production, verrouille le signalement en attente (`FOR UPDATE`), puis met à jour le commentaire et le signalement dans la même transaction PostgreSQL. Les policies RLS restent appliquées ; une erreur sur l'une des écritures annule les deux. Un signalement déjà traité retourne `false`. La migration de durcissement utilise `IS DISTINCT FROM TRUE` pour refuser également une origine `NULL` ; le contrôle est ainsi fermé par défaut.
 
 Les insertions, modifications, suppressions de contributions et mutations de modération exigent private.is_namesia_production_origin(). Les Previews peuvent lire les données publiques et les vues administrateur, mais ne peuvent pas écrire dans les tables de communauté.
 

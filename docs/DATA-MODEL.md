@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.14
-- **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
+- **Version :** 2.17
+- **Mis à jour le :** 2026-12-02 15:01:52 (Europe/Paris)
 
 ## 1. Principes
 
@@ -190,6 +190,8 @@ Le membre ne peut lire que ses propres signalements. Les administrateurs dispose
 ### Fonctions RPC de communauté et d'administration
 
 Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
+
+La fonction `public.reject_name_comment_report(uuid)` est une RPC `SECURITY INVOKER` réservée aux comptes administrateurs et à l'origine de production. Elle verrouille le signalement en attente puis rejette le commentaire et marque le signalement comme traité dans une seule transaction. Une erreur sur l'une des deux écritures annule l'ensemble ; un signalement déjà traité retourne `false` sans modifier de donnée. La migration suivante `20261202135026_harden_atomic_comment_report_origin` traite une origine absente comme un refus (`IS DISTINCT FROM TRUE`) afin que le contrôle échoue explicitement en cas de valeur SQL `NULL`.
 
 ## 3. Contrat JSON
 

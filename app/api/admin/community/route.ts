@@ -191,57 +191,15 @@ export async function PATCH(request: Request) {
   }
 
   if (payload.kind === "report" && payload.action === "reject-comment") {
-    const { data: report, error: reportError } = await access.supabase
-      .from("name_comment_reports")
-      .select("comment_id")
-      .eq("id", payload.id)
-      .eq("status", "pending")
-      .maybeSingle();
+    const { data, error } = await access.supabase.rpc("reject_name_comment_report", {
+      p_report_id: payload.id
+    });
 
-    if (reportError || !report) {
-      console.error("Impossible de retrouver le signalement à modérer :", reportError);
+    if (error || data !== true) {
+      console.error("Impossible de retirer le commentaire signalé et de traiter le signalement :", error);
       return NextResponse.json(
-        { error: reportError?.code === "42501" ? "Cette action est réservée à un administrateur en production." : "Le signalement n'est plus disponible." },
-        { status: reportError?.code === "42501" ? 403 : reportError ? 503 : 404 }
-      );
-    }
-
-    const { data: comment, error: commentError } = await access.supabase
-      .from("name_comments")
-      .update({
-        status: "rejected",
-        moderated_by: access.user.id,
-        moderated_at: reviewedAt
-      })
-      .eq("id", report.comment_id)
-      .select("id")
-      .maybeSingle();
-
-    if (commentError || !comment) {
-      console.error("Impossible de retirer le commentaire signalé :", commentError);
-      return NextResponse.json(
-        { error: commentError?.code === "42501" ? "Cette action est réservée à un administrateur en production." : "Le commentaire signalé n'a pas pu être retiré." },
-        { status: commentError?.code === "42501" ? 403 : commentError ? 503 : 404 }
-      );
-    }
-
-    const { data: updatedReport, error: updateReportError } = await access.supabase
-      .from("name_comment_reports")
-      .update({
-        status: "reviewed",
-        reviewed_by: access.user.id,
-        reviewed_at: reviewedAt
-      })
-      .eq("id", payload.id)
-      .eq("status", "pending")
-      .select("id")
-      .maybeSingle();
-
-    if (updateReportError || !updatedReport) {
-      console.error("Le commentaire a été retiré mais le signalement reste à traiter :", updateReportError);
-      return NextResponse.json(
-        { error: "Le commentaire a été retiré, mais le signalement doit encore être marqué comme traité." },
-        { status: 503 }
+        { error: error?.code === "42501" ? "Cette action est réservée à un administrateur en production." : "Le signalement n'est plus disponible ou n'a pas pu être traité." },
+        { status: error?.code === "42501" ? 403 : error ? 503 : 404 }
       );
     }
 

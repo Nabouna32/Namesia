@@ -470,6 +470,10 @@ export type Database = {
         Returns: undefined
       }
       record_name_visit: { Args: { p_name_id: string }; Returns: boolean }
+      reject_name_comment_report: {
+        Args: { p_report_id: string }
+        Returns: boolean
+      }
       restore_namesia_admin_catalogue: {
         Args: { p_backup: Json }
         Returns: Json
