@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.57
-- **Mis à jour le :** 2026-12-02 14:36:30 (Europe/Paris)
+- **Version :** 5.58
+- **Mis à jour le :** 2026-12-02 14:39:47 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -21,6 +21,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La composition exacte des mots de passe est contrôlée dans les formulaires Namesia et peut encore être contournée par un appel direct à l'API Supabase Auth. Le hook `private.before_user_created` a été activé manuellement dans Supabase le 30 novembre 2026 ; les appels Auth directs sont désormais soumis au réglage persistant. Les migrations `20261130071356_public_signup_control`, `20261130072321_secure_signup_setting_updates`, `20261130072507_restrict_admin_writes_to_production_origin`, `20261130073837_preserve_legacy_server_admin_origin` et `20261130151540_require_production_origin`, `20261130152505_require_explicit_production_origin_boolean` sont appliquées. La dernière migration supprime l'exception temporaire : toute écriture administrateur sans en-tête `Origin` ou depuis une origine autre que celle de production est refusée. Les clients serveur transmettent explicitement l'origine de la requête ; les écritures de Preview restent interdites.
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
+- **Changement d'adresse e-mail :** l'espace compte permet de demander une nouvelle adresse après vérification du mot de passe actuel. Supabase Auth envoie le parcours de confirmation ; l'adresse actuelle reste celle du compte tant que la demande n'est pas confirmée. Aucun profil public ni nouvelle table de données personnelles n'est créé.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
 - Les Previews Cloudflare utilisent le projet Supabase de production pour Auth et les lectures. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; toutes les mutations (import, publication, réglages) sont refusées par les routes et les politiques RLS qui contrôlent l'origine. L'interface indique « Lecture seule » sans avertissement technique. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
 

@@ -32,6 +32,8 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -204,6 +206,54 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
     }
   }
 
+  async function changeEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session?.user.email) {
+      setFeedback({ text: "L'adresse e-mail actuelle du compte est indisponible.", type: "error" });
+      return;
+    }
+
+    const normalizedEmail = newEmail.trim().toLowerCase();
+    if (!normalizedEmail || normalizedEmail === session.user.email.toLowerCase()) {
+      setFeedback({ text: "Saisissez une adresse e-mail différente de l'adresse actuelle.", type: "error" });
+      return;
+    }
+
+    setBusy(true);
+    setFeedback(null);
+
+    try {
+      const { error: verificationError } = await supabase.auth.signInWithPassword({
+        email: session.user.email,
+        password: emailCurrentPassword
+      });
+      if (verificationError) {
+        setFeedback({ text: "Le mot de passe actuel est incorrect.", type: "error" });
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser(
+        { email: normalizedEmail },
+        { emailRedirectTo: window.location.origin + "/compte?redirect=" + encodeURIComponent("/") + "&confirmed=1" }
+      );
+      if (error) {
+        setFeedback({ text: "La demande de changement d'adresse e-mail n'a pas pu être enregistrée. Vérifiez l'adresse et réessayez.", type: "error" });
+        return;
+      }
+
+      setNewEmail("");
+      setEmailCurrentPassword("");
+      setFeedback({
+        text: "Demande enregistrée. Suivez le lien de confirmation envoyé par Supabase Auth ; votre adresse actuelle reste active jusque-là.",
+        type: "success"
+      });
+    } catch {
+      setFeedback({ text: "Le service de compte est momentanément indisponible. Réessayez plus tard.", type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function signOut() {
     setBusy(true);
     const { error } = await supabase.auth.signOut();
@@ -326,6 +376,14 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
         <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
           <h2>{pageTitle}</h2>
           <p className={styles.accountEmail}>{session.user.email}</p>
+          <section className={styles.accountSection} aria-labelledby="account-email-heading">
+            <h3 id="account-email-heading" className={styles.accountSectionTitle}>Modifier l’adresse e-mail</h3>
+            <form className={styles.form} onSubmit={(event) => void changeEmail(event)}>
+              <TextField id="account-new-email" label="Nouvelle adresse e-mail" variant="outlined" type="email" autoComplete="email" required value={newEmail} onChange={(event) => setNewEmail(event.target.value)} />
+              <TextField id="account-email-current-password" label="Mot de passe actuel" variant="outlined" type="password" autoComplete="current-password" required value={emailCurrentPassword} onChange={(event) => setEmailCurrentPassword(event.target.value)} />
+              <Button type="submit" disabled={busy || exporting}>{busy ? "Enregistrement…" : "Demander le changement d’adresse"}</Button>
+            </form>
+          </section>
           <div className={styles.actions}>
             <Button type="button" onClick={() => {
               setMode("change");
