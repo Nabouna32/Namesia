@@ -76,6 +76,9 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
           setCatalogTotal(0);
           setCatalogOffset(0);
           setCatalogNextOffset(null);
+          setBatchPreview([]);
+          setBatchImported([]);
+          setBatchDialogOpen(false);
           setCatalogLoading(false);
           setMessage(null);
           setChecking(false);
@@ -448,6 +451,9 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     setCatalogSearch("");
     setCatalogFilter("");
     setCatalogNextOffset(null);
+    setBatchPreview([]);
+    setBatchImported([]);
+    setBatchDialogOpen(false);
     afficherMessage("Déconnexion effectuée.", "info");
   }
 
