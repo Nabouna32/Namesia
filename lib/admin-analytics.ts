@@ -11,7 +11,16 @@ export type TopRatedName = {
   ratingCount: number;
 };
 
+export type AdminActivityTrendPoint = {
+  date: string;
+  newUsers: number;
+  favorites: number;
+  ratings: number;
+  comments: number;
+};
+
 export type AdminAnalytics = {
+  activityTrend: AdminActivityTrendPoint[];
   publishedNames: number;
   registeredUsers: number;
   usersLast30Days: number;
@@ -89,12 +98,48 @@ function readTopRatedNames(value: unknown): TopRatedName[] {
   });
 }
 
-export function parseAdminAnalytics(value: unknown): AdminAnalytics {
+function readActivityTrend(value: unknown): AdminActivityTrendPoint[] {
+  if (!Array.isArray(value) || value.length !== 30) {
+    throw new Error("La tendance quotidienne doit contenir exactement 30 jours.");
+  }
+
+  const points = value.map((entry) => {
+    if (!isRecord(entry) || typeof entry.date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date)) {
+      throw new Error("Une date de tendance administrateur est invalide.");
+    }
+
+    const date = new Date(`${entry.date}T00:00:00.000Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== entry.date) {
+      throw new Error("Une date de tendance administrateur n'existe pas.");
+    }
+
+    return {
+      date: entry.date,
+      newUsers: readCount(entry, "newUsers"),
+      favorites: readCount(entry, "favorites"),
+      ratings: readCount(entry, "ratings"),
+      comments: readCount(entry, "comments")
+    };
+  });
+
+  for (let index = 1; index < points.length; index += 1) {
+    const previousDate = new Date(`${points[index - 1].date}T00:00:00.000Z`).getTime();
+    const currentDate = new Date(`${points[index].date}T00:00:00.000Z`).getTime();
+    if (currentDate - previousDate !== 86_400_000) {
+      throw new Error("La tendance administrateur doit être chronologique et continue.");
+    }
+  }
+
+  return points;
+}
+
+export function parseAdminAnalytics(value: unknown, activityTrendValue: unknown): AdminAnalytics {
   if (!isRecord(value)) {
     throw new Error("Les statistiques administrateur sont invalides.");
   }
 
   return {
+    activityTrend: readActivityTrend(activityTrendValue),
     publishedNames: readCount(value, "publishedNames"),
     registeredUsers: readCount(value, "registeredUsers"),
     usersLast30Days: readCount(value, "usersLast30Days"),
