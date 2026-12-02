@@ -16,7 +16,10 @@ function isSearchMetricEvent(value: unknown): value is SearchMetricEvent {
 }
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin === null || origin !== new URL(process.env.NEXT_PUBLIC_SITE_URL).origin) {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (siteUrl === undefined) throw new Error("NEXT_PUBLIC_SITE_URL est requis pour mesurer la recherche.");
+  const productionOrigin = new URL(siteUrl).origin;
+  if (origin === null || origin !== productionOrigin) {
     return NextResponse.json({error:"Origine non autorisée."},{status:403,headers:{"Cache-Control":"no-store"}});
   }
   if (request.headers.get("content-type") !== "application/json") {

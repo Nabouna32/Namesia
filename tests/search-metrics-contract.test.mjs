@@ -29,7 +29,7 @@ test("le navigateur envoie uniquement un type d'événement sans cookie ni réf�
 });
 
 test("l'API refuse les origines étrangères et n'accepte aucun terme de recherche", () => {
-  assert.match(route, /origin !== process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.match(route, /new URL\(siteUrl\)\.origin/);
   assert.match(route, /Object\.keys\(payload\)\.length !== 1/);
   assert.match(route, /getSupabasePublicConfig/);
   assert.match(route, /headers:\{Origin:origin\}/);

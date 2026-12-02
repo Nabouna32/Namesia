@@ -16,8 +16,14 @@ import { Card } from "@/components/material3/Card";
 
 type SearchMetricEvent = "search_performed" | "search_zero_results" | "search_result_clicked" | "search_reformulated";
 
+function getProductionOrigin(): string {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (siteUrl === undefined) throw new Error("NEXT_PUBLIC_SITE_URL est requis pour mesurer la recherche.");
+  return new URL(siteUrl).origin;
+}
+
 function sendSearchMetric(eventType: SearchMetricEvent) {
-  if (window.location.origin !== new URL(process.env.NEXT_PUBLIC_SITE_URL).origin) return;
+  if (window.location.origin !== getProductionOrigin()) return;
   void fetch("/api/search/metrics", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -93,7 +99,7 @@ export function NameSearch({
   }, [genreActif, lettreActive, names, recherche, resultats.length]);
 
   useEffect(() => {
-    if (compact || !syncUrl || window.location.origin !== new URL(process.env.NEXT_PUBLIC_SITE_URL).origin) return;
+    if (compact || !syncUrl || window.location.origin !== getProductionOrigin()) return;
     const normalizedSearchTerm = normalizeSearchTerm(recherche);
     if (normalizedSearchTerm.length < 2) {
       lastMeasuredSearch.current = "";
