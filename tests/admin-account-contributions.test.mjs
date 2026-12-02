@@ -48,6 +48,9 @@ test("la vue est consultative et accessible depuis l'annuaire", () => {
 });
 
 test("le test SQL vérifie l'administrateur, le refus non-admin et le rollback", () => {
+  assert.match(sqlTest, /admin-account-exists/);
+  assert.match(sqlTest, /missing-account-exists/);
+  assert.match(sqlTest, /missing-account-empty-arrays/);
   assert.match(sqlTest, /admin-comment-count/);
   assert.match(sqlTest, /admin-rating-count/);
   assert.match(sqlTest, /nonadmin-denied/);
