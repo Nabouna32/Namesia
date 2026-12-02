@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.10
-- **Mis à jour le :** 2026-12-02 11:17:24 (Europe/Paris)
+- **Version :** 2.11
+- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
 
 ## 1. Principes
 
@@ -75,7 +75,7 @@ Affectation du droit administrateur à un compte Supabase Auth ordinaire. La tab
 - user_id : clé primaire et référence à auth.users.id ;
 - created_at : date d'attribution du droit.
 
-Cette table ne stocke aucun mot de passe et ne constitue pas un second système d'identité : Supabase Auth gère l'identité et la session, tandis que `private.admin_users` représente uniquement l'autorisation d'administrer le catalogue. Un compte qui n'y figure pas reste un compte utilisateur ordinaire.
+Cette table ne stocke aucun mot de passe et ne constitue pas un second système d'identité : Supabase Auth gère l'identité et la session, tandis que `private.admin_users` représente uniquement l'autorisation d'administrer le catalogue. Un compte qui n'y figure pas reste un compte utilisateur ordinaire. Le trigger `private.prevent_last_admin_deletion`, attaché à `auth.users` avant suppression, interdit de supprimer le dernier administrateur. Il sérialise les suppressions administrateur concurrentes avec un verrou transactionnel consultatif afin que deux suppressions simultanées ne puissent pas laisser le projet sans administrateur. La fonction est `SECURITY DEFINER` dans le schéma privé et n'est pas exposée par la Data API.
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
 
