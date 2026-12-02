@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1_000_000) {
     return NextResponse.json({ error: "Décalage de pagination invalide." }, { status: 400 });
   }
-  if (search.length > 60 || (search !== "" && !/^[\\p{L}\\p{N}][\\p{L}\\p{N}\\s'’\\-]{0,59}$/u.test(search))) {
+  if (search.length > 60 || (search !== "" && !/^[\p{L}\p{N}][\p{L}\p{N}\s'’\-]{0,59}$/u.test(search))) {
     return NextResponse.json({ error: "Recherche invalide : utilisez au maximum 60 lettres, chiffres, espaces, apostrophes ou tirets." }, { status: 400 });
   }
 
