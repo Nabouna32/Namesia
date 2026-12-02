@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.15
-- **Mis à jour le :** 2026-12-02 14:44:24 (Europe/Paris)
+- **Version :** 2.16
+- **Mis à jour le :** 2026-12-02 14:56:59 (Europe/Paris)
 
 ## 1. Principes
 
