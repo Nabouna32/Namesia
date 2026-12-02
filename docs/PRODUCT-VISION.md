@@ -39,7 +39,7 @@ La consultation de Namesia ne nécessite jamais de compte. Toute personne peut l
 
 Le compte est facultatif et apporte du confort : paramètres et préférences personnels, favoris persistants, historique de consultation synchronisé entre les appareils et autres fonctions personnelles clairement identifiées. L'absence de compte ne doit pas dégrader artificiellement l'accès au contenu ni multiplier les demandes d'inscription.
 
-Les données personnelles liées au compte restent sous le contrôle de leur titulaire : accès, modification et suppression doivent être prévus dans la conception. Les notes, commentaires et signalements exigent un compte authentifié ; la lecture des commentaires publiés et des notes agrégées reste publique. Les commentaires sont modérés avant publication et toute modification les remet en attente. Aucun profil public ni identifiant de membre n'est exposé sur les fiches.
+Les données personnelles liées au compte restent sous le contrôle de leur titulaire : accès, modification et suppression doivent être prévus dans la conception. Les notes, commentaires et signalements exigent un compte authentifié ; la lecture des commentaires publiés et des notes agrégées reste publique. Le membre peut exporter ses données personnelles dans un fichier JSON, incluant ses favoris, son historique, ses notes, ses commentaires et ses signalements. Les commentaires sont modérés avant publication et toute modification les remet en attente. Aucun profil public ni identifiant de membre n'est exposé sur les fiches.
 
 
 ### Inclus
