@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.58
-- **Mis à jour le :** 2026-12-02 14:39:47 (Europe/Paris)
+- **Version :** 5.59
+- **Mis à jour le :** 2026-12-02 14:44:24 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -22,6 +22,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - La protection HIBP n'est pas activée et aucun passage à Supabase Pro n'est prévu.
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - **Changement d'adresse e-mail :** l'espace compte permet de demander une nouvelle adresse après vérification du mot de passe actuel. Supabase Auth envoie le parcours de confirmation ; l'adresse actuelle reste celle du compte tant que la demande n'est pas confirmée. Aucun profil public ni nouvelle table de données personnelles n'est créé.
+- La PR [#473](https://github.com/Nabouna32/Namesia/pull/473) a fusionné le parcours de changement d'adresse e-mail. CI de vérification et Preview HTTP réussies sur le SHA `0afd4086084bb04a62ce552ebba9420f44aada72` ; le déploiement de production post-fusion reste à confirmer.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
 - Les Previews Cloudflare utilisent le projet Supabase de production pour Auth et les lectures. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; toutes les mutations (import, publication, réglages) sont refusées par les routes et les politiques RLS qui contrôlent l'origine. L'interface indique « Lecture seule » sans avertissement technique. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
 
@@ -42,7 +43,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le dernier déploiement observé est le Worker `namesia` version 127 à 100 % du trafic, publié le 2 décembre 2026 à 13:35:02 UTC après la fusion de la PR #470. La version et le déploiement ont été vérifiés en lecture seule dans Cloudflare. Les vérifications GitHub Actions [#46892538837](https://github.com/Nabouna32/Namesia/actions/runs/46892538837) et la Preview [#46892538865](https://github.com/Nabouna32/Namesia/actions/runs/46892538865) sont réussies sur le SHA de PR `398668d7e38c8578863df734606d5a104baf32e8` ; elles ne remplacent pas une vérification CI post-fusion.
+- Le dernier déploiement observé est le Worker `namesia` version 128 à 100 % du trafic, publié le 2 décembre 2026 à 13:39:29 UTC après la fusion de la PR #472. La version et le déploiement ont été vérifiés en lecture seule dans Cloudflare. Les contrôles CI/Preview de la PR #472 ont réussi ; les contrôles post-fusion dédiés ne sont pas disponibles dans les runs consultés.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
