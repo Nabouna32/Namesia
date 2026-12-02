@@ -71,9 +71,15 @@ export function AdminAnalyticsClient() {
     };
   }, []);
 
-  function exporterCsv() {
-    if (!analytics) return;
+  if (loading) {
+    return <p className={styles.adminAnalyticsState}>Chargement des statistiques…</p>;
+  }
 
+  if (errorMessage || !analytics) {
+    return <Snackbar severity="error">{errorMessage ?? "Les statistiques sont indisponibles."}</Snackbar>;
+  }
+
+  function exporterCsv() {
     const blob = new Blob([buildAdminAnalyticsCsv(analytics)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -83,14 +89,6 @@ export function AdminAnalyticsClient() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-  }
-
-  if (loading) {
-    return <p className={styles.adminAnalyticsState}>Chargement des statistiques…</p>;
-  }
-
-  if (errorMessage || !analytics) {
-    return <Snackbar severity="error">{errorMessage ?? "Les statistiques sont indisponibles."}</Snackbar>;
   }
 
   return (
