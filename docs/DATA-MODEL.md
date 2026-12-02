@@ -170,7 +170,7 @@ Le membre ne peut lire que ses propres signalements. Les administrateurs dispose
 
 ### Fonctions RPC de communauté et d'administration
 
-Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les deux fonctions de commentaire filtrent strictement sur auth.uid() (la fonction plurielle sert à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
+Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
 
 ## 3. Contrat JSON
 
