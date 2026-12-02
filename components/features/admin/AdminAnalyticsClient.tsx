@@ -5,6 +5,7 @@ import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Snackbar } from "@/components/material3/Snackbar";
 import { parseAdminAnalytics, type AdminAnalytics } from "@/lib/admin-analytics";
+import { buildAdminAnalyticsCsv } from "@/lib/admin-analytics-csv";
 import styles from "./AdminAnalyticsClient.module.css";
 
 const numberFormatter = new Intl.NumberFormat("fr-FR");
@@ -78,12 +79,29 @@ export function AdminAnalyticsClient() {
     return <Snackbar severity="error">{errorMessage ?? "Les statistiques sont indisponibles."}</Snackbar>;
   }
 
+  const currentAnalytics = analytics;
+
+  function exporterCsv() {
+    const blob = new Blob([buildAdminAnalyticsCsv(currentAnalytics)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `namesia-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  }
+
   return (
     <div className={styles.adminAnalyticsDashboard}>
-      <p className={styles.adminAnalyticsDisclaimer}>
-        Données agrégées issues des comptes, favoris, de l'historique activé, des notes et des commentaires.
-        Namesia ne mesure pas les pages vues et ne profile pas les visiteurs.
-      </p>
+      <div className={styles.adminAnalyticsHeader}>
+        <p className={styles.adminAnalyticsDisclaimer}>
+          Données agrégées issues des comptes, favoris, de l'historique activé, des notes et des commentaires.
+          Namesia ne mesure pas les pages vues et ne profile pas les visiteurs.
+        </p>
+        <Button type="button" variant="outlined" onClick={exporterCsv}>Exporter les données (CSV)</Button>
+      </div>
 
       <section className={styles.adminAnalyticsSection} aria-labelledby="analytics-catalogue-title">
         <h2 id="analytics-catalogue-title">Catalogue et comptes</h2>
