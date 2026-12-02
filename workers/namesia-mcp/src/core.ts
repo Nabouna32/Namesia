@@ -47,7 +47,7 @@ export function buildGitHubApiUrl(path: string): URL {
 export function requiredScopeForGitHubRequest(method: GitHubMethod, path: string): McpScope {
   const pathname = path.split("?", 1)[0].toLowerCase();
 
-  if (pathname.includes("/actions/secrets") || pathname.includes("/actions/variables")) {
+  if (pathname.includes("/secrets") || pathname.includes("/variables")) {
     return "mcp:secrets";
   }
 
