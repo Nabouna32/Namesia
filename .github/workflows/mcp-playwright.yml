@@ -1,0 +1,123 @@
+name: Namesia MCP — Playwright runner
+
+run-name: Namesia MCP Playwright ${{ inputs.request_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Identifiant de corrélation généré par Namesia MCP
+        required: true
+        type: string
+      ref:
+        description: Branche, tag ou SHA à cloner
+        required: true
+        default: main
+        type: string
+      url:
+        description: URL de départ
+        required: true
+        type: string
+      script:
+        description: JavaScript asynchrone exécuté avec page, browser, context et outputDir
+        required: true
+        type: string
+      timeout_minutes:
+        description: Durée maximale en minutes
+        required: true
+        default: 15
+        type: number
+      viewport_json:
+        description: Dimensions du viewport au format JSON
+        required: true
+        default: '{"width":1440,"height":900}'
+        type: string
+      include_trace:
+        description: Enregistrer aussi une trace Playwright détaillée
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  playwright:
+    name: Exécution Playwright éphémère
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - name: Récupérer la référence demandée
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Installer les dépendances du dépôt
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Installer Chromium et ses dépendances
+        run: npx playwright install --with-deps chromium
+
+      - name: Exécuter le scénario Playwright
+        env:
+          MCP_URL: ${{ inputs.url }}
+          MCP_SCRIPT: ${{ inputs.script }}
+          MCP_VIEWPORT_JSON: ${{ inputs.viewport_json }}
+          MCP_INCLUDE_TRACE: ${{ inputs.include_trace }}
+        run: |
+          mkdir -p artifacts
+          node --input-type=module <<'NODE'
+          import { mkdir, writeFile } from "node:fs/promises";
+          import { chromium } from "playwright";
+
+          const outputDir = process.env.RUNNER_TEMP + "/namesia-mcp-playwright";
+          await mkdir(outputDir, { recursive: true });
+          const viewport = JSON.parse(process.env.MCP_VIEWPORT_JSON || '{"width":1440,"height":900}');
+          const browser = await chromium.launch({ headless: true });
+          const context = await browser.newContext({
+            viewport,
+            recordVideo: { dir: outputDir }
+          });
+          const page = await context.newPage();
+          const includeTrace = process.env.MCP_INCLUDE_TRACE === "true";
+
+          try {
+            if (includeTrace) {
+              await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
+            }
+            await page.goto(process.env.MCP_URL, { waitUntil: "domcontentloaded" });
+            const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+            const execute = new AsyncFunction("page", "browser", "context", "outputDir", process.env.MCP_SCRIPT || "");
+            await execute(page, browser, context, outputDir);
+            await page.screenshot({ path: outputDir + "/final.png", fullPage: true });
+            await writeFile(outputDir + "/result.json", '{"ok":true}', "utf8");
+          } catch {
+            await page.screenshot({ path: outputDir + "/failure.png", fullPage: true }).catch(() => undefined);
+            await writeFile(outputDir + "/result.json", '{"ok":false,"error":"Playwright script failed; inspect workflow logs"}', "utf8");
+            console.error("Namesia MCP Playwright script failed");
+            process.exitCode = 1;
+          } finally {
+            if (includeTrace) {
+              await context.tracing.stop({ path: outputDir + "/trace.zip" }).catch(() => undefined);
+            }
+            await context.close();
+            await browser.close();
+          }
+          NODE
+          cp -R "$RUNNER_TEMP/namesia-mcp-playwright/." artifacts/
+
+      - name: Publier les captures, vidéos et traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: namesia-mcp-playwright-${{ inputs.request_id }}
+          path: artifacts/**
+          if-no-files-found: warn
+          retention-days: 1
