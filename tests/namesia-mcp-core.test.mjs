@@ -51,6 +51,9 @@ test("MCP log output redacts common credential formats", () => {
   assert.equal(safe.includes("Bearer abcdefghijklmnopqrstuvwxyz.1234567890"), false);
   assert.equal(safe.includes("hunter2"), false);
   assert.match(safe, /REDACTED/);
+  const jsonSafe = redactSensitiveText('{"token":"opaque-value","password":"secret-value"}');
+  assert.equal(jsonSafe.includes("opaque-value"), false);
+  assert.equal(jsonSafe.includes("secret-value"), false);
 });
 
 test("MCP text output is bounded before returning it to a client", () => {
