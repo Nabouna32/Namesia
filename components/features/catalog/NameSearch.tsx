@@ -33,7 +33,7 @@ function sendSearchMetric(eventType: SearchMetricEvent) {
     keepalive: true,
     referrerPolicy: "no-referrer"
   }).then((response) => {
-    if (!response.ok) console.error("La mesure agrégée de recherche n’a pas été enregistrée.", response.status);
+    if (!response.ok && response.status !== 429) console.error("La mesure agrégée de recherche n’a pas été enregistrée.", response.status);
   }).catch((error: unknown) => console.error("La mesure agrégée de recherche est indisponible.", error));
 }
 

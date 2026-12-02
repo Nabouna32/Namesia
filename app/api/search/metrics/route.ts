@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
@@ -38,6 +39,12 @@ export async function POST(request: Request) {
   if (!isRecord(payload) || Object.keys(payload).length !== 1 || !isSearchMetricEvent(payload.eventType)) {
     return NextResponse.json({error:"Type de mesure inconnu."},{status:400,headers:{"Cache-Control":"no-store"}});
   }
+  const { env } = getCloudflareContext();
+  const rateLimit = await env.SEARCH_METRICS_RATE_LIMITER.limit({ key: "search-metrics" });
+  if (!rateLimit.success) {
+    return NextResponse.json({ error: "Trop de mesures de recherche pour le moment." }, { status: 429, headers: { "Cache-Control": "no-store" } });
+  }
+
   const config = getSupabasePublicConfig();
   const supabase = createClient<Database>(config.url,config.key,{
     auth:{autoRefreshToken:false,detectSessionInUrl:false,persistSession:false},
