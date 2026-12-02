@@ -33,7 +33,7 @@ jobs:
     steps:
       - name: Signaler la configuration de déploiement manquante
         if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
-        run: echo "::warning::Déploiement Supabase ignoré : configurez le secret SUPABASE_ACCESS_TOKEN et la variable SUPABASE_PROJECT_REF."
+        run: 'echo "::warning::Déploiement Supabase ignoré : configurez le secret SUPABASE_ACCESS_TOKEN et la variable SUPABASE_PROJECT_REF."'
 
       - name: Récupérer le dépôt
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
