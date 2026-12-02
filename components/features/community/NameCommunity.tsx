@@ -107,6 +107,8 @@ export function NameCommunity({
   const [reportDetails, setReportDetails] = useState("");
   const [isProduction, setIsProduction] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [publicDataLoaded, setPublicDataLoaded] = useState(false);
+  const [personalDataLoaded, setPersonalDataLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ severity: SnackbarSeverity; message: string } | null>(null);
 
@@ -122,11 +124,13 @@ export function NameCommunity({
       setOwnRating(data.rating);
       setOwnComment(data.comment);
       setCommentText(data.comment?.body ?? "");
+      setPersonalDataLoaded(true);
     }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
+      setPersonalDataLoaded(false);
       void refreshPersonal(nextSession?.user.id ?? null).catch((error: unknown) => {
         if (!active) return;
         console.error("Chargement des données communautaires personnelles impossible :", error);
@@ -139,14 +143,19 @@ export function NameCommunity({
       if (!active) return;
       setSession(data.session);
 
-      const [publicData] = await Promise.all([
-        loadPublicData(nameId),
-        refreshPersonal(data.session?.user.id ?? null)
-      ]);
-
+      const publicData = await loadPublicData(nameId);
       if (!active) return;
       setComments(publicData.comments);
       setRatingSummary(publicData.summary);
+      setPublicDataLoaded(true);
+
+      try {
+        await refreshPersonal(data.session?.user.id ?? null);
+      } catch (personalError) {
+        if (!active) return;
+        console.error("Chargement des contributions personnelles impossible :", personalError);
+        setFeedback({ severity: "error", message: "Vos contributions n'ont pas pu être chargées ; les actions restent désactivées." });
+      }
     }).catch((error: unknown) => {
       if (!active) return;
       console.error("Chargement de la communauté impossible :", error);
@@ -162,7 +171,7 @@ export function NameCommunity({
   }, [nameId]);
 
   async function rateName(rating: number) {
-    if (!session || !isProduction) return;
+    if (!session || !isProduction || !personalDataLoaded) return;
     setBusy(true);
     setFeedback(null);
 
@@ -237,7 +246,7 @@ export function NameCommunity({
   }
 
   async function deleteOwnComment() {
-    if (!session || !isProduction || !ownComment) return;
+    if (!session || !isProduction || !personalDataLoaded || !ownComment) return;
     setBusy(true);
     setFeedback(null);
 
@@ -260,7 +269,7 @@ export function NameCommunity({
   }
 
   async function submitReport() {
-    if (!session || !isProduction || !reportTarget) return;
+    if (!session || !isProduction || !personalDataLoaded || !reportTarget) return;
     setBusy(true);
     setFeedback(null);
 
@@ -306,6 +315,8 @@ export function NameCommunity({
 
       {loading ? (
         <p className={styles.state}>Chargement des avis et des notes…</p>
+      ) : !publicDataLoaded ? (
+        <Snackbar severity="error">Les avis et les notes n'ont pas pu être chargés.</Snackbar>
       ) : (
         <>
           <div className={styles.panels}>
@@ -327,7 +338,7 @@ export function NameCommunity({
                     key={value}
                     variant={ownRating === value ? "filled" : "outlined"}
                     aria-pressed={ownRating === value}
-                    disabled={!session || !isProduction || busy}
+                    disabled={!session || !isProduction || !personalDataLoaded || busy}
                     onClick={() => void rateName(value)}
                   >
                     {value}
@@ -366,7 +377,7 @@ export function NameCommunity({
                 <div className={styles.commentActions}>
                   <Button
                     variant="filled"
-                    disabled={busy || commentText.trim().length < 10 || commentText.trim().length > 1000}
+                    disabled={!personalDataLoaded || busy || commentText.trim().length < 10 || commentText.trim().length > 1000}
                     onClick={() => void saveComment()}
                   >
                     {ownComment ? "Mettre à jour" : "Envoyer pour modération"}
@@ -383,7 +394,7 @@ export function NameCommunity({
                         </Button>
                       </>
                     ) : (
-                      <Button variant="text" disabled={busy} onClick={() => setConfirmOwnDelete(true)}>
+                      <Button variant="text" disabled={!personalDataLoaded || busy} onClick={() => setConfirmOwnDelete(true)}>
                         Supprimer mon commentaire
                       </Button>
                     )
@@ -414,7 +425,7 @@ export function NameCommunity({
                         <time dateTime={comment.created_at}>{formatDate(comment.created_at)}</time>
                       </div>
                       <p className={styles.commentBody}>{comment.body}</p>
-                      {session && isProduction && !isOwn && (
+                      {session && isProduction && personalDataLoaded && !isOwn && (
                         <div className={styles.reportActions}>
                           <Button variant="text" disabled={busy} onClick={() => setReportTarget(reportTarget === comment.id ? null : comment.id)}>
                             Signaler
