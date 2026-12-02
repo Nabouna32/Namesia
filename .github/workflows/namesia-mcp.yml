@@ -38,6 +38,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: namesia-mcp-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
     name: Vérifier le Worker MCP
