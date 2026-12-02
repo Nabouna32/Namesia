@@ -136,6 +136,13 @@ Les migrations `20261202204310_admin_account_contributions` et `20261202204503_f
 
 Le script transactionnel `tests/sql/admin-account-contributions.sql` crée un administrateur, un membre cible et un membre ordinaire synthétiques. Il vérifie la lecture des commentaires et notes par l'administrateur, le refus du membre non administrateur, l'absence d'identifiant Auth dans la réponse et l'absence de privilège d'exécution anonyme. Le script se termine par `ROLLBACK`.
 
+### Consultation des contributions dans l'administration
+
+Les migrations 20261202204310_admin_account_contributions, 20261202204503_fix_admin_account_contributions_coalesce et 20261202214300_admin_account_contributions_account_exists ajoutent la consultation paginée des commentaires et notes d'un compte depuis l'annuaire administrateur.
+
+La route GET /api/admin/accounts/[id]/contributions vérifie le rôle avec requireAdmin, valide l'UUID et la pagination, désactive le cache et appelle la RPC publique. Le wrapper public.get_namesia_admin_account_contributions est SECURITY INVOKER et délègue à une implémentation SECURITY DEFINER du schéma privé, avec search_path = '' et une vérification SQL indépendante de private.admin_users. Les droits d'exécution sont limités à authenticated ; l'implémentation refuse explicitement les membres non administrateurs. Les résultats ne contiennent ni adresse e-mail, ni jeton, ni métadonnée Auth, ni identifiant Auth du compte cible. Le booléen accountExists permet de distinguer un compte supprimé d'un compte sans contribution sans charger une seconde fois l'annuaire.
+
+Le script tests/sql/admin-account-contributions.sql crée des comptes synthétiques et une contribution de chaque type dans une transaction annulée. Il vérifie l'existence du compte, les compteurs, l'absence d'identifiant Auth dans la réponse, le refus d'un membre standard et l'absence de droit d'exécution pour anon. Il ne conserve aucun compte ni aucune contribution de test.
 ## Migrations SQL
 
 Avant toute évolution :
