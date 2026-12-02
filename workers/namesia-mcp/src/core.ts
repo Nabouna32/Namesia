@@ -77,5 +77,5 @@ export function redactSensitiveText(value: string): string {
     .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "[REDACTED_GITHUB_TOKEN]")
     .replace(/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, "[REDACTED_SLACK_TOKEN]")
     .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer [REDACTED]")
-    .replace(/\b(token|secret|password|api[_-]?key)\s*[:=]\s*([^\s,;]+)/gi, "$1=[REDACTED]");
+    .replace(/(["']?\b(?:token|secret|password|api[_-]?key)["']?\s*[:=]\s*["']?)([^"',;\s}]+)(["']?)/gi, "$1[REDACTED]$3");
 }
