@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.23
-- **Mis à jour le :** 2026-12-02 20:10:00 (Europe/Paris)
+- **Version :** 2.25
+- **Mis à jour le :** 2026-12-02 21:00:00 (Europe/Paris)
 
 ## 1. Principes
 
@@ -102,6 +102,11 @@ Cette table ne stocke aucun mot de passe et ne constitue pas un second système 
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
 
+### Vue administrateur des contributions par compte
+
+La consultation des contributions depuis l'annuaire /admin/accounts utilise la RPC public.get_namesia_admin_account_contributions(uuid, integer, integer). Le wrapper est SECURITY INVOKER ; l'implémentation private.get_namesia_admin_account_contributions_impl est SECURITY DEFINER, utilise un search_path vide et vérifie à nouveau que auth.uid() appartient à private.admin_users. Les droits d'exécution sont retirés à PUBLIC et anon, puis accordés à authenticated uniquement ; un membre authentifié non administrateur est refusé.
+
+La réponse ne contient que le booléen d'existence du compte, les compteurs, les commentaires et les notes nécessaires à cette vue, avec les identifiants des contributions, la fiche associée, les dates et le statut de modération des commentaires. Elle ne retourne ni e-mail, ni jeton, ni métadonnées Auth, ni identifiant Auth cible. Les deux collections sont paginées indépendamment avec un tri stable par date puis identifiant ; la limite SQL est de 50 éléments par collection et l'API applique 25 éléments par page. Les réponses sont privées et sans cache. La vue ne fournit aucune action de suspension, suppression ou modification du compte.
 ### user_profiles
 
 Identité communautaire facultative, sans création automatique pour les comptes existants ou nouveaux.
@@ -209,7 +214,7 @@ Le membre ne peut lire que ses propres signalements. Les administrateurs dispose
 
 ### Fonctions RPC de communauté et d'administration
 
-Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports, private.get_public_name_comments, private.get_public_profile, private.get_public_profile_comments, private.save_my_public_profile et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
+Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports, private.get_public_name_comments, private.get_public_profile, private.get_public_profile_comments, private.save_my_public_profile, private.get_namesia_admin_analytics et private.get_namesia_admin_account_contributions_impl utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
 
 La fonction `public.reject_name_comment_report(uuid)` est une RPC `SECURITY INVOKER` réservée aux comptes administrateurs et à l'origine de production. Elle verrouille le signalement en attente puis rejette le commentaire et marque le signalement comme traité dans une seule transaction. Une erreur sur l'une des deux écritures annule l'ensemble ; un signalement déjà traité retourne `false` sans modifier de donnée. La migration suivante `20261202135026_harden_atomic_comment_report_origin` traite une origine absente comme un refus (`IS DISTINCT FROM TRUE`) afin que le contrôle échoue explicitement en cas de valeur SQL `NULL`.
 
@@ -255,6 +260,6 @@ Le schéma de production correspond au modèle relationnel décrit dans ce docum
 Le contrat JSON reste exclusivement un format d'entrée. La persistance se fait dans les colonnes de `name_profiles` et les lignes de `name_profile_associations`, sans document JSON complet stocké en base.
 ## 7. Administration
 
-La table privée private.admin_users associe un compte Supabase Auth à l'autorisation d'administrer Namesia. Elle ne contient pas de profil utilisateur public ni de rôle générique.
+La table privée private.admin_users associe un compte Supabase Auth à l'autorisation d'administrer Namesia. Elle ne contient pas de profil utilisateur public ni de rôle générique. La RPC `public.get_namesia_admin_account_contributions(uuid, integer, integer)` fournit aux administrateurs une vue paginée des commentaires et notes d'un compte, avec fiche associée, statut et dates, ainsi qu'un booléen `accountExists` pour distinguer un compte supprimé d'un compte sans contribution. Son implémentation privée revérifie l'administrateur et ne retourne ni identifiant Auth, ni e-mail, ni métadonnée de session ; la route Next.js applique également `requireAdmin`.
 
 Aucune lecture anonyme, aucun ajout public et aucune modification de l'autorisation depuis le navigateur. L'identifiant du premier administrateur est ajouté explicitement après création du compte Auth. L'auto-inscription est désactivée.
