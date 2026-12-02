@@ -102,6 +102,7 @@ export function NameCommunity({
   const [ownComment, setOwnComment] = useState<OwnComment | null>(null);
   const [commentText, setCommentText] = useState("");
   const [reportTarget, setReportTarget] = useState<string | null>(null);
+  const [confirmOwnDelete, setConfirmOwnDelete] = useState(false);
   const [reportReason, setReportReason] = useState<ReportReason>("spam");
   const [reportDetails, setReportDetails] = useState("");
   const [isProduction, setIsProduction] = useState(false);
@@ -245,6 +246,7 @@ export function NameCommunity({
       if (error) throw error;
       setOwnComment(null);
       setCommentText("");
+      setConfirmOwnDelete(false);
       const publicData = await loadPublicData(nameId);
       setComments(publicData.comments);
       setRatingSummary(publicData.summary);
@@ -370,9 +372,21 @@ export function NameCommunity({
                     {ownComment ? "Mettre à jour" : "Envoyer pour modération"}
                   </Button>
                   {ownComment && (
-                    <Button variant="text" disabled={busy} onClick={() => void deleteOwnComment()}>
-                      Supprimer mon commentaire
-                    </Button>
+                    confirmOwnDelete ? (
+                      <>
+                        <span className={styles.supporting}>Supprimer définitivement votre commentaire ?</span>
+                        <Button variant="outlined" disabled={busy} onClick={() => void deleteOwnComment()}>
+                          Confirmer la suppression
+                        </Button>
+                        <Button variant="text" disabled={busy} onClick={() => setConfirmOwnDelete(false)}>
+                          Annuler
+                        </Button>
+                      </>
+                    ) : (
+                      <Button variant="text" disabled={busy} onClick={() => setConfirmOwnDelete(true)}>
+                        Supprimer mon commentaire
+                      </Button>
+                    )
                   )}
                 </div>
               ) : (
