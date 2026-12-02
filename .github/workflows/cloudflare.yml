@@ -9,6 +9,11 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - "workers/namesia-mcp/**"
+      - "tests/namesia-mcp-*.test.mjs"
+      - ".github/workflows/mcp-*.yml"
+      - ".github/workflows/namesia-mcp.yml"
+      - ".github/workflows/refresh-dependency-lock.yml"
   workflow_dispatch:
 
 permissions:

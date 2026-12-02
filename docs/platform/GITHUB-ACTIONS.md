@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.21
-- **Mis à jour le :** 2026-12-02 15:52:22 (Europe/Paris)
+- **Version :** 1.22
+- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -32,7 +32,7 @@ Déclencheurs : PR ouvertes, synchronisées, réouvertes, labellisées ou fermé
 
 - Les PR internes peuvent obtenir une Preview Cloudflare si le dépôt source est le dépôt Namesia, si l'auteur n'est pas Dependabot et si `CLOUDFLARE_DEPLOY_ENABLED` vaut `true`.
 - Les PR de forks et Dependabot ne reçoivent pas les secrets Cloudflare et ne créent pas de Preview.
-- Les pushes sur `main` qui ne modifient que `docs/**` ou des fichiers Markdown n'exécutent pas le build/déploiement du Worker de production. Les PR documentaires conservent leurs vérifications CI et leur Preview.
+- Les pushes sur `main` qui ne modifient que `docs/**`, des fichiers Markdown ou le paquet MCP isolé n'exécutent pas le build/déploiement du Worker de production. Les PR documentaires et MCP conservent leur Preview Cloudflare ; le navigateur Playwright complet reste opt-in.
 - Chaque Preview est contrôlée par des requêtes HTTP essentielles (routes publiques, Open Graph, compte et frontière administrateur) et doit rester sans données privées et porter `X-Robots-Tag: noindex`.
 - La suite Playwright complète n'est plus exécutée par défaut à chaque PR. Elle est déclenchée à la demande par le label `diagnostic-playwright`, qui active également les captures/traces diagnostiques ponctuelles. Sans ce label, Chromium n'est pas installé dans le job Preview.
 - Le job conserve un commentaire unique de Preview par PR : il met à jour le commentaire existant à chaque nouveau déploiement, crée le commentaire uniquement lors de la première Preview et supprime les doublons historiques du bot. Un marqueur HTML identifie ce commentaire sans polluer son affichage.
@@ -43,7 +43,7 @@ Le contrôle de `robots.txt` vérifie l'interdiction d'explorer `/api` et la ré
 - La fermeture d'une PR déclenche le nettoyage de sa Preview.
 - Seul un push sur `main` ou un lancement manuel ciblant `main`, avec le déploiement activé, peut déployer la production.
 
-Les captures, vidéos et traces Playwright ne sont pas publiées systématiquement. La validation navigateur complète et le diagnostic visuel ponctuel utilisent le label `diagnostic-playwright` et un artefact temporaire à rétention d'un jour. Pour l'accueil, ce mode enregistre la page complète à 320, 390, 600, 768, 840 et 1280 px, ainsi qu'en fenêtre de hauteur compacte (768 × 420 px), et produit une capture mobile en thème sombre. La fiche Alice est capturée en pleine page à 390, 600, 840 et 1280 px en thème clair, ainsi qu'en mobile sombre ; le seuil medium de 600 px permet notamment de contrôler la largeur de lecture face au rail de navigation. Le catalogue, les tendances, le comparateur, les favoris et le compte sont également capturés en pleine page sur mobile et expanded, en thèmes clair et sombre. Pour vérifier les navigations fixes sans confondre leur position avec l'assemblage d'une capture longue, l'accueil et la fiche possèdent aussi des captures viewport séparées au premier écran et en bas de page. Le parcours Favoris attend l'état non connecté avant de produire son image, afin de ne pas archiver l'état transitoire de chargement. Ces captures permettent une revue visuelle des parcours et du shell sur Preview ; elles ne constituent pas des snapshots de référence permanents.
+Les changements MCP-only sont validés par `namesia-mcp.yml` ; `ci.yml` ignore les modifications isolées du paquet MCP et des documents associés. `cloudflare.yml` ignore les changements MCP-only sur les push vers `main`, mais conserve les Previews de PR. Les captures, vidéos et traces Playwright ne sont pas publiées systématiquement. La validation navigateur complète et le diagnostic visuel ponctuel utilisent le label `diagnostic-playwright` et un artefact temporaire à rétention d'un jour. Pour l'accueil, ce mode enregistre la page complète à 320, 390, 600, 768, 840 et 1280 px, ainsi qu'en fenêtre de hauteur compacte (768 × 420 px), et produit une capture mobile en thème sombre. La fiche Alice est capturée en pleine page à 390, 600, 840 et 1280 px en thème clair, ainsi qu'en mobile sombre ; le seuil medium de 600 px permet notamment de contrôler la largeur de lecture face au rail de navigation. Le catalogue, les tendances, le comparateur, les favoris et le compte sont également capturés en pleine page sur mobile et expanded, en thèmes clair et sombre. Pour vérifier les navigations fixes sans confondre leur position avec l'assemblage d'une capture longue, l'accueil et la fiche possèdent aussi des captures viewport séparées au premier écran et en bas de page. Le parcours Favoris attend l'état non connecté avant de produire son image, afin de ne pas archiver l'état transitoire de chargement. Ces captures permettent une revue visuelle des parcours et du shell sur Preview ; elles ne constituent pas des snapshots de référence permanents.
 
 ### Déploiement Supabase — `supabase-functions.yml`
 
@@ -82,3 +82,17 @@ Le job utilise actionlint (avec ShellCheck) et zizmor pour auditer les workflows
 - Tout échec est qualifié à partir du job et des logs. Une dérogation ne peut concerner qu'un contrôle secondaire précisément nommé ; la PR doit en documenter le risque et le suivi. Aucun contrôle de sécurité, d'intégrité, d'authentification, de données personnelles ou de build ne peut être ignoré.
 - Si la CI de `main` est rouge, distinguer immédiatement les incidents critiques des diagnostics secondaires : corriger les premiers, poursuivre les travaux indépendants des seconds.
 - Seule `main` déploie la production via GitHub Actions ; aucun déploiement local de production.
+
+## Serveur MCP et runners distants
+
+Les workflows MCP sont séparés du pipeline web :
+
+- [`namesia-mcp.yml`](../../.github/workflows/namesia-mcp.yml) : validation du Worker isolé sur PR/push (installation du lockfile propre, génération des types Wrangler, TypeScript, tests de contrat et build Wrangler en dry-run). Son job de déploiement n'est accessible que par `workflow_dispatch` depuis `main` avec `NAMESIA_MCP_DEPLOY_ENABLED=true` et les prérequis secrets/KV de l'action humaine #469.
+- [`mcp-runner.yml`](../../.github/workflows/mcp-runner.yml) : commande shell arbitraire sur runner GitHub Actions éphémère, durée limitée à 1–30 minutes, patch/status et workspace complet facultatif.
+- [`mcp-playwright.yml`](../../.github/workflows/mcp-playwright.yml) : scénario Playwright arbitraire, Chromium installé à la demande, captures et vidéo ; trace détaillée facultative.
+- Les runners ne reçoivent aucun secret du dépôt et n'exposent pas le token automatique GitHub au processus utilisateur. Les actions GitHub authentifiées sont réalisées par le serveur MCP avec son PAT limité au dépôt. Les valeurs des secrets ne sont jamais lisibles via l'API GitHub.
+- Les artefacts sont conservés un jour. Les logs sont accessibles via l'API GitHub puis filtrés avant retour au client MCP ; les images peuvent être transmises directement et les archives binaires via URL temporaire.
+- Les workflows `ci.yml` et `cloudflare.yml` ignorent les changements MCP-only afin de ne pas lancer inutilement le build ou le déploiement web. La validation MCP dédiée reste active.
+- [`refresh-dependency-lock.yml`](../../.github/workflows/refresh-dependency-lock.yml) prend également en charge le lockfile autonome de `workers/namesia-mcp`.
+
+Les validations et builds sont exécutés dans GitHub Actions. Aucun build ni test local n'est requis pour le Worker MCP.

@@ -10,9 +10,25 @@ concurrency:
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "workers/namesia-mcp/**"
+      - "tests/namesia-mcp-*.test.mjs"
+      - ".github/workflows/mcp-*.yml"
+      - ".github/workflows/namesia-mcp.yml"
+      - ".github/workflows/refresh-dependency-lock.yml"
   push:
     branches:
       - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "workers/namesia-mcp/**"
+      - "tests/namesia-mcp-*.test.mjs"
+      - ".github/workflows/mcp-*.yml"
+      - ".github/workflows/namesia-mcp.yml"
+      - ".github/workflows/refresh-dependency-lock.yml"
   schedule:
     - cron: "17 8 1 * *"
 

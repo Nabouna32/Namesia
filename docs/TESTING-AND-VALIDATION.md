@@ -1,7 +1,7 @@
 # Tests et validation — Namesia
 
-- **Version :** 1.8
-- **Mis à jour le :** 2026-12-02 16:15:09 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
 - **Portée :** stratégie de tests, vérification des comportements et diagnostics
 
 Ce guide définit quels comportements protéger et comment valider les changements. Les workflows exécutés et les résultats CI sont décrits dans [GitHub Actions](platform/GITHUB-ACTIONS.md). Les diagnostics visuels s'exécutent sur les Previews Cloudflare décrites dans [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -49,3 +49,18 @@ Pour une refonte CSS ou de composants, vérifier au minimum :
 - les pages représentatives, pas uniquement la page d'accueil.
 
 Les builds de PR et les déploiements de production sont exécutés par GitHub Actions vers Cloudflare Workers. Les Previews internes servent aussi de cible aux tests navigateur ; aucune plateforme tierce de build ou de déploiement n'est requise.
+
+## Validation du Worker MCP
+
+Le serveur MCP est un paquet indépendant de l'application web. Son workflow dédié [`namesia-mcp.yml`](../.github/workflows/namesia-mcp.yml) exécute sur GitHub Actions :
+
+1. `npm ci --prefix workers/namesia-mcp` à partir du lockfile isolé.
+2. Génération des types Cloudflare avec Wrangler et vérification TypeScript.
+3. Tests Node des contrats OAuth, allowlist GitHub, scopes, origine API et frontières des runners.
+4. Build Wrangler en `--dry-run` ; aucune publication n'est effectuée par ce job.
+
+Les tests purs du Worker sont également inclus dans `tests/namesia-mcp-core.test.mjs` et `tests/namesia-mcp-contract.test.mjs`. Le workflow racine `ci.yml` ignore les changements MCP-only ; `cloudflare.yml` ignore ces changements sur push vers `main`, mais conserve la Preview des PR. La suite Playwright complète reste opt-in. Le workflow MCP dédié reste le contrôle obligatoire pour ce périmètre.
+
+Les workflows `mcp-runner.yml` et `mcp-playwright.yml` sont déclenchés uniquement par le serveur MCP après consentement `mcp:runner`. Ils utilisent des runners GitHub Actions éphémères, sans secrets du dépôt injectés dans les commandes ou scripts arbitraires. Les artefacts sont conservés un jour ; les traces Playwright sont facultatives. Les commandes et scripts fournis sont visibles dans l'événement GitHub Actions et ne doivent contenir aucun secret.
+
+Le déploiement Cloudflare est distinct de la validation : il exige un déclenchement manuel depuis `main`, la variable `NAMESIA_MCP_DEPLOY_ENABLED=true`, la KV et les secrets configurés par l'action humaine #469. Un merge de code ne met jamais le serveur MCP en production automatiquement.

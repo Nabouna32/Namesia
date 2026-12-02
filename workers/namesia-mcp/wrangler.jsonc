@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "namesia-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "MCP_ENABLED": "false",
+    "MCP_RESOURCE": "https://namesia-mcp.nabouna.workers.dev/mcp",
+    "MCP_ISSUER": "https://namesia-mcp.nabouna.workers.dev",
+    "MCP_OAUTH_CALLBACK_URL": "https://namesia-mcp.nabouna.workers.dev/oauth/callback",
+    "MCP_ALLOWED_GITHUB_LOGIN": "Nabouna32",
+    "NAMESIA_GITHUB_REPOSITORY": "Nabouna32/Namesia"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  }
+}
