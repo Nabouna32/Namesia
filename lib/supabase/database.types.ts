@@ -271,28 +271,6 @@ export type Database = {
         }
         Relationships: []
       }
-      search_metrics_daily: {
-        Row: {
-          event_count: number
-          event_type: string
-          metric_date: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          event_count?: number
-          event_type: string
-          metric_date: string
-          updated_at?: string
-        }
-        Update: {
-          event_count?: number
-          event_type?: string
-          metric_date?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       user_favorites: {
         Row: {
           created_at: string
