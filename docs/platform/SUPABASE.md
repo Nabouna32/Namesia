@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.11
-- **Mis à jour le :** 2026-12-02 11:44:52 (Europe/Paris)
+- **Version :** 1.12
+- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -74,6 +74,20 @@ Sur `name_profile_associations`, les policies actives sont séparées par rôle 
 - `admin_insert_profile_associations` : insertion réservée aux administrateurs authentifiés.
 
 Les fichiers de migration restent la source de vérité des expressions SQL exactes. Les privilèges SQL et RLS doivent être examinés ensemble ; une policy ne remplace pas un privilège minimal.
+
+### Données communautaires et statistiques
+
+Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy et 20261202110216_combine_comment_owner_admin_policies ajoutent :
+
+- public.name_ratings : une note de 1 à 5 par compte et prénom ;
+- public.name_comments : un commentaire de 10 à 1 000 caractères par compte et prénom, privé jusqu'à validation ;
+- public.name_comment_reports : un signalement par compte et commentaire, avec motif contrôlé et statut de traitement.
+
+Les tables ont RLS activée, des privilèges SQL limités aux colonnes nécessaires et des index sur les clés étrangères utilisées par les suppressions en cascade. Le rôle anon ne peut lire que les colonnes publiques de commentaires publiés pour une fiche actuellement publiée ; ni user_id, ni reporter_id, ni les métadonnées de modération ne sont accordés aux clients. Les membres ne lisent que leurs propres notes, commentaires en attente/refusés et signalements. Les administrateurs lisent les files de modération et les métriques via leurs droits explicites.
+
+Les insertions, modifications, suppressions de contributions et mutations de modération exigent private.is_namesia_production_origin(). Les Previews peuvent lire les données publiques et les vues administrateur, mais ne peuvent pas écrire dans les tables de communauté.
+
+Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid(), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
 
 ## Migrations SQL
 
