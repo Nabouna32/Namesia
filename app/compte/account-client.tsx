@@ -239,9 +239,9 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
         supabase.from("user_favorites").select("name_id, created_at").order("created_at", { ascending: false }),
         supabase.from("user_preferences").select("history_enabled, updated_at").maybeSingle(),
         supabase.from("user_name_history").select("name_id, last_viewed_at, created_at").order("last_viewed_at", { ascending: false }),
-        supabase.from("name_ratings").select("name_id, rating, created_at, updated_at").order("updated_at", { ascending: false }),
+        supabase.rpc("get_my_name_ratings"),
         supabase.rpc("get_my_name_comments"),
-        supabase.from("name_comment_reports").select("id, comment_id, reason, details, status, created_at, reviewed_at").order("created_at", { ascending: false })
+        supabase.rpc("get_my_name_comment_reports")
       ]);
 
       if (favoritesResult.error) throw favoritesResult.error;
