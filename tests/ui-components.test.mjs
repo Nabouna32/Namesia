@@ -332,9 +332,10 @@ test("la navigation applique les couches d’état et les springs AndroidX", () 
     globalStyles.indexOf(".navigation-rail .navigation-items")
   );
   assert.match(navigationStyles, /@media \(hover: hover\) and \(pointer: fine\)/);
-  assert.match(navigationStyles, /on-surface-variant\) var\(--md-sys-state-hover-state-layer-opacity\), transparent/);
-  assert.match(navigationStyles, /on-secondary-container\) var\(--md-sys-state-hover-state-layer-opacity\), var\(--md-sys-color-secondary-container\)/);
-  assert.match(navigationStyles, /on-surface-variant\) var\(--md-sys-state-focus-state-layer-opacity\), transparent/);
+  assert.match(navigationStyles, /navigation-item:hover \.navigation-item-indicator::after\s*\{[^}]*on-surface\) var\(--md-sys-state-hover-state-layer-opacity\), transparent/s);
+  assert.match(navigationStyles, /navigation-item:focus-visible \.navigation-item-indicator::after\s*\{[^}]*on-surface\) var\(--md-sys-state-focus-state-layer-opacity\), transparent/s);
+  assert.match(navigationStyles, /navigation-item-indicator > \.m3-ripple-layer\s*\{[^}]*color: var\(--md-sys-color-on-surface\)/s);
+  assert.doesNotMatch(navigationStyles, /navigation-item\.is-active:(?:hover|focus-visible)/);
   assert.doesNotMatch(navigationStyles, /pressed-state-layer-opacity/);
   assert.match(navigation, /useRipple/);
   assert.doesNotMatch(navigationStyles, /\.navigation-item:hover[^}]*surface-container-high/);
