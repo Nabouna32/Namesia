@@ -1588,3 +1588,66 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
   });
   await expect(layer).toHaveCount(0, { timeout: 1_000 });
 });
+
+test("NavigationBar et NavigationRail conservent sélection et focus en thème sombre", async ({ page }, testInfo) => {
+  const viewports = [
+    { width: 390, height: 844, shell: ".navigation-bar", hiddenShell: ".navigation-rail", screenshot: "navigation-bar-dark-focus.png" },
+    { width: 1280, height: 900, shell: ".navigation-rail", hiddenShell: ".navigation-bar", screenshot: "navigation-rail-dark-focus.png" }
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+    await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+    expect(await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+    await expect(page.locator(viewport.shell)).toBeVisible();
+    await expect(page.locator(viewport.hiddenShell)).toHaveCSS("display", "none");
+
+    const active = page.locator(`${viewport.shell} a.navigation-item[href="/prenoms"]`);
+    const inactive = page.locator(`${viewport.shell} a.navigation-item[href="/favoris"]`);
+    await expect(active).toHaveAttribute("aria-current", "page");
+    await expect(inactive).not.toHaveAttribute("aria-current", "page");
+
+    const expectedColors = await page.locator("body").evaluate((element) => {
+      const label = document.createElement("span");
+      const icon = document.createElement("span");
+      label.style.color = "var(--md-sys-color-secondary)";
+      icon.style.color = "var(--md-sys-color-on-secondary-container)";
+      element.append(label, icon);
+      const colors = {
+        label: getComputedStyle(label).color,
+        icon: getComputedStyle(icon).color
+      };
+      label.remove();
+      icon.remove();
+      return colors;
+    });
+
+    await expect(active.locator(".navigation-item-label")).toHaveCSS("color", expectedColors.label);
+    await expect(active.locator(".navigation-item-indicator")).toHaveCSS("color", expectedColors.icon);
+
+    const inactiveBounds = await inactive.boundingBox();
+    if (!inactiveBounds) throw new Error("La destination inactive doit rester visible pour le focus.");
+    await page.mouse.move(inactiveBounds.x + inactiveBounds.width / 2, inactiveBounds.y + inactiveBounds.height / 2);
+    if (viewport.shell === ".navigation-rail") {
+      const hoverLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
+        getComputedStyle(element, "::after").backgroundColor
+      );
+      expect(hoverLayer).not.toBe("rgba(0, 0, 0, 0)");
+    }
+
+    await page.mouse.move(0, 0);
+    await inactive.focus();
+    await expect.poll(() => inactive.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+    await expect(inactive).toHaveCSS("outline-style", "none");
+    const focusLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
+      getComputedStyle(element, "::after").backgroundColor
+    );
+    expect(focusLayer).not.toBe("rgba(0, 0, 0, 0)");
+
+    if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+      await page.screenshot({ path: testInfo.outputPath(viewport.screenshot) });
+    }
+  }
+});
