@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.20
-- **Mis à jour le :** 2026-12-02 15:07:11 (Europe/Paris)
+- **Version :** 1.21
+- **Mis à jour le :** 2026-12-02 15:13:52 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
