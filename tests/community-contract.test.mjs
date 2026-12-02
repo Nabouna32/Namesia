@@ -59,12 +59,12 @@ test("les fonctions RPC sont limitées et les statistiques ne retournent que des
 test("la fiche prénom propose les interactions et masque les écritures hors production", () => {
   assert.match(profilePage, /NameCommunity nameId=\{name\.id\} name=\{name\.name\} slug=\{name\.slug\}/);
   assert.match(profilePage, /href="#communaute"/);
-  assert.match(nameCommunity, /if \(!session \|\| !isProduction\) return/);
+  assert.match(nameCommunity, /if \(!session \|\| !isProduction \|\| !personalDataLoaded\) return/);
   assert.match(nameCommunity, /supabase\.rpc\("get_my_name_comment"/);
   assert.match(nameCommunity, /supabase\.rpc\("get_name_rating_summary"/);
   assert.match(nameCommunity, /user_id: session\.user\.id/);
   assert.doesNotMatch(nameCommunity, /select\("[^"]*user_id/);
-  assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| busy\}/);
+  assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| !personalDataLoaded \|\| busy\}/);
 });
 
 test("les outils administrateur protègent la modération et les statistiques", () => {
