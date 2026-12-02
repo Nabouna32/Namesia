@@ -57,9 +57,9 @@ test("le retour de connexion accepte la destination historique", () => {
 
 
 test("la suppression Auth efface les favoris, préférences et historiques par cascade", () => {
-  assert.match(accountRlsTest, /delete from auth\\.users/);
-  assert.match(accountRlsTest, /delete-account-favorites/);
-  assert.match(accountRlsTest, /delete-account-preferences/);
-  assert.match(accountRlsTest, /delete-account-history/);
-  assert.match(accountRlsTest, /rollback;/);
+  assert.ok(accountRlsTest.includes("delete from auth.users"));
+  assert.ok(accountRlsTest.includes("delete-account-favorites"));
+  assert.ok(accountRlsTest.includes("delete-account-preferences"));
+  assert.ok(accountRlsTest.includes("delete-account-history"));
+  assert.ok(accountRlsTest.includes("rollback;"));
 });
