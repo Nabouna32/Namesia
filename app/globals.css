@@ -575,10 +575,12 @@ padding: 24px 0;
 @media (max-width: 720px) {
   .footer-links {
     flex-basis: 100%;
+    order: 4;
   }
 
-  .footer-note {
+  .footer-inner .footer-note {
     margin-left: 0;
+    order: 5;
   }
 }
 
@@ -1132,14 +1134,4 @@ padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 
 
 
-@media (max-width: 720px) {
-  .footer-links {
-    flex-basis: 100%;
-    order: 4;
-  }
 
-  .footer-inner .footer-note {
-    margin-left: 0;
-    order: 5;
-  }
-}
