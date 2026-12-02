@@ -62,7 +62,7 @@ test("l'API exige l'administration, borne les requêtes et interdit le cache", (
   assert.match(route, /Object\.keys\(body\)\.some\(\(key\) => key !== "content"\)/);
   assert.match(route, /get_admin_institutional_settings/);
   assert.match(route, /save_admin_institutional_settings/);
-  assert.match(route, /NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/);
+  assert.equal((route.match(/NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/g) ?? []).length, 1);
   assert.match(route, /accessible uniquement depuis la production/);
 });
 
