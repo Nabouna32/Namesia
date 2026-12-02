@@ -275,10 +275,10 @@ export function createNamesiaMcpServer(): McpServer {
   server.registerTool(
     "find_workflow_run",
     {
-      description: "Retrouve l'exécution d'un runner MCP à partir de son identifiant de requête.",
+      description: "Retrouve l'exécution d'un runner MCP à partir de son identifiant de requête. La branche de dispatch est généralement main.",
       inputSchema: {
         workflow: z.enum(["mcp-runner.yml", "mcp-playwright.yml"]),
-        ref: z.string().min(1).max(255),
+        ref: z.string().min(1).max(255).default("main"),
         request_id: z.string().uuid()
       }
     },
