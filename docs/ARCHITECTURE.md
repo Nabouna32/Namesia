@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.19
-- **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
+- **Version :** 4.20
+- **Mis à jour le :** 2026-12-02 14:43:45 (Europe/Paris)
 
 ## Structure de la page
 
@@ -61,6 +61,8 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - La recherche publique reste exécutée côté navigateur ; après 500 ms sans modification, le catalogue enregistre uniquement un type d’événement agrégé : recherche effectuée, zéro résultat exact ou reformulation après un zéro résultat. Un clic sur une fiche depuis une recherche est également compté.
 - La requête de mesure ne contient jamais le terme saisi. Le navigateur n’envoie ni cookie ni référent ; aucun identifiant de compte, adresse IP, session ou parcours n’est conservé par Namesia.
 - L’API accepte uniquement les quatre événements prévus depuis l’origine canonique de production. La fonction SQL privée vérifie à nouveau l’origine et incrémente un compteur quotidien UTC plafonné.
+- Le Worker applique avant Supabase le binding Rate Limiting natif de Cloudflare : 120 événements par 60 secondes et par localisation, avec la clé constante `search-metrics`. Un refus renvoie 429 et abandonne uniquement la mesure, jamais la recherche du visiteur. La limite est approximative et n'est pas une garantie antifraude.
+- Le compteur SQL cesse également toute mise à jour une fois le plafond quotidien atteint.
 - Le tableau administrateur lit uniquement les totaux et la série agrégée des 30 derniers jours via une RPC réservée aux administrateurs. Les données servent à repérer les recherches sans résultat et les reformulations, sans établir de profil individuel.
 
 ### API et base de données
