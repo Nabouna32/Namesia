@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 5.9
-- **Mis à jour le :** 2026-12-02 08:58:26 (Europe/Paris)
+- **Version :** 4.10
+- **Mis à jour le :** 2026-12-02 08:58:47 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
