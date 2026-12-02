@@ -82,6 +82,7 @@ jobs:
           if [[ "$UPLOAD_WORKSPACE" == "true" ]]; then
             tar -czf artifacts/workspace.tar.gz \
               --exclude='./.git' \
+              --exclude='./artifacts' \
               --exclude='./node_modules' \
               --exclude='./.next' \
               --exclude='./.wrangler' \
