@@ -8,7 +8,7 @@ import { parseAdminAnalytics, type AdminAnalytics } from "@/lib/admin-analytics"
 import styles from "./AdminAnalyticsClient.module.css";
 
 const numberFormatter = new Intl.NumberFormat("fr-FR");
-const trendDateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short" });
+const trendDateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", timeZone: "UTC" });
 
 function MetricCard({
   label,
