@@ -66,9 +66,13 @@ export function requiredScopeForGitHubRequest(method: GitHubMethod, path: string
   }
 
   if (
-    pathname.includes("/actions/workflows/") && pathname.endsWith("/dispatches") ||
-    pathname.includes("/actions/runs/") &&
-      (pathname.endsWith("/rerun") || pathname.endsWith("/cancel") || pathname.endsWith("/rerun-failed-jobs"))
+    method !== "GET" &&
+    (
+      pathname.includes("/actions/runs/") ||
+      pathname.includes("/actions/workflows/") ||
+      pathname.includes("/actions/artifacts/") ||
+      pathname.includes("/actions/caches")
+    )
   ) {
     return "mcp:runner";
   }
