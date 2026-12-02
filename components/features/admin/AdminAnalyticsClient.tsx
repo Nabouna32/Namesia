@@ -44,10 +44,15 @@ export function AdminAnalyticsClient() {
         throw new Error("La réponse des statistiques est invalide.");
       }
       const analyticsPayload = payload.analytics;
-      if (typeof analyticsPayload !== "object" || analyticsPayload === null || !("activityTrend" in analyticsPayload)) {
-        throw new Error("La série quotidienne des statistiques est invalide.");
+      if (
+        typeof analyticsPayload !== "object" ||
+        analyticsPayload === null ||
+        !("activityTrend" in analyticsPayload) ||
+        !("catalogueHealth" in analyticsPayload)
+      ) {
+        throw new Error("Les indicateurs du catalogue ou la série quotidienne sont invalides.");
       }
-      return parseAdminAnalytics(analyticsPayload, analyticsPayload.activityTrend);
+      return parseAdminAnalytics(analyticsPayload, analyticsPayload.activityTrend, analyticsPayload.catalogueHealth);
     }).then((data) => {
       if (!active) return;
       setAnalytics(data);
@@ -88,6 +93,18 @@ export function AdminAnalyticsClient() {
           <MetricCard label="Favoris enregistrés" value={numberFormatter.format(analytics.favoritesTotal)} supportingText={`${numberFormatter.format(analytics.favoritesLast30Days)} nouveaux sur 30 jours`} />
           <MetricCard label="Comptes avec historique activé" value={numberFormatter.format(analytics.historyEnabledAccounts)} />
           <MetricCard label="Entrées d'historique" value={numberFormatter.format(analytics.historyEntries)} />
+        </div>
+      </section>
+
+      <section className={styles.adminAnalyticsSection} aria-labelledby="analytics-catalogue-health-title">
+        <h2 id="analytics-catalogue-health-title">Santé du catalogue</h2>
+        <div className={styles.adminAnalyticsMetricsGrid}>
+          <MetricCard label="Prénoms référencés" value={numberFormatter.format(analytics.catalogueHealth.totalNames)} />
+          <MetricCard label="Fiches publiées" value={numberFormatter.format(analytics.catalogueHealth.publishedProfiles)} />
+          <MetricCard label="Brouillons à traiter" value={numberFormatter.format(analytics.catalogueHealth.draftProfiles)} />
+          <MetricCard label="Versions archivées" value={numberFormatter.format(analytics.catalogueHealth.archivedProfiles)} />
+          <MetricCard label="Prénoms sans fiche publiée" value={numberFormatter.format(analytics.catalogueHealth.namesWithoutPublishedProfile)} />
+          <MetricCard label="Prénoms sans aucune version" value={numberFormatter.format(analytics.catalogueHealth.namesWithoutAnyProfile)} />
         </div>
       </section>
 
