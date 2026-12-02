@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import Link from "next/link";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Snackbar, type SnackbarSeverity } from "@/components/material3/Snackbar";
 import { Switch } from "@/components/material3/Switch";
 import styles from "./HistoryClient.module.css";
+
+const supabase = createSupabaseBrowserClient();
 
 export type HistoryEntry = {
   nameId: string;
@@ -31,7 +34,7 @@ export function HistoryClient({ userId, initialEnabled, initialEntries }: Props)
     setBusy(true);
     setMessage(null);
     try {
-      const { data, error } = await (await import("@/lib/supabase/browser")).createSupabaseBrowserClient()
+      const { data, error } = await supabase
         .rpc("set_name_history_enabled", { p_enabled: nextEnabled });
       if (error) throw error;
       if (data !== nextEnabled) throw new Error("La préférence d’historique n’a pas été confirmée.");
