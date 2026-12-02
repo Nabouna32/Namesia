@@ -42,6 +42,11 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
   useEffect(() => {
     let active = true;
 
+    if (readOnly) {
+      setLoading(false);
+      return () => { active = false; };
+    }
+
     async function loadSettings() {
       setLoading(true);
       setLoadError(null);
@@ -81,7 +86,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
 
     void loadSettings();
     return () => { active = false; };
-  }, []);
+  }, [readOnly]);
 
   function updateField(key: InstitutionalSettingsKey, value: string) {
     setContent((current) => ({ ...current, [key]: value }));
@@ -155,11 +160,11 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
 
       {readOnly && (
         <p className={styles.readOnlyNotice} role="status">
-          Cette prévisualisation est en lecture seule. L'enregistrement est disponible uniquement depuis le site de production.
+          Cette prévisualisation ne charge pas le brouillon privé. Les informations institutionnelles sont accessibles uniquement depuis l'administration de production.
         </p>
       )}
 
-      {loading ? (
+      {readOnly ? null : loading ? (
         <p className={styles.loading} role="status">Chargement du brouillon institutionnel…</p>
       ) : loadError ? (
         <div className={styles.loadError} role="alert">
