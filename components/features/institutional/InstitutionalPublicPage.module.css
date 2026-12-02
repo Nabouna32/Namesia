@@ -19,7 +19,6 @@
   font-weight: var(--md-sys-typescale-label-large-weight);
   line-height: var(--md-sys-typescale-label-large-line-height);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  text-transform: uppercase;
 }
 
 .header h1 {
