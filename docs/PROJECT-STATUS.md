@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.53
-- **Mis à jour le :** 2026-12-02 13:30:07 (Europe/Paris)
+- **Version :** 5.54
+- **Mis à jour le :** 2026-12-02 13:36:44 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -40,7 +40,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le dernier déploiement observé est le Worker `namesia` version 123 à 100 % du trafic, publié le 2 décembre 2026 à 12:28:47 UTC après la fusion de la PR #465. La CI post-fusion [#46881300461](https://github.com/Nabouna32/Namesia/actions/runs/46881300461) et le déploiement [#46881300365](https://github.com/Nabouna32/Namesia/actions/runs/46881300365) sont réussis sur le commit `a3be515d3ed8439482afcdf0a3ae2b49bb52e608`, y compris les contrôles du Worker et des parcours publics/frontière administrateur.
+- Le dernier déploiement observé est le Worker `namesia` version 124 à 100 % du trafic, publié le 2 décembre 2026 à 12:34:41 UTC après la fusion de la PR #466. La CI post-fusion [#46882330149](https://github.com/Nabouna32/Namesia/actions/runs/46882330149) et le déploiement [#46882329404](https://github.com/Nabouna32/Namesia/actions/runs/46882329404) sont réussis sur le commit `5b8690d2ae1db178cc16a595513bf11e86ca2cce`, y compris les contrôles du Worker et des parcours publics/frontière administrateur.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
