@@ -1,15 +1,15 @@
-.community {
+.nameCommunityRoot {
   display: grid;
   gap: 24px;
   scroll-margin-top: 24px;
 }
 
-.heading {
+.nameCommunityHeading {
   display: grid;
   gap: 8px;
 }
 
-.heading h2 {
+.nameCommunityHeading h2 {
   margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-title-large-size);
@@ -17,31 +17,31 @@
   font-weight: var(--md-sys-typescale-title-large-weight);
 }
 
-.heading p,
-.supporting,
-.empty,
-.state {
+.nameCommunityHeading p,
+.nameCommunitySupporting,
+.nameCommunityEmpty,
+.nameCommunityState {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
-.panels {
+.nameCommunityPanels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 16px;
 }
 
-.panel {
+.nameCommunityPanel {
   display: grid;
   align-content: start;
   gap: 12px;
 }
 
-.panel h3,
-.commentsSection h3 {
+.nameCommunityPanel h3,
+.nameCommunityCommentsSection h3 {
   margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-title-medium-size);
@@ -49,7 +49,7 @@
   font-weight: var(--md-sys-typescale-title-medium-weight);
 }
 
-.average {
+.nameCommunityAverage {
   margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-headline-small-size);
@@ -58,31 +58,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ratingOptions,
-.commentActions,
-.reportReasons {
+.nameCommunityRatingOptions,
+.nameCommunityCommentActions,
+.nameCommunityReportReasons {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.commentsSection {
+.nameCommunityCommentsSection {
   display: grid;
   gap: 16px;
 }
 
-.commentsList {
+.nameCommunityCommentsList {
   display: grid;
   gap: 12px;
 }
 
-.comment {
+.nameCommunityComment {
   display: grid;
   gap: 12px;
 }
 
-.commentMeta {
+.nameCommunityCommentMeta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,20 +90,20 @@
   gap: 8px;
 }
 
-.commentMeta strong {
+.nameCommunityCommentMeta strong {
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-title-small-size);
   line-height: var(--md-sys-typescale-title-small-line-height);
   font-weight: var(--md-sys-typescale-title-small-weight);
 }
 
-.commentMeta time {
+.nameCommunityCommentMeta time {
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
-.commentBody {
+.nameCommunityCommentBody {
   margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-body-medium-size);
@@ -112,19 +112,19 @@
   overflow-wrap: anywhere;
 }
 
-.reportActions {
+.nameCommunityReportActions {
   display: flex;
   justify-content: flex-end;
 }
 
-.reportForm {
+.nameCommunityReportForm {
   display: grid;
   gap: 12px;
   padding-block-start: 16px;
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.reportLabel {
+.nameCommunityReportLabel {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
@@ -132,7 +132,7 @@
 }
 
 @media (max-width: 760px) {
-  .panels {
+  .nameCommunityPanels {
     grid-template-columns: minmax(0, 1fr);
   }
 }
