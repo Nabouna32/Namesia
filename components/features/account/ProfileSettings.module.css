@@ -1,0 +1,47 @@
+.panel {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.panel h2,
+.panel p {
+  margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.visibility {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.visibility input {
+  width: 20px;
+  height: 20px;
+  margin: 4px 0 0;
+  accent-color: var(--md-sys-color-primary);
+  flex: 0 0 auto;
+}
+
+.visibility > span {
+  display: grid;
+  gap: 4px;
+}
+
+.visibility > span > span,
+.notice {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
+.publicLink {
+  overflow-wrap: anywhere;
+}

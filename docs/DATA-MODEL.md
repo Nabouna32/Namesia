@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.24
-- **Mis à jour le :** 2026-12-02 18:08:22 (Europe/Paris)
+- **Version :** 2.23
+- **Mis à jour le :** 2026-12-02 20:10:00 (Europe/Paris)
 
 ## 1. Principes
 
@@ -102,9 +102,20 @@ Cette table ne stocke aucun mot de passe et ne constitue pas un second système 
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
 
-### Consultation administrative des comptes
+### user_profiles
 
-La RPC publique `public.get_namesia_admin_accounts(integer, integer, text)` est `SECURITY INVOKER` et délègue à `private.get_namesia_admin_accounts_impl`, fonction `SECURITY DEFINER` non exposée par la Data API. L'implémentation privée vérifie elle-même que `auth.uid()` appartient à `private.admin_users`, limite les pages à 100 lignes et recherche uniquement dans l'adresse e-mail ou l'identifiant Auth. Les champs retournés sont l'identifiant interne, l'e-mail, les dates de création et de dernière connexion, le statut calculé depuis `banned_until`, l'indication administrateur et les compteurs de commentaires et de notes. Aucun mot de passe, jeton, métadonnée Auth ou contenu de contribution n'est retourné. L'exécution est accordée à `authenticated`, mais la vérification d'autorisation dans la fonction reste obligatoire.
+Identité communautaire facultative, sans création automatique pour les comptes existants ou nouveaux.
+
+| Colonne | Rôle |
+|---|---|
+| `user_id` | Clé primaire et référence à `auth.users.id`, supprimée en cascade |
+| `handle` | Pseudonyme public unique, en minuscules, de 3 à 24 caractères |
+| `is_public` | Visibilité explicite, `false` par défaut |
+| `created_at`, `updated_at` | Dates gérées par PostgreSQL |
+
+Le membre crée sa ligne uniquement depuis `/compte/profil`. Aucun e-mail, nom civil, avatar externe ou texte biographique n'est stocké. Les pseudonymes réservés sont refusés ; un index unique empêche les doublons. RLS autorise aux visiteurs anonymes la lecture des profils publics ; les membres authentifiés ne lisent directement que leur propre ligne. La consultation d'un profil public par pseudonyme passe par `public.get_public_profile(text)`, wrapper `SECURITY INVOKER` vers une fonction privée qui ne retourne que le pseudonyme et sa date de création. Les privilèges de lecture n'exposent jamais `user_id`, y compris aux autres membres authentifiés. Aucune permission directe d'insertion ou de modification n'est accordée au navigateur : `public.save_my_public_profile(text, boolean)` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui vérifie `auth.uid()`, l'origine de production et le format du pseudonyme.
+
+Les RPC publiques `get_public_name_comments(uuid)` et `get_public_profile_comments(text)` ne retournent que les commentaires modérés publiés associés à des fiches publiées. La première ajoute un pseudonyme uniquement si son propriétaire a activé la visibilité ; sinon l'auteur reste affiché comme « Membre ». La seconde limite le profil à 50 commentaires récents et ne retourne aucun identifiant Auth. Désactiver la visibilité retire immédiatement les liens publics sans supprimer les commentaires. La suppression du compte efface la ligne par cascade. L'export personnel inclut le pseudonyme et son état de visibilité. Le script transactionnel `tests/sql/public-profile-rls.sql` vérifie les lectures privé/public, la neutralisation des auteurs privés, l'absence d'identifiants Auth et l'absence d'écriture directe ; son exécution sur le projet connecté a réussi avec rollback complet.
 
 ### user_favorites
 
@@ -198,7 +209,7 @@ Le membre ne peut lire que ses propres signalements. Les administrateurs dispose
 
 ### Fonctions RPC de communauté et d'administration
 
-Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
+Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports, private.get_public_name_comments, private.get_public_profile, private.get_public_profile_comments, private.save_my_public_profile et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
 
 La fonction `public.reject_name_comment_report(uuid)` est une RPC `SECURITY INVOKER` réservée aux comptes administrateurs et à l'origine de production. Elle verrouille le signalement en attente puis rejette le commentaire et marque le signalement comme traité dans une seule transaction. Une erreur sur l'une des deux écritures annule l'ensemble ; un signalement déjà traité retourne `false` sans modifier de donnée. La migration suivante `20261202135026_harden_atomic_comment_report_origin` traite une origine absente comme un refus (`IS DISTINCT FROM TRUE`) afin que le contrôle échoue explicitement en cas de valeur SQL `NULL`.
 

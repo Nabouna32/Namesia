@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.28
-- **Mis à jour le :** 2026-12-02 18:09:15 (Europe/Paris)
+- **Version :** 1.26
+- **Mis à jour le :** 2026-12-02 20:10:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -63,6 +63,19 @@ La route `POST /api/admin/prenoms/restore` restaure une sauvegarde JSON 1.0 expo
 
 La restauration est additive : un slug déjà présent est ignoré dans son intégralité. Aucun contenu, statut ou historique existant n’est modifié ou supprimé. Pour les slugs absents, toutes les versions, statuts, dates, rubriques et associations sont recréés dans une seule transaction. Les UUID sont régénérés. Une donnée invalide ou une erreur annule toute la restauration. Le fichier ne contient aucune donnée personnelle de compte.
 
+## Profils communautaires facultatifs
+
+Les migrations `20261202200652_user_public_profiles`, `20261202200731_harden_user_public_profiles`, `20261202200920_remove_unused_public_profile_index` et `20261202201408_secure_public_profile_lookup` créent `public.user_profiles`. Aucune ligne n'est créée automatiquement : le membre choisit un pseudonyme et doit activer séparément sa visibilité. Le profil est privé par défaut, sans e-mail, nom civil, avatar externe ni biographie.
+
+- RLS permet à `anon` de lire uniquement les profils publics ; `authenticated` ne lit directement que sa propre ligne. La RPC `get_public_profile(text)` fournit une lecture publique assainie par pseudonyme, sans identifiant Auth.
+- Les colonnes de lecture n'incluent jamais `user_id` ; la migration de durcissement révoque explicitement ce privilège même aux membres authentifiés.
+- Aucune permission directe `INSERT` ou `UPDATE` n'est accordée au navigateur. `public.save_my_public_profile(text, boolean)` est `SECURITY INVOKER` et appelle une fonction privée `SECURITY DEFINER` qui vérifie `auth.uid()`, l'origine de production et le format du pseudonyme.
+- Les RPC publiques de lecture sont des wrappers `SECURITY INVOKER`. Leurs fonctions privées retournent exclusivement les commentaires publiés associés à des fiches publiées ; elles n'exposent ni identifiant Auth ni adresse e-mail.
+- Désactiver la visibilité retire les liens vers le profil, sans supprimer les commentaires. La suppression du compte déclenche la cascade sur la ligne de profil.
+- L'espace compte ajoute le pseudonyme et son état de visibilité à l'export JSON personnel. Les modifications restent désactivées sur les Previews.
+
+Le helper privé de déclencheur n'est pas exécutable par les rôles clients. La fonction privée d'écriture n'est exécutable que par `authenticated` pour permettre l'appel depuis son wrapper public ; le schéma `private` n'est pas exposé par la Data API. Les fonctions privées de lecture publique ne retournent que des champs explicitement publics.
+
 ## Edge Functions et suppression de compte
 
 La fonction `supabase/functions/delete-account/index.ts` réalise la suppression autonome du compte Auth depuis l'espace personnel.
@@ -117,12 +130,6 @@ Les insertions, modifications, suppressions de contributions et mutations de mod
 
 Les wrappers publics get_name_rating_summary(uuid), get_my_name_comment(uuid) et get_namesia_admin_analytics() sont SECURITY INVOKER. Ils appellent des fonctions SECURITY DEFINER du schéma privé avec search_path vide et droits d'exécution limités : résumé agrégé public, commentaire propre à auth.uid() (lecture unitaire et export de tous les commentaires personnels, notes et signalements), et statistiques réservées aux administrateurs. Les statistiques ne retournent aucune donnée personnelle ni mesure de pages vues.
 
-## Annuaire des comptes administrateur
-
-La RPC `public.get_namesia_admin_accounts(integer, integer, text)` alimente la page `/admin/accounts`. Elle est appelée avec la session de l'administrateur depuis une route serveur qui vérifie également `requireAdmin`. La fonction SQL revérifie le rôle dans `private.admin_users`, applique une pagination plafonnée à 100 lignes et ne retourne que l'e-mail, l'identifiant interne, les dates de compte, le statut, le rôle administrateur et les compteurs de commentaires/notes. Elle n'expose aucun jeton, mot de passe, métadonnée Auth brute ni contenu privé. Les réponses HTTP sont `private, no-store`.
-
-Les migrations `20261202170416_admin_account_directory`, `20261202170604_fix_admin_accounts_coalesce` et `20261202170756_move_admin_accounts_rpc_private` ajoutent puis corrigent cette RPC. La dernière place la logique `SECURITY DEFINER` dans le schéma `private`, non exposé à la Data API, et conserve une RPC publique `SECURITY INVOKER`. Les migrations sont additives : aucune migration déjà appliquée n'est réécrite. Les types TypeScript ont été régénérés depuis le schéma actif.
-
 ## Migrations SQL
 
 Avant toute évolution :
@@ -143,6 +150,12 @@ Les migrations appliquées sont immuables. Ne pas conserver un doublon horodaté
 - Ne pas interpréter l'absence d'alerte Advisor comme une preuve complète de sécurité.
 - Ne jamais utiliser des données de production privées dans les Previews.
 - Les paramètres Auth (inscriptions, confirmation e-mail, redirections, limites de débit et SMTP) se vérifient dans le Dashboard ; le dépôt n'en constitue pas une source fiable.
+
+### Vérification des profils communautaires
+
+Le script `tests/sql/public-profile-rls.sql` crée deux comptes synthétiques, un profil privé et un profil public, ainsi que deux commentaires publiés sur une fiche existante. Il vérifie que le propriétaire voit son profil privé, que les visiteurs anonymes ne le voient pas, que le pseudonyme d'un auteur privé est masqué, que seul le commentaire du profil public apparaît sur sa page et que les identifiants Auth et les écritures directes restent interdits. Le script se termine par `ROLLBACK` et ne conserve aucun compte ni commentaire de test.
+
+Exécution Supabase du 2 décembre 2026 : les quatorze résultats attendus sont conformes. Le contrôle des privilèges confirme également que la fonction trigger privée n'est pas exécutable par les rôles clients.
 
 ### Test d'isolation RLS à deux comptes
 
