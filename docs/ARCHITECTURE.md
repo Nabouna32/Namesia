@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.32
-- **Mis à jour le :** 2026-12-02 22:30:00 (Europe/Paris)
+- **Version :** 4.33
+- **Mis à jour le :** 2026-12-02 22:36:00 (Europe/Paris)
 
 ## Structure de la page
 
@@ -53,8 +53,8 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - `lib/supabase/config.ts` est l'unique frontière de configuration publique : elle exige l'URL et la clé, valide l'origine et impose HTTPS en production et réserve HTTP aux hôtes loopback en développement.
 - Import d'un fichier JSON ou d'un contenu collé, validation du contrat, prévisualisation et publication explicite en opérations distinctes.
 
-- La section « Informations institutionnelles » de `/admin` enregistre un brouillon privé (présentation, éditeur, hébergement, contact, propriété intellectuelle, confidentialité et cookies). `GET/PATCH /api/admin/settings/institutional` passent par `requireAdmin` ; les wrappers publics `get_admin_institutional_settings` et `save_admin_institutional_settings` sont `SECURITY INVOKER` et délèguent à des fonctions privées qui revérifient `auth.uid()` et `private.admin_users`. L'écriture exige aussi l'origine de production.
-- Le brouillon réside dans `private.institutional_settings`, sans privilège direct de lecture/écriture pour les rôles clients. Les exemples affichés dans les champs sont fictifs et ne sont jamais enregistrés. Aucun contenu de ce brouillon n'est lu par les pages publiques ; la publication reste bloquée jusqu'à confirmation des informations par le propriétaire dans l'issue #430.
+- La section « Informations institutionnelles » de `/admin` enregistre un brouillon privé (présentation, éditeur, hébergement, contact, propriété intellectuelle, confidentialité et cookies). `GET/PATCH /api/admin/settings/institutional` passent par `requireAdmin` ; les wrappers publics `get_admin_institutional_settings` et `save_admin_institutional_settings` sont `SECURITY INVOKER` et délèguent à des fonctions privées qui revérifient `auth.uid()` et `private.admin_users`. L'écriture exige aussi l'origine de production. La route de lecture refuse également les Previews : le brouillon privé ne doit pas être chargé dans un environnement public de validation.
+- Le brouillon réside dans `private.institutional_settings`, sans privilège direct de lecture/écriture pour les rôles clients. Les exemples affichés dans les champs sont fictifs et ne sont jamais enregistrés. Aucun contenu de ce brouillon n'est lu par les pages publiques ni transféré aux Previews ; la publication reste bloquée jusqu'à confirmation des informations par le propriétaire dans l'issue #430.
 
 ### Sauvegarde et restauration du catalogue
 - L’administration peut exporter toutes les identités, versions et associations dans le format JSON versionné 1.0.
