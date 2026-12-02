@@ -54,7 +54,7 @@ export function AdminAnalyticsClient() {
       ) {
         throw new Error("Les indicateurs du catalogue ou la série quotidienne sont invalides.");
       }
-      return parseAdminAnalytics(analyticsPayload,analyticsPayload.activityTrend,analyticsPayload.catalogueHealth,analyticsPayload.searchMetrics);
+      return parseAdminAnalytics(analyticsPayload, analyticsPayload.activityTrend, analyticsPayload.catalogueHealth, analyticsPayload.searchMetrics);
     }).then((data) => {
       if (!active) return;
       setAnalytics(data);

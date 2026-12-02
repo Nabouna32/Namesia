@@ -47,7 +47,7 @@ export async function GET(request: Request) {
     return NextResponse.json({error:"Les indicateurs de recherche sont momentanément indisponibles."},{status:searchMetricsResult.error.code==="42501"?403:503});
   }
   try {
-    const analytics = parseAdminAnalytics(analyticsResult.data,trendResult.data,catalogueHealthResult.data,searchMetricsResult.data);
+    const analytics = parseAdminAnalytics(analyticsResult.data, trendResult.data, catalogueHealthResult.data, searchMetricsResult.data);
     return NextResponse.json(
       { analytics },
       { headers: { "Cache-Control": "private, no-store" } }
