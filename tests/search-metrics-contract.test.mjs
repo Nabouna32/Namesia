@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202131659_privacy_preserving_search_metrics.sql", import.meta.url), "utf8");
+const hardening = await readFile(new URL("../supabase/migrations/20261202132720_move_search_metrics_to_private_schema.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/search/metrics/route.ts", import.meta.url), "utf8");
 const search = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
 const analytics = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.tsx", import.meta.url), "utf8");
@@ -16,7 +17,13 @@ test("la collecte ne conserve que des compteurs quotidiens et protège l'accès 
   assert.match(migration, /enable row level security/);
   assert.match(migration, /security definer/);
   assert.match(migration, /security invoker/);
-  assert.doesNotMatch(migration, /user_id|query_text|ip_address|session_id|cookie_value/i);
+  const tableDefinition = migration.match(/create table public\.search_metrics_daily \([\s\S]*?\);/)?.[0];
+  assert.ok(tableDefinition);
+  assert.doesNotMatch(tableDefinition, /user_id|query_text|ip_address|session_id|cookie_value/i);
+  assert.match(hardening, /alter table public\.search_metrics_daily set schema private/);
+  assert.match(hardening, /create policy search_metrics_daily_no_direct_access/);
+  assert.match(hardening, /using \(false\)/);
+  assert.match(hardening, /private\.search_metrics_daily/);
 });
 
 test("le navigateur envoie uniquement un type d'événement sans cookie ni référent", () => {

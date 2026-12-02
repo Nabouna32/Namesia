@@ -68,7 +68,7 @@ Une ligne par association symbolique d'une version de fiche. Cette séparation p
 
 Les rubriques textuelles restent des colonnes de `name_profiles` : une table supplémentaire par paragraphe n'apporterait rien. Une fiche publiée est immuable : toute correction ou enrichissement crée une nouvelle ligne versionnée, puis archive l'ancienne lors de la publication explicite. Les associations sont copiées vers la nouvelle version lorsqu'elles restent pertinentes. Les associations ont leur table car elles sont répétables, structurées et potentiellement filtrables. Les index ne sont pas ajoutés par anticipation sur chaque colonne : ils seront choisis à partir des filtres réellement proposés et des volumes observés. La recherche plein texte pourra utiliser un index dédié lorsqu'elle fera partie du besoin produit.
 
-### search_metrics_daily
+### private.search_metrics_daily
 
 Compteurs anonymes et agrégés de qualité de recherche, regroupés par jour UTC et type d’événement.
 

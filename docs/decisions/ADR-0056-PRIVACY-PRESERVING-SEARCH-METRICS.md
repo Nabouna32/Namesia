@@ -24,7 +24,7 @@ L'option 3 est retenue.
 - Les événements sont limités à `search_performed`, `search_zero_results`, `search_result_clicked` et `search_reformulated`.
 - Aucun terme saisi, slug cliqué, identifiant utilisateur, adresse IP, cookie, session, référent ou URL consultée n'est transmis ou stocké dans la table de mesure.
 - Le navigateur omet les cookies et le référent. L'API vérifie l'origine canonique, borne le corps et transmet explicitement l'en-tête `Origin` à Supabase.
-- PostgreSQL conserve uniquement quatre compteurs par jour UTC, plafonnés à un million par type. RLS interdit tout accès direct à la table ; les mutations passent par une fonction privée contrôlée par l'origine et la lecture est réservée aux administrateurs.
+- PostgreSQL conserve dans `private.search_metrics_daily` uniquement quatre compteurs par jour UTC, plafonnés à un million par type. RLS interdit tout accès direct à la table ; les mutations passent par une fonction privée contrôlée par l'origine et la lecture est réservée aux administrateurs.
 - Les statistiques affichent des volumes, pas un taux de conversion : les clics ne sont pas reliés à une recherche individuelle.
 
 ## Conséquences

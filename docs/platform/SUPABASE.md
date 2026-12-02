@@ -45,7 +45,7 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 
 La route `POST /api/search/metrics` accepte uniquement l’origine canonique de production et quatre types d’événements. Elle transmet explicitement l’en-tête `Origin` à Supabase avec la clé publishable, sans session, cookie ni clé privilégiée. Le corps est limité à 128 octets et ne peut contenir qu’un `eventType`.
 
-La table `public.search_metrics_daily` est protégée par RLS et n’accorde aucun accès direct. `public.increment_namesia_search_metric` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui revalide l’origine, valide l’événement et incrémente un compteur UTC plafonné. `public.get_namesia_admin_search_metrics` expose les agrégats des 30 derniers jours uniquement aux administrateurs. Aucun terme, identifiant utilisateur, adresse IP, cookie ou session n’est enregistré.
+La table `private.search_metrics_daily` est protégée par RLS et n’accorde aucun accès direct. `public.increment_namesia_search_metric` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui revalide l’origine, valide l’événement et incrémente un compteur UTC plafonné. `public.get_namesia_admin_search_metrics` expose les agrégats des 30 derniers jours uniquement aux administrateurs. Aucun terme, identifiant utilisateur, adresse IP, cookie ou session n’est enregistré.
 
 ## Sauvegarde et restauration du catalogue
 

@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202115642_admin_analytics_activity_trend.sql", import.meta.url), "utf8");
 const searchMetricsMigration = await readFile(new URL("../supabase/migrations/20261202131659_privacy_preserving_search_metrics.sql", import.meta.url), "utf8");
+const searchMetricsHardeningMigration = await readFile(new URL("../supabase/migrations/20261202132720_move_search_metrics_to_private_schema.sql", import.meta.url), "utf8");
 const catalogueHealthMigration = await readFile(new URL("../supabase/migrations/20261202122420_admin_catalogue_health.sql", import.meta.url), "utf8");
 const analytics = await readFile(new URL("../lib/admin-analytics.ts", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
