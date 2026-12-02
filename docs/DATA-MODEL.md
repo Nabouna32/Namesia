@@ -102,6 +102,11 @@ Cette table ne stocke aucun mot de passe et ne constitue pas un second système 
 
 RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre autorisation. L'ajout et le retrait d'un administrateur passent par le SQL Editor Supabase, jamais par le navigateur ni par des métadonnées modifiables par l'utilisateur.
 
+### Vue administrateur des contributions par compte
+
+La consultation des contributions depuis l'annuaire /admin/accounts utilise la RPC public.get_namesia_admin_account_contributions(uuid, integer, integer). Le wrapper est SECURITY INVOKER ; l'implémentation private.get_namesia_admin_account_contributions_impl est SECURITY DEFINER, utilise un search_path vide et vérifie à nouveau que auth.uid() appartient à private.admin_users. Les droits d'exécution sont retirés à PUBLIC et anon, puis accordés à authenticated uniquement ; un membre authentifié non administrateur est refusé.
+
+La réponse ne contient que le booléen d'existence du compte, les compteurs, les commentaires et les notes nécessaires à cette vue, avec les identifiants des contributions, la fiche associée, les dates et le statut de modération des commentaires. Elle ne retourne ni e-mail, ni jeton, ni métadonnées Auth, ni identifiant Auth cible. Les deux collections sont paginées indépendamment avec un tri stable par date puis identifiant ; la limite SQL est de 50 éléments par collection et l'API applique 25 éléments par page. Les réponses sont privées et sans cache. La vue ne fournit aucune action de suspension, suppression ou modification du compte.
 ### user_profiles
 
 Identité communautaire facultative, sans création automatique pour les comptes existants ou nouveaux.
