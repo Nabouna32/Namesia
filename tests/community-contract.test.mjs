@@ -98,6 +98,7 @@ test("le rejet d’un commentaire signalé est atomique et réservé aux adminis
   assert.match(atomicModerationMigration, /update public\.name_comments c[\s\S]*?status = 'rejected'/);
   assert.match(atomicModerationMigration, /update public\.name_comment_reports r[\s\S]*?status = 'reviewed'/);
   assert.match(atomicModerationMigration, /grant execute on function public\.reject_name_comment_report\(uuid\) to authenticated/);
+  assert.match(atomicModerationHardeningMigration, /is distinct from true/);
   assert.match(rejectBranch, /rpc\("reject_name_comment_report"/);
   assert.match(rejectBranch, /data !== true/);
   assert.doesNotMatch(rejectBranch, /\.from\("name_comments"\)|\.from\("name_comment_reports"\)/);
