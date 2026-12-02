@@ -10,6 +10,7 @@ import {
 const migration = await readFile(new URL("../supabase/migrations/20261202212638_admin_institutional_settings_draft.sql", import.meta.url), "utf8");
 const publicMigration = await readFile(new URL("../supabase/migrations/20261202213516_institutional_public_content_boundary.sql", import.meta.url), "utf8");
 const readGuardMigration = await readFile(new URL("../supabase/migrations/20261202214013_institutional_draft_read_origin_guard.sql", import.meta.url), "utf8");
+const envelopeMigration = await readFile(new URL("../supabase/migrations/20261202215042_institutional_public_snapshot_envelope.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/settings/institutional/route.ts", import.meta.url), "utf8");
 const panel = await readFile(new URL("../app/admin/institutional-settings-panel.tsx", import.meta.url), "utf8");
 const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
