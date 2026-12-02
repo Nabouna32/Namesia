@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAdminAnalyticsCsv } from "../lib/admin-analytics-csv.ts";
+import { readFile } from "node:fs/promises";
+
+const client = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.tsx", import.meta.url), "utf8");
+const styles = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.module.css", import.meta.url), "utf8");
 
 const analytics = {
   publishedNames: 4,
@@ -73,4 +77,14 @@ test("l'export protège les cellules contre l'injection de formules CSV et écha
 test("l'export reste agrégé et ne contient aucun identifiant ou e-mail de compte", () => {
   const csv = buildAdminAnalyticsCsv(analytics);
   assert.doesNotMatch(csv, /user_id|email|@gmx\.fr/i);
+});
+
+test("le tableau de bord propose un téléchargement CSV utilisable sur mobile", () => {
+  assert.match(client, /Exporter les données \(CSV\)/);
+  assert.match(client, /buildAdminAnalyticsCsv\(analytics\)/);
+  assert.match(client, /text\/csv;charset=utf-8/);
+  assert.match(client, /link\.click\(\)/);
+  assert.match(client, /URL\.revokeObjectURL\(url\)/);
+  assert.match(styles, /\.adminAnalyticsHeader/);
+  assert.match(styles, /@media \(max-width: 640px\)/);
 });
