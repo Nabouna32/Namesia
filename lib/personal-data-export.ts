@@ -8,7 +8,7 @@ export type PersonalDataPageLoader<T> = (
   start: number,
   end: number,
   includeExactCount: boolean
-) => Promise<PersonalDataPage<T>>;
+) => PromiseLike<PersonalDataPage<T>>;
 
 export async function readAllPersonalDataPages<T>(
   loadPage: PersonalDataPageLoader<T>,
