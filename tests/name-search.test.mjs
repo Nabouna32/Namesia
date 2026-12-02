@@ -131,3 +131,20 @@ test("les suggestions proches autorisent deux modifications pour les recherches 
     ["Alexandra"]
   );
 });
+
+test("les suggestions conservent le classement alphabétique des ex æquo sans trier tout le catalogue", () => {
+  const names = ["Alix", "Alise", "Aline", "Alina", "Alisa", "Alixe", "Alize", "Alice"]
+    .map((name) => ({ id: name, slug: name.toLowerCase(), name, initial: "A", gender: "Féminin" }));
+
+  assert.deepEqual(
+    suggestSimilarNames(names, "Alis").map((name) => name.name),
+    ["Alix", "Alise", "Alisa", "Alixe", "Alize"]
+  );
+});
+
+test("une correspondance exacte tardive annule aussi les suggestions déjà trouvées", () => {
+  const names = ["Alix", "Alise", "Alice"]
+    .map((name) => ({ id: name, slug: name.toLowerCase(), name, initial: "A", gender: "Féminin" }));
+
+  assert.deepEqual(suggestSimilarNames(names, "Alice"), []);
+});
