@@ -33,7 +33,7 @@ Les Previews sont accessibles publiquement sur `workers.dev` et portent l'en-tê
 
 ## Limitation des mesures anonymes
 
-Le Worker déclare dans `wrangler.jsonc` le binding natif `SEARCH_METRICS_RATE_LIMITER` (120 appels par période de 60 secondes et par localisation Cloudflare). La route `/api/search/metrics` utilise une clé constante `search-metrics`, commune à tous les visiteurs, avant tout appel à Supabase. Aucun compte, cookie, session, adresse IP, fingerprint ou terme recherché ne sert de clé. Lorsqu'une limite est atteinte, l'API renvoie 429 et seule la mesure est abandonnée ; la recherche du catalogue continue.
+Le Worker déclare dans `wrangler.jsonc` le binding natif `SEARCH_METRICS_RATE_LIMITER` (120 événements par 60 secondes et par localisation Cloudflare). La route `/api/search/metrics` utilise une clé constante `search-metrics`, commune à tous les visiteurs, avant tout appel à Supabase. Aucun compte, cookie, session, adresse IP, fingerprint ou terme recherché ne sert de clé. Lorsqu'une limite est atteinte, l'API renvoie 429 et seule la mesure est abandonnée ; la recherche du catalogue continue.
 
 Cette API Cloudflare est approximative et indépendante par localisation : des dépassements restent possibles et elle ne constitue ni une authentification ni une protection antifraude stricte. Une limite stricte mondiale demanderait des Durable Objects ; cette ressource n'est pas activée. Le binding n'ajoute ni stockage Namesia, ni KV, ni service payant distinct. Les chiffres de recherche restent donc des indicateurs qualitatifs susceptibles d'être influencés par l'automatisation.
 

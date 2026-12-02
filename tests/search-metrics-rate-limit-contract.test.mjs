@@ -25,7 +25,7 @@ test("la limitation Workers est globale par localisation et n'identifie aucun vi
 
 test("la documentation présente le seuil comme une protection approximative, pas antifraude", () => {
   assert.match(cloudflareDocs, /120 événements par 60 secondes et par localisation/);
-  assert.match(cloudflareDocs, /approximatives/);
+  assert.match(cloudflareDocs, /approximative/);
   assert.match(cloudflareDocs, /Durable Objects/);
   assert.match(decision, /clé constante/);
   assert.match(decision, /approximatifs/);

@@ -2,8 +2,8 @@
 
 - **Statut :** active
 - **Version :** 1.1
-- **Décision prise le :** 2026-12-02 14:43:45
-- **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
+- **Décision prise le :** 2026-12-02 14:43:45 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 14:43:45 (Europe/Paris)
 - **Décideur :** décision technique autonome dans le cadre de la mission déléguée par le propriétaire
 
 ## Contexte
