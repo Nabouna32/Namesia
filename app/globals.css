@@ -215,6 +215,7 @@ padding: 12px 16px;
 
 .navigation-item-indicator > .m3-ripple-layer {
   z-index: 2;
+  color: var(--md-sys-color-on-surface);
 }
 
 .navigation-item-indicator > :not(.m3-ripple-layer) {
@@ -229,12 +230,8 @@ padding: 12px 16px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .navigation-item:not(.is-active):hover .navigation-item-indicator::after {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-hover-state-layer-opacity), transparent);
-  }
-
-  .navigation-item.is-active:hover .navigation-item-indicator::after {
-    background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-hover-state-layer-opacity), var(--md-sys-color-secondary-container));
+  .navigation-item:hover .navigation-item-indicator::after {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-hover-state-layer-opacity), transparent);
   }
 }
 
@@ -243,11 +240,7 @@ a.navigation-item:focus-visible {
 }
 
 .navigation-item:focus-visible .navigation-item-indicator::after {
-  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) var(--md-sys-state-focus-state-layer-opacity), transparent);
-}
-
-.navigation-item.is-active:focus-visible .navigation-item-indicator::after {
-  background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) var(--md-sys-state-focus-state-layer-opacity), var(--md-sys-color-secondary-container));
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-focus-state-layer-opacity), transparent);
 }
 
 .navigation-rail .navigation-items {
