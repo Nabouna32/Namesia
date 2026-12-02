@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.19
-- **Mis à jour le :** 2026-12-02 15:02:38 (Europe/Paris)
+- **Version :** 1.20
+- **Mis à jour le :** 2026-12-02 15:07:11 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -45,7 +45,7 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 
 La route `POST /api/search/metrics` accepte uniquement l’origine canonique de production et quatre types d’événements. Elle transmet explicitement l’en-tête `Origin` à Supabase avec la clé publishable, sans session, cookie ni clé privilégiée. Le corps est limité à 128 octets et ne peut contenir qu’un `eventType`.
 
-La route applique d’abord le binding Cloudflare `SEARCH_METRICS_RATE_LIMITER` (120 événements par 60 secondes et par localisation, clé constante) ; les événements refusés ne sollicitent pas Supabase. La limite est approximative et n’est pas antifraude. Cette limite ne s'applique qu'aux requêtes qui passent par le Worker : la RPC Supabase publique `public.increment_namesia_search_metric` reste appelable directement par `anon` avec la clé publishable ; ces appels contournent le binding Cloudflare. Le plafond SQL journalier borne le compteur sans garantir son exactitude. La table `private.search_metrics_daily` est protégée par RLS et n’accorde aucun accès direct. Le compteur cesse toute écriture lorsque le plafond quotidien de 1 000 000 est atteint. `public.increment_namesia_search_metric` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui revalide l’origine, valide l’événement et incrémente un compteur UTC plafonné. `public.get_namesia_admin_search_metrics` expose les agrégats des 30 derniers jours uniquement aux administrateurs. Aucun terme, identifiant utilisateur, adresse IP, cookie ou session n’est enregistré.
+La route applique d’abord le binding Cloudflare `SEARCH_METRICS_RATE_LIMITER` (120 événements par 60 secondes et par localisation, clé constante) ; les événements refusés ne sollicitent pas Supabase. Cette limite locale est approximative et n’est pas antifraude. La RPC Supabase publique `public.increment_namesia_search_metric` reste appelable directement par `anon` avec la clé publishable, mais tous les appels, y compris directs, sont également bornés par `private.search_metrics_rate_limit`, un plafond global PostgreSQL de 300 événements par minute. La limite SQL globale empêche donc de contourner tout plafonnement en appelant directement la RPC ; un client peut toutefois consommer l'enveloppe commune et influencer les compteurs. Les tables `private.search_metrics_daily` et `private.search_metrics_rate_limit` sont protégées par RLS et n’accordent aucun accès direct. Le compteur quotidien cesse toute écriture lorsque le plafond de 1 000 000 est atteint. `public.increment_namesia_search_metric` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui revalide l’origine, valide l’événement et incrémente les compteurs UTC plafonnés. `public.get_namesia_admin_search_metrics` expose les agrégats des 30 derniers jours uniquement aux administrateurs. Aucun terme, identifiant utilisateur, adresse IP, cookie ou session n’est enregistré.
 
 ## Sauvegarde et restauration du catalogue
 
@@ -89,7 +89,7 @@ Les fichiers de migration restent la source de vérité des expressions SQL exac
 
 ### Données communautaires et statistiques
 
-Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy, 20261202110216_combine_comment_owner_admin_policies, 20261202111722_add_personal_comments_export_rpc, 20261202111955_add_personal_rating_report_export_rpcs, 20261202134358_atomic_comment_report_rejection et 20261202135026_harden_atomic_comment_report_origin ajoutent et sécurisent :
+Les migrations 20261202105402_name_community_and_admin_analytics, 20261202105428_index_name_community_user_foreign_keys, 20261202110015_split_name_comments_public_policy, 20261202110216_combine_comment_owner_admin_policies, 20261202111722_add_personal_comments_export_rpc, 20261202111955_add_personal_rating_report_export_rpcs, 20261202134358_atomic_comment_report_rejection, 20261202135026_harden_atomic_comment_report_origin et 20261202135516_global_search_metrics_rate_limit ajoutent et sécurisent :
 
 - public.name_ratings : une note de 1 à 5 par compte et prénom ;
 - public.name_comments : un commentaire de 10 à 1 000 caractères par compte et prénom, privé jusqu'à validation ;
