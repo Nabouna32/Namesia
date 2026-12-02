@@ -24,10 +24,6 @@ export async function GET(request: Request) {
     return jsonResponse({ error: "Le brouillon institutionnel est accessible uniquement depuis la production." }, 409);
   }
 
-  if (process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
-    return jsonResponse({ error: "Le brouillon institutionnel n'est pas chargé depuis les environnements de prévisualisation." }, 409);
-  }
-
   let supabase: Awaited<ReturnType<typeof createSupabaseSessionClient>>;
   try {
     supabase = await createSupabaseSessionClient(new URL(request.url).origin);
