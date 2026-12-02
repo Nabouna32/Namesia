@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "workers/namesia-mcp/**"
+      - "README.md"
+      - "docs/DEPENDENCIES.md"
+      - "docs/TESTING-AND-VALIDATION.md"
       - "tests/namesia-mcp-*.test.mjs"
       - ".github/workflows/mcp-*.yml"
       - ".github/workflows/namesia-mcp.yml"
