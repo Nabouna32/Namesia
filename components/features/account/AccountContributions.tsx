@@ -79,15 +79,18 @@ export function AccountContributions({ userId }: { userId: string }) {
         ...comments.map((comment) => comment.name_id)
       ]));
 
-      const names = nameIds.length > 0
-        ? await readAllPersonalDataPages((start, end, includeExactCount) =>
-            supabase.from("names")
-              .select("id, slug, display_name", includeExactCount ? { count: "exact" } : undefined)
-              .in("id", nameIds)
-              .order("id", { ascending: true })
-              .range(start, end)
-          )
-        : [];
+      const names: NameRecord[] = [];
+      for (let offset = 0; offset < nameIds.length; offset += 500) {
+        const nameBatch = nameIds.slice(offset, offset + 500);
+        const batchNames = await readAllPersonalDataPages((start, end, includeExactCount) =>
+          supabase.from("names")
+            .select("id, slug, display_name", includeExactCount ? { count: "exact" } : undefined)
+            .in("id", nameBatch)
+            .order("id", { ascending: true })
+            .range(start, end)
+        );
+        names.push(...batchNames);
+      }
 
       const namesById = new Map(names.map((name) => [name.id, name]));
       const mappedRatings = ratings.map((rating) => {
