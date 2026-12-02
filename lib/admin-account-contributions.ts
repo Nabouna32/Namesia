@@ -88,8 +88,8 @@ export function parseAdminAccountContributions(value: unknown): AdminAccountCont
       typeof item.nameId !== "string" ||
       typeof item.slug !== "string" ||
       typeof item.displayName !== "string" ||
-      !Number.isSafeInteger(item.rating) ||
       typeof item.rating !== "number" ||
+      !Number.isSafeInteger(item.rating) ||
       item.rating < 1 ||
       item.rating > 5 ||
       !isDate(item.createdAt) ||
