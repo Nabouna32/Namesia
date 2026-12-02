@@ -48,7 +48,7 @@
   gap: 10px;
   padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 20px;
+  border-radius: var(--md-sys-shape-corner-large-increased);
   background: var(--md-sys-color-surface-container-low);
 }
 
