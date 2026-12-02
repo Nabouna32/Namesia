@@ -94,3 +94,55 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.adminAnalyticsTrendCard {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.adminAnalyticsTrendTitle {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.adminAnalyticsTrendCaption {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
+.adminAnalyticsTrendTableContainer {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.adminAnalyticsTrendTable {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.adminAnalyticsTrendCell {
+  padding: 12px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.adminAnalyticsTrendCellNumeric {
+  padding: 12px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
