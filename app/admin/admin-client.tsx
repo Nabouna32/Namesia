@@ -16,6 +16,7 @@ import { parseAdminCatalog, type AdminName, type AdminProfile } from "@/lib/admi
 import { parseAdminBatchImportResult, type AdminBatchImportResult } from "@/lib/admin-batch-import";
 import { parseAdminCatalogueBackup, parseAdminCatalogueRestoreResult, type AdminCatalogueBackupPreview, type AdminCatalogueRestoreResult } from "@/lib/admin-catalogue-restore";
 import { verifyAdminAccess } from "@/lib/admin-auth-core";
+import { InstitutionalSettingsPanel } from "./institutional-settings-panel";
 
 const supabase = createSupabaseBrowserClient();
 
@@ -580,6 +581,7 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
         />
       )}
     </section>
+    <InstitutionalSettingsPanel readOnly={readOnly} />
     <div className={styles.heading}>
       <div><h2>Importer une fiche</h2><p>Connecté en tant que {session.user.email}</p></div>
       <Button variant="outlined" type="button" onClick={deconnecter}>Déconnexion</Button>
