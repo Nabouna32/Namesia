@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.69
-- **Mis à jour le :** 2026-12-02 15:15:55 (Europe/Paris)
+- **Version :** 5.70
+- **Mis à jour le :** 2026-12-02 15:38:14 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -23,6 +23,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le droit administrateur est attribué séparément via `private.admin_users`.
 - **Changement d'adresse e-mail :** l'espace compte permet de demander une nouvelle adresse après vérification du mot de passe actuel. Supabase Auth envoie le parcours de confirmation ; l'adresse actuelle reste celle du compte tant que la demande n'est pas confirmée. Aucun profil public ni nouvelle table de données personnelles n'est créé. Le parcours a été fusionné par la PR [#473](https://github.com/Nabouna32/Namesia/pull/473) et est inclus dans le Worker 129 observé en production.
 - Les sessions utilisent PKCE et les cookies SSR `@supabase/ssr`.
+- **Sessions de compte :** la déconnexion standard est explicitement locale (`scope: local`) afin de ne pas révoquer les autres appareils par surprise. Une action séparée, confirmée par l'utilisateur, permet de révoquer les autres sessions (`scope: others`) tout en conservant la session courante. Les jetons d'accès déjà émis restent valides jusqu'à leur expiration.
 - Les Previews Cloudflare utilisent le projet Supabase de production pour Auth et les lectures. L'administration Preview est réservée aux comptes dont le rôle est confirmé côté serveur ; toutes les mutations (import, publication, réglages) sont refusées par les routes et les politiques RLS qui contrôlent l'origine. L'interface indique « Lecture seule » sans avertissement technique. Les URL de retour e-mail de la Preview doivent être autorisées dans Supabase Auth.
 
 ## Données personnelles
