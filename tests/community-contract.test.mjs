@@ -7,6 +7,7 @@ const indexMigration = await readFile(new URL("../supabase/migrations/2026120210
 const publicPolicyMigration = await readFile(new URL("../supabase/migrations/20261202110015_split_name_comments_public_policy.sql", import.meta.url), "utf8");
 const exportMigration = await readFile(new URL("../supabase/migrations/20261202111722_add_personal_comments_export_rpc.sql", import.meta.url), "utf8");
 const personalExportMigration = await readFile(new URL("../supabase/migrations/20261202111955_add_personal_rating_report_export_rpcs.sql", import.meta.url), "utf8");
+const atomicModerationMigration = await readFile(new URL("../supabase/migrations/20261202144310_atomic_comment_report_rejection.sql", import.meta.url), "utf8");
 const nameCommunity = await readFile(new URL("../components/features/community/NameCommunity.tsx", import.meta.url), "utf8");
 const adminCommunityApi = await readFile(new URL("../app/api/admin/community/route.ts", import.meta.url), "utf8");
 const adminAnalyticsApi = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
@@ -82,6 +83,23 @@ test("l’export des commentaires reste limité au compte authentifié", () => {
   assert.match(accountClient, /rpc\("get_my_name_ratings"\)/);
   assert.match(accountClient, /rpc\("get_my_name_comment_reports"\)/);
   assert.doesNotMatch(accountClient, /from\("name_ratings"\)|from\("name_comment_reports"\)/);
+});
+
+test("le rejet d’un commentaire signalé est atomique et réservé aux administrateurs", () => {
+  const rejectStart = adminCommunityApi.indexOf('if (payload.kind === "report" && payload.action === "reject-comment") {');
+  const nextActionStart = adminCommunityApi.indexOf('if (payload.kind === "report" && (payload.action === "review" || payload.action === "dismiss")) {', rejectStart);
+  const rejectBranch = adminCommunityApi.slice(rejectStart, nextActionStart);
+
+  assert.match(atomicModerationMigration, /function public\.reject_name_comment_report\(p_report_id uuid\)/);
+  assert.match(atomicModerationMigration, /security invoker/i);
+  assert.match(atomicModerationMigration, /set search_path = ''/);
+  assert.match(atomicModerationMigration, /from public\.name_comment_reports r[\s\S]*?for update/);
+  assert.match(atomicModerationMigration, /update public\.name_comments c[\s\S]*?status = 'rejected'/);
+  assert.match(atomicModerationMigration, /update public\.name_comment_reports r[\s\S]*?status = 'reviewed'/);
+  assert.match(atomicModerationMigration, /grant execute on function public\.reject_name_comment_report\(uuid\) to authenticated/);
+  assert.match(rejectBranch, /rpc\("reject_name_comment_report"/);
+  assert.match(rejectBranch, /data !== true/);
+  assert.doesNotMatch(rejectBranch, /\.from\("name_comments"\)|\.from\("name_comment_reports"\)/);
 });
 
 test("les outils administrateur protègent la modération et les statistiques", () => {
