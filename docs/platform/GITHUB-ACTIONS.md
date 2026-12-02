@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.19
-- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
+- **Version :** 1.20
+- **Mis à jour le :** 2026-12-02 12:44:04 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -76,6 +76,8 @@ Le job utilise actionlint (avec ShellCheck) et zizmor pour auditer les workflows
 ## Règles de livraison
 
 - Une seule PR de travail humaine ouverte à la fois ; les PR Dependabot indépendantes sont l'exception.
-- Ne pas fusionner tant qu'un contrôle requis est en cours, en attente ou en échec.
-- Si la CI de `main` est rouge, la corriger avant un nouveau chantier.
+- Les contrôles bloquants sont ceux qui couvrent la sécurité, les permissions/RLS, l'intégrité et les migrations de données, l'authentification, les données personnelles, le type-check, le build et les contrôles HTTP essentiels de Preview/déploiement.
+- Les captures, la revue visuelle de finition et les scénarios Playwright cosmétiques sont des diagnostics facultatifs déclenchés par le label `diagnostic-playwright`. Leur échec ne bloque pas un chantier indépendant.
+- Tout échec est qualifié à partir du job et des logs. Une dérogation ne peut concerner qu'un contrôle secondaire précisément nommé ; la PR doit en documenter le risque et le suivi. Aucun contrôle de sécurité, d'intégrité, d'authentification, de données personnelles ou de build ne peut être ignoré.
+- Si la CI de `main` est rouge, distinguer immédiatement les incidents critiques des diagnostics secondaires : corriger les premiers, poursuivre les travaux indépendants des seconds.
 - Seule `main` déploie la production via GitHub Actions ; aucun déploiement local de production.
