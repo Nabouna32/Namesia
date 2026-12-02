@@ -8,6 +8,13 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "ratelimits": [
+    {
+      "name": "SEARCH_METRICS_RATE_LIMITER",
+      "namespace_id": "471001",
+      "simple": { "limit": 120, "period": 60 }
+    }
+  ],
   "vars": {
     "NAMESIA_DEPLOYMENT_ENVIRONMENT": "production"
   },

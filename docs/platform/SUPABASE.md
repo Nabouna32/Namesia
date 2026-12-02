@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.14
-- **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
+- **Version :** 1.16
+- **Mis à jour le :** 2026-12-02 14:48:20 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -45,7 +45,7 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 
 La route `POST /api/search/metrics` accepte uniquement l’origine canonique de production et quatre types d’événements. Elle transmet explicitement l’en-tête `Origin` à Supabase avec la clé publishable, sans session, cookie ni clé privilégiée. Le corps est limité à 128 octets et ne peut contenir qu’un `eventType`.
 
-La table `private.search_metrics_daily` est protégée par RLS et n’accorde aucun accès direct. `public.increment_namesia_search_metric` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui revalide l’origine, valide l’événement et incrémente un compteur UTC plafonné. `public.get_namesia_admin_search_metrics` expose les agrégats des 30 derniers jours uniquement aux administrateurs. Aucun terme, identifiant utilisateur, adresse IP, cookie ou session n’est enregistré.
+La route applique d’abord le binding Cloudflare `SEARCH_METRICS_RATE_LIMITER` (120 événements par 60 secondes et par localisation, clé constante) ; les événements refusés ne sollicitent pas Supabase. La limite est approximative et n’est pas antifraude. Cette limite ne s'applique qu'aux requêtes qui passent par le Worker : la RPC Supabase publique `public.increment_namesia_search_metric` reste appelable directement par `anon` avec la clé publishable ; ces appels contournent le binding Cloudflare. Le plafond SQL journalier borne le compteur sans garantir son exactitude. La table `private.search_metrics_daily` est protégée par RLS et n’accorde aucun accès direct. Le compteur cesse toute écriture lorsque le plafond quotidien de 1 000 000 est atteint. `public.increment_namesia_search_metric` est un wrapper `SECURITY INVOKER` vers une fonction privée `SECURITY DEFINER` qui revalide l’origine, valide l’événement et incrémente un compteur UTC plafonné. `public.get_namesia_admin_search_metrics` expose les agrégats des 30 derniers jours uniquement aux administrateurs. Aucun terme, identifiant utilisateur, adresse IP, cookie ou session n’est enregistré.
 
 ## Sauvegarde et restauration du catalogue
 

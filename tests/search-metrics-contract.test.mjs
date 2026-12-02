@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202131659_privacy_preserving_search_metrics.sql", import.meta.url), "utf8");
 const hardening = await readFile(new URL("../supabase/migrations/20261202132720_move_search_metrics_to_private_schema.sql", import.meta.url), "utf8");
+const capMigration = await readFile(new URL("../supabase/migrations/20261202134319_avoid_search_metric_writes_at_cap.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/search/metrics/route.ts", import.meta.url), "utf8");
 const search = await readFile(new URL("../components/features/catalog/NameSearch.tsx", import.meta.url), "utf8");
 const analytics = await readFile(new URL("../components/features/admin/AdminAnalyticsClient.tsx", import.meta.url), "utf8");
@@ -24,6 +25,7 @@ test("la collecte ne conserve que des compteurs quotidiens et protège l'accès 
   assert.match(hardening, /create policy search_metrics_daily_no_direct_access/);
   assert.match(hardening, /using \(false\)/);
   assert.match(hardening, /private\.search_metrics_daily/);
+  assert.match(capMigration, /where existing\.event_count < 1000000/);
 });
 
 test("le navigateur envoie uniquement un type d'événement sans cookie ni référent", () => {
