@@ -2,7 +2,7 @@
   display: grid;
   gap: 24px;
   width: 100%;
-  padding: clamp(18px, 2.8vw, 28px);
+  padding: clamp(16px, 2.8vw, 28px);
 }
 
 .header {
@@ -15,19 +15,28 @@
 
 .heading {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
-.heading h2,
+.heading h2 {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+
 .groupHeading h3 {
   margin: 0;
   color: var(--md-sys-color-on-surface);
-  font-family: var(--institutional-heading-font, var(--md-sys-typescale-headline-small-font));
-  font-size: var(--institutional-heading-size, var(--md-sys-typescale-headline-small-size));
-  font-weight: var(--institutional-heading-weight, var(--md-sys-typescale-headline-small-weight));
-  line-height: var(--institutional-heading-line-height, var(--md-sys-typescale-headline-small-line-height));
-  letter-spacing: var(--institutional-heading-tracking, var(--md-sys-typescale-headline-small-tracking));
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
 }
 
 .heading p,
@@ -36,14 +45,14 @@
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-body-large-font);
   font-size: var(--md-sys-typescale-body-medium-size);
-  font-weight: 400;
+  font-weight: var(--md-sys-typescale-body-medium-weight);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }
 
 .status {
   flex: 0 0 auto;
-  padding: 7px 12px;
+  padding: 8px 12px;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
@@ -56,8 +65,8 @@
 
 .noticeBase {
   display: grid;
-  gap: 6px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 16px;
   border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface);
@@ -103,24 +112,19 @@
 .group {
   display: grid;
   gap: 16px;
-  padding-block-end: 22px;
+  padding-block-end: 24px;
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .groupHeading {
   display: grid;
-  gap: 5px;
-  --institutional-heading-font: var(--md-sys-typescale-title-medium-font);
-  --institutional-heading-size: var(--md-sys-typescale-title-medium-size);
-  --institutional-heading-weight: var(--md-sys-typescale-title-medium-weight);
-  --institutional-heading-line-height: var(--md-sys-typescale-title-medium-line-height);
-  --institutional-heading-tracking: var(--md-sys-typescale-title-medium-tracking);
+  gap: 4px;
 }
 
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 18px;
+  gap: 20px 16px;
 }
 
 .wideField {
