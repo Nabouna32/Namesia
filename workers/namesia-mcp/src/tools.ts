@@ -3,6 +3,14 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { getMcpAuthContext } from "agents/mcp/server";
 import { z } from "zod";
 import {
+  dispatchWorkflow,
+  downloadWorkflowArtifact,
+  findWorkflowRun,
+  getWorkflowLogs,
+  getWorkflowRun,
+  listWorkflowArtifacts
+} from "./runner";
+import {
   hasScope,
   isAllowedGithubLogin,
   requiredScopeForGitHubRequest,
@@ -189,6 +197,185 @@ export function createNamesiaMcpServer(): McpServer {
       } catch (error) {
         return textResult({
           error: error instanceof Error ? error.message : "Unable to delete Actions secret"
+        }, true);
+      }
+    }
+  );
+
+
+  server.registerTool(
+    "run_shell",
+    {
+      description: "Exécute une commande shell arbitraire sur un runner GitHub Actions éphémère. Ne place jamais de valeurs secrètes directement dans la commande ; les secrets du dépôt sont injectés et masqués dans les logs.",
+      inputSchema: {
+        command: z.string().min(1).max(10_000),
+        ref: z.string().min(1).max(255).default("main"),
+        working_directory: z.string().min(1).max(512).default("."),
+        timeout_minutes: z.number().int().min(1).max(30).default(15),
+        upload_workspace: z.boolean().default(false)
+      }
+    },
+    async ({ command, ref, working_directory, timeout_minutes, upload_workspace }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        return textResult(await dispatchWorkflow(workerEnv, "mcp-runner.yml", ref, {
+          command,
+          ref,
+          working_directory,
+          timeout_minutes: String(timeout_minutes),
+          upload_workspace: String(upload_workspace)
+        }));
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to dispatch shell runner"
+        }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    "run_playwright",
+    {
+      description: "Lance un script Playwright arbitraire sur un runner GitHub Actions éphémère et produit captures, traces et vidéos. Ne place jamais de valeurs secrètes directement dans le script.",
+      inputSchema: {
+        url: z.string().url(),
+        script: z.string().min(1).max(10_000),
+        ref: z.string().min(1).max(255).default("main"),
+        timeout_minutes: z.number().int().min(1).max(30).default(15),
+        viewport_width: z.number().int().min(320).max(3840).default(1440),
+        viewport_height: z.number().int().min(320).max(3840).default(900)
+      }
+    },
+    async ({ url, script, ref, timeout_minutes, viewport_width, viewport_height }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        return textResult(await dispatchWorkflow(workerEnv, "mcp-playwright.yml", ref, {
+          url,
+          script,
+          ref,
+          timeout_minutes: String(timeout_minutes),
+          viewport_json: JSON.stringify({ width: viewport_width, height: viewport_height })
+        }));
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to dispatch Playwright runner"
+        }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    "find_workflow_run",
+    {
+      description: "Retrouve l'exécution d'un runner MCP à partir de son identifiant de requête.",
+      inputSchema: {
+        workflow: z.enum(["mcp-runner.yml", "mcp-playwright.yml"]),
+        ref: z.string().min(1).max(255),
+        request_id: z.string().uuid()
+      }
+    },
+    async ({ workflow, ref, request_id }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        const run = await findWorkflowRun(workerEnv, workflow, ref, request_id);
+        return textResult(run ?? { found: false, request_id });
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to find workflow run"
+        }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_workflow_run",
+    {
+      description: "Retourne l'état et l'URL d'une exécution GitHub Actions.",
+      inputSchema: { run_id: z.number().int().positive() }
+    },
+    async ({ run_id }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        return textResult(await getWorkflowRun(workerEnv, run_id));
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to retrieve workflow run"
+        }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_workflow_logs",
+    {
+      description: "Télécharge les logs d'une exécution, extrait les fichiers texte et masque les formats de jetons connus avant de les retourner.",
+      inputSchema: { run_id: z.number().int().positive() }
+    },
+    async ({ run_id }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        return textResult(await getWorkflowLogs(workerEnv, run_id));
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to retrieve workflow logs"
+        }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    "list_workflow_artifacts",
+    {
+      description: "Liste les artefacts produits par une exécution GitHub Actions.",
+      inputSchema: { run_id: z.number().int().positive() }
+    },
+    async ({ run_id }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        return textResult(await listWorkflowArtifacts(workerEnv, run_id));
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to list workflow artifacts"
+        }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    "download_workflow_artifact",
+    {
+      description: "Télécharge un artefact, renvoie les images et les fichiers texte directement et fournit une URL temporaire pour les fichiers binaires.",
+      inputSchema: { artifact_id: z.number().int().positive() }
+    },
+    async ({ artifact_id }, context) => {
+      const workerEnv = env as unknown as Env;
+      const accessError = requireAccess(workerEnv, context, "mcp:runner");
+      if (accessError) return textResult({ error: accessError }, true);
+
+      try {
+        const artifact = await downloadWorkflowArtifact(workerEnv, artifact_id);
+        return { content: artifact.content };
+      } catch (error) {
+        return textResult({
+          error: error instanceof Error ? error.message : "Unable to download workflow artifact"
         }, true);
       }
     }
