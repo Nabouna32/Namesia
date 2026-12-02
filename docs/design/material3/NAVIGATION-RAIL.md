@@ -151,7 +151,7 @@ Les destinations utilisent `useMotionSpring` : FastSpatial pilote la progression
 Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f`, la CI [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) et la Preview [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) réussissent ; Playwright valide **23/23**. Le scénario de sélection réelle, interruption et reduced motion réussit pour cette navigation. L'artefact diagnostique ponctuel [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) est disponible ; les images ne sont pas déclarées inspectées visuellement. Le label de capture a été retiré après ce passage. Le statut reste `non-audité` jusqu'à la revue visuelle et la matrice complète des états/thèmes.
 
 
-## Couleur des interactions — PR #500 — 2 décembre 2026
+## Couleur des interactions — PR #504 — 2 décembre 2026
 
 AndroidX NavigationRail hérite la couleur de contenu de son Surface parent (`surface` par défaut). Le rôle `contentColorFor(containerColor)` résout `onSurface` ; l'item appelle `ripple(focusRingShape = ...)` sans couleur explicite, et `ripple()` consomme alors `LocalContentColor`. La couleur du ripple et des couches hover/focus doit donc rester `onSurface` pour les destinations sélectionnées comme inactives. Namesia aligne désormais le ripple, hover et focus sur ce rôle ; les couleurs d'icône/libellé sélectionnés restent respectivement `onSecondaryContainer` et `secondary`.
 
