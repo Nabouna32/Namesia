@@ -121,7 +121,7 @@ export function AccountContributions({ userId }: { userId: string }) {
 
   return (
     <section className={styles.contributions} aria-labelledby="account-contributions-title">
-      <h3 id="account-contributions-title">Mes contributions</h3>
+      <h3 className={styles.title} id="account-contributions-title">Mes contributions</h3>
       {loading ? (
         <p className={styles.state} role="status">Chargement de vos contributions…</p>
       ) : errorMessage ? (
@@ -131,13 +131,13 @@ export function AccountContributions({ userId }: { userId: string }) {
       ) : (
         <>
           <section className={styles.group} aria-labelledby="account-ratings-title">
-            <h4 id="account-ratings-title">Mes notes</h4>
+            <h4 className={styles.groupTitle} id="account-ratings-title">Mes notes</h4>
             {data.ratings.length === 0 ? (
               <p className={styles.state}>Vous n'avez pas encore noté de prénom.</p>
             ) : (
               <ul className={styles.list}>
                 {data.ratings.map((rating) => (
-                  <li key={rating.name.id}>
+                  <li className={styles.listItem} key={rating.name.id}>
                     <Button href={`/prenoms/${rating.name.slug}`} variant="text">{rating.name.display_name}</Button>
                     <span>{rating.rating} / 5 · {dateFormatter.format(new Date(rating.updatedAt))}</span>
                   </li>
@@ -147,13 +147,13 @@ export function AccountContributions({ userId }: { userId: string }) {
           </section>
 
           <section className={styles.group} aria-labelledby="account-comments-title">
-            <h4 id="account-comments-title">Mes commentaires</h4>
+            <h4 className={styles.groupTitle} id="account-comments-title">Mes commentaires</h4>
             {data.comments.length === 0 ? (
               <p className={styles.state}>Vous n'avez pas encore publié de commentaire.</p>
             ) : (
               <ul className={styles.comments}>
                 {data.comments.map((comment) => (
-                  <li key={comment.id}>
+                  <li className={styles.commentItem} key={comment.id}>
                     <div className={styles.itemHeading}>
                       <Button href={`/prenoms/${comment.name.slug}`} variant="text">{comment.name.display_name}</Button>
                       <span>{commentStatusLabels[comment.status]}</span>
@@ -167,13 +167,13 @@ export function AccountContributions({ userId }: { userId: string }) {
           </section>
 
           <section className={styles.group} aria-labelledby="account-reports-title">
-            <h4 id="account-reports-title">Mes signalements</h4>
+            <h4 className={styles.groupTitle} id="account-reports-title">Mes signalements</h4>
             {data.reports.length === 0 ? (
               <p className={styles.state}>Vous n'avez envoyé aucun signalement.</p>
             ) : (
               <ul className={styles.list}>
                 {data.reports.map((report) => (
-                  <li key={report.id}>
+                  <li className={styles.listItem} key={report.id}>
                     <span>{reportReasonLabels[report.reason]}</span>
                     <span>{reportStatusLabels[report.status]} · {dateFormatter.format(new Date(report.createdAt))}</span>
                   </li>
