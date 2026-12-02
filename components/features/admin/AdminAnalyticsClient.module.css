@@ -39,19 +39,15 @@
 }
 
 .adminAnalyticsMetricLabel,
-.adminAnalyticsMetricValue,
 .adminAnalyticsMetricSupporting {
   margin: 0;
-}
-
-.adminAnalyticsMetricLabel,
-.adminAnalyticsMetricSupporting {
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
 .adminAnalyticsMetricValue {
+  margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-headline-small-size);
   line-height: var(--md-sys-typescale-headline-small-line-height);
