@@ -75,6 +75,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <NamesiaLogo className="brand-logo" height={32} />
               </Link>
               <p>Les prénoms ont des histoires. Prenons le temps de les raconter.</p>
+              <nav className="footer-links" aria-label="Informations institutionnelles">
+                <Link href="/a-propos">À propos</Link>
+                <Link href="/mentions-legales">Mentions légales</Link>
+                <Link href="/confidentialite">Confidentialité</Link>
+              </nav>
               <span className="footer-note">© {new Date().getFullYear()} Namesia</span>
             </div>
           </footer>
