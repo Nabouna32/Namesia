@@ -170,7 +170,7 @@ function readActivityTrend(value: unknown): AdminActivityTrendPoint[] {
 function readSearchMetrics(value: unknown): AdminSearchMetrics {
   if (!isRecord(value) || !Array.isArray(value.daily) || value.daily.length !== 30) throw new Error("Les indicateurs de recherche doivent contenir exactement 30 jours.");
   const daily = value.daily.map((entry) => {
-    if (!isRecord(entry) || typeof entry.date !== "string" || !/^\d{4}-\\d{2}-\\d{2}$/.test(entry.date)) throw new Error("Une date de mesure de recherche est invalide.");
+    if (!isRecord(entry) || typeof entry.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) throw new Error("Une date de mesure de recherche est invalide.");
     const date = new Date(entry.date + "T00:00:00.000Z");
     if (Number.isNaN(date.getTime()) || date.toISOString().slice(0,10) !== entry.date) throw new Error("Une date de mesure de recherche n’existe pas.");
     return {date:entry.date,searches:readCount(entry,"searches"),zeroResults:readCount(entry,"zeroResults"),resultClicks:readCount(entry,"resultClicks"),reformulations:readCount(entry,"reformulations")};
