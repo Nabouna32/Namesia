@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "supabase/functions/**"
+      - "supabase/config.toml"
       - ".github/workflows/supabase-functions.yml"
   push:
     branches:
