@@ -1,8 +1,8 @@
 # Audit Material 3 — NavigationBar
 
 - **Statut :** non-audité
-- **Version :** 2.0
-- **Mis à jour le :** 2026-12-01 08:45:15 (Europe/Paris)
+- **Version :** 2.1
+- **Mis à jour le :** 2026-12-02 22:06:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -160,3 +160,12 @@ Ces captures confirment ces états ponctuels, pas la trajectoire temporelle du r
 Les destinations utilisent `useMotionSpring` : FastSpatial pilote la progression de l'indicateur et DefaultEffects son alpha ainsi que les couleurs d'icône et de libellé. La cible du ripple reste fixe pendant le mouvement. Les détails du port et ses limites sont centralisés dans [Mouvement et ripple](MOTION-RIPPLE.md).
 
 Sur le commit `3699107370f1e405b4f02a4786379692d0832b9f`, la CI [#46600475504](https://github.com/Nabouna32/Namesia/actions/runs/46600475504) et la Preview [#46600475522](https://github.com/Nabouna32/Namesia/actions/runs/46600475522) réussissent ; Playwright valide **23/23**. Le scénario de sélection réelle, interruption et reduced motion réussit pour cette navigation. L'artefact diagnostique ponctuel [15463541259](https://github.com/Nabouna32/Namesia/actions/runs/46600007837/artifacts/15463541259) est disponible ; les images ne sont pas déclarées inspectées visuellement. Le label de capture a été retiré après ce passage. Le statut reste `non-audité` jusqu'à la revue visuelle et la matrice complète des états/thèmes.
+
+
+## Couleur des interactions — PR #504 — 2 décembre 2026
+
+AndroidX NavigationBar hérite la couleur de contenu de son Surface parent (`surfaceContainer` par défaut). Le rôle `contentColorFor(containerColor)` résout `onSurface` ; l'item appelle `ripple(focusRingShape = ...)` sans couleur explicite, et `ripple()` consomme alors `LocalContentColor`. La couleur du ripple et des couches hover/focus doit donc rester `onSurface` pour les destinations sélectionnées comme inactives. Namesia aligne désormais le ripple, hover et focus sur ce rôle ; les couleurs d'icône/libellé sélectionnés restent respectivement `onSecondaryContainer` et `secondary`.
+
+La navigation de page Web reste sémantiquement un `<nav>` contenant une liste de liens et `aria-current="page"`, plutôt qu'un `Role.Tab` AndroidX : ce choix expose des destinations de page, pas un tabset ARIA, et constitue une adaptation Web justifiée.
+
+Les contrats statiques couvrent les layouts compacts 390 × 844, les deux thèmes, `aria-current`, les couleurs calculées, le hover desktop et le focus clavier dans un scénario E2E ajouté mais non exécuté sur cette révision. Le build Preview et les contrôles HTTP ont réussi. L'installation Chromium du diagnostic Playwright facultatif a été trop lente ; aucune capture n'a été générée ni inspectée. Le statut reste `non-audité` jusqu'à la revue visuelle des états et de la matrice responsive.

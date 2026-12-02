@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-01 20:30:06 Europe/Paris",
+  "recordedAt": "2026-12-02 22:06:00 Europe/Paris",
   "framework": {
     "name": "AndroidX Compose Material 3",
     "version": "1.5.0",
@@ -142,7 +142,7 @@
       "e2eChecks": [
         "tests/e2e/material3-interactions.spec.mjs"
       ],
-      "nextAudit": "PR #437 fusionnée : TextField utilise FastSpatial/FastEffects et son padding Filled suit la hauteur interpolée du label ; artefact 15477633578 inspecté. PR #438 valide la fin des ondes précédentes et les pointeurs secondaires : CI 277/277, Preview 26/26, diagnostic 26/26 ; artefact 15480231051 extrait et captures de début simultané, relâchement et suppression inspectées. Le label diagnostic-playwright est retiré. Poursuivre la comparaison des trajectoires temporelles, alpha, clipping, relâchement et interruptions rapides avec AndroidX ; statut partiel.",
+      "nextAudit": "PR #449 fusionnée : CI post-fusion #46858926630 et déploiement Cloudflare #46858926639 réussis ; le scénario Playwright mesure centre, rayon, alpha, relâchement précoce et clipping (23/23 sur le SHA de PR). PR #504 aligne maintenant les couleurs de ripple/hover/focus de NavigationBar/Rail sur LocalContentColor=onSurface. Les captures de cette PR n'ont pas été produites car l'installation Chromium du diagnostic facultatif a trop tardé ; conserver partiel et poursuivre la revue visuelle des trajectoires, interruptions, clipping borné/non borné et thèmes.",
       "auditDocument": "docs/design/material3/MOTION-RIPPLE.md"
     },
     {
@@ -602,7 +602,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "CI/Preview réussies sur le SHA 3699107370f1e405b4f02a4786379692d0832b9f ; Playwright 23/23 et scénario spring réel/interrompu vert. L'artefact diagnostique 15463541259 est disponible mais reste à inspecter visuellement. Vérifier ensuite compact/paysage, clair/sombre, hover/focus/pressed et la trajectoire ripple complète ; conserver non-audité jusqu'à revue visuelle.",
+      "nextAudit": "PR #504 corrige la couleur source-à-source : le Surface parent fournit LocalContentColor=onSurface et ripple() sans couleur explicite l'hérite ; ripple, hover et focus sont donc onSurface pour items actifs/inactifs. Contrats statiques et E2E couvrent clair/sombre, compact/rail, sélection, hover, focus clavier et couleurs calculées. Preview build/HTTP réussis. Le diagnostic Playwright facultatif n'a pas terminé l'installation Chromium ; aucune capture n'a été générée ni inspectée. Conserver non-audité jusqu'à une revue visuelle explicite. Vérifier aussi compact paysage et les adaptations safe-area avant promotion.",
       "auditDocument": "docs/design/material3/NAVIGATION-BAR.md"
     },
     {
@@ -633,7 +633,7 @@
         "tests/e2e/material3-interactions.spec.mjs"
       ],
       "auditStatus": "non-audité",
-      "nextAudit": "CI/Preview réussies sur le SHA 3699107370f1e405b4f02a4786379692d0832b9f ; Playwright 23/23 et scénario spring réel/interrompu vert. L'artefact diagnostique 15463541259 est disponible mais reste à inspecter visuellement. Vérifier ensuite medium/expanded, clair/sombre, hover/focus/pressed et la trajectoire ripple complète ; conserver non-audité jusqu'à revue visuelle.",
+      "nextAudit": "PR #504 corrige la couleur source-à-source : le Surface parent fournit LocalContentColor=onSurface et ripple() sans couleur explicite l'hérite ; ripple, hover et focus sont donc onSurface pour items actifs/inactifs. Contrats statiques et E2E couvrent clair/sombre, compact/rail, sélection, hover, focus clavier et couleurs calculées. Preview build/HTTP réussis. Le diagnostic Playwright facultatif n'a pas terminé l'installation Chromium ; aucune capture n'a été générée ni inspectée. Conserver non-audité jusqu'à une revue visuelle explicite. Vérifier medium/expanded, alignement, densité et adaptations Web avant promotion.",
       "auditDocument": "docs/design/material3/NAVIGATION-RAIL.md"
     },
     {
@@ -658,5 +658,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-01 12:06:47 Europe/Paris"
+  "updatedAt": "2026-12-02 22:06:00 Europe/Paris"
 }

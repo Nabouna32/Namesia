@@ -1588,3 +1588,83 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
   });
   await expect(layer).toHaveCount(0, { timeout: 1_000 });
 });
+
+test("NavigationBar et NavigationRail conservent leurs états en clair et sombre", async ({ page }, testInfo) => {
+  const viewports = [
+    { width: 390, height: 844, shell: ".navigation-bar", hiddenShell: ".navigation-rail", name: "navigation-bar" },
+    { width: 1280, height: 900, shell: ".navigation-rail", hiddenShell: ".navigation-bar", name: "navigation-rail" }
+  ];
+
+  for (const colorScheme of ["light", "dark"]) {
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+      await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+      expect(await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches))
+        .toBe(colorScheme === "dark");
+      await expect(page.locator(viewport.shell)).toBeVisible();
+      await expect(page.locator(viewport.hiddenShell)).toHaveCSS("display", "none");
+
+      const active = page.locator(\`\${viewport.shell} a.navigation-item[href="/prenoms"]\`);
+      const inactive = page.locator(\`\${viewport.shell} a.navigation-item[href="/favoris"]\`);
+      await expect(active).toHaveAttribute("aria-current", "page");
+      await expect(inactive).not.toHaveAttribute("aria-current", "page");
+
+      const expectedColors = await page.locator("body").evaluate((element) => {
+        const label = document.createElement("span");
+        const icon = document.createElement("span");
+        const ripple = document.createElement("span");
+        const hover = document.createElement("span");
+        const focus = document.createElement("span");
+        label.style.color = "var(--md-sys-color-secondary)";
+        icon.style.color = "var(--md-sys-color-on-secondary-container)";
+        ripple.style.color = "var(--md-sys-color-on-surface)";
+        hover.style.backgroundColor = "color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-hover-state-layer-opacity), transparent)";
+        focus.style.backgroundColor = "color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-focus-state-layer-opacity), transparent)";
+        element.append(label, icon, ripple, hover, focus);
+        const colors = {
+          label: getComputedStyle(label).color,
+          icon: getComputedStyle(icon).color,
+          ripple: getComputedStyle(ripple).color,
+          hover: getComputedStyle(hover).backgroundColor,
+          focus: getComputedStyle(focus).backgroundColor
+        };
+        label.remove();
+        icon.remove();
+        ripple.remove();
+        hover.remove();
+        focus.remove();
+        return colors;
+      });
+
+      await expect(active.locator(".navigation-item-label")).toHaveCSS("color", expectedColors.label);
+      await expect(active.locator(".navigation-item-indicator")).toHaveCSS("color", expectedColors.icon);
+      await expect(active.locator(".navigation-item-indicator > .m3-ripple-layer")).toHaveCSS("color", expectedColors.ripple);
+      await expect(inactive.locator(".navigation-item-indicator > .m3-ripple-layer")).toHaveCSS("color", expectedColors.ripple);
+
+      const inactiveBounds = await inactive.boundingBox();
+      if (!inactiveBounds) throw new Error("La destination inactive doit rester visible pour le hover et le focus.");
+      await page.mouse.move(inactiveBounds.x + inactiveBounds.width / 2, inactiveBounds.y + inactiveBounds.height / 2);
+      const hoverLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
+        getComputedStyle(element, "::after").backgroundColor
+      );
+      expect(hoverLayer).toBe(expectedColors.hover);
+
+      await page.mouse.move(0, 0);
+      await active.focus();
+      await page.keyboard.press("Tab");
+      await expect(inactive).toBeFocused();
+      await expect.poll(() => inactive.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+      await expect(inactive).toHaveCSS("outline-style", "none");
+      const focusLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
+        getComputedStyle(element, "::after").backgroundColor
+      );
+      expect(focusLayer).toBe(expectedColors.focus);
+
+      if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+        await page.screenshot({ path: testInfo.outputPath(\`\${viewport.name}-\${colorScheme}-focus.png\`) });
+      }
+    }
+  }
+});
