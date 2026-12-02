@@ -384,7 +384,7 @@ Limite de preuve : les images restent des instantanés ; le scénario E2E confir
 Le scénario Playwright ajouté dans `tests/e2e/material3-interactions.spec.mjs` suspend les animations CSS à des instants déterminés et mesure les géométries et l'opacité calculées, plutôt que de déduire leur fidélité de captures isolées.
 
 Il vérifie :
-- le contrat des animations CSS : centre 225 ms linéaire, rayon 225 ms avec `FastOutSlowIn` (cubic-bezier 0,4 / 0 / 0,2 / 1) et apparition 75 ms linéaire ;
+- le contrat des animations CSS : centre 225 ms linéaire, rayon 225 ms avec `FastOutSlowIn` (cubic-bezier(0.4, 0, 0.2, 1)) et apparition 75 ms linéaire ;
 - la progression du centre depuis le point de pression vers le centre de la surface à 30 ms, ainsi que l'expansion du rayon ;
 - l'alpha proportionnel pendant l'apparition et le passage immédiat à l'alpha pressé lors d'un relâchement précoce ;
 - la fin de l'expansion au rayon cible, le centrage, puis la disparition linéaire de 150 ms ;
