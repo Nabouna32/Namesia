@@ -203,7 +203,8 @@ export function NameCommunity({
   async function saveComment() {
     if (!session || !isProduction || !personalDataLoaded) return;
     const body = commentText.trim();
-    if (body.length < 10 || body.length > 1000) {
+    const bodyLength = Array.from(body).length;
+    if (bodyLength < 10 || bodyLength > 1000) {
       setFeedback({ severity: "error", message: "Votre commentaire doit contenir entre 10 et 1 000 caractères." });
       return;
     }
@@ -270,6 +271,12 @@ export function NameCommunity({
 
   async function submitReport() {
     if (!session || !isProduction || !personalDataLoaded || !reportTarget) return;
+    const details = reportDetails.trim();
+    if (Array.from(details).length > 500) {
+      setFeedback({ severity: "error", message: "Les précisions du signalement ne peuvent pas dépasser 500 caractères." });
+      return;
+    }
+
     setBusy(true);
     setFeedback(null);
 
@@ -278,7 +285,7 @@ export function NameCommunity({
         comment_id: reportTarget,
         reporter_id: session.user.id,
         reason: reportReason,
-        details: reportDetails.trim() || null
+        details: details || null
       }).select("id").maybeSingle();
 
       if (error) {
@@ -369,15 +376,15 @@ export function NameCommunity({
                 onChange={(event) => setCommentText(event.target.value)}
                 multiline
                 rows={5}
-                maxLength={1000}
+                maxLength={2000}
                 disabled={!session || !isProduction || !personalDataLoaded || busy}
-                supportingText={`${commentText.length} / 1 000 caractères · 10 caractères minimum`}
+                supportingText={`${Array.from(commentText).length} / 1 000 caractères · 10 caractères minimum`}
               />
               {session && isProduction ? (
                 <div className={styles.commentActions}>
                   <Button
                     variant="filled"
-                    disabled={!personalDataLoaded || busy || commentText.trim().length < 10 || commentText.trim().length > 1000}
+                    disabled={!personalDataLoaded || busy || Array.from(commentText.trim()).length < 10 || Array.from(commentText.trim()).length > 1000}
                     onClick={() => void saveComment()}
                   >
                     {ownComment ? "Mettre à jour" : "Envoyer pour modération"}
@@ -456,8 +463,9 @@ export function NameCommunity({
                             onChange={(event) => setReportDetails(event.target.value)}
                             multiline
                             rows={3}
-                            maxLength={500}
+                            maxLength={1000}
                             disabled={busy}
+                            supportingText={`${Array.from(reportDetails).length} / 500 caractères`}
                           />
                           <div className={styles.commentActions}>
                             <Button variant="filled" disabled={busy} onClick={() => void submitReport()}>
