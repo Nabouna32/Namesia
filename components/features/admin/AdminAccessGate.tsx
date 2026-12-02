@@ -41,10 +41,9 @@ export function AdminAccessGate({
       }
 
       try {
-        const result = await verifyAdminAccess(nextSession.access_token);
+        const allowed = await verifyAdminAccess(() => supabase.rpc("is_namesia_admin"));
         if (!active) return;
-        setAuthorized(result.allowed);
-        setMessage(result.error ?? null);
+        setAuthorized(allowed);
       } catch (error) {
         if (!active) return;
         console.error("La vérification du rôle administrateur a échoué :", error);
