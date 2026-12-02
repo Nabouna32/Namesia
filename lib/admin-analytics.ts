@@ -104,7 +104,7 @@ function readActivityTrend(value: unknown): AdminActivityTrendPoint[] {
   }
 
   const points = value.map((entry) => {
-    if (!isRecord(entry) || typeof entry.date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date)) {
+    if (!isRecord(entry) || typeof entry.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) {
       throw new Error("Une date de tendance administrateur est invalide.");
     }
 
