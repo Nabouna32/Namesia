@@ -8,6 +8,8 @@ import {
 } from "../lib/institutional-settings.mjs";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202212638_admin_institutional_settings_draft.sql", import.meta.url), "utf8");
+const publicMigration = await readFile(new URL("../supabase/migrations/20261202213516_institutional_public_content_boundary.sql", import.meta.url), "utf8");
+const readGuardMigration = await readFile(new URL("../supabase/migrations/20261202214013_institutional_draft_read_origin_guard.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/settings/institutional/route.ts", import.meta.url), "utf8");
 const panel = await readFile(new URL("../app/admin/institutional-settings-panel.tsx", import.meta.url), "utf8");
 const adminClient = await readFile(new URL("../app/admin/admin-client.tsx", import.meta.url), "utf8");
@@ -93,4 +95,15 @@ test("le script d'intégration couvre le rôle, l'origine, la validation et le r
   assert.match(sqlTest, /not-an-email/);
   assert.match(sqlTest, /repeat\('x', 121\)/);
   assert.match(sqlTest, /rollback;/i);
+});
+
+test("le RPC public ne retourne que le snapshot publié et jamais le brouillon", () => {
+  assert.match(publicMigration, /published_content jsonb/);
+  assert.match(publicMigration, /select published_content\\s+from private\\.institutional_settings/);
+  assert.doesNotMatch(publicMigration, /select draft_content\\s+from private\\.institutional_settings/);
+  assert.match(publicMigration, /grant execute on function public\\.get_public_institutional_content\\(\\) to anon, authenticated/i);
+  assert.match(readGuardMigration, /private\\.is_namesia_production_origin\\(\\)/);
+  assert.match(types, /get_public_institutional_content/);
+  assert.match(sqlTest, /Public reads must never expose an unpublished private draft/);
+  assert.match(sqlTest, /Preview origins must not read institutional drafts/);
 });
