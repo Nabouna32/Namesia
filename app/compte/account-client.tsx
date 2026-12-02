@@ -234,7 +234,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
 
       const { error } = await supabase.auth.updateUser(
         { email: normalizedEmail },
-        { emailRedirectTo: window.location.origin + "/compte?confirmed=1" }
+        { emailRedirectTo: window.location.origin + "/compte?redirect=" + encodeURIComponent("/") + "&confirmed=1" }
       );
       if (error) {
         setFeedback({ text: "La demande de changement d'adresse e-mail n'a pas pu être enregistrée. Vérifiez l'adresse et réessayez.", type: "error" });
