@@ -62,14 +62,14 @@ begin
       and c.created_at < ((v_today + 1)::timestamp at time zone 'UTC')
     group by 1
   )
-  select pg_catalog.coalesce(
+  select coalesce(
     pg_catalog.jsonb_agg(
       pg_catalog.jsonb_build_object(
         'date', pg_catalog.to_char(days.day, 'YYYY-MM-DD'),
-        'newUsers', pg_catalog.coalesce(new_users.total, 0),
-        'favorites', pg_catalog.coalesce(new_favorites.total, 0),
-        'ratings', pg_catalog.coalesce(new_ratings.total, 0),
-        'comments', pg_catalog.coalesce(new_comments.total, 0)
+        'newUsers', coalesce(new_users.total, 0),
+        'favorites', coalesce(new_favorites.total, 0),
+        'ratings', coalesce(new_ratings.total, 0),
+        'comments', coalesce(new_comments.total, 0)
       )
       order by days.day
     ),
