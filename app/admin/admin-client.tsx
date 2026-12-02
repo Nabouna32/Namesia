@@ -14,6 +14,7 @@ import { ListItem } from "@/components/material3/ListItem";
 import { Snackbar, type SnackbarSeverity } from "@/components/material3/Snackbar";
 import { parseAdminCatalog, type AdminName, type AdminProfile } from "@/lib/admin-catalog";
 import { parseAdminBatchImportResult, type AdminBatchImportResult } from "@/lib/admin-batch-import";
+import { parseAdminCatalogueBackup, parseAdminCatalogueRestoreResult, type AdminCatalogueBackupPreview, type AdminCatalogueRestoreResult } from "@/lib/admin-catalogue-restore";
 import { verifyAdminAccess } from "@/lib/admin-auth-core";
 
 const supabase = createSupabaseBrowserClient();
@@ -59,6 +60,11 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
   const [batchImporting, setBatchImporting] = useState(false);
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [exportingCatalogue, setExportingCatalogue] = useState(false);
+  const [restoreBackupJson, setRestoreBackupJson] = useState<string | null>(null);
+  const [restorePreview, setRestorePreview] = useState<AdminCatalogueBackupPreview | null>(null);
+  const [restoreResult, setRestoreResult] = useState<AdminCatalogueRestoreResult | null>(null);
+  const [restoreDialogOpen, setRestoreDialogOpen] = useState(false);
+  const [restoringCatalogue, setRestoringCatalogue] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -79,6 +85,10 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
           setCatalogNextOffset(null);
           setBatchPreview([]);
           setBatchImported([]);
+          setRestoreBackupJson(null);
+          setRestorePreview(null);
+          setRestoreResult(null);
+          setRestoreDialogOpen(false);
           setBatchDialogOpen(false);
           setCatalogLoading(false);
           setMessage(null);
@@ -241,6 +251,40 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     } finally {
       setExportingCatalogue(false);
     }
+  }
+
+  async function preparerRestauration(file: File | undefined) {
+    setRestoreBackupJson(null);
+    setRestorePreview(null);
+    setRestoreResult(null);
+    if (!file) return;
+    if (file.size > 5_242_880) { afficherMessage("La sauvegarde ne doit pas dépasser 5 Mo.", "error"); return; }
+    try {
+      const raw = await file.text();
+      const preview = parseAdminCatalogueBackup(JSON.parse(raw));
+      setRestoreBackupJson(raw);
+      setRestorePreview(preview);
+      afficherMessage(`Sauvegarde valide : ${preview.nameCount} prénom(s), ${preview.profileCount} version(s) et ${preview.associationCount} association(s).`,"success");
+    } catch (error) { afficherMessage(error instanceof Error ? error.message : "La sauvegarde ne respecte pas le format Namesia.","error"); }
+  }
+
+  async function restaurerCatalogue() {
+    if (!restoreBackupJson || !restorePreview || readOnly) return;
+    setRestoringCatalogue(true); setMessage(null);
+    try {
+      const response = await fetch("/api/admin/prenoms/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:restoreBackupJson,credentials:"same-origin",cache:"no-store"});
+      const payload: unknown = await response.json();
+      if (!response.ok) {
+        const errorMessage = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string" ? payload.error : "La restauration du catalogue a échoué.";
+        throw new Error(errorMessage);
+      }
+      const result = parseAdminCatalogueRestoreResult(payload,restorePreview.nameCount);
+      setRestoreResult(result); setRestoreBackupJson(null); setRestorePreview(null); rechargerCatalogue();
+      afficherMessage(`Restauration terminée : ${result.namesRestored} prénom(s) ajouté(s), ${result.namesSkipped} déjà présent(s) ignoré(s).`,"success");
+    } catch (error) {
+      console.error("Restauration du catalogue impossible :",error);
+      afficherMessage(error instanceof Error ? error.message : "La restauration du catalogue a échoué.","error");
+    } finally { setRestoringCatalogue(false); }
   }
 
   async function preparerLot(files: FileList | null) {
@@ -491,6 +535,10 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
     setBatchPreview([]);
     setBatchImported([]);
     setBatchDialogOpen(false);
+    setRestoreBackupJson(null);
+    setRestorePreview(null);
+    setRestoreResult(null);
+    setRestoreDialogOpen(false);
     afficherMessage("Déconnexion effectuée.", "info");
   }
 
@@ -603,6 +651,25 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
       )}
     </Card>
 
+    <Card as="section" variant="outlined" interactive={false} className={styles.batchImport}>
+      <h2 id="catalogue-restore-title">Restaurer une sauvegarde du catalogue</h2>
+      <p>Importez une sauvegarde Namesia JSON (5 Mo maximum). La restauration ajoute uniquement les prénoms absents : les slugs déjà présents sont ignorés, sans écraser ni supprimer de données. Les versions, statuts et associations sont conservés.</p>
+      <label htmlFor="catalogue-restore-file">Fichier de sauvegarde JSON</label>
+      <input id="catalogue-restore-file" type="file" accept="application/json,.json" disabled={readOnly || restoringCatalogue}
+        onChange={(event) => void preparerRestauration(event.target.files?.[0])} />
+      {restorePreview && <>
+        <p>Fichier valide · export du {new Date(restorePreview.exportedAt).toLocaleString("fr-FR")}</p>
+        <p>{restorePreview.nameCount} prénom(s) · {restorePreview.profileCount} version(s) · {restorePreview.associationCount} association(s)</p>
+        <div className={styles.actions}>
+          <Button type="button" disabled={readOnly || restoringCatalogue} onClick={() => setRestoreDialogOpen(true)}>Restaurer les prénoms absents</Button>
+          <Button type="button" variant="text" disabled={restoringCatalogue} onClick={() => {setRestoreBackupJson(null);setRestorePreview(null);}}>Effacer la sélection</Button>
+        </div>
+      </>}
+      {restoreResult && <div className={styles.batchImportResults}><strong>Dernière restauration</strong>
+        <p>{restoreResult.namesRestored} prénom(s) ajouté(s), {restoreResult.namesSkipped} ignoré(s), {restoreResult.profilesRestored} version(s) et {restoreResult.associationsRestored} association(s) restaurée(s).</p>
+      </div>}
+    </Card>
+
     {batchDialogOpen && batchPreview.length > 0 && (
       <AlertDialog
         open={batchDialogOpen}
@@ -618,6 +685,15 @@ export function AdminClient({ readOnly }: { readOnly: boolean }) {
         dismissButton={
           <Button variant="text" disabled={batchImporting} onClick={() => setBatchDialogOpen(false)}>Annuler</Button>
         }
+      />
+    )}
+
+    {restoreDialogOpen && restorePreview && (
+      <AlertDialog open={restoreDialogOpen} title={`Restaurer ${restorePreview.nameCount} prénom(s) ?`}
+        text="Cette opération est additive et atomique. Les slugs déjà présents seront ignorés ; aucune donnée existante ne sera remplacée ou supprimée. Les versions, leurs statuts et leurs associations seront conservés."
+        onDismissRequest={() => setRestoreDialogOpen(false)}
+        confirmButton={<Button variant="text" disabled={restoringCatalogue} onClick={() => {setRestoreDialogOpen(false);void restaurerCatalogue();}}>{restoringCatalogue ? "Restauration…" : "Restaurer"}</Button>}
+        dismissButton={<Button variant="text" disabled={restoringCatalogue} onClick={() => setRestoreDialogOpen(false)}>Annuler</Button>}
       />
     )}
 

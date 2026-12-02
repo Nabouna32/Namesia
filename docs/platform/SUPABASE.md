@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.12
-- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
+- **Version :** 1.13
+- **Mis à jour le :** 2026-12-02 13:52:00 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -40,6 +40,12 @@ Les Previews Cloudflare utilisent le même projet Supabase de production que le 
 - Les politiques RLS des tables `names`, `name_profiles` et `name_profile_associations` refusent toute écriture dont l'en-tête `Origin` n'est pas exactement celui de la production, y compris lorsqu'il est absent. Les migrations additives `20261130151540_require_production_origin` et `20261130152505_require_explicit_production_origin_boolean` suppriment l'exception temporaire de `20261130073837_preserve_legacy_server_admin_origin` sans réécrire une migration déjà appliquée. La seconde garantit que l'absence d'en-tête produit explicitement `false`, et non `NULL`.
 - Le tableau de bord utilise le Switch Material 3. Lorsqu'il est désactivé, le bouton « Créer un compte » est désactivé et `/compte?mode=register` n'est plus accessible.
 - La fonction `private.before_user_created(event jsonb)` est activée dans le hook Auth **Before User Created** du projet de production (URI `pg-functions://postgres/private/before_user_created`). Elle refuse les créations directes lorsque le réglage est fermé. L'activation a été confirmée par le propriétaire le 30 novembre 2026 dans [l'issue #427](https://github.com/Nabouna32/Namesia/issues/427).
+
+## Sauvegarde et restauration du catalogue
+
+La route `POST /api/admin/prenoms/restore` restaure une sauvegarde JSON 1.0 exportée par Namesia. Elle est réservée à l’administration, limitée à 5 Mo et protégée contre le cache. La fonction privée `private.restore_namesia_admin_catalogue(jsonb)` vérifie à nouveau le compte administrateur et l’origine de production avant toute écriture ; le wrapper exposé reste `SECURITY INVOKER`.
+
+La restauration est additive : un slug déjà présent est ignoré dans son intégralité. Aucun contenu, statut ou historique existant n’est modifié ou supprimé. Pour les slugs absents, toutes les versions, statuts, dates, rubriques et associations sont recréés dans une seule transaction. Les UUID sont régénérés. Une donnée invalide ou une erreur annule toute la restauration. Le fichier ne contient aucune donnée personnelle de compte.
 
 ## Edge Functions et suppression de compte
 
