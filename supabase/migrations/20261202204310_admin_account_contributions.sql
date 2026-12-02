@@ -43,7 +43,7 @@ begin
   from public.name_ratings r
   where r.user_id = p_user_id;
 
-  select coalesce(
+  select pg_catalog.coalesce(
     pg_catalog.jsonb_agg(
       pg_catalog.jsonb_build_object(
         'id', contribution.id,
@@ -80,7 +80,7 @@ begin
     offset p_offset
   ) contribution;
 
-  select coalesce(
+  select pg_catalog.coalesce(
     pg_catalog.jsonb_agg(
       pg_catalog.jsonb_build_object(
         'id', contribution.id,
@@ -114,7 +114,6 @@ begin
   ) contribution;
 
   return pg_catalog.jsonb_build_object(
-    'accountExists', exists (select 1 from auth.users u where u.id = p_user_id),
     'totalComments', v_total_comments,
     'totalRatings', v_total_ratings,
     'comments', v_comments,
@@ -122,22 +121,3 @@ begin
   );
 end;
 $function$;
-
-revoke all on function private.get_namesia_admin_account_contributions_impl(uuid, integer, integer) from public, anon, authenticated;
-grant execute on function private.get_namesia_admin_account_contributions_impl(uuid, integer, integer) to authenticated;
-
-create or replace function public.get_namesia_admin_account_contributions(
-  p_user_id uuid,
-  p_limit integer default 25,
-  p_offset integer default 0
-)
-returns jsonb
-language sql
-security invoker
-set search_path = ''
-as $function$
-  select private.get_namesia_admin_account_contributions_impl(p_user_id, p_limit, p_offset);
-$function$;
-
-revoke all on function public.get_namesia_admin_account_contributions(uuid, integer, integer) from public, anon, authenticated;
-grant execute on function public.get_namesia_admin_account_contributions(uuid, integer, integer) to authenticated;
