@@ -19,6 +19,10 @@ export async function GET(request: Request) {
   const access = await requireAdmin(request);
   if (access.error) return access.error;
 
+  if (process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
+    return jsonResponse({ error: "Le brouillon institutionnel est accessible uniquement depuis la production." }, 409);
+  }
+
   const { data, error } = await access.supabase.rpc("get_admin_institutional_settings");
   if (error) {
     console.error("Impossible de lire le brouillon institutionnel :", error.code);
