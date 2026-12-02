@@ -23,11 +23,11 @@
 .groupHeading h3 {
   margin: 0;
   color: var(--md-sys-color-on-surface);
-  font-family: var(--md-sys-typescale-headline-small-font);
-  font-size: var(--md-sys-typescale-headline-small-size);
-  font-weight: var(--md-sys-typescale-headline-small-weight);
-  line-height: var(--md-sys-typescale-headline-small-line-height);
-  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  font-family: var(--institutional-heading-font, var(--md-sys-typescale-headline-small-font));
+  font-size: var(--institutional-heading-size, var(--md-sys-typescale-headline-small-size));
+  font-weight: var(--institutional-heading-weight, var(--md-sys-typescale-headline-small-weight));
+  line-height: var(--institutional-heading-line-height, var(--md-sys-typescale-headline-small-line-height));
+  letter-spacing: var(--institutional-heading-tracking, var(--md-sys-typescale-headline-small-tracking));
 }
 
 .heading p,
@@ -114,14 +114,11 @@
 .groupHeading {
   display: grid;
   gap: 5px;
-}
-
-.groupHeading h3 {
-  font-family: var(--md-sys-typescale-title-medium-font);
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: var(--md-sys-typescale-title-medium-weight);
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  --institutional-heading-font: var(--md-sys-typescale-title-medium-font);
+  --institutional-heading-size: var(--md-sys-typescale-title-medium-size);
+  --institutional-heading-weight: var(--md-sys-typescale-title-medium-weight);
+  --institutional-heading-line-height: var(--md-sys-typescale-title-medium-line-height);
+  --institutional-heading-tracking: var(--md-sys-typescale-title-medium-tracking);
 }
 
 .fields {
@@ -151,8 +148,7 @@
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
-.error,
-.success {
+.feedback {
   margin: 0;
   font-family: var(--md-sys-typescale-body-large-font);
   font-size: var(--md-sys-typescale-body-medium-size);
@@ -161,11 +157,11 @@
   letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }
 
-.error {
+.feedbackError {
   color: var(--md-sys-color-error);
 }
 
-.success {
+.feedbackSuccess {
   color: var(--md-sys-color-primary);
 }
 
