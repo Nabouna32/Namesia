@@ -23,8 +23,8 @@ jobs:
     name: Régénérer package-lock.json avec npm
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      actions: write
+      contents: write # Needed to commit the npm-generated lockfile to this maintenance branch.
+      actions: write # Needed to dispatch the main CI workflow against the updated SHA.
     timeout-minutes: 10
     steps:
       - name: Récupérer le dépôt
