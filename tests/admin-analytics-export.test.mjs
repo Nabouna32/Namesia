@@ -81,7 +81,7 @@ test("l'export reste agrégé et ne contient aucun identifiant ou e-mail de comp
 
 test("le tableau de bord propose un téléchargement CSV utilisable sur mobile", () => {
   assert.match(client, /Exporter les données \(CSV\)/);
-  assert.match(client, /buildAdminAnalyticsCsv\(analytics\)/);
+  assert.match(client, /buildAdminAnalyticsCsv\(currentAnalytics\)/);
   assert.match(client, /text\/csv;charset=utf-8/);
   assert.match(client, /link\.click\(\)/);
   assert.match(client, /URL\.revokeObjectURL\(url\)/);
