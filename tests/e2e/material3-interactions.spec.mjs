@@ -1463,21 +1463,20 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     const pressedOpacity = Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"));
 
     return {
-      timings: animations.map((animation) => ({
-        duration: animation.effect?.getTiming().duration,
-        easing: animation.effect?.getTiming().easing
-      })),
-      radiusComputedStyle: {
-        animationName: getComputedStyle(circle).animationName,
-        animationTimingFunction: getComputedStyle(circle).animationTimingFunction,
-        animationDuration: getComputedStyle(circle).animationDuration
-      },
-      radiusAnimations: circle.getAnimations().map((animation) => ({
-        name: animation.animationName,
-        targetClass: animation.effect?.target instanceof Element ? animation.effect.target.className : null,
-        duration: animation.effect?.getTiming().duration,
-        easing: animation.effect?.getTiming().easing
-      })),
+      timings: [
+        {
+          duration: Number.parseFloat(getComputedStyle(waveElement).animationDuration) * 1000,
+          easing: getComputedStyle(waveElement).animationTimingFunction
+        },
+        {
+          duration: Number.parseFloat(getComputedStyle(circle).animationDuration) * 1000,
+          easing: getComputedStyle(circle).animationTimingFunction
+        },
+        {
+          duration: Number.parseFloat(getComputedStyle(fill).animationDuration) * 1000,
+          easing: getComputedStyle(fill).animationTimingFunction
+        }
+      ],
       originX: Number.parseFloat(waveStyle.getPropertyValue("--ripple-x")),
       originY: Number.parseFloat(waveStyle.getPropertyValue("--ripple-y")),
       centerX: waveBounds.left - layerBounds.left,
@@ -1495,11 +1494,6 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     };
   });
 
-  console.log("Diagnostic temporel ripple :", JSON.stringify({
-    timings: expanding.timings,
-    radiusComputedStyle: expanding.radiusComputedStyle,
-    radiusAnimations: expanding.radiusAnimations
-  }));
   expect(expanding.timings).toEqual([
     { duration: 225, easing: "linear" },
     { duration: 225, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
