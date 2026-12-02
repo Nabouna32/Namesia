@@ -42,9 +42,9 @@ test("tous les documents Markdown maintenus portent une version et une date de m
   }
 });
 
-test("les outils locaux sont autorisés pour le diagnostic sans remplacer la validation CI", () => {
-  assert.match(agents, /outils locaux .* sont autorisés/i);
-  assert.match(agents, /ne remplacent pas les contrôles CI\/Preview requis sur GitHub Actions/i);
+test("les diagnostics locaux et visuels ne remplacent pas les contrôles CI bloquants", () => {
+  assert.match(agents, /Les résultats locaux sont diagnostiques et ne remplacent pas les contrôles CI\/Preview requis sur GitHub Actions/i);
+  assert.match(agents, /Diagnostics facultatifs par défaut/);
   assert.match(validationGuide, /inspection\/affichage des captures/i);
   assert.doesNotMatch(agents, /Ne pas exécuter de test, build ou contrôle localement/);
 });
