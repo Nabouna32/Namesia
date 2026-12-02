@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Snackbar } from "@/components/material3/Snackbar";
-import { parseAdminAccounts, type AdminAccount } from "@/lib/admin-accounts";
+import { parseAdminAccounts } from "@/lib/admin-accounts";
 import { parseAdminAccountContributions, type AdminAccountContributions } from "@/lib/admin-account-contributions";
 import styles from "./AdminAccountContributionsClient.module.css";
 
@@ -22,7 +22,6 @@ const statusLabels = {
 type Props = Readonly<{ accountId: string }>;
 
 export function AdminAccountContributionsClient({ accountId }: Props) {
-  const [account, setAccount] = useState<AdminAccount | null>(null);
   const [result, setResult] = useState<AdminAccountContributions | null>(null);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -66,12 +65,10 @@ export function AdminAccountContributionsClient({ accountId }: Props) {
 
         const parsedContributions = parseAdminAccountContributions(contributionsPayload);
         if (active) {
-          setAccount(matchingAccount);
           setResult(parsedContributions);
         }
       } catch (error) {
         if (active) {
-          setAccount(null);
           setResult(null);
           setErrorMessage(error instanceof Error ? error.message : "Les contributions du compte sont indisponibles.");
         }
