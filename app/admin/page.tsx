@@ -20,6 +20,7 @@ export default function Administration() {
     <nav className={styles.actions} aria-label="Autres outils administrateur">
       <Button href="/admin/community" variant="outlined">Modération de la communauté</Button>
       <Button href="/admin/analytics" variant="outlined">Statistiques</Button>
+      <Button href="/admin/accounts" variant="outlined">Comptes</Button>
     </nav>
     <AdminClient readOnly={readOnly} />
   </div></main>;
