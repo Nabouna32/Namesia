@@ -54,7 +54,7 @@ export default async function PublicMemberProfilePage({ params }: Props) {
           ) : (
             <div className="profile-sections">
               {contributions.map((contribution) => (
-                <Card key={contribution.comment_id} variant="outlined" interactive={false}>
+                <Card key={contribution.comment_id} as="div" variant="outlined" interactive={false}>
                   <p>{contribution.body}</p>
                   <p className="profile-copy">
                     <Link className="inline-link" href={`/prenoms/${contribution.name_slug}`}>{contribution.name_display_name}</Link>
