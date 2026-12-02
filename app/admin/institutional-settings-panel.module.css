@@ -54,9 +54,7 @@
   letter-spacing: var(--md-sys-typescale-label-medium-tracking);
 }
 
-.institutionalNotice,
-.readOnlyNotice,
-.loadError {
+.noticeBase {
   display: grid;
   gap: 6px;
   padding: 14px 16px;
@@ -74,9 +72,7 @@
   border-inline-start: 3px solid var(--md-sys-color-primary);
 }
 
-.institutionalNotice p,
-.readOnlyNotice p,
-.loadError p {
+.noticeBase p {
   margin: 0;
 }
 
