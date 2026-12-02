@@ -72,6 +72,7 @@ test("les outils administrateur protègent la modération et les statistiques", 
   assert.match(adminCommunityApi, /requireAdmin\(request\)/);
   assert.match(adminCommunityApi, /payload\.action === "publish" \|\| payload\.action === "reject"/);
   assert.match(adminCommunityApi, /payload\.action === "review" \|\| payload\.action === "dismiss"/);
+  assert.match(adminCommunityApi, /payload\.action === "reject-comment"/);
   assert.match(adminAnalyticsApi, /requireAdmin\(request\)/);
   assert.match(adminAnalyticsApi, /rpc\("get_namesia_admin_analytics"\)/);
   assert.match(adminAnalyticsParser, /Number\.isSafeInteger/);
