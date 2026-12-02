@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import { createSupabaseSessionClient } from "@/lib/supabase/session";
 import { normalizeInstitutionalSettings } from "@/lib/institutional-settings.mjs";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,18 @@ export async function GET(request: Request) {
     return jsonResponse({ error: "Le brouillon institutionnel est accessible uniquement depuis la production." }, 409);
   }
 
-  const { data, error } = await access.supabase.rpc("get_admin_institutional_settings");
+  if (process.env.NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview") {
+    return jsonResponse({ error: "Le brouillon institutionnel n'est pas chargé depuis les environnements de prévisualisation." }, 409);
+  }
+
+  let supabase;
+  try {
+    supabase = await createSupabaseSessionClient(new URL(request.url).origin);
+  } catch {
+    return jsonResponse({ error: "Service momentanément indisponible." }, 503);
+  }
+
+  const { data, error } = await supabase.rpc("get_admin_institutional_settings");
   if (error) {
     console.error("Impossible de lire le brouillon institutionnel :", error.code);
     return jsonResponse({ error: "Les informations institutionnelles sont indisponibles." }, 500);
