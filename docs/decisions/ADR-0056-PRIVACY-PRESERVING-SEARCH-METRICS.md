@@ -1,9 +1,9 @@
 # ADR-0056 — Mesure agrégée et privée de la recherche
 
 - **Statut :** active
-- **Version :** 1.2
+- **Version :** 1.3
 - **Décision prise le :** 2026-12-02 14:43:45 (Europe/Paris)
-- **Mis à jour le :** 2026-12-02 14:48:20 (Europe/Paris)
+- **Mis à jour le :** 2026-12-02 15:00:45 (Europe/Paris)
 - **Décideur :** décision technique autonome dans le cadre de la mission déléguée par le propriétaire
 
 ## Contexte
@@ -26,14 +26,15 @@ L'option 3 est retenue.
 - Le navigateur omet les cookies et le référent. L'API vérifie l'origine canonique, borne le corps et transmet explicitement l'en-tête `Origin` à Supabase.
 - Le Worker applique avant Supabase le binding Rate Limiting natif de Cloudflare à clé constante `search-metrics` (120 événements par 60 secondes et par localisation), sans identifier les visiteurs.
 - PostgreSQL conserve dans `private.search_metrics_daily` uniquement quatre compteurs par jour UTC, plafonnés à un million par type. RLS interdit tout accès direct à la table ; les mutations passent par une fonction privée contrôlée par l'origine et la lecture est réservée aux administrateurs.
+- Un compteur privé global `private.search_metrics_rate_limit` limite tous les appels, y compris les appels directs à la RPC publique, à 300 événements par minute. Il ne conserve que la minute UTC et un nombre, sans identifiant individuel.
 - Les statistiques affichent des volumes, pas un taux de conversion : les clics ne sont pas reliés à une recherche individuelle.
 
 ## Conséquences
 
 - Les indicateurs permettent de repérer les jours avec beaucoup de recherches sans résultat et les reformulations, sans révéler ce que les visiteurs ont recherché.
-- Les compteurs restent approximatifs : la limite Cloudflare est appliquée séparément par localisation et peut être dépassée ; un client HTTP direct peut aussi falsifier l'en-tête `Origin`. Une automatisation distribuée peut donc encore influencer les chiffres. Aucun mécanisme de suivi individuel ou de déduplication inter-pages n'est ajouté.
+- Les compteurs restent approximatifs : la limite Cloudflare est appliquée séparément par localisation et peut être dépassée ; un client HTTP direct peut aussi falsifier l'en-tête `Origin`. Le plafond SQL global borne tous les appels à 300 par minute, mais un client peut encore influencer les chiffres dans cette enveloppe. Aucun mécanisme de suivi individuel ou de déduplication inter-pages n'est ajouté.
 - Une limite stricte mondiale exigerait un Durable Object ; cette complexité et ce stockage supplémentaires ne sont pas justifiés pour des indicateurs qualitatifs.
-- La limite Cloudflare ne s'applique qu'aux requêtes qui traversent le Worker Namesia. La RPC Supabase publique reste exécutable avec la clé publishable et peut être appelée directement : ces appels contournent le binding. Le plafond SQL limite chaque compteur à un million par jour, mais les chiffres restent falsifiables. Supprimer ce contournement demanderait une authentification serveur ou un secret dédié ; aucune nouvelle clé ni collecte n'est activée dans cette décision.
+- La limite Cloudflare ne s'applique qu'aux requêtes qui traversent le Worker Namesia. Les appels directs à la RPC publique contournent ce binding, mais restent soumis au plafond PostgreSQL global de 300 événements par minute. Les chiffres peuvent encore être influencés dans cette enveloppe ; ils restent qualitatifs, pas antifraude.
 - Le stockage est limité à quatre lignes par jour ; les données ne contiennent aucun identifiant personnel.
 - Toute évolution vers la conservation des termes, des sessions, des adresses IP ou des parcours nécessite une nouvelle décision explicite et un examen de confidentialité.
 

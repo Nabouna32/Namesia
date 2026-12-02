@@ -1,7 +1,7 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.14
+- **Version :** 2.15
 - **Mis à jour le :** 2026-12-02 14:23:11 (Europe/Paris)
 
 ## 1. Principes
@@ -80,6 +80,10 @@ Compteurs anonymes et agrégés de qualité de recherche, regroupés par jour UT
 | `updated_at` | Dernière incrémentation |
 
 La clé primaire est `(metric_date, event_type)`. RLS est activé et aucun droit de lecture ou d’écriture directe n’est accordé à `anon` ou `authenticated`. La fonction privée d’incrémentation vérifie l’origine de production et ne reçoit que le type d’événement. La RPC de lecture renvoie 30 jours agrégés et exige un compte présent dans `private.admin_users`. Aucun terme de recherche, identifiant utilisateur, adresse IP, cookie, session ou URL consultée n’est stocké.
+
+### private.search_metrics_rate_limit
+
+Compteur global de limitation, indépendant de tout visiteur. Une ligne unique conserve la minute UTC courante, le nombre d'événements acceptés et l'heure de mise à jour. Le plafond est de 300 appels par minute pour l'ensemble des événements, y compris les appels directs à la RPC publique. RLS est activé, une politique refuse tout accès direct et aucun privilège n'est accordé à `anon` ou `authenticated`. Aucune adresse IP, session, cookie, compte ou empreinte n'est enregistrée.
 
 ### Sauvegarde et restauration du catalogue
 
