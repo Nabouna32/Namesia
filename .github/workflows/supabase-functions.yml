@@ -11,6 +11,7 @@ on:
       - main
     paths:
       - "supabase/functions/**"
+      - "supabase/config.toml"
       - ".github/workflows/supabase-functions.yml"
   workflow_dispatch:
 
