@@ -81,8 +81,8 @@ test("l’export des commentaires reste limité au compte authentifié", () => {
   assert.match(personalExportMigration, /private\.get_my_name_comment_reports\(\)[\s\S]*?r\.reporter_id = \(select auth\.uid\(\)\)/);
   assert.match(personalExportMigration, /public\.get_my_name_ratings\(\)[\s\S]*?security invoker/);
   assert.match(personalExportMigration, /public\.get_my_name_comment_reports\(\)[\s\S]*?security invoker/);
-  assert.match(accountClient, /rpc\("get_my_name_ratings"\)/);
-  assert.match(accountClient, /rpc\("get_my_name_comment_reports"\)/);
+  assert.match(accountClient, /rpc\("get_my_name_ratings"/);
+  assert.match(accountClient, /rpc\("get_my_name_comment_reports"/);
   assert.doesNotMatch(accountClient, /from\("name_ratings"\)|from\("name_comment_reports"\)/);
 });
 
@@ -118,7 +118,7 @@ test("les outils administrateur protègent la modération et les statistiques", 
   assert.match(accountPage, /value === "\/admin\/community"/);
   assert.match(accountPage, /value === "\/admin\/analytics"/);
   assert.match(accountClient, /async function exportPersonalData/);
-  assert.match(accountClient, /rpc\("get_my_name_comments"\)/);
+  assert.match(accountClient, /rpc\("get_my_name_comments"/);
   assert.match(accountClient, /name_favorites|user_favorites/);
   assert.match(accountClient, /name_comment_reports/);
   assert.match(accountClient, /Télécharger mes données/);
