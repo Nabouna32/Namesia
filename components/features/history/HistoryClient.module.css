@@ -84,8 +84,10 @@
   text-decoration: none;
 }
 
-.name:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .name:hover {
+    text-decoration: underline;
+  }
 }
 
 .entry time {
@@ -104,12 +106,12 @@
     gap: 12px;
   }
 
-  .heading,
-  .list li {
+  .heading {
     align-items: flex-start;
+    flex-direction: column;
   }
 
-  .heading {
-    flex-direction: column;
+  .list li {
+    align-items: flex-start;
   }
 }
