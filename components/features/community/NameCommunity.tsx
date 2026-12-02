@@ -6,7 +6,7 @@ import { Button } from "@/components/material3/Button";
 import { Card } from "@/components/material3/Card";
 import { Snackbar, type SnackbarSeverity } from "@/components/material3/Snackbar";
 import { TextField } from "@/components/material3/TextField";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import styles from "./NameCommunity.module.css";
 
 type PublicComment = {
