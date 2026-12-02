@@ -101,9 +101,9 @@ test("le script d'intégration couvre le rôle, l'origine, la validation et le r
 
 test("le RPC public ne retourne que le snapshot publié et jamais le brouillon", () => {
   assert.match(publicMigration, /published_content jsonb/);
-  assert.match(publicMigration, /select published_content\\s+from private\\.institutional_settings/);
-  assert.doesNotMatch(publicMigration, /select draft_content\\s+from private\\.institutional_settings/);
-  assert.match(publicMigration, /grant execute on function public\\.get_public_institutional_content\\(\\) to anon, authenticated/i);
+  assert.ok(publicMigration.includes(`select published_content\n  from private.institutional_settings`));
+  assert.ok(!publicMigration.includes(`select draft_content\n  from private.institutional_settings`));
+  assert.ok(publicMigration.includes('grant execute on function public.get_public_institutional_content() to anon, authenticated'));
   assert.match(readGuardMigration, /private\\.is_namesia_production_origin\\(\\)/);
   assert.match(publicEnvelopeMigration, /case\\s+when published_content is null then null/);
   assert.match(publicEnvelopeMigration, /'content',\\s*published_content/);
