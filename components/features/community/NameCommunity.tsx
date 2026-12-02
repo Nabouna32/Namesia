@@ -103,6 +103,7 @@ export function NameCommunity({
   const [commentText, setCommentText] = useState("");
   const [reportTarget, setReportTarget] = useState<string | null>(null);
   const [confirmOwnDelete, setConfirmOwnDelete] = useState(false);
+  const [confirmRatingDelete, setConfirmRatingDelete] = useState(false);
   const [reportReason, setReportReason] = useState<ReportReason>("spam");
   const [reportDetails, setReportDetails] = useState("");
   const [isProduction, setIsProduction] = useState(false);
@@ -195,6 +196,42 @@ export function NameCommunity({
     } catch (error) {
       console.error("Enregistrement de la note impossible :", error);
       setFeedback({ severity: "error", message: "Votre note n'a pas pu être enregistrée." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteOwnRating() {
+    if (!session || !isProduction || !personalDataLoaded || ownRating === null) return;
+    setBusy(true);
+    setFeedback(null);
+    let deletionConfirmed = false;
+
+    try {
+      const { data, error } = await supabase
+        .from("name_ratings")
+        .delete()
+        .eq("name_id", nameId)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("La note n'a pas été retirée.");
+
+      deletionConfirmed = true;
+      setOwnRating(null);
+      setConfirmRatingDelete(false);
+      const publicData = await loadPublicData(nameId);
+      setRatingSummary(publicData.summary);
+      setComments(publicData.comments);
+      setFeedback({ severity: "success", message: "Votre note a été retirée." });
+    } catch (error) {
+      console.error("Suppression de la note impossible :", error);
+      setFeedback({
+        severity: deletionConfirmed ? "warning" : "error",
+        message: deletionConfirmed
+          ? "Votre note a été retirée, mais la synthèse n'a pas pu être actualisée. Rechargez la fiche."
+          : "Votre note n'a pas pu être retirée."
+      });
     } finally {
       setBusy(false);
     }
@@ -345,14 +382,35 @@ export function NameCommunity({
                     key={value}
                     variant={ownRating === value ? "filled" : "outlined"}
                     aria-pressed={ownRating === value}
-                    disabled={!session || !isProduction || !personalDataLoaded || busy}
+                    disabled={!session || !isProduction || !personalDataLoaded || busy || confirmRatingDelete}
                     onClick={() => void rateName(value)}
                   >
                     {value}
                   </Button>
                 ))}
               </div>
-              {session && ownRating !== null && <p className={styles.nameCommunitySupporting}>Votre note : {ownRating} / 5</p>}
+              {session && ownRating !== null && (
+                <>
+                  <p className={styles.nameCommunitySupporting}>Votre note : {ownRating} / 5</p>
+                  <div className={styles.nameCommunityCommentActions}>
+                    {confirmRatingDelete ? (
+                      <>
+                        <span className={styles.nameCommunitySupporting}>Retirer définitivement votre note ?</span>
+                        <Button variant="outlined" disabled={!personalDataLoaded || busy} onClick={() => void deleteOwnRating()}>
+                          Confirmer le retrait
+                        </Button>
+                        <Button variant="text" disabled={busy} onClick={() => setConfirmRatingDelete(false)}>
+                          Annuler
+                        </Button>
+                      </>
+                    ) : (
+                      <Button variant="text" disabled={!personalDataLoaded || busy} onClick={() => setConfirmRatingDelete(true)}>
+                        Retirer ma note
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
               {!session && <Button href={loginUrl} variant="text">Connectez-vous pour noter</Button>}
               {session && !isProduction && <p className={styles.nameCommunitySupporting}>La participation est disponible sur le site de production.</p>}
             </Card>

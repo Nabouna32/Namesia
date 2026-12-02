@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.21
-- **Mis à jour le :** 2026-12-02 15:15:55 (Europe/Paris)
+- **Version :** 2.22
+- **Mis à jour le :** 2026-12-02 15:44:09 (Europe/Paris)
 
 ## 1. Principes
 
@@ -166,7 +166,7 @@ Notes privées attribuées par un compte authentifié à un prénom publié.
 - rating : entier de 1 à 5 ;
 - created_at et updated_at : dates gérées par PostgreSQL.
 
-La contrainte unique (name_id, user_id) limite chaque compte à une note par prénom. RLS autorise la lecture de sa propre note et la lecture administrateur ; aucun accès public direct aux notes individuelles. get_name_rating_summary(uuid) expose uniquement la moyenne et le nombre de notes d'un prénom publié. Les insertions, modifications et suppressions sont réservées à l'origine de production.
+La contrainte unique (name_id, user_id) limite chaque compte à une note par prénom. RLS autorise la lecture de sa propre note et la lecture administrateur ; aucun accès public direct aux notes individuelles. get_name_rating_summary(uuid) expose uniquement la moyenne et le nombre de notes d'un prénom publié. Les insertions, modifications et suppressions sont réservées à l'origine de production et limitées au compte propriétaire. Depuis la fiche du prénom, le membre peut retirer sa propre note après confirmation ; la moyenne et le nombre publics sont recalculés à la lecture.
 
 ### name_comments
 

@@ -124,3 +124,13 @@ test("les outils administrateur protègent la modération et les statistiques", 
   assert.match(accountClient, /Télécharger mes données/);
   assert.doesNotMatch(accountClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/);
 });
+
+test("un membre peut retirer sa propre note depuis la fiche du prénom", () => {
+  assert.match(migration, /create policy name_ratings_delete_own[\s\S]*?for delete[\s\S]*?user_id = \(select auth\.uid\(\)\)[\s\S]*?private\.is_namesia_production_origin\(\)/);
+  assert.match(nameCommunity, /async function deleteOwnRating\(\)[\s\S]*?from\("name_ratings"\)[\s\S]*?\.delete\(\)[\s\S]*?\.eq\("name_id", nameId\)[\s\S]*?setOwnRating\(null\)/);
+  assert.match(nameCommunity, /Retirer ma note/);
+  assert.match(nameCommunity, /Confirmer le retrait/);
+  assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| !personalDataLoaded \|\| busy \|\| confirmRatingDelete\}/);
+  assert.match(nameCommunity, /deletionConfirmed \? "warning" : "error"/);
+  assert.match(nameCommunity, /Votre note a été retirée, mais la synthèse n'a pas pu être actualisée/);
+});
