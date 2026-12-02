@@ -99,6 +99,14 @@ from public.user_profiles
 where handle = 'profile-public-test';
 
 insert into pg_temp.profile_probe_results
+select 'anon-private-profile-rpc', count(*)
+from public.get_public_profile('profile-private-test');
+
+insert into pg_temp.profile_probe_results
+select 'anon-public-profile-rpc', count(*)
+from public.get_public_profile('profile-public-test');
+
+insert into pg_temp.profile_probe_results
 select 'public-name-comments', count(*)
 from public.get_public_name_comments('10000000-0000-4000-8000-000000000001'::uuid);
 
@@ -151,6 +159,12 @@ begin
   end if;
   if (select result_count from pg_temp.profile_probe_results where result_label = 'anon-public-profile') <> 1 then
     raise exception 'Un visiteur anonyme ne voit pas le profil public.';
+  end if;
+  if (select result_count from pg_temp.profile_probe_results where result_label = 'anon-private-profile-rpc') <> 0 then
+    raise exception 'La RPC publique expose un profil privé.';
+  end if;
+  if (select result_count from pg_temp.profile_probe_results where result_label = 'anon-public-profile-rpc') <> 1 then
+    raise exception 'La RPC publique ne retourne pas le profil public.';
   end if;
   if (select result_count from pg_temp.profile_probe_results where result_label = 'public-name-comments') <> 2 then
     raise exception 'Les commentaires publics attendus ne sont pas retournés.';
