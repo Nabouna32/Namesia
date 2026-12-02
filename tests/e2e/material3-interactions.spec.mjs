@@ -1417,3 +1417,143 @@ test("SearchBar respecte le contrat replié AndroidX et ses états Web", async (
     await page.screenshot({ path: testInfo.outputPath("search-bar-dark-focused.png") });
   }
 });
+
+
+test("la trajectoire temporelle du ripple respecte les durées AndroidX", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/prenoms", { waitUntil: "networkidle", timeout: 30_000 });
+
+  const chip = page.locator('button[aria-pressed="false"]').first();
+  await expect(chip).toBeVisible();
+  const bounds = await chip.boundingBox();
+  if (!bounds) throw new Error("La FilterChip doit être visible.");
+
+  await page.mouse.move(bounds.x + bounds.width * 0.18, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+
+  const layer = chip.locator(":scope > .m3-ripple-layer");
+  const wave = layer.locator("[data-phase]");
+  await expect(layer).toBeVisible();
+
+  const expanding = await chip.evaluate((element) => {
+    const layerElement = element.querySelector(".m3-ripple-layer");
+    const waveElement = layerElement?.querySelector("[data-phase]");
+    const circle = waveElement?.firstElementChild;
+    const fill = circle?.firstElementChild;
+    if (!layerElement || !waveElement || !circle || !fill) {
+      throw new Error("Le ripple doit exposer sa couche, son onde, son cercle et son remplissage.");
+    }
+
+    const animations = element.getAnimations({ subtree: true });
+    animations.forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 30;
+    });
+    const layerBounds = layerElement.getBoundingClientRect();
+    const waveBounds = waveElement.getBoundingClientRect();
+    const circleBounds = circle.getBoundingClientRect();
+    const waveStyle = getComputedStyle(waveElement);
+    const pressedOpacity = Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"));
+
+    return {
+      timings: animations.map((animation) => ({
+        name: animation.animationName,
+        duration: animation.effect?.getTiming().duration,
+        easing: animation.effect?.getTiming().easing
+      })),
+      originX: Number.parseFloat(waveStyle.getPropertyValue("--ripple-x")),
+      originY: Number.parseFloat(waveStyle.getPropertyValue("--ripple-y")),
+      centerX: waveBounds.left - layerBounds.left,
+      centerY: waveBounds.top - layerBounds.top,
+      targetCenterX: layerBounds.width / 2,
+      targetCenterY: layerBounds.height / 2,
+      circleWidth: circleBounds.width,
+      startWidth: Number.parseFloat(waveStyle.getPropertyValue("--ripple-start-radius")) * 2,
+      endWidth: Number.parseFloat(waveStyle.getPropertyValue("--ripple-end-radius")) * 2,
+      opacity: Number(getComputedStyle(fill).opacity),
+      pressedOpacity,
+      layerOverflow: getComputedStyle(layerElement).overflow,
+      layerWidth: layerBounds.width,
+      targetWidth: element.getBoundingClientRect().width
+    };
+  });
+
+  const timings = Object.fromEntries(expanding.timings.map(({ name, duration, easing }) => [name, { duration, easing }]));
+  expect(timings["ripple-center"]).toEqual({ duration: 225, easing: "linear" });
+  expect(timings["ripple-radius"]).toEqual({ duration: 225, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+  expect(timings["ripple-fade-in"]).toEqual({ duration: 75, easing: "linear" });
+  expect(expanding.circleWidth).toBeGreaterThan(expanding.startWidth);
+  expect(expanding.circleWidth).toBeLessThan(expanding.endWidth);
+  expect(Math.abs(expanding.centerX - (expanding.originX + (expanding.targetCenterX - expanding.originX) * 30 / 225)))
+    .toBeLessThan(1);
+  expect(Math.abs(expanding.centerY - (expanding.originY + (expanding.targetCenterY - expanding.originY) * 30 / 225)))
+    .toBeLessThan(1);
+  expect(Math.abs(expanding.opacity - expanding.pressedOpacity * 0.4)).toBeLessThan(0.01);
+  expect(expanding.layerOverflow).toBe("hidden");
+  expect(expanding.layerWidth).toBe(expanding.targetWidth);
+
+  await page.mouse.up();
+  await expect(wave).toHaveAttribute("data-released", "true");
+  const earlyRelease = await chip.evaluate((element) => {
+    const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
+    const circle = waveElement?.firstElementChild;
+    const fill = circle?.firstElementChild;
+    if (!waveElement || !circle || !fill) throw new Error("Le ripple relâché doit rester visible pendant son expansion.");
+    return {
+      phase: waveElement.getAttribute("data-phase"),
+      circleWidth: circle.getBoundingClientRect().width,
+      opacity: Number(getComputedStyle(fill).opacity),
+      pressedOpacity: Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"))
+    };
+  });
+  expect(earlyRelease.phase).toBe("expanding");
+  expect(earlyRelease.circleWidth).toBeCloseTo(expanding.circleWidth, 1);
+  expect(earlyRelease.opacity).toBeCloseTo(earlyRelease.pressedOpacity, 2);
+
+  await chip.evaluate((element) => {
+    element.getAnimations({ subtree: true })
+      .filter((animation) => animation.animationName === "ripple-center" || animation.animationName === "ripple-radius")
+      .forEach((animation) => animation.play());
+  });
+  await expect(wave, "Le relâchement précoce doit attendre la fin de l'expansion.").toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
+
+  const released = await chip.evaluate((element) => {
+    const layerElement = element.querySelector(".m3-ripple-layer");
+    const waveElement = layerElement?.querySelector("[data-phase]");
+    const circle = waveElement?.firstElementChild;
+    const fill = circle?.firstElementChild;
+    if (!layerElement || !waveElement || !circle || !fill) throw new Error("Le ripple doit rester présent pendant sa disparition.");
+    const fade = element.getAnimations({ subtree: true }).find((animation) => animation.animationName === "ripple-fade");
+    if (!fade) throw new Error("La disparition du ripple doit exposer son animation CSS.");
+    fade.pause();
+    fade.currentTime = 75;
+    const layerBounds = layerElement.getBoundingClientRect();
+    const waveBounds = waveElement.getBoundingClientRect();
+    return {
+      centerX: waveBounds.left - layerBounds.left,
+      centerY: waveBounds.top - layerBounds.top,
+      targetCenterX: layerBounds.width / 2,
+      targetCenterY: layerBounds.height / 2,
+      circleWidth: circle.getBoundingClientRect().width,
+      endWidth: Number.parseFloat(getComputedStyle(waveElement).getPropertyValue("--ripple-end-radius")) * 2,
+      fadeDuration: fade.effect?.getTiming().duration,
+      fadeEasing: fade.effect?.getTiming().easing,
+      opacity: Number(getComputedStyle(fill).opacity),
+      pressedOpacity: Number.parseFloat(getComputedStyle(element).getPropertyValue("--md-sys-state-pressed-state-layer-opacity"))
+    };
+  });
+  expect(released.centerX).toBeCloseTo(released.targetCenterX, 1);
+  expect(released.centerY).toBeCloseTo(released.targetCenterY, 1);
+  expect(released.circleWidth).toBeCloseTo(released.endWidth, 1);
+  expect(released.fadeDuration).toBe(150);
+  expect(released.fadeEasing).toBe("linear");
+  expect(Math.abs(released.opacity - released.pressedOpacity * 0.5)).toBeLessThan(0.01);
+
+  await chip.evaluate((element) => {
+    element.getAnimations({ subtree: true })
+      .filter((animation) => animation.animationName === "ripple-fade")
+      .forEach((animation) => animation.play());
+  });
+  await expect(layer).toHaveCount(0, { timeout: 1_000 });
+});
