@@ -79,8 +79,10 @@ export function AdminAnalyticsClient() {
     return <Snackbar severity="error">{errorMessage ?? "Les statistiques sont indisponibles."}</Snackbar>;
   }
 
+  const currentAnalytics = analytics;
+
   function exporterCsv() {
-    const blob = new Blob([buildAdminAnalyticsCsv(analytics)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([buildAdminAnalyticsCsv(currentAnalytics)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
