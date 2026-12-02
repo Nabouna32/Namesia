@@ -138,6 +138,7 @@ export async function dispatchWorkflow(
   requestId: string;
   workflow: string;
   ref: string;
+  dispatchRef: string;
   runId: number | null;
   runUrl: string | null;
   workflowRunsUrl: string;
