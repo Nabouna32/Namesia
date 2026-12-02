@@ -1,16 +1,16 @@
-.content {
+.adminAccessGateContent {
   display: grid;
   gap: 16px;
 }
 
-.stateCard {
+.adminAccessGateStateCard {
   display: grid;
   justify-items: start;
   gap: 16px;
 }
 
-.stateCard h2,
-.stateCard p {
+.adminAccessGateTitle,
+.adminAccessGateDescription {
   margin: 0;
 }
 
