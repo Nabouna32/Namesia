@@ -75,7 +75,7 @@ function requestHeaders(env: Env): Headers {
 }
 
 async function downloadGitHubZip(env: Env, path: string): Promise<{
-  bytes: Uint8Array;
+  bytes: Uint8Array | null;
   downloadUrl: string;
 }> {
   const response = await fetch(buildGitHubApiUrl(path), {
@@ -90,12 +90,12 @@ async function downloadGitHubZip(env: Env, path: string): Promise<{
 
   const contentLength = Number(response.headers.get("content-length") ?? 0);
   if (contentLength > MAX_ARCHIVE_BYTES) {
-    throw new RangeError("The GitHub archive exceeds the 25 MiB MCP download limit");
+    return { bytes: null, downloadUrl: response.url };
   }
 
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes.byteLength > MAX_ARCHIVE_BYTES) {
-    throw new RangeError("The GitHub archive exceeds the 25 MiB MCP download limit");
+    return { bytes: null, downloadUrl: response.url };
   }
 
   return { bytes, downloadUrl: response.url };
@@ -236,6 +236,9 @@ export async function getWorkflowLogs(env: Env, runId: number): Promise<{
     env,
     namesiaRepositoryPath(env) + "/actions/runs/" + runId + "/logs"
   );
+  if (!archive.bytes) {
+    throw new RangeError("The workflow log archive exceeds the 25 MiB MCP limit; open the GitHub Actions run page to inspect it.");
+  }
   const files = unpackArchive(archive.bytes);
   const logEntries = Object.entries(files)
     .filter(([name]) => name.toLowerCase().endsWith(".txt"))
@@ -303,6 +306,18 @@ export async function downloadWorkflowArtifact(env: Env, artifactId: number): Pr
     env,
     namesiaRepositoryPath(env) + "/actions/artifacts/" + artifactId + "/zip"
   );
+  if (!archive.bytes) {
+    const content: McpArtifactContentBlock[] = [{
+      type: "text",
+      text: JSON.stringify({
+        artifactId,
+        archiveUrl: archive.downloadUrl,
+        note: "Archive trop volumineuse pour être intégrée à la réponse MCP. Utilise cette URL temporaire pour télécharger l'archive."
+      }, null, 2)
+    }];
+    return { artifactId, archiveUrl: archive.downloadUrl, files: [], content };
+  }
+
   const entries = Object.entries(unpackArchive(archive.bytes)).slice(0, 20);
   const content: McpArtifactContentBlock[] = [];
   const files = entries.map(([name, bytes]) => {
