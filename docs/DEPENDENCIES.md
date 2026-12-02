@@ -1,7 +1,7 @@
 # Dépendances et correctifs de sécurité
 
-- **Version :** 1.3
-- **Mis à jour le :** 2026-12-02 21:30:00 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
 
 Ce document décrit les correctifs temporaires appliqués aux dépendances transitives et les conditions vérifiables de leur retrait.
 
@@ -46,3 +46,9 @@ Le workflow commit automatiquement le lockfile généré sur la branche de maint
 5. Les alertes GitHub correspondantes sont effectivement closes.
 
 Ne pas retirer les correctifs sur la seule base d'une plage semver théorique ou d'une mise à jour du manifeste : contrôler le lockfile et l'état des alertes.
+
+## Lockfile du Worker MCP
+
+Le serveur MCP est un paquet autonome dans `workers/namesia-mcp/` : il possède son propre `package.json` et son propre `package-lock.json`. Ses dépendances exactes (`agents`, `@modelcontextprotocol/server`, `@cloudflare/workers-oauth-provider`, `libsodium-wrappers`, `fflate`, `zod`, Wrangler et TypeScript) ne sont pas ajoutées au runtime ni au manifeste de l'application web.
+
+Le workflow [`refresh-dependency-lock.yml`](../.github/workflows/refresh-dependency-lock.yml) régénère les deux lockfiles sur une branche de maintenance `chore/refresh-*`, puis vérifie l'installation. La CI MCP installe uniquement le paquet isolé avec `npm ci --prefix workers/namesia-mcp`. Les mises à jour du Worker ne doivent pas modifier le lockfile racine sans besoin explicite.
