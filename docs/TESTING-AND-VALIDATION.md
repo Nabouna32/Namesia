@@ -1,7 +1,7 @@
 # Tests et validation — Namesia
 
-- **Version :** 1.3
-- **Mis à jour le :** 2026-11-28 22:55:00 (Europe/Paris)
+- **Version :** 1.4
+- **Mis à jour le :** 2026-12-02 11:24:54 (Europe/Paris)
 - **Portée :** stratégie de tests, vérification des comportements et diagnostics
 
 Ce guide définit quels comportements protéger et comment valider les changements. Les workflows exécutés et les résultats CI sont décrits dans [GitHub Actions](platform/GITHUB-ACTIONS.md). Les diagnostics visuels s'exécutent sur les Previews Cloudflare décrites dans [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -14,9 +14,9 @@ Chaque changement est validé au niveau adapté à son risque :
 - Les tests Node natifs importent les modules TypeScript avec des chemins relatifs et l'extension `.ts`. Les fonctions pures testées par Node vivent dans des modules cœur sans alias `@/`, client Supabase ou runtime Next.js ; la couche applicative peut les réexporter.
 - Tests d'intégration pour les accès aux données, contrats et interactions entre modules.
 - Tests de composants ou E2E pour les parcours utilisateur critiques.
-- Playwright Chromium couvre uniquement des parcours fonctionnels stables sur la Preview interne : disponibilité des routes publiques essentielles, absence d'erreurs JavaScript et débordements responsive représentatifs. Les assertions de CSS, de géométrie ou de rendu propres à une correction sont temporaires et supprimées après validation.
+- Chaque Preview exécute systématiquement les contrôles HTTP essentiels (HTML, catalogue, fiche, compte, frontière admin, Open Graph). La suite Playwright Chromium complète n'est plus lancée par défaut à chaque PR : elle s'exécute uniquement lorsque le label `e2e-playwright` est ajouté. Le label `diagnostic-playwright` déclenche aussi la suite complète et active les captures/traces diagnostiques ponctuelles. Sans l'un de ces labels, Chromium n'est ni installé ni lancé. Les assertions CSS, géométriques ou de rendu propres à une correction restent temporaires et sont supprimées après validation.
 - **Aucune capture, vidéo, trace ou rapport Playwright n'est produit ou publié systématiquement.** La configuration normale désactive les captures, vidéos et traces.
-- Pour un diagnostic ponctuel sur une PR interne, le label `diagnostic-playwright` active les captures sur échec, les traces d'échec et la publication conditionnelle de `test-results/` comme artefact GitHub Actions avec une rétention d'un jour. Un appel temporaire à `page.screenshot()` permet de capturer aussi un rendu qui passe. L'artefact est consultable depuis le run Actions ; le supprimer dès que le diagnostic est terminé, ou le laisser expirer au plus tard après un jour.
+- Pour une validation navigateur fonctionnelle sans captures, ajouter le label `e2e-playwright` à une PR interne. Pour un diagnostic ponctuel, le label `diagnostic-playwright` active en plus les captures sur échec, les traces d'échec et la publication conditionnelle de `test-results/` comme artefact GitHub Actions avec une rétention d'un jour. Un appel temporaire à `page.screenshot()` permet de capturer aussi un rendu qui passe. L'artefact est consultable depuis le run Actions ; le supprimer dès que le diagnostic est terminé, ou le laisser expirer au plus tard après un jour.
 - Retirer le label, le code de diagnostic, les assertions temporaires et les captures une fois le rendu validé. Aucune galerie, baseline visuelle ou collection historique n'est maintenue ; l'upload ne s'exécute jamais sans le label explicite.
 - axe-core est exécuté comme diagnostic consultatif ; ses constats sont consignés dans les logs sans bloquer le rendu. Les erreurs HTTP, JavaScript et les débordements responsive restent bloquants.
 - Les tests sont choisis selon le risque : métier et parcours critiques d'abord. Éviter les assertions sur les textes éditoriaux, les détails CSS transitoires et les implémentations internes susceptibles d'évoluer. Retirer les tests devenus sans objet au lieu d'accumuler des contrats historiques.
