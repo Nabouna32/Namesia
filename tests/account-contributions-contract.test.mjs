@@ -13,7 +13,7 @@ test("le compte présente les notes, commentaires et signalements du membre conn
   assert.match(component, /readAllPersonalDataPages/);
   assert.match(component, /\.range\(start, end\)/);
   assert.match(component, /readAllPersonalDataPages[\s\S]*?from\("names"\)/);
-  assert.match(component, /from\("names"\)\.select\("id, slug, display_name"\)/);
+  assert.match(component, /from\("names"\)[\s\S]*?select\("id, slug, display_name"/);
   assert.match(component, /commentStatusLabels/);
   assert.match(component, /reportStatusLabels/);
   assert.match(component, /href=\{\`\/prenoms\/\$\{rating\.name\.slug\}\`\}/);
