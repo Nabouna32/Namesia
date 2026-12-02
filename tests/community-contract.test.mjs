@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const migration = await readFile(new URL("../supabase/migrations/20261202105402_name_community_and_admin_analytics.sql", import.meta.url), "utf8");
+const indexMigration = await readFile(new URL("../supabase/migrations/20261202105428_index_name_community_user_foreign_keys.sql", import.meta.url), "utf8");
+const publicPolicyMigration = await readFile(new URL("../supabase/migrations/20261202110015_split_name_comments_public_policy.sql", import.meta.url), "utf8");
+const exportMigration = await readFile(new URL("../supabase/migrations/20261202111722_add_personal_comments_export_rpc.sql", import.meta.url), "utf8");
+const personalExportMigration = await readFile(new URL("../supabase/migrations/20261202111955_add_personal_rating_report_export_rpcs.sql", import.meta.url), "utf8");
+const nameCommunity = await readFile(new URL("../components/features/community/NameCommunity.tsx", import.meta.url), "utf8");
+const adminCommunityApi = await readFile(new URL("../app/api/admin/community/route.ts", import.meta.url), "utf8");
+const adminAnalyticsApi = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
+const adminAccessGate = await readFile(new URL("../components/features/admin/AdminAccessGate.tsx", import.meta.url), "utf8");
+const adminAnalyticsParser = await readFile(new URL("../lib/admin-analytics.ts", import.meta.url), "utf8");
+const profilePage = await readFile(new URL("../app/prenoms/[slug]/page.tsx", import.meta.url), "utf8");
+const accountPage = await readFile(new URL("../app/compte/page.tsx", import.meta.url), "utf8");
+const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+const communityPage = await readFile(new URL("../app/admin/community/page.tsx", import.meta.url), "utf8");
+const analyticsPage = await readFile(new URL("../app/admin/analytics/page.tsx", import.meta.url), "utf8");
+
+test("les notes et commentaires sont uniques par compte et prénom", () => {
+  assert.match(migration, /create table public\.name_ratings/);
+  assert.match(migration, /constraint name_ratings_name_user_key unique \(name_id, user_id\)/);
+  assert.match(migration, /rating smallint not null check \(rating between 1 and 5\)/);
+  assert.match(migration, /constraint name_comments_name_user_key unique \(name_id, user_id\)/);
+  assert.match(migration, /body text not null check \(char_length\(btrim\(body\)\) between 10 and 1000\)/);
+  assert.match(migration, /constraint name_comment_reports_comment_reporter_key unique \(comment_id, reporter_id\)/);
+});
+
+test("les contributions et signalements exigent une session et une origine de production", () => {
+  assert.match(migration, /name_ratings_insert_own_published[\s\S]*?user_id = \(select auth\.uid\(\)\)[\s\S]*?private\.is_namesia_production_origin\(\)/);
+  assert.match(migration, /name_comments_insert_own_pending[\s\S]*?status = 'pending'[\s\S]*?private\.is_namesia_production_origin\(\)/);
+  assert.match(migration, /name_comment_reports_insert_own_published_comment[\s\S]*?reporter_id = \(select auth\.uid\(\)\)[\s\S]*?c\.user_id <> \(select auth\.uid\(\)\)/);
+  assert.match(indexMigration, /name_ratings_user_id_idx/);
+  assert.match(indexMigration, /name_comments_user_id_idx/);
+  assert.match(indexMigration, /name_comment_reports_reporter_id_idx/);
+});
+
+test("la lecture publique ne révèle que les commentaires publiés sans identifiant de membre", () => {
+  const anonPolicyStart = publicPolicyMigration.indexOf("create policy name_comments_select_public_published");
+  const authenticatedPolicyStart = publicPolicyMigration.indexOf("create policy name_comments_select_authenticated");
+  const anonPolicy = publicPolicyMigration.slice(anonPolicyStart, authenticatedPolicyStart);
+
+  assert.notEqual(anonPolicyStart, -1);
+  assert.match(anonPolicy, /to anon[\s\S]*?status = 'published'/);
+  assert.match(anonPolicy, /p\.status = 'publie'[\s\S]*?p\.published_at is not null/);
+  assert.doesNotMatch(anonPolicy, /private\.admin_users/);
+  assert.match(migration, /grant select \(id, name_id, body, status, created_at\)\s+on public\.name_comments to anon/);
+  assert.doesNotMatch(migration, /grant select \([^)]*user_id[^)]*\)\s+on public\.name_comments to anon/);
+  assert.match(migration, /and c\.user_id = \(select auth\.uid\(\)\)/);
+});
+
+test("les fonctions RPC sont limitées et les statistiques ne retournent que des agrégats", () => {
+  assert.match(migration, /private\.get_my_name_comment[\s\S]*?security definer\s+set search_path = ''[\s\S]*?c\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /private\.get_name_rating_summary[\s\S]*?security definer\s+set search_path = ''/);
+  assert.match(migration, /private\.get_namesia_admin_analytics[\s\S]*?security definer\s+set search_path = ''[\s\S]*?if v_user_id is null or not exists/);
+  assert.match(migration, /'topFavoritedNames'/);
+  assert.match(migration, /'topRatedNames'/);
+  assert.doesNotMatch(migration, /pageViews|ip_address|user_email/i);
+});
+
+test("la fiche prénom propose les interactions et masque les écritures hors production", () => {
+  assert.match(profilePage, /NameCommunity nameId=\{name\.id\} name=\{name\.name\} slug=\{name\.slug\}/);
+  assert.match(profilePage, /href="#communaute"/);
+  assert.match(nameCommunity, /if \(!session \|\| !isProduction \|\| !personalDataLoaded\) return/);
+  assert.match(nameCommunity, /supabase\.rpc\("get_my_name_comment"/);
+  assert.match(nameCommunity, /supabase\.rpc\("get_name_rating_summary"/);
+  assert.match(nameCommunity, /user_id: session\.user\.id/);
+  assert.doesNotMatch(nameCommunity, /select\("[^"]*user_id/);
+  assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| !personalDataLoaded \|\| busy\}/);
+});
+
+test("l’export des commentaires reste limité au compte authentifié", () => {
+  assert.match(exportMigration, /private\.get_my_name_comments\(\)[\s\S]*?security definer[\s\S]*?c\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(exportMigration, /public\.get_my_name_comments\(\)[\s\S]*?security invoker/);
+  assert.match(exportMigration, /grant execute on function public\.get_my_name_comments\(\) to authenticated/);
+  assert.doesNotMatch(exportMigration, /grant execute on function public\.get_my_name_comments\(\) to anon/);
+  assert.match(personalExportMigration, /private\.get_my_name_ratings\(\)[\s\S]*?r\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(personalExportMigration, /private\.get_my_name_comment_reports\(\)[\s\S]*?r\.reporter_id = \(select auth\.uid\(\)\)/);
+  assert.match(personalExportMigration, /public\.get_my_name_ratings\(\)[\s\S]*?security invoker/);
+  assert.match(personalExportMigration, /public\.get_my_name_comment_reports\(\)[\s\S]*?security invoker/);
+  assert.match(accountClient, /rpc\("get_my_name_ratings"\)/);
+  assert.match(accountClient, /rpc\("get_my_name_comment_reports"\)/);
+  assert.doesNotMatch(accountClient, /from\("name_ratings"\)|from\("name_comment_reports"\)/);
+});
+
+test("les outils administrateur protègent la modération et les statistiques", () => {
+  assert.match(adminAccessGate, /verifyAdminAccess\(\(\) => supabase\.rpc\("is_namesia_admin"\)\)/);
+  assert.match(adminCommunityApi, /requireAdmin\(request\)/);
+  assert.match(adminCommunityApi, /payload\.action === "publish" \|\| payload\.action === "reject"/);
+  assert.match(adminCommunityApi, /payload\.action === "review" \|\| payload\.action === "dismiss"/);
+  assert.match(adminCommunityApi, /payload\.action === "reject-comment"/);
+  assert.match(adminAnalyticsApi, /requireAdmin\(request\)/);
+  assert.match(adminAnalyticsApi, /rpc\("get_namesia_admin_analytics"\)/);
+  assert.match(adminAnalyticsParser, /Number\.isSafeInteger/);
+  assert.match(communityPage, /index: false, follow: false/);
+  assert.match(analyticsPage, /index: false, follow: false/);
+  assert.match(accountPage, /value === "\/admin\/community"/);
+  assert.match(accountPage, /value === "\/admin\/analytics"/);
+  assert.match(accountClient, /async function exportPersonalData/);
+  assert.match(accountClient, /rpc\("get_my_name_comments"\)/);
+  assert.match(accountClient, /name_favorites|user_favorites/);
+  assert.match(accountClient, /name_comment_reports/);
+  assert.match(accountClient, /Télécharger mes données/);
+  assert.doesNotMatch(accountClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/);
+});

@@ -38,6 +38,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
     emailConfirmed ? { text: "Adresse e-mail confirmée.", type: "success" } : null
   );
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -216,6 +217,74 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
     router.refresh();
   }
 
+  async function exportPersonalData() {
+    if (!session || exporting || busy) return;
+    if (!session.user.email) {
+      setFeedback({ text: "L'adresse e-mail du compte est indisponible.", type: "error" });
+      return;
+    }
+
+    setExporting(true);
+    setFeedback(null);
+
+    try {
+      const [
+        favoritesResult,
+        preferencesResult,
+        historyResult,
+        ratingsResult,
+        commentsResult,
+        reportsResult
+      ] = await Promise.all([
+        supabase.from("user_favorites").select("name_id, created_at").order("created_at", { ascending: false }),
+        supabase.from("user_preferences").select("history_enabled, updated_at").maybeSingle(),
+        supabase.from("user_name_history").select("name_id, last_viewed_at, created_at").order("last_viewed_at", { ascending: false }),
+        supabase.rpc("get_my_name_ratings"),
+        supabase.rpc("get_my_name_comments"),
+        supabase.rpc("get_my_name_comment_reports")
+      ]);
+
+      if (favoritesResult.error) throw favoritesResult.error;
+      if (preferencesResult.error) throw preferencesResult.error;
+      if (historyResult.error) throw historyResult.error;
+      if (ratingsResult.error) throw ratingsResult.error;
+      if (commentsResult.error) throw commentsResult.error;
+      if (reportsResult.error) throw reportsResult.error;
+
+      const exportData = {
+        format: "namesia-personal-data",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        account: {
+          email: session.user.email,
+          createdAt: session.user.created_at
+        },
+        preferences: preferencesResult.data,
+        favorites: favoritesResult.data,
+        history: historyResult.data,
+        ratings: ratingsResult.data,
+        comments: commentsResult.data,
+        reports: reportsResult.data
+      };
+
+      const file = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(file);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `namesia-donnees-personnelles-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      setFeedback({ text: "Votre export de données personnelles a été préparé.", type: "success" });
+    } catch (error) {
+      console.error("Export des données personnelles impossible :", error);
+      setFeedback({ text: "L'export de vos données n'a pas pu être préparé. Réessayez plus tard.", type: "error" });
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const pageTitle = session
     ? mode === "change" ? "Modifier le mot de passe" : mode === "recovery" ? "Choisir un nouveau mot de passe" : "Vous êtes connecté"
     : mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : mode === "recovery" ? "Réinitialiser le mot de passe" : "Connexion";
@@ -264,7 +333,9 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
               setCurrentPassword("");
               setFeedback(null);
             }}>Modifier le mot de passe</Button>
+            <Button href="/favoris" variant="text">Mes favoris</Button>
             <Button href="/historique" variant="text">Historique de consultation</Button>
+            <Button type="button" variant="outlined" disabled={busy || exporting} onClick={() => void exportPersonalData()}>{exporting ? "Préparation de l’export…" : "Télécharger mes données"}</Button>
             <Button variant="text" type="button" disabled={busy} onClick={() => void signOut()}>Se déconnecter</Button>
           </div>
           <DeleteAccountSection />

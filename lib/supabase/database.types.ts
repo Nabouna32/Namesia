@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      name_comment_reports: {
+        Row: {
+          comment_id: string
+          created_at: string
+          details: string | null
+          id: string
+          reason: string
+          reporter_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: string
+          reporter_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reporter_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "name_comment_reports_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "name_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      name_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          moderated_at: string | null
+          moderated_by: string | null
+          name_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+          name_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+          name_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "name_comments_name_id_fkey"
+            columns: ["name_id"]
+            isOneToOne: false
+            referencedRelation: "names"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       name_profile_associations: {
         Row: {
           category: string
@@ -94,6 +184,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "name_profiles_name_id_fkey"
+            columns: ["name_id"]
+            isOneToOne: false
+            referencedRelation: "names"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      name_ratings: {
+        Row: {
+          created_at: string
+          id: string
+          name_id: string
+          rating: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name_id: string
+          rating: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name_id?: string
+          rating?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "name_ratings_name_id_fkey"
             columns: ["name_id"]
             isOneToOne: false
             referencedRelation: "names"
@@ -229,6 +355,59 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_my_name_comment: {
+        Args: { p_name_id: string }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          status: string
+          updated_at: string
+        }[]
+      }
+      get_my_name_comment_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          comment_id: string
+          created_at: string
+          details: string
+          id: string
+          reason: string
+          reviewed_at: string
+          status: string
+        }[]
+      }
+      get_my_name_comments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          name_id: string
+          status: string
+          updated_at: string
+        }[]
+      }
+      get_my_name_ratings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          name_id: string
+          rating: number
+          updated_at: string
+        }[]
+      }
+      get_name_rating_summary: {
+        Args: { p_name_id: string }
+        Returns: {
+          average_rating: number
+          rating_count: number
+        }[]
+      }
+      get_namesia_admin_analytics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       import_name_profile: {
         Args: {
           p_content: Json

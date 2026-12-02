@@ -1,0 +1,107 @@
+.adminCommunityDashboard {
+  display: grid;
+  gap: 24px;
+}
+
+.adminCommunitySummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adminCommunitySummaryCard {
+  display: grid;
+  gap: 8px;
+}
+
+.adminCommunitySummaryCard p,
+.adminCommunityGuidance,
+.adminCommunityState,
+.adminCommunityEmpty,
+.adminCommunityMeta,
+.adminCommunityItemHeading span {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
+.adminCommunitySummaryCard strong {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.adminCommunitySection {
+  display: grid;
+  gap: 16px;
+}
+
+.adminCommunitySection h2 {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.adminCommunityItems {
+  display: grid;
+  gap: 12px;
+}
+
+.adminCommunityItem {
+  display: grid;
+  gap: 12px;
+}
+
+.adminCommunityItemHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adminCommunityItemHeading strong {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+}
+
+.adminCommunityBody {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adminCommunityDetails {
+  margin: 0;
+  padding: 12px;
+  border-inline-start: 3px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.adminCommunityActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .adminCommunitySummary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

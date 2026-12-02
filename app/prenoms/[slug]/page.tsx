@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/features/favorites/FavoriteButton";
+import { NameCommunity } from "@/components/features/community/NameCommunity";
 import { HistoryRecorder } from "@/components/features/history/HistoryRecorder";
 import { GenderLabel } from "@/components/features/names/GenderLabel";
 import { Button } from "@/components/material3/Button";
@@ -140,17 +141,16 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
 
           <NamePopularityCard slug={name.slug} name={name.name} gender={name.gender} />
 
-          {aDesRubriques && (
-            <nav className="profile-toc" aria-label="Sommaire de la fiche">
-              <span className="profile-toc-label">Dans cette fiche</span>
-              <ul>
-                {name.origin && <li><Button href="#origine" variant="outlined">Origine</Button></li>}
-                {name.history && <li><Button href="#histoire" variant="outlined">Histoire</Button></li>}
-                {name.usage && <li><Button href="#usages" variant="outlined">Variantes & usages</Button></li>}
-                {name.symbolic_associations.length > 0 && <li><Button href="#symbolique" variant="outlined">Symbolique</Button></li>}
-              </ul>
-            </nav>
-          )}
+          <nav className="profile-toc" aria-label="Sommaire de la fiche">
+            <span className="profile-toc-label">Dans cette fiche</span>
+            <ul>
+              {name.origin && <li><Button href="#origine" variant="outlined">Origine</Button></li>}
+              {name.history && <li><Button href="#histoire" variant="outlined">Histoire</Button></li>}
+              {name.usage && <li><Button href="#usages" variant="outlined">Variantes & usages</Button></li>}
+              {name.symbolic_associations.length > 0 && <li><Button href="#symbolique" variant="outlined">Symbolique</Button></li>}
+              <li><Button href="#communaute" variant="outlined">Avis & notes</Button></li>
+            </ul>
+          </nav>
 
           <div className={aDesRubriques ? "profile-layout" : "profile-layout profile-layout-empty"}>
             <div className="profile-sections">
@@ -216,6 +216,8 @@ export default async function NameProfilePage({ params, searchParams }: Props) {
               </Card>
             </aside>
           </div>
+
+          <NameCommunity nameId={name.id} name={name.name} slug={name.slug} />
 
           {relatedNames.length > 0 && (
             <section className="profile-discovery" aria-labelledby="profile-discovery-title">

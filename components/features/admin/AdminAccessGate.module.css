@@ -1,0 +1,25 @@
+.adminAccessGateContent {
+  display: grid;
+  gap: 16px;
+}
+
+.adminAccessGateStateCard {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.adminAccessGateTitle {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.adminAccessGateDescription {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}

@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.19
-- **Mis à jour le :** 2026-11-30 23:11:37 (Europe/Paris)
+- **Version :** 3.20
+- **Mis à jour le :** 2026-12-02 12:23:15 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. Le [catalogue amont des API Material 3](MATERIAL-3-COMPONENT-CATALOG.md) inventorie aussi les composants et variantes non utilisés, sans en faire une obligation d'implémentation. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -92,10 +92,14 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | `NamePopularityCard` | Composition éditoriale des statistiques de popularité d'un prénom | `FilledCard`, `Icon` et liens HTML natifs avec rôles M3 | Garder comme composition de données ; la surface, la typographie et les actions restent portées par les composants et rôles standards |
 | `FavoritesProvider` | État et synchronisation des favoris | Aucun équivalent visuel ; infrastructure de données | Garder hors de la bibliothèque de composants |
 | `FavoritesList` / `FavoriteButton` | Composition et action métier des favoris | `Card`, `SearchBar`, `FilterChip`, `IconToggleButton`, `IconButton`, `Snackbar` | Garder comme composition ; remplacer tout contrôle générique spécifique par le composant M3 correspondant |
+| `NameCommunity` | Composition de notes, commentaires et signalements sur une fiche | `Card`, `Button`, `TextField`, `Snackbar` | Garder comme fonction de domaine ; les notes individuelles et les commentaires en attente restent privés, la modération est explicite |
 | `ShareLink` | Fonction de partage natif d'une URL | API Web Share native + `Button` / `IconButton` M3 | Garder la capacité métier ; afficher explicitement l'indisponibilité et les erreurs, sans copie de secours |
 | `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `IconButton` M3 et API Web Share | Garder comme configuration métier ; l'erreur d'indisponibilité est visible et aucun repli presse-papiers n'est utilisé |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
-| `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; remplacer toute présentation maison par les primitives standards |
+| `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; l'espace compte expose favoris, historique et export JSON personnel ; remplacer toute présentation maison par les primitives standards |
+| `AdminAccessGate` | Vérification de session et du rôle administrateur pour les pages privées | `Card`, `Button`, `Snackbar` | Garder la garde métier ; chaque API conserve sa propre vérification serveur |
+| `AdminCommunityClient` | File de validation des commentaires et de traitement des signalements | `Card`, `Button`, `Snackbar` | Garder la modération dans un parcours dédié, avec mutations désactivées en Preview |
+| `AdminAnalyticsClient` | Présentation des indicateurs agrégés du produit | `Card`, `Button`, HTML sémantique | Garder les métriques sans collecte de pages vues ni exposition de données personnelles |
 | `Initiale de prénom` (`name-initial`) | Repère visuel de contenu dans les cartes de prénoms | Aucun composant Avatar dans AndroidX Compose Material 3 ; simple contenu typographique dans un conteneur utilisant les rôles M3 | Conserver comme repère de domaine, sans en faire une primitive générique |
 | `profile-hero` | En-tête éditorial d'une fiche | En-tête HTML natif, typographie M3 et actions composées de composants M3 | Aucun Card englobant, badge ou monogramme décoratif ; priorité au nom et au contenu |
 | Libellé de catégorie symbolique | Label statique d'une association | Aucun Chip M3 approprié car il n'est pas interactif ; `LabelSmall` et rôles Rainbow | Conserver comme contenu éditorial, sans le présenter comme AssistChip |
@@ -160,7 +164,11 @@ Les titres, paragraphes et libellés utilisent les éléments HTML sémantiques 
 | `NamePopularityCard` | `features/popularity/NamePopularityCard.tsx` | Synthèse de popularité présentée dans une `FilledCard`, sans surface CSS parallèle. |
 | `Tendances` | `app/tendances/page.tsx` | Classement composé de `FilledCard` navigables ou statiques, avec élévation au survol selon AndroidX. |
 | `AdminClient` | `app/admin/admin-client.tsx` | `ListItem` + `Switch` pour le réglage ; `OutlinedCard` pour accès et publication ; `FilledCard` pour l'aperçu ; sections HTML natives pour le contenu restant. |
-| `AccountClient` | `app/compte/account-client.tsx` | Parcours Compte composé de `OutlinedCard`, `TextField`, `Button` et éléments HTML natifs. |
+| `NameCommunity` | `features/community/NameCommunity.tsx` | Notes personnelles, commentaires soumis à modération, lecture des commentaires publiés et signalements ; compose `Card`, `Button`, `TextField` et `Snackbar`. |
+| `AdminAccessGate` | `features/admin/AdminAccessGate.tsx` | Vérifie la session et le rôle administrateur avant le rendu des outils privés ; affiche le mode lecture seule en Preview. |
+| `AdminCommunityClient` | `features/admin/AdminCommunityClient.tsx` | File de modération des commentaires et signalements, composée avec `Card`, `Button` et `Snackbar`. |
+| `AdminAnalyticsClient` | `features/admin/AdminAnalyticsClient.tsx` | Indicateurs agrégés, tendances sur 30 jours et classements, sans données personnelles. |
+| `AccountClient` | `app/compte/account-client.tsx` | Parcours Compte composé de `OutlinedCard`, `TextField`, `Button` et éléments HTML natifs ; accès favoris/historique et export JSON complet des données personnelles par RLS/RPC. |
 
 Les cartes de résultats, de suggestions liées et de favoris utilisent le lien `Card` comme surface de navigation, avec le glyphe décoratif `chevron_right` partagé ; elles n'emploient pas une flèche diagonale ni une pastille qui imiterait un IconButton. Le résultat textuel de la découverte aléatoire associe le nom à `GenderLabel` avant d'ouvrir la fiche. Les quatre catégories sont rendues en toutes lettres, avec le rôle typographique `label-medium`, dans les cartes, fiches, filtres et comparateur. Les symboles officiels `female`, `male`, `transgender` et `help` ne couvrent pas les quatre catégories sans ambiguïté ; aucune bibliothèque tierce n'est ajoutée. Les filtres utilisent les libellés complets dans leurs `FilterChip`, avec état sélectionné standard. Le chevron `chevron_right` suffit à signaler la progression vers une destination interne ; il est affiché sans pastille ni fond, et aucun texte « Découvrir » n'est ajouté au catalogue. Le glyphe diagonal `arrow_outward` est réservé aux ressources qui quittent le site ; il ne remplace jamais les chevrons `chevron_left` et `chevron_right` des parcours internes. Les liens de retour des fiches utilisent le chevron gauche partagé, sans caractère fléché dessiné directement dans la page. Les cartes de découverte ne portent ni action de favori ni action de comparaison : ces deux actions sont regroupées sur la fiche du prénom. Le comparateur compose `ListItem` en label natif avec `Checkbox` trailing pour chaque choix ; la limite de trois éléments est exprimée par l'état désactivé du ListItem et du Checkbox.
 
@@ -199,11 +207,11 @@ Toute nouvelle page doit composer le shell partagé, les primitives officielles 
 |---|---|
 | Accueil | TopAppBar, NavigationBar/NavigationRail, SearchBar, Button et Card sémantique navigable |
 | Catalogue | Shell, SearchBar, FilterChip avec libellés complets pour le genre et cartes de résultats navigables |
-| Fiche | Shell, en-tête natif compact, GenderLabel, FavoriteButton (IconToggleButton connecté ; IconButton + Snackbar sinon), Button text de comparaison, IconButton de partage et cartes éditoriales sémantiques |
+| Fiche | Shell, en-tête natif compact, GenderLabel, FavoriteButton, NameCommunity, Button text de comparaison, IconButton de partage et cartes éditoriales sémantiques |
 | Comparateur | Shell, SearchBar, Checkbox, ComparisonSelection, Button et cartes de comparaison |
 | Favoris | Shell, SearchBar, FilterChip avec libellés complets pour le genre, `select` natif pour le tri, Snackbar, états vides Card outlined et cartes navigables |
 | Compte | Shell, Card outlined pour chaque état, TextField, Button et Snackbar |
-| Administration | Shell, champs natifs, Button, Snackbar et cartes de prévisualisation |
+| Administration | Shell, AdminClient, AdminAccessGate, liens vers la modération et les statistiques, champs natifs, Button, Snackbar et cartes de prévisualisation |
 
 ## Ajouter un composant
 

@@ -1,0 +1,96 @@
+.adminAnalyticsDashboard {
+  display: grid;
+  gap: 24px;
+}
+
+.adminAnalyticsDisclaimer,
+.adminAnalyticsState,
+.adminAnalyticsEmpty {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.adminAnalyticsSection {
+  display: grid;
+  gap: 16px;
+}
+
+.adminAnalyticsSection h2,
+.adminAnalyticsRankingCard h2 {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.adminAnalyticsMetricsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+
+.adminAnalyticsMetric {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.adminAnalyticsMetricLabel,
+.adminAnalyticsMetricSupporting {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
+.adminAnalyticsMetricValue {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.adminAnalyticsRankings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.adminAnalyticsRankingCard {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.adminAnalyticsRankingList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.adminAnalyticsRankingList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adminAnalyticsRankingList li span {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  .adminAnalyticsRankings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

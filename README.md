@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 3.2
-- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
+- **Version :** 3.3
+- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
@@ -83,6 +83,8 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [`supabase/config.toml`](supabase/config.toml) | Configuration minimale du CLI Supabase et vérification JWT des Edge Functions |
 | [`supabase/functions/`](supabase/functions/) | Fonctions Edge déployées par CI depuis `main` |
 | [`supabase/migrations/`](supabase/migrations/) | Migrations SQL versionnées |
+| [`components/features/community/`](components/features/community/) | Notes, commentaires et signalements des fiches prénom |
+| [`components/features/admin/`](components/features/admin/) | Garde d'accès, modération et statistiques administrateur |
 | [`lib/supabase/`](lib/supabase/) | Clients Supabase et types générés |
 | [`schemas/`](schemas/) | Contrats JSON |
 | [`tests/`](tests/) | Tests de contrats et comportements |

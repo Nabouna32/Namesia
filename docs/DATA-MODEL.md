@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.11
-- **Mis à jour le :** 2026-12-02 11:34:32 (Europe/Paris)
+- **Version :** 2.12
+- **Mis à jour le :** 2026-12-02 12:06:08 (Europe/Paris)
 
 ## 1. Principes
 
@@ -130,6 +130,47 @@ Contraintes et sécurité :
 - désactiver l'historique ou effacer la liste supprime les lignes immédiatement.
 
 Les fonctions RPC exposées sont `SECURITY INVOKER`. La seule fonction `SECURITY DEFINER` de cette chaîne est le trigger situé dans le schéma privé `private`, non exposé par la Data API. Les visites ne sont jamais enregistrées avant activation explicite.
+
+
+### name_ratings
+
+Notes privées attribuées par un compte authentifié à un prénom publié.
+
+- id : identifiant UUID ;
+- name_id : référence à public.names.id, supprimée en cascade ;
+- user_id : référence à auth.users.id, supprimée en cascade ;
+- rating : entier de 1 à 5 ;
+- created_at et updated_at : dates gérées par PostgreSQL.
+
+La contrainte unique (name_id, user_id) limite chaque compte à une note par prénom. RLS autorise la lecture de sa propre note et la lecture administrateur ; aucun accès public direct aux notes individuelles. get_name_rating_summary(uuid) expose uniquement la moyenne et le nombre de notes d'un prénom publié. Les insertions, modifications et suppressions sont réservées à l'origine de production.
+
+### name_comments
+
+Commentaires proposés par les membres et publiés uniquement après modération.
+
+- id, name_id, user_id, body, status, moderated_by, moderated_at, created_at et updated_at ;
+- une seule ligne par couple (name_id, user_id) ;
+- texte de 10 à 1 000 caractères ;
+- statuts pending, published et rejected ;
+- suppression en cascade avec le compte ou le prénom.
+
+Le rôle anon ne lit que les commentaires publiés associés à une fiche actuellement publiée. Les privilèges de colonnes ne révèlent jamais user_id ou les informations de modération. Un membre retrouve son propre commentaire, y compris en attente ou refusé, via get_my_name_comment(uuid). Il peut le modifier ou le supprimer ; toute modification du texte remet le statut à pending et efface les métadonnées de modération. Les écritures sont refusées hors de l'origine de production.
+
+### name_comment_reports
+
+Signalements authentifiés de commentaires publiés appartenant à un autre membre.
+
+- id, comment_id, reporter_id, reason, details, status, reviewed_by, reviewed_at et created_at ;
+- une seule ligne par couple (comment_id, reporter_id) ;
+- motifs contrôlés : spam, harassment, inappropriate, misinformation ou other ;
+- statuts pending, reviewed et dismissed ;
+- suppression en cascade avec le commentaire ou le compte signalant.
+
+Le membre ne peut lire que ses propres signalements. Les administrateurs disposent de la file de traitement, sans exposition des identifiants Auth dans l'interface. La création et le traitement sont réservés à l'origine de production.
+
+### Fonctions RPC de communauté et d'administration
+
+Les fonctions internes private.get_name_rating_summary, private.get_my_name_comment, private.get_my_name_comments, private.get_my_name_ratings, private.get_my_name_comment_reports et private.get_namesia_admin_analytics utilisent SECURITY DEFINER avec search_path vide et des droits d'exécution limités. Leurs wrappers exposés dans public sont SECURITY INVOKER. Le résumé de notes ne retourne que des agrégats ; les fonctions personnelles de commentaire, note et signalement filtrent strictement sur auth.uid() (elles servent aussi à l'export complet) ; les statistiques administrateur vérifient l'appartenance à private.admin_users et ne retournent que des compteurs et classements de prénoms. Aucun identifiant personnel, e-mail, adresse IP ou nombre de pages vues n'est exposé.
 
 ## 3. Contrat JSON
 
