@@ -15,29 +15,20 @@
 }
 
 .adminCommunitySummaryCard p,
-.adminCommunitySummaryCard strong,
-.adminCommunityGuidance,
-.adminCommunityState,
-.adminCommunityEmpty,
-.adminCommunityBody,
-.adminCommunityMeta,
-.adminCommunityDetails {
-  margin: 0;
-}
-
-.adminCommunitySummaryCard p,
 .adminCommunityGuidance,
 .adminCommunityState,
 .adminCommunityEmpty,
 .adminCommunityMeta,
 .adminCommunityDetails,
 .adminCommunityItemHeading span {
+  margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
 .adminCommunitySummaryCard strong {
+  margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-headline-small-size);
   line-height: var(--md-sys-typescale-headline-small-line-height);
@@ -84,17 +75,11 @@
 }
 
 .adminCommunityBody {
+  margin: 0;
   color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.adminCommunityDetails {
-  padding: 12px;
-  border-inline-start: 3px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container-low);
   overflow-wrap: anywhere;
 }
 
