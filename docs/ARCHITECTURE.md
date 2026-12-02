@@ -1,8 +1,8 @@
 # Architecture — Namesia
 
 - **Statut :** architecture cible retenue pour la V1
-- **Version :** 4.23
-- **Mis à jour le :** 2026-12-02 15:01:52 (Europe/Paris)
+- **Version :** 4.24
+- **Mis à jour le :** 2026-12-02 15:02:38 (Europe/Paris)
 
 ## Structure de la page
 
@@ -77,7 +77,7 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - public.name_ratings conserve une note unique par compte et prénom publié ; RLS ne laisse lire que la note propre au membre et les agrégats sont exposés par get_name_rating_summary(uuid).
 - public.name_comments conserve les propositions avec statut de modération. Les visiteurs anonymes ne lisent que les commentaires publiés sur une fiche publiée ; les colonnes d'identité ne sont pas accordées aux clients. Le membre lit son commentaire personnel via get_my_name_comment(uuid).
 - public.name_comment_reports conserve les signalements authentifiés, uniques par commentaire et membre. Les administrateurs traitent les commentaires et signalements via /api/admin/community, protégé par requireAdmin, RLS et le contrôle de l'origine de production.
-- Le rejet d'un commentaire signalé passe par `public.reject_name_comment_report(uuid)`, RPC `SECURITY INVOKER` réservée aux administrateurs et à l'origine de production. Elle verrouille le signalement puis met à jour le commentaire et le signalement dans une transaction unique ; les deux écritures réussissent ensemble ou sont annulées ensemble.
+- Le rejet d'un commentaire signalé passe par `public.reject_name_comment_report(uuid)`, RPC `SECURITY INVOKER` réservée aux administrateurs et à l'origine de production. Elle verrouille le signalement puis met à jour le commentaire et le signalement dans une transaction unique ; les deux écritures réussissent ensemble ou sont annulées ensemble. Le contrôle d'origine utilise `IS DISTINCT FROM TRUE` pour refuser explicitement une valeur absente ou `NULL`.
 - /api/admin/analytics appelle get_namesia_admin_analytics(). La fonction interne vérifie le rôle dans private.admin_users et ne retourne que des métriques agrégées et des classements de prénoms ; aucun e-mail, identifiant Auth, adresse IP ou suivi de pages vues.
 - Les contributions membres et les mutations de modération sont refusées hors de l'origine de production, y compris en Preview. Les fonctions de lecture restent disponibles en Preview.
 
