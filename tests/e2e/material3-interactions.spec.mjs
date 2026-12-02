@@ -1627,6 +1627,28 @@ test("NavigationBar et NavigationRail conservent sélection et focus en thème s
     await expect(active.locator(".navigation-item-label")).toHaveCSS("color", expectedColors.label);
     await expect(active.locator(".navigation-item-indicator")).toHaveCSS("color", expectedColors.icon);
 
+    const expectedRippleAndStateColors = await page.locator("body").evaluate((element) => {
+      const ripple = document.createElement("span");
+      const hover = document.createElement("span");
+      const focus = document.createElement("span");
+      ripple.style.color = "var(--md-sys-color-on-surface)";
+      hover.style.backgroundColor = "color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-hover-state-layer-opacity), transparent)";
+      focus.style.backgroundColor = "color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-focus-state-layer-opacity), transparent)";
+      element.append(ripple, hover, focus);
+      const colors = {
+        ripple: getComputedStyle(ripple).color,
+        hover: getComputedStyle(hover).backgroundColor,
+        focus: getComputedStyle(focus).backgroundColor
+      };
+      ripple.remove();
+      hover.remove();
+      focus.remove();
+      return colors;
+    });
+
+    await expect(active.locator(".navigation-item-indicator > .m3-ripple-layer")).toHaveCSS("color", expectedRippleAndStateColors.ripple);
+    await expect(inactive.locator(".navigation-item-indicator > .m3-ripple-layer")).toHaveCSS("color", expectedRippleAndStateColors.ripple);
+
     const inactiveBounds = await inactive.boundingBox();
     if (!inactiveBounds) throw new Error("La destination inactive doit rester visible pour le focus.");
     await page.mouse.move(inactiveBounds.x + inactiveBounds.width / 2, inactiveBounds.y + inactiveBounds.height / 2);
@@ -1634,7 +1656,7 @@ test("NavigationBar et NavigationRail conservent sélection et focus en thème s
       const hoverLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
         getComputedStyle(element, "::after").backgroundColor
       );
-      expect(hoverLayer).not.toBe("rgba(0, 0, 0, 0)");
+      expect(hoverLayer).toBe(expectedRippleAndStateColors.hover);
     }
 
     await page.mouse.move(0, 0);
@@ -1646,7 +1668,7 @@ test("NavigationBar et NavigationRail conservent sélection et focus en thème s
     const focusLayer = await inactive.locator(".navigation-item-indicator").evaluate((element) =>
       getComputedStyle(element, "::after").backgroundColor
     );
-    expect(focusLayer).not.toBe("rgba(0, 0, 0, 0)");
+    expect(focusLayer).toBe(expectedRippleAndStateColors.focus);
 
     if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
       await page.screenshot({ path: testInfo.outputPath(viewport.screenshot) });
