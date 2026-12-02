@@ -55,7 +55,7 @@ Le fournisseur IA est volontairement hors du périmètre applicatif. Il n'existe
 - Routes Next.js côté serveur pour les opérations administratives.
 - Vérification du jeton Supabase et de l'autorisation par RPC sur chaque requête.
 - Fonctions SQL transactionnelles pour créer une version et publier une version.
-- Les fonctions sont SECURITY INVOKER ; elles ne contournent pas RLS.
+- Les fonctions de création et de publication restent SECURITY INVOKER et respectent RLS. Les exceptions SECURITY DEFINER sont confinées au schéma privé, avec search_path fixe, droits d'exécution limités et périmètre vérifiable (triggers, lecture du commentaire propre, agrégats publics et statistiques administrateur).
 - Aucune clé privilégiée Supabase dans le navigateur.
 - Les visiteurs disposent uniquement de la lecture des identités ayant une version publiée et de ces versions publiées.
 - `public.user_favorites` conserve les favoris personnels dans une table exposée avec RLS activée. Les policies `SELECT`, `INSERT` et `DELETE` vérifient `auth.uid() = user_id` ; l'insertion exige également que le prénom possède une version publiée. Le privilège SQL `INSERT` est limité aux colonnes `user_id` et `name_id`, tandis que `created_at` est fourni par PostgreSQL. La clé primaire `(user_id, name_id)` empêche les doublons. Les suppressions de compte et de prénom déclenchent les cascades correspondantes.
