@@ -7,9 +7,9 @@ const accountClient = await readFile(new URL("../app/compte/account-client.tsx",
 const pagination = await readFile(new URL("../lib/personal-data-export.ts", import.meta.url), "utf8");
 
 test("le compte présente les notes, commentaires et signalements du membre connecté", () => {
-  assert.match(component, /rpc\("get_my_name_ratings"\)/);
-  assert.match(component, /rpc\("get_my_name_comments"\)/);
-  assert.match(component, /rpc\("get_my_name_comment_reports"\)/);
+  assert.match(component, /rpc\("get_my_name_ratings"/);
+  assert.match(component, /rpc\("get_my_name_comments"/);
+  assert.match(component, /rpc\("get_my_name_comment_reports"/);
   assert.match(component, /readAllPersonalDataPages/);
   assert.match(component, /\.range\(start, end\)/);
   assert.match(component, /readAllPersonalDataPages[\s\S]*?from\("names"\)/);
