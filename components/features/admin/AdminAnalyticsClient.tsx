@@ -8,6 +8,7 @@ import { parseAdminAnalytics, type AdminAnalytics } from "@/lib/admin-analytics"
 import styles from "./AdminAnalyticsClient.module.css";
 
 const numberFormatter = new Intl.NumberFormat("fr-FR");
+const trendDateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", timeZone: "UTC" });
 
 function MetricCard({
   label,
@@ -42,7 +43,11 @@ export function AdminAnalyticsClient() {
       if (typeof payload !== "object" || payload === null || !("analytics" in payload)) {
         throw new Error("La réponse des statistiques est invalide.");
       }
-      return parseAdminAnalytics(payload.analytics);
+      const analyticsPayload = payload.analytics;
+      if (typeof analyticsPayload !== "object" || analyticsPayload === null || !("activityTrend" in analyticsPayload)) {
+        throw new Error("La série quotidienne des statistiques est invalide.");
+      }
+      return parseAdminAnalytics(analyticsPayload, analyticsPayload.activityTrend);
     }).then((data) => {
       if (!active) return;
       setAnalytics(data);
@@ -97,6 +102,37 @@ export function AdminAnalyticsClient() {
           <MetricCard label="Signalements en attente" value={numberFormatter.format(analytics.pendingReports)} />
         </div>
       </section>
+
+      <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsTrendCard}>
+        <h2 className={styles.adminAnalyticsTrendTitle} id="analytics-trend-title">Activité quotidienne sur 30 jours</h2>
+        <p className={styles.adminAnalyticsTrendCaption}>Volumes agrégés par jour UTC. Aucun parcours individuel ni page consultée n'est enregistré.</p>
+        <div className={styles.adminAnalyticsTrendTableContainer}>
+          <table className={styles.adminAnalyticsTrendTable} aria-labelledby="analytics-trend-title">
+            <thead>
+              <tr>
+                <th className={styles.adminAnalyticsTrendCell} scope="col">Jour UTC</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Comptes</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Favoris</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Notes</th>
+                <th className={styles.adminAnalyticsTrendCellNumeric} scope="col">Commentaires</th>
+              </tr>
+            </thead>
+            <tbody>
+              {analytics.activityTrend.map((point) => (
+                <tr key={point.date}>
+                  <th className={styles.adminAnalyticsTrendCell} scope="row">
+                    {trendDateFormatter.format(new Date(`${point.date}T00:00:00.000Z`))}
+                  </th>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.newUsers)}</td>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.favorites)}</td>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.ratings)}</td>
+                  <td className={styles.adminAnalyticsTrendCellNumeric}>{numberFormatter.format(point.comments)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       <div className={styles.adminAnalyticsRankings}>
         <Card as="section" variant="outlined" interactive={false} className={styles.adminAnalyticsRankingCard}>

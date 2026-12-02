@@ -11,17 +11,29 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: access.error.message }, { status: access.error.status });
   }
 
-  const { data, error } = await access.supabase.rpc("get_namesia_admin_analytics");
-  if (error) {
-    console.error("Impossible de charger les statistiques administrateur :", error);
+  const [analyticsResult, trendResult] = await Promise.all([
+    access.supabase.rpc("get_namesia_admin_analytics"),
+    access.supabase.rpc("get_namesia_admin_activity_trend")
+  ]);
+
+  if (analyticsResult.error) {
+    console.error("Impossible de charger les statistiques administrateur :", analyticsResult.error);
     return NextResponse.json(
       { error: "Les statistiques sont momentanément indisponibles." },
-      { status: error.code === "42501" ? 403 : 503 }
+      { status: analyticsResult.error.code === "42501" ? 403 : 503 }
+    );
+  }
+
+  if (trendResult.error) {
+    console.error("Impossible de charger les tendances administrateur :", trendResult.error);
+    return NextResponse.json(
+      { error: "Les tendances sont momentanément indisponibles." },
+      { status: trendResult.error.code === "42501" ? 403 : 503 }
     );
   }
 
   try {
-    const analytics = parseAdminAnalytics(data);
+    const analytics = parseAdminAnalytics(analyticsResult.data, trendResult.data);
     return NextResponse.json(
       { analytics },
       { headers: { "Cache-Control": "private, no-store" } }
