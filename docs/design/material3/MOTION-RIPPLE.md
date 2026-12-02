@@ -1,8 +1,8 @@
 # Audit de fondation — Mouvement et ripple Material 3
 
 - **Statut :** partiel
-- **Version :** 4.10
-- **Mis à jour le :** 2026-12-02 08:58:47 (Europe/Paris)
+- **Version :** 4.11
+- **Mis à jour le :** 2026-12-02 22:06:00 (Europe/Paris)
 - **Révision AndroidX :** `919e948eaa351c590e7e6fc89d4014fad7a6e78c` — Compose Material 3 1.5.0
 - **Fichiers Namesia :** `components/material3/useRipple.tsx`, `components/material3/Ripple.module.css`, `components/material3/useMotionSpring.ts`, `components/material3/NavigationDestinations.tsx`, `components/material3/TextField.tsx`, `components/material3/TextField.module.css`, `app/globals.css`, `lib/material3-motion.mjs`, `lib/material3-motion.d.mts`
 
@@ -395,4 +395,13 @@ Cette preuve contrôle les paramètres et des instants représentatifs du port n
 
 ### Correction du scénario de mesure — 2026-12-02 08:58:26 (Europe/Paris)
 
-La première exécution CI a révélé que le test cherchait des noms d'animations non prévisibles après transformation CSS Modules. Le test a été corrigé pour récupérer les animations directement sur les éléments concernés (onde, cercle, remplissage), puis vérifier leurs durées et courbes dans cet ordre. Il ne dépend plus des noms internes générés par CSS Modules. La nouvelle révision doit encore passer la CI et Playwright ; aucun résultat n'est présumé.
+La première exécution CI a révélé que le test cherchait des noms d'animations non prévisibles après transformation CSS Modules. Le test a été corrigé pour récupérer les animations directement sur les éléments concernés (onde, cercle, remplissage), puis vérifier leurs durées et courbes dans cet ordre. Il ne dépend plus des noms internes générés par CSS Modules. La PR #449 est maintenant fusionnée au commit `11ba8809be4776772f37fb378424d284157b284b` ; la CI post-fusion [#46858926630](https://github.com/Nabouna32/Namesia/actions/runs/46858926630) et le déploiement Cloudflare [#46858926639](https://github.com/Nabouna32/Namesia/actions/runs/46858926639) ont réussi. Le scénario Playwright temporel a validé 23/23 sur le SHA de PR. Le statut global reste `partiel` : les mesures couvrent des instants représentatifs, pas une équivalence physique image par image.
+
+
+## Couleur des interactions de navigation — PR #500 — 2 décembre 2026
+
+La source AndroidX `NavigationBar`/`NavigationRail` place les items dans un `Surface` dont la couleur de contenu par défaut est `contentColorFor(containerColor)`. Pour les conteneurs surface/surfaceContainer par défaut, ce rôle est `onSurface`. Les items appellent `ripple(focusRingShape = ...)` sans couleur explicite ; `ripple()` utilise alors `LocalContentColor`. La couleur des ripples et des couches hover/focus est donc `onSurface`, que l'item soit sélectionné ou non.
+
+Le port Namesia utilisait auparavant `onSurfaceVariant` pour les destinations inactives et `onSecondaryContainer` pour les actives. La PR #500 corrige cette divergence dans `app/globals.css` : le ripple, hover et focus héritent maintenant de `onSurface`, tandis que les couleurs d'icône et de libellé sélectionnés restent `onSecondaryContainer` et `secondary`. Les contrats statiques et le scénario E2E couvrent les deux thèmes, les deux layouts, le hover, le focus clavier et la couleur effective.
+
+Le build Preview et ses contrôles HTTP ont réussi. L'installation Chromium du diagnostic Playwright ponctuel a dépassé le délai raisonnable ; les captures n'ont pas été générées ni inspectées. La fondation Mouvement/ripple reste `partiel`, sans promotion de statut sur la seule base des assertions de code.
