@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.17
-- **Mis à jour le :** 2026-11-30 20:05:00 (Europe/Paris)
+- **Version :** 1.18
+- **Mis à jour le :** 2026-12-02 11:24:54 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -32,7 +32,8 @@ Déclencheurs : PR ouvertes, synchronisées, réouvertes, labellisées ou fermé
 
 - Les PR internes peuvent obtenir une Preview Cloudflare si le dépôt source est le dépôt Namesia, si l'auteur n'est pas Dependabot et si `CLOUDFLARE_DEPLOY_ENABLED` vaut `true`.
 - Les PR de forks et Dependabot ne reçoivent pas les secrets Cloudflare et ne créent pas de Preview.
-- La Preview est contrôlée par HTTP et Playwright sur des parcours publics ; elle doit rester sans données privées et porter `X-Robots-Tag: noindex`.
+- Chaque Preview est contrôlée par des requêtes HTTP essentielles (routes publiques, Open Graph, compte et frontière administrateur) et doit rester sans données privées et porter `X-Robots-Tag: noindex`.
+- La suite Playwright complète n'est plus exécutée par défaut à chaque PR. Elle est déclenchée à la demande par le label `e2e-playwright`. Le label `diagnostic-playwright` déclenche également cette suite et active les captures/traces diagnostiques ponctuelles. Sans l'un de ces labels, Chromium n'est pas installé dans le job Preview.
 - Le job conserve un commentaire unique de Preview par PR : il met à jour le commentaire existant à chaque nouveau déploiement, crée le commentaire uniquement lors de la première Preview et supprime les doublons historiques du bot. Un marqueur HTML identifie ce commentaire sans polluer son affichage.
 
 Sur les Previews et après le déploiement de production, le workflow extrait la balise `og:image` du HTML de la fiche avec `scripts/verify-open-graph.mjs`. Le script exige une URL HTTPS absolue de même origine que l'origine canonique configurée (`NEXT_PUBLIC_SITE_URL`). En Preview, cette origine canonique reste celle de production ; le workflow récupère ensuite l'URL annoncée, affiche le statut HTTP et le type MIME, puis exige `200 image/png`. Les erreurs réseau sont également explicites dans les logs. Ce contrôle valide la ressource réellement annoncée par la page plutôt que de rechercher un nom de route codé en dur.
@@ -41,7 +42,7 @@ Le contrôle de `robots.txt` vérifie l'interdiction d'explorer `/api` et la ré
 - La fermeture d'une PR déclenche le nettoyage de sa Preview.
 - Seul un push sur `main` ou un lancement manuel ciblant `main`, avec le déploiement activé, peut déployer la production.
 
-Les captures, vidéos et traces Playwright ne sont pas publiées systématiquement. Le diagnostic visuel ponctuel utilise le label `diagnostic-playwright` et un artefact temporaire à rétention d'un jour. Pour l'accueil, ce mode enregistre la page complète à 320, 390, 600, 768, 840 et 1280 px, ainsi qu'en fenêtre de hauteur compacte (768 × 420 px), et produit une capture mobile en thème sombre. La fiche Alice est capturée en pleine page à 390, 600, 840 et 1280 px en thème clair, ainsi qu'en mobile sombre ; le seuil medium de 600 px permet notamment de contrôler la largeur de lecture face au rail de navigation. Le catalogue, les tendances, le comparateur, les favoris et le compte sont également capturés en pleine page sur mobile et expanded, en thèmes clair et sombre. Pour vérifier les navigations fixes sans confondre leur position avec l'assemblage d'une capture longue, l'accueil et la fiche possèdent aussi des captures viewport séparées au premier écran et en bas de page. Le parcours Favoris attend l'état non connecté avant de produire son image, afin de ne pas archiver l'état transitoire de chargement. Ces captures permettent une revue visuelle des parcours et du shell sur Preview ; elles ne constituent pas des snapshots de référence permanents.
+Les captures, vidéos et traces Playwright ne sont pas publiées systématiquement. La validation navigateur complète utilise le label `e2e-playwright`. Le diagnostic visuel ponctuel utilise le label `diagnostic-playwright` et un artefact temporaire à rétention d'un jour. Pour l'accueil, ce mode enregistre la page complète à 320, 390, 600, 768, 840 et 1280 px, ainsi qu'en fenêtre de hauteur compacte (768 × 420 px), et produit une capture mobile en thème sombre. La fiche Alice est capturée en pleine page à 390, 600, 840 et 1280 px en thème clair, ainsi qu'en mobile sombre ; le seuil medium de 600 px permet notamment de contrôler la largeur de lecture face au rail de navigation. Le catalogue, les tendances, le comparateur, les favoris et le compte sont également capturés en pleine page sur mobile et expanded, en thèmes clair et sombre. Pour vérifier les navigations fixes sans confondre leur position avec l'assemblage d'une capture longue, l'accueil et la fiche possèdent aussi des captures viewport séparées au premier écran et en bas de page. Le parcours Favoris attend l'état non connecté avant de produire son image, afin de ne pas archiver l'état transitoire de chargement. Ces captures permettent une revue visuelle des parcours et du shell sur Preview ; elles ne constituent pas des snapshots de référence permanents.
 
 ### Sécurité des workflows — `workflow-security.yml`
 
