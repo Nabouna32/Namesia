@@ -32,7 +32,7 @@ Le workflow [`refresh-dependency-lock.yml`](../../.github/workflows/refresh-depe
 2. `npm ci --ignore-scripts --no-audit --no-fund` pour vérifier que le lockfile généré est installable ;
 3. publie `package-lock.json` comme artefact `dependency-lockfile`, conservé un jour.
 
-Récupérer cet artefact depuis le run de la branche et intégrer le fichier généré dans la même PR que la modification de `package.json). Le workflow ne pousse aucun commit et ne possède qu'un accès `contents: read`. La CI principale reste responsable des tests, types, audit et build.
+Récupérer cet artefact depuis le run de la branche et intégrer le fichier généré dans la même PR que la modification de `package.json`. Le workflow ne pousse aucun commit et ne possède qu'un accès `contents: read`. La CI principale reste responsable des tests, types, audit et build.
 
 ## Revue et fusion
 
