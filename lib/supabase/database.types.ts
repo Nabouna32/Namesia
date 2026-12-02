@@ -404,6 +404,10 @@ export type Database = {
           rating_count: number
         }[]
       }
+      get_namesia_admin_accounts: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string }
+        Returns: Json
+      }
       get_namesia_admin_activity_trend: {
         Args: Record<PropertyKey, never>
         Returns: Json
