@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261202204310_admin_account_contributions.sql", import.meta.url), "utf8");
 const correction = await readFile(new URL("../supabase/migrations/20261202204503_fix_admin_account_contributions_coalesce.sql", import.meta.url), "utf8");
+const accountExistsMigration = await readFile(new URL("../supabase/migrations/20261202214300_admin_account_contributions_account_exists.sql", import.meta.url), "utf8");
 const route = await readFile(new URL("../app/api/admin/accounts/[id]/contributions/route.ts", import.meta.url), "utf8");
 const parser = await readFile(new URL("../lib/admin-account-contributions.ts", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/admin/accounts/[id]/page.tsx", import.meta.url), "utf8");
@@ -52,4 +53,13 @@ test("le test SQL vérifie l'administrateur, le refus non-admin et le rollback",
   assert.match(sqlTest, /nonadmin-denied/);
   assert.match(sqlTest, /anon-cannot-execute/);
   assert.match(sqlTest, /rollback;/);
+});
+
+
+test("la RPC renvoie seulement un booléen d'existence pour distinguer un compte supprimé", () => {
+  assert.match(accountExistsMigration, /'accountExists', exists \\(select 1 from auth\\.users u where u\\.id = p_user_id\\)/);
+  assert.match(accountExistsMigration, /security definer[\\s\\S]*?set search_path = ''/);
+  assert.match(client, /parsedContributions\\.accountExists/);
+  assert.doesNotMatch(client, /api\\/admin\\/accounts\\?page=/);
+  assert.match(sqlTest, /admin-account-exists/);
 });
