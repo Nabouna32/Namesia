@@ -1,11 +1,24 @@
 import type { MetadataRoute } from "next";
 import { getNamesSitemap } from "@/lib/names";
 import { siteUrl } from "@/lib/site-url";
+import { getPublicInstitutionalContent } from "@/lib/institutional-public-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const names = await getNamesSitemap();
+  const [names, institutional] = await Promise.all([
+    getNamesSitemap(),
+    getPublicInstitutionalContent()
+  ]);
+
+  const institutionalPages = institutional
+    ? ["/a-propos", "/mentions-legales", "/confidentialite"].map((path) => ({
+        url: new URL(path, siteUrl).toString(),
+        lastModified: new Date(institutional.publishedAt),
+        changeFrequency: "yearly" as const,
+        priority: 0.4
+      }))
+    : [];
 
   return [
     { url: new URL("/", siteUrl).toString(), changeFrequency: "weekly", priority: 1 },
@@ -16,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: name.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.8
-    }))
+    })),
+    ...institutionalPages
   ];
 }
