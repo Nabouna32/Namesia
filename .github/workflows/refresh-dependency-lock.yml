@@ -64,6 +64,10 @@ jobs:
           BRANCH: ${{ github.ref_name }}
           REPOSITORY: ${{ github.repository }}
         run: |
+          git add -N package-lock.json
+          if [[ -f workers/namesia-mcp/package-lock.json ]]; then
+            git add -N workers/namesia-mcp/package-lock.json
+          fi
           if git diff --quiet -- package-lock.json workers/namesia-mcp/package-lock.json; then
             echo "Les lockfiles sont déjà à jour."
             exit 0
@@ -71,10 +75,15 @@ jobs:
           root_changed=false
           mcp_changed=false
           if ! git diff --quiet -- package-lock.json; then root_changed=true; fi
-          if ! git diff --quiet -- workers/namesia-mcp/package-lock.json; then mcp_changed=true; fi
+          if [[ -f workers/namesia-mcp/package-lock.json ]] && ! git diff --quiet -- workers/namesia-mcp/package-lock.json; then
+            mcp_changed=true
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json workers/namesia-mcp/package-lock.json
+          git add package-lock.json
+          if [[ -f workers/namesia-mcp/package-lock.json ]]; then
+            git add workers/namesia-mcp/package-lock.json
+          fi
           git commit -m "chore(deps): régénérer les lockfiles npm"
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c http.extraheader="AUTHORIZATION: basic $auth" push origin "HEAD:$BRANCH"
