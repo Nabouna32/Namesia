@@ -1,12 +1,12 @@
 .accounts {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   margin-top: 24px;
 }
 
 .search {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
 }
 
@@ -15,66 +15,21 @@
   min-width: 0;
 }
 
-.search > button {
-  flex: 0 0 auto;
-  margin-top: 4px;
+.accountList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.accountList li + li {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .summary {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.tableScroller {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-medium);
-}
-
-.table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  color: var(--md-sys-color-on-surface);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  white-space: nowrap;
-}
-
-.table thead th {
-  color: var(--md-sys-color-on-surface-variant);
-  font-weight: var(--md-sys-typescale-label-large-weight);
-}
-
-.table tbody tr:last-child th,
-.table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.table tbody th {
-  min-width: 240px;
-  font-weight: var(--md-sys-typescale-body-medium-weight);
-}
-
-.email {
-  display: block;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.table code {
-  display: block;
-  margin-top: 4px;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-small-size);
 }
 
 .pagination {
@@ -89,7 +44,7 @@
   font-size: var(--md-sys-typescale-body-medium-size);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .search,
   .pagination {
     align-items: stretch;
@@ -97,7 +52,6 @@
   }
 
   .search > *,
-  .search > button,
   .pagination > * {
     width: 100%;
   }
