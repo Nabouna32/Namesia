@@ -20,7 +20,8 @@ insert into pg_temp.admin_contribution_probe_users
 values
   ('admin', gen_random_uuid()),
   ('target', gen_random_uuid()),
-  ('member', gen_random_uuid());
+  ('member', gen_random_uuid()),
+  ('missing', gen_random_uuid());
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -73,6 +74,47 @@ select 'admin-account-exists', (data->>'accountExists')
 from (
   select public.get_namesia_admin_account_contributions(
     (select user_id from pg_temp.admin_contribution_probe_users where account_label = 'target'),
+    25,
+    0
+  ) as data
+) result;
+
+insert into pg_temp.admin_contribution_probe_results
+select 'missing-account-exists', (data->>'accountExists')
+from (
+  select public.get_namesia_admin_account_contributions(
+    (select user_id from pg_temp.admin_contribution_probe_users where account_label = 'missing'),
+    25,
+    0
+  ) as data
+) result;
+
+insert into pg_temp.admin_contribution_probe_results
+select 'missing-account-comment-count', (data->>'totalComments')
+from (
+  select public.get_namesia_admin_account_contributions(
+    (select user_id from pg_temp.admin_contribution_probe_users where account_label = 'missing'),
+    25,
+    0
+  ) as data
+) result;
+
+insert into pg_temp.admin_contribution_probe_results
+select 'missing-account-rating-count', (data->>'totalRatings')
+from (
+  select public.get_namesia_admin_account_contributions(
+    (select user_id from pg_temp.admin_contribution_probe_users where account_label = 'missing'),
+    25,
+    0
+  ) as data
+) result;
+
+insert into pg_temp.admin_contribution_probe_results
+select 'missing-account-empty-arrays',
+  case when jsonb_array_length(data->'comments') = 0 and jsonb_array_length(data->'ratings') = 0 then 'true' else 'false' end
+from (
+  select public.get_namesia_admin_account_contributions(
+    (select user_id from pg_temp.admin_contribution_probe_users where account_label = 'missing'),
     25,
     0
   ) as data
@@ -152,6 +194,18 @@ do $assert_admin_contributions$
 begin
   if (select result_value from pg_temp.admin_contribution_probe_results where result_label='admin-account-exists') <> 'true' then
     raise exception 'Le compte cible existant n''est pas reconnu.';
+  end if;
+  if (select result_value from pg_temp.admin_contribution_probe_results where result_label='missing-account-exists') <> 'false' then
+    raise exception 'Un compte supprimé est signalé comme existant.';
+  end if;
+  if (select result_value from pg_temp.admin_contribution_probe_results where result_label='missing-account-comment-count') <> '0' then
+    raise exception 'Un compte absent retourne des commentaires.';
+  end if;
+  if (select result_value from pg_temp.admin_contribution_probe_results where result_label='missing-account-rating-count') <> '0' then
+    raise exception 'Un compte absent retourne des notes.';
+  end if;
+  if (select result_value from pg_temp.admin_contribution_probe_results where result_label='missing-account-empty-arrays') <> 'true' then
+    raise exception 'Un compte absent retourne des contributions.';
   end if;
   if (select result_value from pg_temp.admin_contribution_probe_results where result_label='admin-comment-count') <> '1' then
     raise exception 'Le commentaire du compte cible est absent de la vue administrateur.';
