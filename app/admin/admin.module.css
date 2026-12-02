@@ -401,3 +401,32 @@ padding-left: 0;
     width: 100%;
   }
 }
+
+.catalogTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.catalogTools p {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
+
+.catalogTools button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .catalogTools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .catalogTools button {
+    width: 100%;
+  }
+}
