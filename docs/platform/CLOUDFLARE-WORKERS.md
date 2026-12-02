@@ -1,7 +1,7 @@
 # Cloudflare Workers — Hébergement et déploiement
 
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-30 08:38:37 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-12-02 14:43:45 (Europe/Paris)
 
 ## Source de vérité
 
@@ -30,6 +30,12 @@ Conditions actuelles :
 - secrets Cloudflare disponibles dans le contexte autorisé.
 
 Les Previews sont accessibles publiquement sur `workers.dev` et portent l'en-tête `X-Robots-Tag: noindex` ; ce signal limite l'indexation mais ne constitue pas un contrôle d'accès. Elles utilisent la configuration publique du projet Supabase de production. Les comptes créés, connexions et récupérations utilisent donc le véritable projet Auth. L'administration est accessible uniquement à une session valide dont le rôle est confirmé côté serveur dans `private.admin_users`. Les mutations administrateur depuis une Preview sont refusées par `requireAdmin`. Les routes de la PR transmettent l'en-tête `Origin` à PostgREST ; les politiques RLS refusent toute origine navigateur non-production. Les requêtes serveur historiques sans `Origin` restent autorisées pendant la transition pour ne pas interrompre la version actuellement déployée. L'interface indique simplement « Lecture seule » ; aucun avertissement technique n'est affiché. Les lectures et prévisualisations restent disponibles. Aucun secret privilégié Supabase n'est fourni au Worker. La fermeture de la PR déclenche le nettoyage de la Preview.
+
+## Limitation des mesures anonymes
+
+Le Worker déclare dans `wrangler.jsonc` le binding natif `SEARCH_METRICS_RATE_LIMITER` (120 appels par période de 60 secondes et par localisation Cloudflare). La route `/api/search/metrics` utilise une clé constante `search-metrics`, commune à tous les visiteurs, avant tout appel à Supabase. Aucun compte, cookie, session, adresse IP, fingerprint ou terme recherché ne sert de clé. Lorsqu'une limite est atteinte, l'API renvoie 429 et seule la mesure est abandonnée ; la recherche du catalogue continue.
+
+Cette API Cloudflare est approximative et indépendante par localisation : des dépassements restent possibles et elle ne constitue ni une authentification ni une protection antifraude stricte. Une limite stricte mondiale demanderait des Durable Objects ; cette ressource n'est pas activée. Le binding n'ajoute ni stockage Namesia, ni KV, ni service payant distinct. Les chiffres de recherche restent donc des indicateurs qualitatifs susceptibles d'être influencés par l'automatisation.
 
 ## Production
 
