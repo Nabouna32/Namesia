@@ -267,3 +267,32 @@ padding-left: 0;
     width: 100%;
   }
 }
+
+.catalogSearch {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.catalogSearch > :first-child {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.catalogSearch button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .catalogSearch {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .catalogSearch > *,
+  .catalogSearch button {
+    width: 100%;
+  }
+}
