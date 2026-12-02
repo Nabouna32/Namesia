@@ -46,9 +46,13 @@ export function parseAdminCatalogueBackup(value: unknown): AdminCatalogueBackupP
 
 export function parseAdminCatalogueRestoreResult(value: unknown, expectedNames: number): AdminCatalogueRestoreResult {
   if (!isRecord(value)) throw new Error("La réponse de restauration du catalogue est invalide.");
-  const fields = ["namesRestored","namesSkipped","profilesRestored","associationsRestored"] as const;
-  for (const field of fields) if (typeof value[field] !== "number" || !Number.isSafeInteger(value[field]) || value[field] < 0)
+  const namesRestored = value.namesRestored;
+  const namesSkipped = value.namesSkipped;
+  const profilesRestored = value.profilesRestored;
+  const associationsRestored = value.associationsRestored;
+  const isCount = (count: unknown): count is number => typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
+  if (!isCount(namesRestored) || !isCount(namesSkipped) || !isCount(profilesRestored) || !isCount(associationsRestored))
     throw new Error("La réponse de restauration du catalogue est invalide.");
-  if (value.namesRestored + value.namesSkipped !== expectedNames) throw new Error("La réponse de restauration du catalogue est incomplète.");
-  return { namesRestored:value.namesRestored,namesSkipped:value.namesSkipped,profilesRestored:value.profilesRestored,associationsRestored:value.associationsRestored };
+  if (namesRestored + namesSkipped !== expectedNames) throw new Error("La réponse de restauration du catalogue est incomplète.");
+  return { namesRestored, namesSkipped, profilesRestored, associationsRestored };
 }
