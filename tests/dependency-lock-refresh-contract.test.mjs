@@ -10,6 +10,7 @@ test("le lockfile est régénéré et vérifié uniquement dans GitHub Actions",
   assert.match(workflow, /actions\/upload-artifact@/);
   assert.match(workflow, /name: dependency-lockfile/);
   assert.match(workflow, /retention-days: 1/);
+  assert.match(workflow, /concurrency:/);
   assert.match(workflow, /contents: read/);
   assert.doesNotMatch(workflow, /contents: write/);
 });
