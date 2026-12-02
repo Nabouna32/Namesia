@@ -1445,7 +1445,13 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
       throw new Error("Le ripple doit exposer sa couche, son onde, son cercle et son remplissage.");
     }
 
-    const animations = element.getAnimations({ subtree: true });
+    const waveAnimation = waveElement.getAnimations()[0];
+    const radiusAnimation = circle.getAnimations()[0];
+    const fadeInAnimation = fill.getAnimations()[0];
+    if (!waveAnimation || !radiusAnimation || !fadeInAnimation) {
+      throw new Error("Les trois animations CSS du ripple doivent être actives.");
+    }
+    const animations = [waveAnimation, radiusAnimation, fadeInAnimation];
     animations.forEach((animation) => {
       animation.pause();
       animation.currentTime = 30;
@@ -1479,10 +1485,11 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     };
   });
 
-  const timings = Object.fromEntries(expanding.timings.map(({ name, duration, easing }) => [name, { duration, easing }]));
-  expect(timings["ripple-center"]).toEqual({ duration: 225, easing: "linear" });
-  expect(timings["ripple-radius"]).toEqual({ duration: 225, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
-  expect(timings["ripple-fade-in"]).toEqual({ duration: 75, easing: "linear" });
+  expect(expanding.timings).toEqual([
+    { duration: 225, easing: "linear" },
+    { duration: 225, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+    { duration: 75, easing: "linear" }
+  ]);
   expect(expanding.circleWidth).toBeGreaterThan(expanding.startWidth);
   expect(expanding.circleWidth).toBeLessThan(expanding.endWidth);
   expect(Math.abs(expanding.centerX - (expanding.originX + (expanding.targetCenterX - expanding.originX) * 30 / 225)))
@@ -1512,9 +1519,15 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
   expect(earlyRelease.opacity).toBeCloseTo(earlyRelease.pressedOpacity, 2);
 
   await chip.evaluate((element) => {
-    element.getAnimations({ subtree: true })
-      .filter((animation) => animation.animationName === "ripple-center" || animation.animationName === "ripple-radius")
-      .forEach((animation) => animation.play());
+    const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
+    const circle = waveElement?.firstElementChild;
+    const waveAnimation = waveElement?.getAnimations()[0];
+    const radiusAnimation = circle?.getAnimations()[0];
+    if (!waveAnimation || !radiusAnimation) {
+      throw new Error("Les animations de position et de rayon doivent rester actives après le relâchement.");
+    }
+    waveAnimation.play();
+    radiusAnimation.play();
   });
   await expect(wave, "Le relâchement précoce doit attendre la fin de l'expansion.").toHaveAttribute("data-phase", "releasing", { timeout: 1_000 });
 
@@ -1524,7 +1537,7 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
     const circle = waveElement?.firstElementChild;
     const fill = circle?.firstElementChild;
     if (!layerElement || !waveElement || !circle || !fill) throw new Error("Le ripple doit rester présent pendant sa disparition.");
-    const fade = element.getAnimations({ subtree: true }).find((animation) => animation.animationName === "ripple-fade");
+    const fade = fill.getAnimations()[0];
     if (!fade) throw new Error("La disparition du ripple doit exposer son animation CSS.");
     fade.pause();
     fade.currentTime = 75;
@@ -1551,9 +1564,12 @@ test("la trajectoire temporelle du ripple respecte les durées AndroidX", async 
   expect(Math.abs(released.opacity - released.pressedOpacity * 0.5)).toBeLessThan(0.01);
 
   await chip.evaluate((element) => {
-    element.getAnimations({ subtree: true })
-      .filter((animation) => animation.animationName === "ripple-fade")
-      .forEach((animation) => animation.play());
+    const waveElement = element.querySelector(".m3-ripple-layer > [data-phase]");
+    const circle = waveElement?.firstElementChild;
+    const fill = circle?.firstElementChild;
+    const fade = fill?.getAnimations()[0];
+    if (!fade) throw new Error("L'animation de disparition doit être active.");
+    fade.play();
   });
   await expect(layer).toHaveCount(0, { timeout: 1_000 });
 });
