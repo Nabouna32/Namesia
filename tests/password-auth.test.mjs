@@ -10,8 +10,7 @@ async function readTypeScriptSources(directory) {
     if (/\.(ts|tsx)$/.test(entry.name)) return readFile(path, "utf8");
     return "";
   }));
-  return sources.join("
-");
+  return sources.join("\n");
 }
 
 const applicationSource = (
