@@ -1,3 +1,9 @@
+import { getMcpAuthContext } from "agents/mcp/server";
+import {
+  createMcpAuditRecord,
+  logMcpAuditRecord,
+  type McpAuditActor
+} from "./audit";
 import {
   buildGitHubApiUrl,
   redactActionVariableValues,
@@ -14,6 +20,40 @@ export interface GitHubApiResult {
   body: unknown;
 }
 
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function getMcpAuditActor(): McpAuditActor {
+  const props = getMcpAuthContext()?.props;
+  return {
+    githubLogin: isRecord(props) && typeof props.githubLogin === "string" ? props.githubLogin : null,
+    githubUserId: isRecord(props) && typeof props.githubUserId === "number" ? props.githubUserId : null
+  };
+}
+
+function readSha(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+
+  const candidates = [
+    value.sha,
+    isRecord(value.commit) ? value.commit.sha : undefined,
+    isRecord(value.content) ? value.content.sha : undefined,
+    isRecord(value.object) ? value.object.sha : undefined,
+    isRecord(value.head) ? value.head.sha : undefined
+  ];
+
+  return candidates.find((candidate): candidate is string =>
+    typeof candidate === "string" && /^[a-f0-9]{40}$/i.test(candidate)
+  );
+}
+
+function readWorkflowRequestId(value: unknown): string | undefined {
+  if (!isRecord(value) || !isRecord(value.inputs)) return undefined;
+  const requestId = value.inputs.request_id;
+  return typeof requestId === "string" ? requestId : undefined;
+}
 
 const SAFE_RESPONSE_HEADERS = [
   "content-type",
@@ -50,55 +90,92 @@ export async function githubApiRequest(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(url, {
-    method,
-    headers,
-    ...(requestBody === undefined ? {} : { body: requestBody }),
-    signal: AbortSignal.timeout(30_000)
-  });
+  const auditRequestId = crypto.randomUUID();
+  const startedAt = Date.now();
+  const actor = getMcpAuditActor();
+  let httpStatus: number | undefined;
 
-  const rawBody = await response.text();
-  let parsedBody: unknown = null;
+  try {
+    const response = await fetch(url, {
+      method,
+      headers,
+      ...(requestBody === undefined ? {} : { body: requestBody }),
+      signal: AbortSignal.timeout(30_000)
+    });
+    httpStatus = response.status;
 
-  if (rawBody.length > 0) {
-    try {
-      parsedBody = JSON.parse(rawBody) as unknown;
-    } catch {
-      parsedBody = rawBody;
-    }
-  }
+    const rawBody = await response.text();
+    let parsedBody: unknown = null;
 
-  const sanitizedBody = normalizeGitHubApiPath(url.pathname).includes("/variables")
-    ? redactActionVariableValues(parsedBody)
-    : parsedBody;
-  let safeBody: unknown = sanitizedBody;
-  if (typeof sanitizedBody === "string") {
-    safeBody = truncateText(redactSensitiveText(sanitizedBody));
-  } else if (sanitizedBody !== null) {
-    const serialized = redactSensitiveText(JSON.stringify(sanitizedBody));
-    if (serialized.length > 80_000) {
-      safeBody = truncateText(serialized);
-    } else {
+    if (rawBody.length > 0) {
       try {
-        safeBody = JSON.parse(serialized) as unknown;
+        parsedBody = JSON.parse(rawBody) as unknown;
       } catch {
-        safeBody = serialized;
+        parsedBody = rawBody;
       }
     }
-  }
 
-  const safeHeaders: Record<string, string> = {};
-  for (const name of SAFE_RESPONSE_HEADERS) {
-    const value = response.headers.get(name);
-    if (value) safeHeaders[name] = value;
-  }
+    const sanitizedBody = normalizeGitHubApiPath(url.pathname).includes("/variables")
+      ? redactActionVariableValues(parsedBody)
+      : parsedBody;
+    let safeBody: unknown = sanitizedBody;
+    if (typeof sanitizedBody === "string") {
+      safeBody = truncateText(redactSensitiveText(sanitizedBody));
+    } else if (sanitizedBody !== null) {
+      const serialized = redactSensitiveText(JSON.stringify(sanitizedBody));
+      if (serialized.length > 80_000) {
+        safeBody = truncateText(serialized);
+      } else {
+        try {
+          safeBody = JSON.parse(serialized) as unknown;
+        } catch {
+          safeBody = serialized;
+        }
+      }
+    }
 
-  return {
-    status: response.status,
-    ok: response.ok,
-    headers: safeHeaders,
-    body: safeBody
-  };
+    const safeHeaders: Record<string, string> = {};
+    for (const name of SAFE_RESPONSE_HEADERS) {
+      const value = response.headers.get(name);
+      if (value) safeHeaders[name] = value;
+    }
+
+    logMcpAuditRecord(createMcpAuditRecord({
+      timestamp: new Date().toISOString(),
+      requestId: auditRequestId,
+      action: `github_api_${method.toLowerCase()}`,
+      target: url.pathname,
+      actor,
+      status: response.ok ? "success" : "failure",
+      durationMs: Date.now() - startedAt,
+      httpStatus,
+      previousSha: readSha(body),
+      resultSha: readSha(parsedBody),
+      workflowRequestId: readWorkflowRequestId(body)
+    }));
+
+    return {
+      status: response.status,
+      ok: response.ok,
+      headers: safeHeaders,
+      body: safeBody
+    };
+  } catch (error) {
+    logMcpAuditRecord(createMcpAuditRecord({
+      timestamp: new Date().toISOString(),
+      requestId: auditRequestId,
+      action: `github_api_${method.toLowerCase()}`,
+      target: url.pathname,
+      actor,
+      status: "failure",
+      durationMs: Date.now() - startedAt,
+      httpStatus,
+      previousSha: readSha(body),
+      workflowRequestId: readWorkflowRequestId(body),
+      errorType: error instanceof Error ? error.name : "UnknownError"
+    }));
+    throw error;
+  }
 }
 
 export function namesiaRepositoryPath(env: Env): string {
