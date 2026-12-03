@@ -460,6 +460,16 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           </div>
           {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
         </Card>
+      ) : session && mode === "recovery" ? (
+        <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
+          <h2>{pageTitle}</h2>
+          <form className={styles.form} onSubmit={submit}>
+            <TextField id="account-recovery-password" label="Nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} supportingText="8 caractères minimum, avec au moins une majuscule et un chiffre." />
+            <TextField id="account-recovery-confirm-password" label="Confirmer le nouveau mot de passe" variant="outlined" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+            <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Réinitialiser mon mot de passe"}</Button>
+          </form>
+          {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
+        </Card>
       ) : session && mode !== "recovery" ? (
         <Card as="section" variant="outlined" interactive={false} className={styles.panel}>
           <h2>{pageTitle}</h2>
