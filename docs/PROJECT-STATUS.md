@@ -1,10 +1,14 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.98
-- **Mis à jour le :** 2026-12-03 09:32:00 (Europe/Paris)
+- **Version :** 5.99
+- **Mis à jour le :** 2026-12-03 09:38:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
+
+## TopAppBar — prise en charge des safe areas — 3 décembre 2026
+
+- Le viewport utilise `viewport-fit=cover`, mais la barre supérieure et le lien d'évitement ne consommaient pas les insets haut et horizontaux. Le shell réserve désormais ces zones système sans réduire les 64 px utiles du TopAppBar. La signature éditoriale utilise le token `LabelMedium` de la variante small AndroidX. Le statut d'audit reste partiel tant qu'une capture iOS standalone avec encoche n'a pas été inspectée.
 
 ## Snackbar Material 3 — correction de durée et géométrie — 3 décembre 2026
 
