@@ -30,8 +30,8 @@ test("la publication SQL est explicite, réversible et réservée à l'administr
 });
 
 test("la publication impose les champs requis et copie une liste blanche", () => {
-  const helperRequiredSection = settings.match(/INSTITUTIONAL_PUBLICATION_REQUIRED_KEYS = \\[([\\s\\S]*?)\\];/);
-  const sqlRequiredSection = migration.match(/from pg_catalog\\.unnest\\(array\\[([\\s\\S]*?)\\]::text\\[\\]\\)/);
+  const helperRequiredSection = settings.match(/INSTITUTIONAL_PUBLICATION_REQUIRED_KEYS = \[([\s\S]*?)\];/);
+  const sqlRequiredSection = migration.match(/from pg_catalog\.unnest\(array\[([\s\S]*?)\]::text\[\]\)/);
 
   assert.ok(helperRequiredSection);
   assert.ok(sqlRequiredSection);
