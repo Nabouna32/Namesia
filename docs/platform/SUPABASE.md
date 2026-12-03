@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.33
-- **Mis à jour le :** 2026-12-02 22:45:00 (Europe/Paris)
+- **Version :** 1.34
+- **Mis à jour le :** 2026-12-03 08:28:29 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -103,13 +103,15 @@ Aucun fournisseur externe n'est configuré tant que le domaine d'envoi n'est pas
 
 ### Brouillon institutionnel administrable
 
-Les migrations `20261202212638_admin_institutional_settings_draft` et `20261202213516_institutional_public_content_boundary` créent `private.institutional_settings`, une ligne singleton contenant `draft_content` (JSONB), `updated_at`, ainsi que `published_content` et `published_at` nullable. RLS est activé et aucun privilège direct n'est accordé à `anon` ou `authenticated`. Le snapshot public reste `NULL` tant qu'une publication explicite n'a pas été décidée ; aucune fonction de publication n'est fournie dans cette livraison.
+Les migrations `20261202212638_admin_institutional_settings_draft`, `20261202213516_institutional_public_content_boundary`, `20261202214013_institutional_draft_read_origin_guard` et `20261202215042_institutional_public_snapshot_envelope` créent et protègent `private.institutional_settings`, une ligne singleton contenant `draft_content`, `published_content`, `published_at` et `updated_at`. RLS est activé et aucun privilège direct n'est accordé à `anon` ou `authenticated`.
 
-Les fonctions privées `get_admin_institutional_settings_impl` et `save_admin_institutional_settings_impl` sont `SECURITY DEFINER`, utilisent un `search_path` vide et vérifient indépendamment `auth.uid()` dans `private.admin_users`. La sauvegarde valide les clés autorisées, les types, les longueurs et les adresses e-mail. La migration `20261202214013_institutional_draft_read_origin_guard` ajoute également le contrôle `private.is_namesia_production_origin()` à la lecture : le brouillon ne peut être ni lu ni modifié depuis une Preview. Les wrappers `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont `SECURITY INVOKER`, sans exécution pour `anon`, avec exécution réservée à `authenticated`.
+Les fonctions privées `get_admin_institutional_settings_impl` et `save_admin_institutional_settings_impl` sont `SECURITY DEFINER`, utilisent un `search_path` vide et vérifient indépendamment `auth.uid()` dans `private.admin_users`. La lecture et l'écriture vérifient aussi `private.is_namesia_production_origin()`. Les wrappers administrateur sont `SECURITY INVOKER`, sans exécution pour `anon`, avec exécution réservée à `authenticated`.
 
-Le wrapper public `public.get_public_institutional_content()` est `SECURITY INVOKER` et accessible à `anon` et `authenticated`. Il délègue à une fonction privée `SECURITY DEFINER` qui retourne exclusivement une enveloppe `{ content, publishedAt }` issue de `published_content`, jamais `draft_content`. Le RPC renvoie actuellement `NULL` car aucun snapshot n'est publié. La migration `20261202215042_institutional_public_snapshot_envelope` fixe ce contrat extensible. Aucun écran public ne consomme encore ce RPC ; les pages et leur navigation restent hors de cette PR.
+La migration appliquée `20261203072829_publish_institutional_content` ajoute les RPC `public.publish_admin_institutional_settings(boolean)` et `public.unpublish_admin_institutional_settings(boolean)`. Leurs wrappers sont `SECURITY INVOKER` ; les fonctions privées `SECURITY DEFINER` vérifient à nouveau le compte administrateur, l'origine de production et la confirmation explicite. La publication exige 21 champs indispensables, contrôle la paire DPO facultative et copie uniquement une liste blanche de 25 clés. L'enregistrement ultérieur d'un brouillon ne modifie jamais le snapshot public ; le retrait explicite le remet à `NULL`.
 
-La route `GET/PATCH /api/admin/settings/institutional` ajoute le contrôle serveur `requireAdmin`, désactive le cache et borne le corps JSON à 64 Kio. Le GET refuse explicitement les environnements Preview et transmet l'origine de la requête à la fonction SQL ; le PATCH exige l'origine de production. Le script `tests/sql/institutional-settings.sql` vérifie les privilèges, l'accès admin, le refus d'un membre standard et des origines Preview, l'isolation du snapshot public et la validation des valeurs dans une transaction entièrement annulée.
+Le wrapper public `public.get_public_institutional_content()` reste accessible à `anon` et `authenticated`, mais retourne exclusivement l'enveloppe `{ content, publishedAt }` issue de `published_content`, jamais `draft_content`. Les pages `/a-propos`, `/mentions-legales` et `/confidentialite` ne lisent que cette RPC. Elles sont non indexables tant que les champs de leur page ne sont pas complets ; le sitemap n'ajoute que les pages complètes publiées. Le brouillon reste interdit aux Previews.
+
+Les routes `GET/PATCH/POST/DELETE /api/admin/settings/institutional` passent par `requireAdmin`, désactivent le cache et valident strictement le corps JSON. Les actions de publication et de retrait exigent une confirmation dédiée. Les scripts `tests/sql/institutional-settings.sql` et `tests/sql/institutional-publication.sql` couvrent les privilèges, l'origine, la validation, l'isolation du snapshot, l'indépendance du brouillon et le retrait dans des transactions annulées. La complétude technique ne valide pas les mentions juridiquement ; l'issue humaine #430 reste ouverte.
 
 Les valeurs restent un brouillon interne. Aucun contenu n'est publié et aucune mention légale n'est rendue publique avant que le propriétaire ait fourni et vérifié les informations exactes (issue #430).
 
