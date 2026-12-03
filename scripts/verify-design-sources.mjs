@@ -412,7 +412,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources, apiCatalogSource];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 78, "Le registre doit vérifier exactement les 78 fichiers AndroidX documentés, dont le snapshot API public");
+assert.equal(androidxSourceCount, 79, "Le registre doit vérifier exactement les 79 fichiers AndroidX documentés, dont le snapshot API public");
 assert.equal(googleIconSources.length, 14, "Le registre doit vérifier les 14 glyphes Material Symbols utilisés");
 
 const verifiedContents = await verifySourcesWithLimit(verifiedSources, 4);
