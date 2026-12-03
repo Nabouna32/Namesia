@@ -19,8 +19,12 @@ const reasonLabels: Record<PendingReport["reason"], string> = {
   other: "Autre"
 };
 
-async function fetchCommunityQueue(): Promise<CommunityQueue> {
-  const response = await fetch("/api/admin/community", { cache: "no-store" });
+async function fetchCommunityQueue(commentsOffset = 0, reportsOffset = 0): Promise<CommunityQueue> {
+  const query = new URLSearchParams({
+    commentsOffset: String(commentsOffset),
+    reportsOffset: String(reportsOffset)
+  });
+  const response = await fetch(`/api/admin/community?${query.toString()}`, { cache: "no-store" });
   const payload: unknown = await response.json();
 
   if (!response.ok) {
@@ -41,6 +45,7 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
   const [queue, setQueue] = useState<CommunityQueue | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState<"comments" | "reports" | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ severity: SnackbarSeverity; message: string } | null>(null);
 
@@ -64,6 +69,40 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
       active = false;
     };
   }, []);
+
+  async function loadMore(kind: "comments" | "reports") {
+    if (!queue || loadingMore) return;
+    const commentsOffset = kind === "comments" ? queue.commentsOffset + queue.pendingComments.length : 0;
+    const reportsOffset = kind === "reports" ? queue.reportsOffset + queue.pendingReports.length : 0;
+    setLoadingMore(kind);
+    setFeedback(null);
+
+    try {
+      const page = await fetchCommunityQueue(commentsOffset, reportsOffset);
+      setQueue((current) => {
+        if (!current) return page;
+        return {
+          ...page,
+          pendingComments: kind === "comments"
+            ? [...current.pendingComments, ...page.pendingComments]
+            : current.pendingComments,
+          pendingReports: kind === "reports"
+            ? [...current.pendingReports, ...page.pendingReports]
+            : current.pendingReports,
+          commentsOffset: kind === "comments" ? page.commentsOffset : current.commentsOffset,
+          reportsOffset: kind === "reports" ? page.reportsOffset : current.reportsOffset
+        };
+      });
+    } catch (error) {
+      console.error("Chargement de la suite de modération impossible :", error);
+      setFeedback({
+        severity: "error",
+        message: error instanceof Error ? error.message : "La suite de la file de modération est indisponible."
+      });
+    } finally {
+      setLoadingMore(null);
+    }
+  }
 
   async function performAction(action: ModerationAction) {
     if (readOnly) return;
@@ -115,11 +154,11 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
       <div className={styles.adminCommunitySummary}>
         <Card as="section" variant="filled" interactive={false} className={styles.adminCommunitySummaryCard}>
           <p>Commentaires à valider</p>
-          <strong>{queue.pendingComments.length}</strong>
+          <strong>{queue.commentCount}</strong>
         </Card>
         <Card as="section" variant="filled" interactive={false} className={styles.adminCommunitySummaryCard}>
           <p>Signalements à examiner</p>
-          <strong>{queue.pendingReports.length}</strong>
+          <strong>{queue.reportCount}</strong>
         </Card>
       </div>
 
@@ -129,7 +168,7 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
 
       <section className={styles.adminCommunitySection} aria-labelledby="pending-comments-title">
         <h2 id="pending-comments-title">Commentaires à valider</h2>
-        {queue.pendingComments.length === 0 ? (
+        {queue.commentCount === 0 ? (
           <p className={styles.adminCommunityEmpty}>Aucun commentaire en attente.</p>
         ) : (
           <div className={styles.adminCommunityItems}>
@@ -166,11 +205,16 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
             ))}
           </div>
         )}
+        {queue.pendingComments.length < queue.commentCount && (
+          <Button variant="outlined" disabled={loadingMore !== null} onClick={() => void loadMore("comments")}>
+            {loadingMore === "comments" ? "Chargement…" : `Afficher les ${Math.min(100, queue.commentCount - queue.pendingComments.length)} suivants`}
+          </Button>
+        )}
       </section>
 
       <section className={styles.adminCommunitySection} aria-labelledby="pending-reports-title">
         <h2 id="pending-reports-title">Signalements à examiner</h2>
-        {queue.pendingReports.length === 0 ? (
+        {queue.reportCount === 0 ? (
           <p className={styles.adminCommunityEmpty}>Aucun signalement en attente.</p>
         ) : (
           <div className={styles.adminCommunityItems}>
@@ -199,6 +243,11 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
               </Card>
             ))}
           </div>
+        )}
+        {queue.pendingReports.length < queue.reportCount && (
+          <Button variant="outlined" disabled={loadingMore !== null} onClick={() => void loadMore("reports")}>
+            {loadingMore === "reports" ? "Chargement…" : `Afficher les ${Math.min(100, queue.reportCount - queue.pendingReports.length)} suivants`}
+          </Button>
         )}
       </section>
 
