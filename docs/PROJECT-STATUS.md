@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.03
-- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
+- **Version :** 6.04
+- **Mis à jour le :** 2026-12-03 22:58:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -30,11 +30,13 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - La file des commentaires en attente et des signalements est désormais paginée par lots de 100, avec compteurs exacts et chargement indépendant des deux listes. L’ancienne limite fixe de 100 lignes ne masque plus silencieusement les éléments plus anciens. Le tri est stable par date puis identifiant ; l’API conserve les contrôles administrateur, l’absence de cache et les mutations limitées à la production.
 
-## Outillage de développement — MCP local — 3 décembre 2026
+## Outillage de développement — MCP local depuis ChatGPT Web — 3 décembre 2026
 
-- L'infrastructure MCP distante Cloudflare et ses runners GitHub Actions ne correspondent pas au besoin du propriétaire, qui est de donner à ChatGPT un accès direct à son poste Windows et au dépôt local. Leur retrait est engagé ; aucun déploiement distant n'est à effectuer.
-- La cible est une configuration MCP locale sur le poste, utilisée depuis ChatGPT Desktop ou Codex. ChatGPT dans un navigateur web ne lit pas la configuration MCP locale et ne lance pas directement un serveur STDIO.
-- Aucun serveur MCP spécifique à Namesia ni configuration personnelle du poste n'a vocation à être versionné dans le dépôt. Le connecteur GitHub existant reste indépendant.
+- L'infrastructure MCP distante Cloudflare et ses runners GitHub Actions ne correspondent pas au besoin confirmé par le propriétaire : utiliser ChatGPT dans son navigateur Edge et piloter directement le dépôt Namesia présent sur son PC Windows.
+- La cible est un serveur MCP exécuté localement sur Windows, relié à ChatGPT Web depuis **Plugins → Ajouter un serveur MCP personnalisé** au moyen d'OpenAI Secure MCP Tunnel. Le tunnel et les autorisations réellement disponibles sur le compte doivent être vérifiés de bout en bout ; aucune capacité d'écriture n'est présumée avant ce test.
+- Les opérations de développement, le terminal, Git, le serveur local et Playwright/Edge doivent s'exécuter sur le PC. GitHub Actions reste la validation finale du SHA destiné à être fusionné et déployé.
+- Le Worker MCP Cloudflare, son OAuth dédié et ses runners GitHub Actions ont été retirés de `main` par la PR #526, fusionnée le 3 décembre 2026.
+- Les scripts d'installation et le serveur MCP générique seront versionnés dans le dépôt ; les secrets, chemins personnels et configuration du poste resteront locaux. Le connecteur GitHub existant reste indépendant.
 
 ## Optimisation CI des Previews web — 3 décembre 2026
 
