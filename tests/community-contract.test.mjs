@@ -146,6 +146,8 @@ test("la file de modération expose une pagination exhaustive et des compteurs e
   assert.match(adminCommunityApi, /\.range\(reportsOffset, reportsOffset \+ moderationPageSize - 1\)/);
   assert.match(adminCommunityApi, /commentCount: commentsResult\.count/);
   assert.match(adminCommunityApi, /reportCount: reportsResult\.count/);
+  assert.match(adminCommunityApi, /commentsOffset: commentsOffset \+ pendingComments\.length/);
+  assert.match(adminCommunityApi, /reportsOffset: reportsOffset \+ pendingReports\.length/);
   assert.match(adminCommunityApi, /commentsResult\.count === null \|\| reportsResult\.count === null/);
   assert.match(adminCommunityParser, /commentCount: readCount\(value, "commentCount"\)/);
   assert.match(adminCommunityParser, /reportsOffset: readCount\(value, "reportsOffset"\)/);
