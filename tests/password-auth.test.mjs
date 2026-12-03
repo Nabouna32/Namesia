@@ -114,6 +114,17 @@ test("l'administration réutilise le compte Namesia sans créer une connexion di
 });
 
 
+test("le compte affiche le raccourci d’administration uniquement après vérification du rôle", async () => {
+  const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+  const adminGuard = await readFile(new URL("../lib/admin-auth-core.ts", import.meta.url), "utf8");
+  assert.match(accountClient, /verifyAdminAccess\(\(\) => supabase\.rpc\("is_namesia_admin"\)\)/);
+  assert.match(accountClient, /setAdminAccess\(authorized \? "authorized" : "denied"\)/);
+  assert.match(accountClient, /adminAccess === "authorized" && <Button href="\/admin" variant="outlined">Tableau de bord administrateur<\/Button>/);
+  assert.match(accountClient, /Impossible de vérifier vos droits administrateur\. Le raccourci reste masqué\./);
+  assert.match(adminGuard, /typeof data !== "boolean"/);
+});
+
+
 test("le contrôle des inscriptions est persistant et protégé côté serveur", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20261130071356_public_signup_control.sql", import.meta.url), "utf8");
   const secureMigration = await readFile(new URL("../supabase/migrations/20261130072321_secure_signup_setting_updates.sql", import.meta.url), "utf8");
