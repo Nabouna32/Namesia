@@ -27,7 +27,24 @@ test("les comptes Namesia utilisent une authentification e-mail et mot de passe"
   assert.match(applicationSource, /resetPasswordForEmail\(/);
   assert.match(applicationSource, /updateUser\(/);
   assert.match(applicationSource, /flowType: "pkce"/);
+  assert.match(applicationSource, /verifyOtp\(\{[\s\S]*token_hash: recoveryTokens\[0\],[\s\S]*type: "recovery"/);
+  assert.match(applicationSource, /searchParams\.delete\("token_hash"\)/);
+  assert.match(applicationSource, /history\.replaceState/);
+  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
+  assert.match(applicationSource, /recoveryTypes\[0\] !== "recovery"/);
+  assert.match(applicationSource, /invalide, expiré ou déjà utilisé/);
   assert.doesNotMatch(applicationSource, /signInWithOtp/);
+});
+
+test("la récupération inter-appareils valide un jeton à usage unique et permet une nouvelle demande", async () => {
+  const accountClient = await readFile(new URL("../app/compte/account-client.tsx", import.meta.url), "utf8");
+  assert.match(accountClient, /supabase\.auth\.verifyOtp/);
+  assert.match(accountClient, /token_hash: recoveryTokens\[0\]/);
+  assert.match(accountClient, /type: "recovery"/);
+  assert.match(accountClient, /window\.history\.replaceState/);
+  assert.match(accountClient, /setMode\("recovery"\)/);
+  assert.match(accountClient, /setMode\("forgot"\)/);
+  assert.match(accountClient, /Demander un nouveau lien/);
 });
 
 test("le changement d’adresse e-mail exige une réauthentification et une confirmation", async () => {
