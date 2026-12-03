@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.34
-- **Mis à jour le :** 2026-12-03 08:43:37 (Europe/Paris)
+- **Version :** 1.35
+- **Mis à jour le :** 2026-12-03 09:40:40 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -42,9 +42,9 @@ Dans **Authentication → Email Templates → Reset Password**, le lien du modè
 <a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery">Réinitialiser mon mot de passe</a>
 ```
 
-Ne pas remplacer ce lien par {{ .ConfirmationURL }} pour le modèle Recovery. {{ .RedirectTo }} contient l'origine et les paramètres de retour de la demande Namesia ; les paramètres ajoutés transmettent le jeton et le type attendus par verifyOtp.
+Ne pas remplacer ce lien par `{{ .ConfirmationURL }}` pour le modèle Recovery. `{{ .RedirectTo }}` contient l'origine et les paramètres de retour de la demande Namesia ; les paramètres ajoutés transmettent le jeton et le type attendus par `verifyOtp`.
 
-Dans Namesia, le client Compte lit token_hash et type=recovery, retire immédiatement ces paramètres de l'URL avec l'historique du navigateur, puis appelle supabase.auth.verifyOtp({ token_hash, type: "recovery" }). Le formulaire de nouveau mot de passe n'est accessible qu'après établissement d'une session de récupération. Un jeton invalide, expiré ou déjà consommé affiche une erreur et permet de demander un nouveau lien.
+Dans Namesia, le client Compte lit `token_hash` et `type=recovery`, retire immédiatement ces paramètres de l'URL avec l'historique du navigateur, puis appelle `supabase.auth.verifyOtp({ token_hash, type: "recovery" })`. Le formulaire de nouveau mot de passe n'est accessible qu'après établissement d'une session de récupération. Un jeton invalide, expiré ou déjà consommé affiche une erreur et permet de demander un nouveau lien.
 
 **Configuration du projet :** le modèle d'e-mail doit être mis à jour manuellement dans le Dashboard Supabase du projet ftiikxwjaduecvuexlkk, rubrique Authentication → Email Templates → Reset Password. Les URL de redirection Namesia doivent rester autorisées dans Authentication → URL Configuration. Tant que le modèle actif n'a pas été enregistré et qu'un test réel entre deux appareils n'a pas réussi, le parcours ne doit pas être considéré comme validé en production.
 
