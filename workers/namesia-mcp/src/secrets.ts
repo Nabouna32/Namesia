@@ -46,7 +46,9 @@ export async function listGitHubActionSecrets(env: Env): Promise<{
   const response = await githubApiRequest(
     env,
     "GET",
-    `${namesiaRepositoryPath(env)}/actions/secrets?per_page=100`
+    `${namesiaRepositoryPath(env)}/actions/secrets?per_page=100`,
+    undefined,
+    "github_list_action_secrets"
   );
   if (!response.ok) {
     throw new Error(`GitHub returned ${response.status} while listing Actions secrets`);
@@ -75,7 +77,9 @@ export async function setGitHubActionSecret(
   const keyResponse = await githubApiRequest(
     env,
     "GET",
-    `${namesiaRepositoryPath(env)}/actions/secrets/public-key`
+    `${namesiaRepositoryPath(env)}/actions/secrets/public-key`,
+    undefined,
+    "github_set_action_secret"
   );
   if (!keyResponse.ok || !isRecord(keyResponse.body)) {
     throw new Error(`GitHub returned ${keyResponse.status} while retrieving the repository public key`);
@@ -108,7 +112,8 @@ export async function setGitHubActionSecret(
     {
       encrypted_value: encryptedValue,
       key_id: publicKey.key_id
-    }
+    },
+    "github_set_action_secret"
   );
 
   if (!response.ok) {
@@ -126,7 +131,9 @@ export async function deleteGitHubActionSecret(
   const response = await githubApiRequest(
     env,
     "DELETE",
-    `${namesiaRepositoryPath(env)}/actions/secrets/${encodeURIComponent(normalizedName)}`
+    `${namesiaRepositoryPath(env)}/actions/secrets/${encodeURIComponent(normalizedName)}`,
+    undefined,
+    "github_delete_action_secret"
   );
 
   if (!response.ok) {
