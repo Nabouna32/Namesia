@@ -532,6 +532,10 @@ export type Database = {
         Returns: undefined
       }
       is_namesia_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      publish_admin_institutional_settings: {
+        Args: { p_confirmed: boolean }
+        Returns: Json
+      }
       publish_name_profile: {
         Args: { p_profile_id: string }
         Returns: undefined
@@ -556,6 +560,10 @@ export type Database = {
       set_name_history_enabled: {
         Args: { p_enabled: boolean }
         Returns: boolean
+      }
+      unpublish_admin_institutional_settings: {
+        Args: { p_confirmed: boolean }
+        Returns: Json
       }
       update_namesia_signup_enabled: {
         Args: { p_enabled: boolean }
