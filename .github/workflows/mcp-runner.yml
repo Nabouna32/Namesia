@@ -15,7 +15,7 @@ on:
         default: main
         type: string
       command:
-        description: Commande bash arbitraire à exécuter sur le runner éphémère
+        description: Commande bash arbitraire visible dans l'exécution Actions ; ne pas y inclure de secret
         required: true
         type: string
       working_directory:
@@ -29,7 +29,7 @@ on:
         default: 15
         type: number
       upload_workspace:
-        description: Joindre une archive filtrée du workspace à l'artefact
+        description: Joindre une archive filtrée des fichiers courants ; ne jamais y placer de secret
         required: true
         default: false
         type: boolean
