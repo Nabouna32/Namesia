@@ -11,7 +11,7 @@ const baseRecord = {
   tool: "github_api_request",
   action: "github_api_request",
   method: "PUT",
-  target: "/repos/Nabouna32/Namesia/contents/README.md?access_token=must-not-appear#section",
+  target: "/repos/Nabouna32/Namesia/contents/ghp_abcdefghijklmnopqrstuvwxyz123456?access_token=must-not-appear#section",
   actor: { githubLogin: "Nabouna32", githubUserId: 123456 },
   status: "success",
   durationMs: 125,
@@ -32,7 +32,7 @@ test("MCP audit records contain trace metadata without request payloads", () => 
   assert.equal(record.event, "namesia_mcp_audit");
   assert.equal(record.tool, "github_api_request");
   assert.equal(record.method, "PUT");
-  assert.equal(record.target, "/repos/Nabouna32/Namesia/contents/README.md");
+  assert.equal(record.target, "/repos/Nabouna32/Namesia/contents/[REDACTED]");
   assert.equal(record.actor.githubLogin, "Nabouna32");
   assert.equal(record.actor.githubUserId, 123456);
   assert.equal(record.previousSha, "a".repeat(40));
@@ -42,7 +42,7 @@ test("MCP audit records contain trace metadata without request payloads", () => 
   assert.equal("command" in record, false);
   assert.equal("script" in record, false);
   assert.equal("body" in record, false);
-  assert.doesNotMatch(JSON.stringify(record), /must-not-appear|secret-command|secret-value|secret-token|private-content/);
+  assert.doesNotMatch(JSON.stringify(record), /must-not-appear|ghp_abcdefghijklmnopqrstuvwxyz123456|secret-command|secret-value|secret-token|private-content/);
 });
 
 test("MCP audit records reject malformed hashes and request identifiers", () => {
