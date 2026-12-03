@@ -1,10 +1,14 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.95
-- **Mis à jour le :** 2026-12-03 09:14:00 (Europe/Paris)
+- **Version :** 5.96
+- **Mis à jour le :** 2026-12-03 09:16:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
+
+## Snackbar Material 3 — correction de durée et géométrie — 3 décembre 2026
+
+- La Snackbar suit désormais les 600 dp de largeur maximale AndroidX et les espacements conditionnels de ses slots. Les messages avec action (« Se connecter », « Annuler ») ne disparaissent plus après un délai arbitraire : ils restent visibles jusqu’à l’action ou à la fermeture explicite. Le message sans action conserve 4 secondes. Le statut de conformité reste partiel tant que les captures Preview actuelles et les annonces lecteur d’écran ne sont pas inspectées.
 
 ## Administration — pagination de la modération — 3 décembre 2026
 
@@ -17,7 +21,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Optimisation CI des Previews web — 3 décembre 2026
 
-- Chantier en cours sur `perf/skip-cloudflare-preview-non-site-prs` : un job léger lit les fichiers modifiés d'une PR via l'API GitHub. Les PR uniquement documentaires, MCP ou tests MCP ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Le parcours Playwright reste opt-in.
+- La PR [#511](https://github.com/Nabouna32/Namesia/pull/511) est fusionnée dans `main` (commit `73d7328f1a89aa1d8d5db669eab20bebb36304f4`). Un job léger lit les fichiers modifiés d'une PR via l'API GitHub. Les PR uniquement documentaires, MCP ou tests MCP ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Le parcours Playwright reste opt-in.
 
 ## Publication institutionnelle — 3 décembre 2026
 
