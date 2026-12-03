@@ -1,7 +1,7 @@
 # Dépendances et correctifs de sécurité
 
-- **Version :** 1.4
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.5
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 Ce document décrit les correctifs temporaires appliqués aux dépendances transitives et les conditions vérifiables de leur retrait.
 
