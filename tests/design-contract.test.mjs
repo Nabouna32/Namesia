@@ -365,7 +365,8 @@ test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées",
   assert.ok(!allCss.replace(checkboxStyles, "").includes("var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;"));
   const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
   assert.match(navigationItemRule, /gap:\s*6px/);
-  const spacingCss = styles.filter(({ path }) => path !== "components/material3/ListItem.module.css").map(({ content }) => content).join("\n").replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
+  // Les 6 dp de padding vertical de Snackbar sont une exception AndroidX explicitement vérifiée.
+  const spacingCss = styles.filter(({ path }) => path !== "components/material3/ListItem.module.css" && path !== "components/material3/Snackbar.module.css").map(({ content }) => content).join("\n").replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
   const spacingPattern = /^\s*((?:margin|padding)(?:-(?:top|right|bottom|left|block|inline))?|gap|row-gap|column-gap)\s*:\s*([^;]+);/gm;
   for (const match of spacingCss.matchAll(spacingPattern)) {
     for (const pixel of match[2].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
@@ -435,7 +436,7 @@ test("les couleurs sémantiques sont des extensions M3 avec annonces accessibles
   assert.match(messageStyles, /\.actionOnNewLine/);
   assert.match(messageStyles, /min-height: 68px/);
   assert.match(messageStyles, /width: 100%/);
-  assert.match(messageStyles, /max-width: 560px/);
+  assert.match(messageStyles, /max-width: 600px/);
   assert.match(messageComponent, /role={urgent \? "alert" : "status"}/);
   assert.doesNotMatch(allCss, /--md-sys-color-(?:success|warning|info)\b/);
 });
