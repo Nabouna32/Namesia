@@ -32,7 +32,7 @@ test("MCP audit records contain trace metadata without request payloads", () => 
   assert.equal(record.event, "namesia_mcp_audit");
   assert.equal(record.tool, "github_api_request");
   assert.equal(record.method, "PUT");
-  assert.equal(record.target, "/repos/Nabouna32/Namesia/contents/[REDACTED]");
+  assert.equal(record.target, "/repos/Nabouna32/Namesia/contents/[REDACTED_GITHUB_TOKEN]");
   assert.equal(record.actor.githubLogin, "Nabouna32");
   assert.equal(record.actor.githubUserId, 123456);
   assert.equal(record.previousSha, "a".repeat(40));
