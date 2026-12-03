@@ -103,6 +103,10 @@ begin
     raise exception 'Publication must expose its timestamp';
   end if;
 
+  if pg_catalog.jsonb_object_length(v_public -> 'content') <> 25 then
+    raise exception 'The public snapshot must contain exactly the 25 whitelisted fields';
+  end if;
+
   if (v_public -> 'content') ? 'draft_content' then
     raise exception 'The public snapshot must not expose private storage fields';
   end if;
