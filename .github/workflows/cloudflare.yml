@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          SITE_PATH_PATTERN: '^(app/|components/|lib/|public/|assets/|schemas/|styles/|hooks/|types/|src/|supabase/|middleware\\.ts$|proxy\\.ts$|instrumentation\\.ts$|next\\.config\\.|open-next\\.config\\.|package(-lock)?\\.json$|tsconfig\\.json$|postcss\\.config\\.|tailwind\\.config\\.|wrangler\\.(toml|jsonc)$|cloudflare-env\\.d\\.ts$|next-env\\.d\\.ts$|playwright\\.config\\.mjs$|\\.nvmrc$|\\.npmrc$|\\.env\\.example$|\\.github/workflows/cloudflare\\.yml$|scripts/verify-open-graph\\.mjs$)'
+          SITE_PATH_PATTERN: '^(app/|components/|lib/|public/|assets/|schemas/|styles/|hooks/|types/|src/|supabase/|middleware\.ts$|proxy\.ts$|instrumentation\.ts$|next\.config\.|open-next\.config\.|package(-lock)?\.json$|tsconfig\.json$|postcss\.config\.|tailwind\.config\.|wrangler\.(toml|jsonc)$|cloudflare-env\.d\.ts$|next-env\.d\.ts$|playwright\.config\.mjs$|\.nvmrc$|\.npmrc$|\.env\.example$|\.github/workflows/cloudflare\.yml$|scripts/verify-open-graph\.mjs$)'
         run: |
           set -euo pipefail
           files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')"
