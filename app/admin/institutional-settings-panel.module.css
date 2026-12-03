@@ -148,6 +148,70 @@
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
+.publication {
+  display: grid;
+  gap: 16px;
+  padding-block-start: 24px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.publicationNotice {
+  margin: 0;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.missingFields {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-inline-start: 3px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.missingFields p,
+.missingFields ul {
+  margin: 0;
+}
+
+.missingFields ul {
+  padding-inline-start: 20px;
+}
+
+.confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  cursor: pointer;
+}
+
+.confirmation > span:last-child {
+  padding-block-start: 10px;
+}
+
+.publicationActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .feedback {
   margin: 0;
   font-family: var(--md-sys-typescale-body-large-font);
@@ -179,6 +243,15 @@
   }
 
   .footer > :last-child {
+    width: 100%;
+  }
+
+  .publicationActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .publicationActions > button {
     width: 100%;
   }
 }
