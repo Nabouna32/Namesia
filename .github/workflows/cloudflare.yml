@@ -24,11 +24,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-site-changes:
+    name: Détecter les changements du site
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read # Lecture seule des fichiers de PR pour filtrer les Previews web.
+    outputs:
+      site: ${{ steps.detect.outputs.site }}
+    steps:
+      - name: Identifier les fichiers qui nécessitent une Preview web
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SITE_PATH_PATTERN: '^(app/|components/|lib/|public/|assets/|schemas/|styles/|hooks/|types/|src/|supabase/|middleware\.ts$|proxy\.ts$|instrumentation\.ts$|next\.config\.|open-next\.config\.|package(-lock)?\.json$|tsconfig\.json$|postcss\.config\.|tailwind\.config\.|wrangler\.(toml|jsonc)$|cloudflare-env\.d\.ts$|next-env\.d\.ts$|playwright\.config\.mjs$|\.nvmrc$|\.npmrc$|\.env\.example$|\.github/workflows/cloudflare\.yml$|scripts/verify-open-graph\.mjs$)'
+        run: |
+          set -euo pipefail
+          files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')"
+          if [[ -z "$files" ]]; then
+            echo "site=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if grep -Eq "$SITE_PATH_PATTERN" <<< "$files"; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+            echo "La PR modifie le site ; le build et la Preview Cloudflare sont nécessaires."
+          else
+            echo "site=false" >> "$GITHUB_OUTPUT"
+            echo "La PR ne modifie que des éléments hors site ; le build web et la Preview sont ignorés."
+          fi
+
   build:
     name: Construire, prévisualiser et déployer
+    needs: detect-site-changes
     outputs:
       preview_url: ${{ steps.preview.outputs.preview_url }}
-    if: github.event_name != 'pull_request' || (github.event.action != 'closed' && (github.event.action != 'labeled' || github.event.label.name == 'diagnostic-playwright'))
+    if: always() && (github.event_name != 'pull_request' || (github.event.action != 'closed' && (github.event.action != 'labeled' || github.event.label.name == 'diagnostic-playwright') && needs.detect-site-changes.outputs.site == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

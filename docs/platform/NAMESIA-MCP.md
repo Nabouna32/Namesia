@@ -1,7 +1,7 @@
 # Namesia MCP — Serveur de développement distant
 
-- **Version :** 1.1
-- **Mis à jour le :** 2026-12-03 08:59:59 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-03 09:09:43 (Europe/Paris)
 - **ADR :** [ADR-0057](../decisions/ADR-0057-MCP-REMOTE-DEVELOPER-TOOLS.md)
 - **Suivi :** [Issue #450](https://github.com/Nabouna32/Namesia/issues/450) · [Action humaine #469](https://github.com/Nabouna32/Namesia/issues/469)
 
@@ -19,7 +19,7 @@ Le code est versionné dans `workers/namesia-mcp/`. Le Worker reste **désactiv�
 - **Identité :** connexion GitHub OAuth avec PKCE ; seul le login `Nabouna32` est autorisé par défaut. Les propriétés OAuth conservées sont limitées à l'identifiant numérique et au login GitHub. Le jeton OAuth amont est utilisé pour lire le profil puis abandonné.
 - **Persistance OAuth :** namespace Cloudflare KV `OAUTH_KV`, purge des données expirées chaque jour à 03:00 UTC.
 - **API GitHub :** appels REST vers l'origine fixe `https://api.github.com`, authentifiés par un fine-grained PAT limité au dépôt Namesia. Aucun en-tête d'authentification n'est renvoyé au client MCP.
-- **Isolation :** dépendances et lockfile propres au Worker ; le CI web ignore les changements MCP-only ; le déploiement web de production les ignore sur push vers `main`, tandis que les Previews de PR restent actives (sans Playwright sauf label explicite).
+- **Isolation :** dépendances et lockfile propres au Worker ; le CI web ignore les changements MCP-only ; le déploiement web de production les ignore sur push vers `main`. Les PR uniquement MCP/documentation ignorent aussi le build web et la Preview Cloudflare ; une PR mixte qui touche le site conserve sa Preview (sans Playwright sauf label explicite).
 
 Le serveur n'utilise ni base de données supplémentaire, ni Durable Object, ni service payant supplémentaire. L'utilisation reste soumise aux quotas Cloudflare Workers/KV et GitHub.
 

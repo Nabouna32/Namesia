@@ -1,15 +1,19 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.93
-- **Mis à jour le :** 2026-12-03 08:59:59 (Europe/Paris)
+- **Version :** 5.94
+- **Mis à jour le :** 2026-12-03 09:09:43 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
 ## MCP — audit et protection des artefacts — 3 décembre 2026
 
-- Chantier en cours sur la branche `feat/mcp-audit-log` : journal structuré des appels GitHub et téléchargements d'archives, avec outil, cible, acteur, horodatage, statut, durée et SHA avant/après lorsque disponibles. Les corps, commandes, scripts et valeurs sensibles ne sont pas journalisés ; le collecteur reste non bloquant et soumis à la rétention Cloudflare.
-- Le runner shell exclut désormais récursivement les fichiers et répertoires de credentials courants des patchs et archives workspace. Des tests CI vérifient les chemins imbriqués. Le Worker MCP reste désactivé ; les actions humaines #469 et #506 demeurent nécessaires avant activation et essais authentifiés.
+- La PR #510 est fusionnée dans `main` : journal structuré des appels GitHub et téléchargements d'archives, avec outil, cible, acteur, horodatage, statut, durée et SHA avant/après lorsque disponibles. Les corps, commandes, scripts et valeurs sensibles ne sont pas journalisés ; le collecteur reste non bloquant et soumis à la rétention Cloudflare.
+- Le runner shell exclut récursivement les fichiers et répertoires de credentials courants des patchs et archives workspace ; les tests CI vérifient les chemins imbriqués. Le Worker MCP reste désactivé jusqu'à la configuration OAuth/KV/PAT de l'action humaine #469. L'issue #506 concerne uniquement les E2E authentifiés non-production.
+
+## Optimisation CI des Previews web — 3 décembre 2026
+
+- Chantier en cours sur `perf/skip-cloudflare-preview-non-site-prs` : un job léger lit les fichiers modifiés d'une PR via l'API GitHub. Les PR uniquement documentaires, MCP ou tests MCP ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Le parcours Playwright reste opt-in.
 
 ## Publication institutionnelle — 3 décembre 2026
 
@@ -64,7 +68,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Aucun SMTP transactionnel externe n'est configuré tant que le domaine d'envoi n'est pas disponible : [#402](https://github.com/Nabouna32/Namesia/issues/402).
 - Aucun fournisseur payant ni changement de plan n'est autorisé sans accord explicite.
 - Seule la branche `main` déploie la production.
-- Le workflow `cloudflare.yml` déploie la production depuis `main`. Les pushs limités à `docs/**` ou aux fichiers Markdown ne republient pas le Worker ; les PR documentaires conservent leurs vérifications CI et leur Preview. La version active, le pourcentage de trafic et les bindings sont des données d'exploitation volatiles : la source de vérité est Cloudflare, vérifiée en lecture seule, et non ce document.
+- Le workflow `cloudflare.yml` déploie la production depuis `main`. Les pushs limités à `docs/**` ou aux fichiers Markdown ne republient pas le Worker. Les PR uniquement documentaires/MCP ignorent désormais le build web et la Preview ; les PR qui touchent le site ou mélangent les deux périmètres conservent les contrôles HTTP et la Preview. La version active, le pourcentage de trafic et les bindings sont des données d'exploitation volatiles : la source de vérité est Cloudflare, vérifiée en lecture seule, et non ce document.
 - Le contrôle post-déploiement vérifie désormais la balise `og:image` réellement annoncée (HTTP 200, `image/png`), robots.txt et le sitemap, l'API publique, la configuration Auth et les statuts attendus de la frontière administrateur.
 
 ## Travaux en cours
@@ -91,7 +95,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - **PR #505 — Informations institutionnelles administrables :** panneau de brouillon privé intégré au tableau de bord ; 25 champs structurés, exemples fictifs, validation côté client/serveur/SQL, sauvegarde explicite et refus de lecture du brouillon depuis les Previews. Les migrations `20261202212638_admin_institutional_settings_draft`, `20261202213516_institutional_public_content_boundary`, `20261202214013_institutional_draft_read_origin_guard` et `20261202215042_institutional_public_snapshot_envelope` restent appliquées. La migration additive `20261203072829_publish_institutional_content` ajoute la publication/révocation explicite et les contrôles de complétude ; les pages publiques et leur sitemap sont livrés par la PR #509. Aucun contenu réel n'est publié ; l'issue humaine #430 reste ouverte.
 - **Issue #498 — Actions administratives sur les comptes :** arbitrage humain requis avant toute suspension, révocation de sessions, modification de rôle ou suppression d'un autre compte. L'annuaire et la vue de contributions restent consultatifs.
 - **PR #499 — Suppression complète des données de compte :** fusionnée dans `main` au commit `04307651f739b3074c651432d3576b97feefb1a6`. Le script RLS passe de 19 à 24 résultats et couvre maintenant commentaires, notes, signalements émis et profil public, tout en vérifiant qu'une contribution d'un autre compte survit à la suppression. CI post-fusion [#46969536077](https://github.com/Nabouna32/Namesia/actions/runs/46969536077) et déploiement Cloudflare [#46969536009](https://github.com/Nabouna32/Namesia/actions/runs/46969536009) réussis ; Worker version `3e836e7d-b38c-4cc4-8e6a-bf276df19d9f`.
-- **Issue #450 — Serveur MCP Namesia :** première implémentation sur la branche `feat/namesia-mcp-worker`. Worker Cloudflare isolé, OAuth GitHub avec allowlist stricte, scopes MCP, API GitHub, gestion chiffrée des secrets Actions, runners shell/Playwright éphémères et récupération d'artefacts. Les runners ne reçoivent aucun secret du dépôt ; les valeurs des variables GitHub sont masquées. Le Worker reste désactivé ; l'activation dépend de la configuration OAuth/KV/PAT réservée à l'action humaine #469.
+- **Issue #450 — Serveur MCP Namesia :** implémentation fusionnée dans `main` par les PR #507 et #510. Worker Cloudflare isolé, OAuth GitHub avec allowlist, scopes MCP, API GitHub, gestion chiffrée des secrets Actions, runners shell/Playwright éphémères, récupération d'artefacts, journal d'audit non bloquant et exclusions récursives des credentials. Les runners ne reçoivent aucun secret du dépôt ; les valeurs des variables GitHub sont masquées. Le Worker reste désactivé jusqu'à la configuration OAuth/KV/PAT de l'action humaine #469.
 - **Action Humaine #506 — E2E authentifiés :** décision requise pour un compte et un environnement de test non-production. Les scénarios Playwright arbitraires ne reçoivent aucun secret ; un workflow authentifié devra utiliser des scénarios versionnés et des identifiants synthétiques dédiés.
 - **PR #452 — Alléger la validation navigateur :** fusionnée dans `main` au commit `af414c88642888c141ad77547dc16e724a640b69`. CI [#46861388424](https://github.com/Nabouna32/Namesia/actions/runs/46861388424), Preview [#46861388426](https://github.com/Nabouna32/Namesia/actions/runs/46861388426) et sécurité des workflows [#46861388431](https://github.com/Nabouna32/Namesia/actions/runs/46861388431) réussies sur le SHA `940e8daeb10a5e6767327cfe7fdaefa2cc889260`. Les vérifications HTTP sont passées ; Chromium et Playwright ont été ignorés faute de label diagnostique. Le Worker `namesia` a été observé en version 114 à 100 % après fusion (10:29:58 UTC).
 - **Mise en service de la suppression :** l'interface vérifie la disponibilité de l'Edge Function avant d'activer le bouton. La fonction n'étant pas encore déployée, aucune suppression de compte n'est actuellement proposée en production. L'action humaine [#431](https://github.com/Nabouna32/Namesia/issues/431) doit configurer le déploiement CI Supabase ; aucun secret n'est affiché ni contourné.
