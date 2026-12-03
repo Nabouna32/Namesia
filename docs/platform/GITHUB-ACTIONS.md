@@ -1,7 +1,7 @@
 # GitHub Actions — CI et automatisation
 
-- **Version :** 1.23
-- **Mis à jour le :** 2026-12-03 09:09:43 (Europe/Paris)
+- **Version :** 1.24
+- **Mis à jour le :** 2026-12-03 09:19:00 (Europe/Paris)
 
 ## Sources de vérité
 
@@ -88,12 +88,12 @@ Le job utilise actionlint (avec ShellCheck) et zizmor pour auditer les workflows
 
 Les workflows MCP sont séparés du pipeline web :
 
-- [`namesia-mcp.yml`](../../.github/workflows/namesia-mcp.yml) : validation du Worker isolé sur PR/push (installation du lockfile propre, génération des types Wrangler, TypeScript, tests de contrat et build Wrangler en dry-run). Son job de déploiement n'est accessible que par `workflow_dispatch` depuis `main` avec `NAMESIA_MCP_DEPLOY_ENABLED=true` et les prérequis secrets/KV de l'action humaine #469.
+- [`namesia-mcp.yml`](../../.github/workflows/namesia-mcp.yml) : validation du Worker isolé uniquement lorsque le code `workers/namesia-mcp/**`, les tests `tests/namesia-mcp-*.test.mjs` ou les workflows MCP changent (installation du lockfile propre, génération des types Wrangler, TypeScript, tests de contrat et build Wrangler en dry-run). Les changements documentaires seuls ne déclenchent pas ce build. Son job de déploiement n'est accessible que par `workflow_dispatch` depuis `main` avec `NAMESIA_MCP_DEPLOY_ENABLED=true` et les prérequis secrets/KV de l'action humaine #469.
 - [`mcp-runner.yml`](../../.github/workflows/mcp-runner.yml) : commande shell arbitraire sur runner GitHub Actions éphémère, durée limitée à 1–30 minutes, patch/status et workspace complet facultatif.
 - [`mcp-playwright.yml`](../../.github/workflows/mcp-playwright.yml) : scénario Playwright arbitraire, Chromium installé à la demande, captures et vidéo ; trace détaillée facultative.
 - Les runners ne reçoivent aucun secret du dépôt et n'exposent pas le token automatique GitHub au processus utilisateur. Les actions GitHub authentifiées sont réalisées par le serveur MCP avec son PAT limité au dépôt. Les valeurs des secrets ne sont jamais lisibles via l'API GitHub.
 - Les artefacts sont conservés un jour. Les logs sont accessibles via l'API GitHub puis filtrés avant retour au client MCP ; les images peuvent être transmises directement et les archives binaires via URL temporaire.
-- Les workflows `ci.yml` et `cloudflare.yml` ignorent les changements MCP-only afin de ne pas lancer inutilement le build ou le déploiement web. La validation MCP dédiée reste active.
+- Les workflows `ci.yml` et `cloudflare.yml` ignorent les changements MCP-only afin de ne pas lancer inutilement le build ou le déploiement web. La validation MCP dédiée reste active uniquement pour son propre code, ses tests et ses workflows ; les changements documentaires seuls n'exécutent pas de build Worker.
 - [`refresh-dependency-lock.yml`](../../.github/workflows/refresh-dependency-lock.yml) prend également en charge le lockfile autonome de `workers/namesia-mcp`.
 
 Les validations et builds sont exécutés dans GitHub Actions. Aucun build ni test local n'est requis pour le Worker MCP.
