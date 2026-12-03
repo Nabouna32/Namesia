@@ -11,6 +11,8 @@ const atomicModerationMigration = await readFile(new URL("../supabase/migrations
 const atomicModerationHardeningMigration = await readFile(new URL("../supabase/migrations/20261202135026_harden_atomic_comment_report_origin.sql", import.meta.url), "utf8");
 const nameCommunity = await readFile(new URL("../components/features/community/NameCommunity.tsx", import.meta.url), "utf8");
 const adminCommunityApi = await readFile(new URL("../app/api/admin/community/route.ts", import.meta.url), "utf8");
+const adminCommunityClient = await readFile(new URL("../components/features/admin/AdminCommunityClient.tsx", import.meta.url), "utf8");
+const adminCommunityParser = await readFile(new URL("../lib/admin-community.ts", import.meta.url), "utf8");
 const adminAnalyticsApi = await readFile(new URL("../app/api/admin/analytics/route.ts", import.meta.url), "utf8");
 const adminAccessGate = await readFile(new URL("../components/features/admin/AdminAccessGate.tsx", import.meta.url), "utf8");
 const adminAnalyticsParser = await readFile(new URL("../lib/admin-analytics.ts", import.meta.url), "utf8");
@@ -133,4 +135,23 @@ test("un membre peut retirer sa propre note depuis la fiche du prénom", () => {
   assert.match(nameCommunity, /disabled=\{!session \|\| !isProduction \|\| !personalDataLoaded \|\| busy \|\| confirmRatingDelete\}/);
   assert.match(nameCommunity, /deletionConfirmed \? "warning" : "error"/);
   assert.match(nameCommunity, /Votre note a été retirée, mais la synthèse n'a pas pu être actualisée/);
+});
+
+
+test("la file de modération expose une pagination exhaustive et des compteurs exacts", () => {
+  assert.match(adminCommunityApi, /searchParams\.get\("commentsOffset"\)/);
+  assert.match(adminCommunityApi, /searchParams\.get\("reportsOffset"\)/);
+  assert.match(adminCommunityApi, /count: "exact"/);
+  assert.match(adminCommunityApi, /\.range\(commentsOffset, commentsOffset \+ moderationPageSize - 1\)/);
+  assert.match(adminCommunityApi, /\.range\(reportsOffset, reportsOffset \+ moderationPageSize - 1\)/);
+  assert.match(adminCommunityApi, /commentCount: commentsResult\.count/);
+  assert.match(adminCommunityApi, /reportCount: reportsResult\.count/);
+  assert.match(adminCommunityApi, /commentsOffset: commentsOffset \+ pendingComments\.length/);
+  assert.match(adminCommunityApi, /reportsOffset: reportsOffset \+ pendingReports\.length/);
+  assert.match(adminCommunityApi, /commentsResult\.count === null \|\| reportsResult\.count === null/);
+  assert.match(adminCommunityParser, /commentCount: readCount\(value, "commentCount"\)/);
+  assert.match(adminCommunityParser, /reportsOffset: readCount\(value, "reportsOffset"\)/);
+  assert.match(adminCommunityClient, /Afficher les \$\{Math\.min\(100, queue\.commentCount - queue\.pendingComments\.length\)\} suivants/);
+  assert.match(adminCommunityClient, /loadMore\("comments"\)/);
+  assert.match(adminCommunityClient, /loadMore\("reports"\)/);
 });
