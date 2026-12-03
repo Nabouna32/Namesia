@@ -1,7 +1,7 @@
 # Cloudflare Workers — Hébergement et déploiement
 
-- **Version :** 1.10
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 ## Source de vérité
 
@@ -59,16 +59,3 @@ En cas d'échec :
 5. vérifier les routes publiques, le catalogue, une fiche, robots/sitemap et les frontières d'administration.
 
 Ne pas prétendre qu'un rollback a eu lieu sans confirmation Cloudflare.
-
-## Worker MCP séparé
-
-Le serveur de développement distant est un second Worker nommé `namesia-mcp`, distinct de l'application web `namesia`. Sa configuration est versionnée dans [`workers/namesia-mcp/wrangler.jsonc`](../../workers/namesia-mcp/wrangler.jsonc) et son architecture opérationnelle dans [`NAMESIA-MCP.md`](NAMESIA-MCP.md).
-
-- Le Worker MCP utilise un namespace KV dédié (`OAUTH_KV`) pour l'état et les jetons OAuth.
-- Le binding KV du fichier versionné est volontairement un identifiant fictif ; aucun namespace Cloudflare n'est créé automatiquement.
-- `MCP_ENABLED=false` est la valeur versionnée par défaut. Le Worker ne sert que le health check tant qu'il n'a pas été activé.
-- Le workflow [`namesia-mcp.yml`](../../.github/workflows/namesia-mcp.yml) valide le bundle en CI et ne déploie qu'après déclenchement manuel depuis `main`, avec la variable `NAMESIA_MCP_DEPLOY_ENABLED=true`.
-- Le déploiement installe d'abord le binding KV et les secrets, puis active le Worker et contrôle `/health`.
-- Le workflow principal [`cloudflare.yml`](../../.github/workflows/cloudflare.yml) ignore les changements MCP-only sur les push vers `main`, ce qui évite un déploiement web de production sans rapport. Les Previews PR restent actives pour toutes les PR ; la suite Playwright navigateur demeure opt-in via le label `diagnostic-playwright`.
-
-Ce Worker n'ajoute pas de produit payant ; son utilisation reste dans les quotas du compte Cloudflare et de GitHub. Les prérequis OAuth, PAT et KV restent une action humaine suivie dans l'issue [#469](https://github.com/Nabouna32/Namesia/issues/469). Il ne faut pas activer le Worker avant la fin de cette configuration.

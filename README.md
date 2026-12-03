@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 3.4
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 3.5
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
@@ -69,7 +69,6 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [Dependabot](docs/platform/DEPENDABOT.md) | Écosystèmes, planification, cooldown et revue des PR |
 | [Dépendances et overrides](docs/DEPENDENCIES.md) | Versions transitives épinglées, correctifs de sécurité et mise à jour du lockfile |
 | [GitHub Actions](docs/platform/GITHUB-ACTIONS.md) | CI, workflows, contrôles, previews et diagnostic |
-| [Serveur MCP Namesia](docs/platform/NAMESIA-MCP.md) | Outils GitHub distants, OAuth, runners shell/Playwright et artefacts |
 | [Supabase](docs/platform/SUPABASE.md) | Auth, base, RLS, migrations, types et exploitation |
 | [Cloudflare Workers](docs/platform/CLOUDFLARE-WORKERS.md) | Runtime, Previews, production et incidents |
 | [Environnements et secrets](docs/platform/ENVIRONMENTS-AND-SECRETS.md) | Variables publiques, secrets et séparation des environnements |
@@ -97,7 +96,7 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 - Pour comprendre le produit : commencer par [la vision](docs/PRODUCT-VISION.md), puis [l'état du projet](docs/PROJECT-STATUS.md).
 - Pour modifier une page : lire le [système de design](docs/DESIGN-SYSTEM.md), les [composants](docs/design/COMPONENTS.md) et les règles de [navigation/responsive](docs/design/NAVIGATION-AND-RESPONSIVE.md).
 - Pour toucher aux données : lire le [modèle de données](docs/DATA-MODEL.md) et le guide [Supabase](docs/platform/SUPABASE.md).
-- Pour modifier CI ou hébergement : lire [GitHub Actions](docs/platform/GITHUB-ACTIONS.md), [Namesia MCP](docs/platform/NAMESIA-MCP.md), [Cloudflare Workers](docs/platform/CLOUDFLARE-WORKERS.md) et [Environnements et secrets](docs/platform/ENVIRONMENTS-AND-SECRETS.md).
+- Pour modifier CI ou hébergement : lire [GitHub Actions](docs/platform/GITHUB-ACTIONS.md), [Cloudflare Workers](docs/platform/CLOUDFLARE-WORKERS.md) et [Environnements et secrets](docs/platform/ENVIRONMENTS-AND-SECRETS.md).
 - Pour mettre à jour une dépendance : lire [Dependabot](docs/platform/DEPENDABOT.md).
 
 ## Application

@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.02
-- **Mis à jour le :** 2026-12-03 22:30:00 (Europe/Paris)
+- **Version :** 6.03
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -30,14 +30,15 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - La file des commentaires en attente et des signalements est désormais paginée par lots de 100, avec compteurs exacts et chargement indépendant des deux listes. L’ancienne limite fixe de 100 lignes ne masque plus silencieusement les éléments plus anciens. Le tri est stable par date puis identifiant ; l’API conserve les contrôles administrateur, l’absence de cache et les mutations limitées à la production.
 
-## MCP — audit et protection des artefacts — 3 décembre 2026
+## Outillage de développement — MCP local — 3 décembre 2026
 
-- La PR #510 est fusionnée dans `main` : journal structuré des appels GitHub et téléchargements d'archives, avec outil, cible, acteur, horodatage, statut, durée et SHA avant/après lorsque disponibles. Les corps, commandes, scripts et valeurs sensibles ne sont pas journalisés ; le collecteur reste non bloquant et soumis à la rétention Cloudflare.
-- Le runner shell exclut récursivement les fichiers et répertoires de credentials courants des patchs et archives workspace ; les tests CI vérifient les chemins imbriqués. La PR #511 est fusionnée : les PR uniquement MCP/documentation/tests MCP ignorent le build web et la Preview Cloudflare, tandis que les PR mixtes conservent les contrôles du site. Le Worker MCP reste désactivé jusqu'à la configuration OAuth/KV/PAT de l'action humaine #469. L'issue #506 concerne uniquement les E2E authentifiés non-production.
+- L'infrastructure MCP distante Cloudflare et ses runners GitHub Actions ne correspondent pas au besoin du propriétaire, qui est de donner à ChatGPT un accès direct à son poste Windows et au dépôt local. Leur retrait est engagé ; aucun déploiement distant n'est à effectuer.
+- La cible est une configuration MCP locale sur le poste, utilisée depuis ChatGPT Desktop ou Codex. ChatGPT dans un navigateur web ne lit pas la configuration MCP locale et ne lance pas directement un serveur STDIO.
+- Aucun serveur MCP spécifique à Namesia ni configuration personnelle du poste n'a vocation à être versionné dans le dépôt. Le connecteur GitHub existant reste indépendant.
 
 ## Optimisation CI des Previews web — 3 décembre 2026
 
-- La PR #511 est fusionnée dans `main`. Un job léger lit les fichiers modifiés d'une PR via l'API GitHub avec `pull-requests: read`. Les PR uniquement documentaires, MCP ou tests MCP ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Les pushes sur `main` et les lancements manuels gardent leur comportement. Le parcours Playwright reste opt-in.
+- La PR #511 est fusionnée dans `main`. Un job léger lit les fichiers modifiés d'une PR via l'API GitHub avec `pull-requests: read`. Les PR uniquement documentaires ou composées de tests hors site ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Les pushes sur `main` et les lancements manuels gardent leur comportement. Le parcours Playwright reste opt-in.
 
 ## Publication institutionnelle — 3 décembre 2026
 

@@ -1,7 +1,7 @@
 # Environnements et secrets
 
-- **Version :** 1.6
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 ## Principe
 
@@ -56,40 +56,3 @@ En cas d'exposition suspectée :
 5. documenter l'incident sans publier la valeur compromise.
 
 La rotation d'un secret n'autorise pas à afficher son ancienne ou sa nouvelle valeur dans le suivi public.
-
-## Secrets et variables du Worker MCP
-
-Le Worker distant `namesia-mcp` est isolé du Worker web. Les noms suivants sont des prérequis de l'action humaine [#469](https://github.com/Nabouna32/Namesia/issues/469) ; aucune valeur réelle ne doit apparaître dans Git, les fichiers de configuration ou les logs.
-
-### Secrets GitHub du dépôt
-
-| Secret | Usage |
-| --- | --- |
-| `NAMESIA_MCP_GITHUB_API_TOKEN` | Fine-grained PAT limité au dépôt `Nabouna32/Namesia` |
-| `NAMESIA_MCP_GITHUB_OAUTH_CLIENT_ID` | Identifiant de la GitHub OAuth App |
-| `NAMESIA_MCP_GITHUB_OAUTH_CLIENT_SECRET` | Secret de la GitHub OAuth App |
-| `CLOUDFLARE_API_TOKEN` | Déploiement Wrangler, déjà utilisé par le Worker web |
-| `CLOUDFLARE_ACCOUNT_ID` | Compte Cloudflare, déjà utilisé par le Worker web |
-
-### Variables GitHub du dépôt
-
-| Variable | Usage |
-| --- | --- |
-| `NAMESIA_MCP_KV_ID` | Identifiant hexadécimal du namespace KV dédié |
-| `NAMESIA_MCP_DEPLOY_ENABLED` | Verrou de déploiement manuel ; doit être explicitement `true` après configuration |
-
-### Secrets Cloudflare du Worker
-
-Le workflow manuel copie les trois secrets GitHub MCP vers les secrets du Worker :
-
-- `NAMESIA_GITHUB_API_TOKEN`
-- `NAMESIA_GITHUB_OAUTH_CLIENT_ID`
-- `NAMESIA_GITHUB_OAUTH_CLIENT_SECRET`
-
-Le fichier Wrangler ne contient qu'un identifiant KV fictif et `MCP_ENABLED=false`. Le workflow remplace l'identifiant par la variable du dépôt, déploie d'abord le Worker désactivé, installe les secrets Cloudflare, puis redéploie avec `MCP_ENABLED=true`. La vérification `/health` doit répondre `ready`.
-
-### Frontière des runners
-
-Les workflows `mcp-runner.yml` et `mcp-playwright.yml` n'injectent **aucun secret du dépôt** dans les commandes shell ou scripts navigateur arbitraires. Le token automatique GitHub n'est pas transmis au processus utilisateur. Les opérations authentifiées sur GitHub passent par le serveur MCP et son PAT ; les outils de gestion des secrets peuvent créer/remplacer (avec chiffrement sealed-box), lister les noms et supprimer, mais ne peuvent pas lire les valeurs existantes.
-
-Ne jamais placer de secret dans les inputs de workflow, les commandes, les scripts Playwright, les patches ou les captures. Les commandes et scripts sont conservés dans les événements GitHub Actions. Les logs retournés par MCP sont filtrés, mais aucune redaction ne peut garantir la suppression de secrets transformés, encodés ou visibles dans une capture. Les identifiants de test destinés aux parcours authentifiés nécessitent une action humaine distincte et un environnement non-production dédié.

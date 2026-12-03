@@ -1,13 +1,13 @@
 # Registre des décisions d'architecture
 
-- **Version :** 1.10
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 Ce registre indexe les décisions d'architecture encore applicables et les décisions historiques dont le contexte conserve une valeur utile.
 
 Une ADR remplacée, retirée ou obsolète n'est pas conservée automatiquement. Sa suppression est possible après vérification des dépendances et transfert des exigences encore applicables vers les documents canoniques.
 
-Les documents canoniques décrivant l'état courant sont accessibles depuis le [README racine](../../README.md). Les guides opérationnels sont [Dependabot](../platform/DEPENDABOT.md), [GitHub Actions](../platform/GITHUB-ACTIONS.md), [Namesia MCP](../platform/NAMESIA-MCP.md), [Supabase](../platform/SUPABASE.md) et [Cloudflare Workers](../platform/CLOUDFLARE-WORKERS.md).
+Les documents canoniques décrivant l'état courant sont accessibles depuis le [README racine](../../README.md). Les guides opérationnels sont [Dependabot](../platform/DEPENDABOT.md), [GitHub Actions](../platform/GITHUB-ACTIONS.md), [Supabase](../platform/SUPABASE.md) et [Cloudflare Workers](../platform/CLOUDFLARE-WORKERS.md).
 
 La politique complète de création, de révision, d'audit et de suppression est définie dans [ADR-MAINTENANCE.md](ADR-MAINTENANCE.md).
 
@@ -53,4 +53,3 @@ Chaque ADR possède un identifiant unique et un statut normalisé. Les 38 décis
 - [ADR-0053 — Compte utilisateur facultatif](ADR-0053-OPTIONAL-USER-ACCOUNTS.md) — `active`
 - [ADR-0055 — Authentification comptes partages](ADR-0055-SHARED-ACCOUNT-PASSWORD-AUTHENTICATION.md) — `active`
 - [ADR-0056 — Mesure agrégée et privée de la recherche](ADR-0056-PRIVACY-PRESERVING-SEARCH-METRICS.md) — `active`
-- [ADR-0057 — Serveur MCP distant de développement](ADR-0057-MCP-REMOTE-DEVELOPER-TOOLS.md) — `active`

@@ -36,9 +36,6 @@ test("Cloudflare Preview runs only when a pull request changes site inputs", () 
     "docs/PROJECT-STATUS.md",
     "docs/platform/GITHUB-ACTIONS.md",
     "README.md",
-    "workers/namesia-mcp/src/index.ts",
-    "tests/namesia-mcp-audit.test.mjs",
-    ".github/workflows/mcp-runner.yml",
     ".github/workflows/ci.yml"
   ]) {
     assert.equal(sitePathPattern.test(path), false, `Non-site path should not trigger a web Preview: ${path}`);
