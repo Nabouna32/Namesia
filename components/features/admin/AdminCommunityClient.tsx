@@ -72,8 +72,8 @@ export function AdminCommunityClient({ readOnly }: Readonly<{ readOnly: boolean 
 
   async function loadMore(kind: "comments" | "reports") {
     if (!queue || loadingMore) return;
-    const commentsOffset = kind === "comments" ? queue.commentsOffset + queue.pendingComments.length : 0;
-    const reportsOffset = kind === "reports" ? queue.reportsOffset + queue.pendingReports.length : 0;
+    const commentsOffset = kind === "comments" ? queue.commentsOffset : 0;
+    const reportsOffset = kind === "reports" ? queue.reportsOffset : 0;
     setLoadingMore(kind);
     setFeedback(null);
 
