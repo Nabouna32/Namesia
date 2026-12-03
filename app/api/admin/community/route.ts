@@ -136,8 +136,8 @@ export async function GET(request: Request) {
       pendingReports,
       commentCount: commentsResult.count,
       reportCount: reportsResult.count,
-      commentsOffset,
-      reportsOffset
+      commentsOffset: commentsOffset + pendingComments.length,
+      reportsOffset: reportsOffset + pendingReports.length
     },
     { headers: { "Cache-Control": "private, no-store" } }
   );
