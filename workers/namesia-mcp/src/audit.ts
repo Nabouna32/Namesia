@@ -1,3 +1,5 @@
+import { redactSensitiveText } from "./core";
+
 export interface McpAuditActor {
   githubLogin: string | null;
   githubUserId: number | null;
@@ -63,7 +65,7 @@ export function createMcpAuditRecord(input: McpAuditRecordInput): McpAuditRecord
     tool: safeText(input.tool, 80),
     action: safeText(input.action, 80),
     ...(input.method ? { method: safeText(input.method, 12).toUpperCase() } : {}),
-    target: safeText(input.target.split(/[?#]/, 1)[0], 512),
+    target: safeText(redactSensitiveText(input.target.split(/[?#]/, 1)[0]), 512),
     actor: {
       githubLogin: input.actor.githubLogin === null
         ? null
