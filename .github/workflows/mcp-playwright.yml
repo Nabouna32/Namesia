@@ -19,7 +19,7 @@ on:
         required: true
         type: string
       script:
-        description: JavaScript asynchrone exécuté avec page, browser, context et outputDir
+        description: Script visible dans l'exécution Actions ; aucun secret ne doit y figurer
         required: true
         type: string
       timeout_minutes:
