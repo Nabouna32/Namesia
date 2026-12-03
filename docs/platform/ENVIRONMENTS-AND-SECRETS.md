@@ -1,7 +1,7 @@
 # Environnements et secrets
 
-- **Version :** 1.6
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 ## Principe
 
