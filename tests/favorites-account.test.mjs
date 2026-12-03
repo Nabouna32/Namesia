@@ -39,3 +39,12 @@ test("la table des favoris est protégée par des policies de propriété et de 
   assert.match(migration, /p\.status = 'publie'/);
   assert.doesNotMatch(migration, /to anon/);
 });
+
+
+test("les Snackbars avec action restent visibles jusqu’à une action ou une fermeture explicite", () => {
+  assert.match(button, /if \(feedback !== "limit"\) return;/);
+  assert.match(button, /window\.setTimeout\(\(\) => setFeedback\(null\), 4000\)/);
+  assert.doesNotMatch(button, /10000/);
+  assert.equal((button.match(/dismissAction=\{<IconButton label="Fermer"/g) ?? []).length, 2);
+  assert.equal((button.match(/<Icon name="close" size=\{24\} \/>/g) ?? []).length, 2);
+});
