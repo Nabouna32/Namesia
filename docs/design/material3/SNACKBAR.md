@@ -1,8 +1,8 @@
 # Audit Material 3 — Snackbar
 
-- **Statut :** non-audité
-- **Version :** 1.4
-- **Mis à jour le :** 2026-11-29 21:10:09 (Europe/Paris)
+- **Statut :** partiel
+- **Version :** 1.6
+- **Mis à jour le :** 2026-12-03 09:32:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -11,56 +11,62 @@
 - [`Snackbar.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Snackbar.kt)
 - [`SnackbarTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SnackbarTokens.kt)
 - [`ElevationTokens.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt)
+- [`ComposeMaterial3Flags.kt`](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ComposeMaterial3Flags.kt)
 
-## Implémentation Namesia
+## Contrat AndroidX vérifié
 
-- `components/material3/Snackbar.tsx`
-- `components/material3/Snackbar.module.css`
+La primitive AndroidX est uniquement visuelle : l'hôte et le cycle de vie relèvent de `SnackbarHostState` / `SnackbarHost`. Son API expose `action`, `dismissAction` et `actionOnNewLine`.
 
-## Contrôles existants
+| Point | Valeur AndroidX 1.5.0 |
+|---|---|
+| Conteneur par défaut | `InverseSurface`, contenu `InverseOnSurface` |
+| Action / fermeture | `InversePrimary` / `InverseOnSurface` |
+| Typographie | `BodyMedium` pour le message, `LabelLarge` pour l'action |
+| Forme / élévation | `CornerExtraSmall` (4 dp), `Level3` (6 dp) |
+| Dimensions | largeur maximale 600 dp ; hauteur minimale 48 dp sur une ligne, 68 dp pour un message sur deux lignes |
+| Espacements | début 16 dp ; fin 8 dp sans fermeture, 0 dp avec fermeture ; espacement du texte 8 dp |
+| Ligne simple | le drapeau `isSnackbarStylingFixEnabled` vaut `false` par défaut ; le chemin actif utilise `LegacySnackbarVerticalPadding = 6 dp` |
+| Action sur une nouvelle ligne | le chemin historique aligne le texte sur une première baseline à 30 dp et conserve 12 dp sous le texte |
 
-- `tests/ui-components.test.mjs`
-- `tests/design-source-pins.test.mjs`
+Les 14 dp de padding vertical de la nouvelle implémentation ne sont pas la valeur par défaut du commit épinglé : elle n'est activée que lorsque le drapeau expérimental est explicitement passé à `true`. La hauteur de 68 dp concerne un message de deux lignes dans le layout sur une ligne ; ce n'est pas la hauteur totale garantie du layout `actionOnNewLine`.
 
-## Portée de la Snackbar dans le parcours Favoris
+Une Snackbar qui propose une action ne doit pas expirer automatiquement. La navigation du focus clavier, à elle seule, ne compte pas comme une action. Pour une Snackbar indéfinie, AndroidX recommande une affordance de fermeture supplémentaire.
 
-La primitive `Snackbar` ne gère pas elle-même un hôte ni une durée de vie ; AndroidX Compose sépare le visuel `Snackbar` de `SnackbarHostState` et de `SnackbarHost`. Dans le parcours Favoris, le composant métier pilote l'affichage temporaire (10 secondes lorsqu'une action est proposée, 4 secondes sans action pour l'adaptation Web), l'action de connexion unique, sans bouton de fermeture supplémentaire. La Snackbar est positionnée au-dessus de la NavigationBar sur compact et dans la zone de contenu sur medium/expanded. Cette gestion locale ne constitue pas encore un hôte global partagé ; ne pas la généraliser sans audit du cycle de vie, de la file de messages, de l'accessibilité et des ancrages.
+## Port Namesia et corrections
 
-## Contrat à auditer
+- `components/material3/Snackbar.tsx` conserve les slots `action`, `dismissAction` et `actionOnNewLine`. Les rôles HTML `status` / `alert` sont l'adaptation d'annonce Web ; l'annonce et le maintien du focus restent à vérifier avec les technologies d'assistance.
+- `Snackbar.module.css` utilise désormais 600 px de largeur maximale, 6 px de padding vertical sur une ligne, aucun espacement artificiel entre les slots action/fermeture et supprime le padding final lorsqu'une fermeture est présente.
+- Les variantes `success`, `warning`, `info` et `error` sont des extensions sémantiques Namesia explicites ; elles ne sont pas présentées comme des variantes de couleur AndroidX Snackbar.
+- `FavoriteButton` ne programme plus de disparition automatique pour les Snackbars avec action (« Se connecter », « Annuler »). Elles disposent d'un bouton de fermeture accessible ; le message sans action signalant la limite garde une durée de 4 secondes.
+- Le parcours Favoris place la Snackbar au-dessus de la NavigationBar sur compact et dans la zone de contenu sur medium/expanded. Il n'existe pas d'hôte global partagé ; ne pas en créer un sans audit du cycle de vie, de la file de messages, de l'accessibilité et des ancrages.
 
-**Prochaine vérification :** Auditer une/deux lignes, action, dismiss, couleurs, élévation, durée et annonce accessible.
+## Contrôles
 
-Relever l'API et l'anatomie, variantes, dimensions, formes, couleurs, typographie, élévation, états repos/survol/focus/pression/sélection/désactivé, ripple, sémantique HTML, accessibilité clavier et tactile, thèmes clair/sombre et viewports 320/390/600/840/1280 px. Marquer explicitement les états non applicables.
+- `tests/design-contract.test.mjs` — dimensions, espacements, classes et correspondance des tokens.
+- `tests/favorites-account.test.mjs` — durée des messages et présence de la fermeture.
+- `tests/e2e/public-pages.spec.mjs` — ouverture, action et fermeture de la Snackbar sur une fiche publique ; le parcours E2E reste opt-in.
 
-## Tableau de comparaison
+## Matrice et écarts restants
 
-| Point | AndroidX | Namesia | Écart / justification | Preuve |
-|---|---|---|---|---|
-| Anatomie et API | À relever | À relever | À auditer | |
-| Variantes | À relever | À relever | À auditer | |
-| Géométrie et forme | À relever | À relever | À auditer | |
-| Typographie et couleurs | À relever | À relever | À auditer | |
-| États et ripple | À relever | À relever | À auditer | |
-| Sémantique et accessibilité | À relever | À relever | À auditer | |
-| Responsive et thèmes | À relever | À relever | À auditer | |
+| Point | AndroidX | Namesia | Écart / justification |
+|---|---|---|---|
+| Anatomie | message, action facultative, fermeture facultative | mêmes slots React | adaptation DOM ; un seul conteneur sémantique |
+| Couleurs | inverse-surface / inverse-on-surface / inverse-primary | tokens M3 par défaut, extensions de sévérité explicites | extensions Namesia non standard |
+| Géométrie | max 600 dp, min 48 dp, 68 dp pour deux lignes, coins 4 dp | 600 px, 48 px, layout fluide | conversion dp/px Web documentée |
+| Action et fermeture | slots adjacents, fermeture optionnelle | slots adjacents, classe de padding final conditionnelle | géométrie ciblée par tests statiques |
+| Durée | action = pas d'expiration automatique | action persistante jusqu'à action/fermeture | le message sans action garde 4 s |
+| `actionOnNewLine` | alignement de baseline AndroidX | composition flex Web existante | comparaison de baseline et de hauteur encore nécessaire |
+| Accessibilité | annonce et focus via l'hôte Compose | `status` / `alert`, fermeture nommée | annonces réelles, focus prolongé et lecteur d'écran non audités |
+| Responsive | largeur max 600 dp, contenu adaptatif | 320–1280 px et ancrage métier | captures clair/sombre et tailles medium/expanded à réinspecter |
 
 ## Preuves et conclusion
 
-Aucune capture n'est validée par la création de cette fiche. Ajouter uniquement des captures réellement inspectées, avec viewport, thème, état, SHA Namesia, run CI et Preview.
+La capture du 29 novembre 2026 sur HEAD `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61` est une preuve historique uniquement : elle montre une Snackbar de connexion sur 320 px, mais ne couvre pas les corrections de cette PR. Elle ne permet pas de déclarer le composant conforme.
 
-- **SHA audité :** non renseigné
-- **CI / Preview :** non renseignés
-- **Captures inspectées :** aucune
+- **SHA visuellement audité :** non renseigné
+- **CI / Preview du présent changement :** à compléter après validation du SHA exact
+- **Captures actuelles inspectées :** aucune
 
-Le statut reste `non-audité`. Une source citée ou une CI verte ne suffit pas à déclarer le composant conforme.
+Le statut reste `partiel`. La conformité exige une revue des captures Preview actuelles en clair/sombre, sur compact/medium/expanded, avec message une/deux lignes, action et fermeture ; il faut aussi vérifier le focus prolongé et les annonces avec lecteur d'écran.
 
-**Action suivante :** Auditer une/deux lignes, action, dismiss, couleurs, élévation, durée et annonce accessible.
-
-
-## Validation Preview — 29 novembre 2026
-
-- Artefact [15327328258](https://github.com/Nabouna32/Namesia/actions/runs/46304635566/artifacts/15327328258), HEAD `3ca279fe8a6cf0e449bc51fbbdc1ea4f858b9e61`.
-- Capture `fiche-alice-favori-snackbar-mobile-etroit.png` : message lisible sur deux lignes, action unique « Se connecter », sans bouton de fermeture supplémentaire, au-dessus de la NavigationBar.
-- La Snackbar ne provoque pas de déplacement de la fiche ; son recouvrement temporaire du contenu inférieur correspond à son ancrage flottant. L'action et la présence du message sont couvertes par Playwright.
-- Limites : le délai de disparition, le focus prolongé, les annonces des technologies d'assistance et les interruptions restent à auditer. Statut `partiel`.
-
+**Action suivante :** inspecter les captures de Preview du SHA livré et vérifier le comportement réel de `actionOnNewLine`, les annonces et le focus avec les technologies d'assistance.

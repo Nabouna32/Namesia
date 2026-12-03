@@ -24,6 +24,7 @@ const fiche = await readFile(join(root, "lib/fiche-prenom.ts"), "utf8");
 const schema = await readFile(join(root, "schemas/fiche-prenom.schema.json"), "utf8");
 const messageComponent = await readFile(join(root, "components/material3/Snackbar.tsx"), "utf8");
 const messageStyles = await readFile(join(root, "components/material3/Snackbar.module.css"), "utf8");
+const favoriteButtonStyles = await readFile(join(root, "components/features/favorites/FavoriteButton.module.css"), "utf8");
 const composantsDoc = await readFile(join(root, "docs/design/COMPONENTS.md"), "utf8");
 const designDoc = await readFile(join(root, "docs/design/NAVIGATION-AND-RESPONSIVE.md"), "utf8");
 const architectureDoc = await readFile(join(root, "docs/ARCHITECTURE.md"), "utf8");
@@ -364,7 +365,8 @@ test("les rayons suivent les tokens ou les valeurs AndroidX source-vérifiées",
   assert.ok(!allCss.replace(checkboxStyles, "").includes("var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;"));
   const navigationItemRule = globalCss.match(/\.navigation-item\s*\{[^}]*\}/s)?.[0] ?? "";
   assert.match(navigationItemRule, /gap:\s*6px/);
-  const spacingCss = styles.filter(({ path }) => path !== "components/material3/ListItem.module.css").map(({ content }) => content).join("\n").replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
+  // Les 6 dp de padding vertical de Snackbar sont une exception AndroidX explicitement vérifiée.
+  const spacingCss = styles.filter(({ path }) => path !== "components/material3/ListItem.module.css" && path !== "components/material3/Snackbar.module.css").map(({ content }) => content).join("\n").replace(navigationItemRule, navigationItemRule.replace(/gap:\s*6px;/, ""));
   const spacingPattern = /^\s*((?:margin|padding)(?:-(?:top|right|bottom|left|block|inline))?|gap|row-gap|column-gap)\s*:\s*([^;]+);/gm;
   for (const match of spacingCss.matchAll(spacingPattern)) {
     for (const pixel of match[2].matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
@@ -410,7 +412,12 @@ test("les couleurs sémantiques sont des extensions M3 avec annonces accessibles
   assert.match(messageStyles, /--md-sys-color-error-container/);
   assert.match(messageStyles, /--md-sys-color-on-error-container/);
   assert.match(messageStyles, /min-height:\s*48px/);
-  assert.match(messageStyles, /max-width:\s*560px/);
+  assert.match(messageStyles, /max-width:\s*600px/);
+  assert.match(messageStyles, /padding-block:\s*6px/);
+  assert.match(messageStyles, /\.hasDismissAction\s*\{[^}]*padding-inline-end:\s*0/s);
+  assert.match(messageStyles, /\.actions\s*\{[^}]*gap:\s*0/s);
+  assert.match(messageComponent, /dismissAction \? styles\.hasDismissAction/);
+  assert.match(favoriteButtonStyles, /width: min\(600px, calc\(100vw - 128px\)\)/);
   assert.match(messageStyles, /corner-extra-small/);
   assert.match(messageStyles, /md-sys-color-inverse-surface/);
   assert.match(messageStyles, /md-sys-color-inverse-on-surface/);
@@ -429,7 +436,7 @@ test("les couleurs sémantiques sont des extensions M3 avec annonces accessibles
   assert.match(messageStyles, /\.actionOnNewLine/);
   assert.match(messageStyles, /min-height: 68px/);
   assert.match(messageStyles, /width: 100%/);
-  assert.match(messageStyles, /max-width: 560px/);
+  assert.match(messageStyles, /max-width: 600px/);
   assert.match(messageComponent, /role={urgent \? "alert" : "status"}/);
   assert.doesNotMatch(allCss, /--md-sys-color-(?:success|warning|info)\b/);
 });

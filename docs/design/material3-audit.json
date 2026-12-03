@@ -543,15 +543,19 @@
       "androidxSources": [
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Snackbar.kt",
         "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SnackbarTokens.kt",
-        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt"
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ElevationTokens.kt",
+        "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ComposeMaterial3Flags.kt"
       ],
       "existingChecks": [
-        "tests/ui-components.test.mjs",
+        "tests/design-contract.test.mjs",
+        "tests/favorites-account.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "e2eChecks": [],
-      "auditStatus": "non-audité",
-      "nextAudit": "Snackbar 320 px inspectée : action unique, message lisible, pas de close supplémentaire, ancrage au-dessus de la NavigationBar. Durées 10 s avec action et 4 s sans action. Auditer encore le focus prolongé, l'annonce, le timing réel et les interruptions.",
+      "e2eChecks": [
+        "tests/e2e/public-pages.spec.mjs"
+      ],
+      "auditStatus": "partiel",
+      "nextAudit": "Comparer les captures Preview actuelles en clair/sombre sur compact, medium et expanded ; vérifier le baseline de actionOnNewLine, le focus prolongé, les annonces lecteur d'écran et les interruptions. La largeur 600 dp, les espacements de slots et la persistance des actions sont maintenant alignés sur le contrat AndroidX.",
       "auditDocument": "docs/design/material3/SNACKBAR.md"
     },
     {
@@ -658,5 +662,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-02 22:06:00 Europe/Paris"
+  "updatedAt": "2026-12-03 09:32:00 Europe/Paris"
 }

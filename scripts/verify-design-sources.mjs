@@ -54,6 +54,11 @@ const sources = [
     markers: ["Snackbar", "SnackbarTokens", "actionOnNewLine", "dismissAction", "OneRowSnackbar", "NewLineButtonSnackbar", "SnackbarTokens.SingleLineContainerHeight", "SnackbarTokens.TwoLinesContainerHeight", "SnackbarTokens.ActionLabelTextColor", "SnackbarTokens.ActionLabelTextFont", "SnackbarTokens.SupportingTextFont"],
   },
   {
+    name: "AndroidX Snackbar styling flag",
+    url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ComposeMaterial3Flags.kt",
+    markers: ["isSnackbarStylingFixEnabled: Boolean = false"],
+  },
+  {
     name: "AndroidX Checkbox tokens",
     url: "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/CheckboxTokens.kt",
     markers: ["get() = 18.0.dp", "get() = 40.0.dp", "StateLayerShape", "ShapeKeyTokens.CornerFull", "StateLayerSize", "FocusIndicatorColor", "ColorSchemeKeyTokens.Secondary", "UnselectedFocusOutlineColor", "ColorSchemeKeyTokens.OnSurface", "UnselectedHoverOutlineColor", "UnselectedPressedOutlineColor", "UnselectedDisabledContainerOpacity = 0.38f"],
@@ -407,7 +412,7 @@ async function verifySourcesWithLimit(items, concurrency) {
 
 const verifiedSources = [...sources, ...googleIconSources, ...additionalAndroidxSources, ...interactionAndroidxSources, apiCatalogSource];
 const androidxSourceCount = verifiedSources.filter(({ name }) => name.startsWith("AndroidX ")).length;
-assert.equal(androidxSourceCount, 78, "Le registre doit vérifier exactement les 78 fichiers AndroidX documentés, dont le snapshot API public");
+assert.equal(androidxSourceCount, 79, "Le registre doit vérifier exactement les 79 fichiers AndroidX documentés, dont le snapshot API public");
 assert.equal(googleIconSources.length, 14, "Le registre doit vérifier les 14 glyphes Material Symbols utilisés");
 
 const verifiedContents = await verifySourcesWithLimit(verifiedSources, 4);

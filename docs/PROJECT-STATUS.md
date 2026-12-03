@@ -1,10 +1,14 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.96
-- **Mis à jour le :** 2026-12-03 09:19:00 (Europe/Paris)
+- **Version :** 5.98
+- **Mis à jour le :** 2026-12-03 09:32:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
+
+## Snackbar Material 3 — correction de durée et géométrie — 3 décembre 2026
+
+- La Snackbar suit les 600 dp de largeur maximale AndroidX et les espacements conditionnels de ses slots. Les messages avec action (« Se connecter », « Annuler ») ne disparaissent plus après un délai arbitraire : ils restent visibles jusqu’à l’action ou à la fermeture explicite. Le message sans action conserve 4 secondes. Le statut de conformité reste partiel tant que les captures Preview actuelles et les annonces lecteur d’écran ne sont pas inspectées.
 
 ## Administration — pagination de la modération — 3 décembre 2026
 
