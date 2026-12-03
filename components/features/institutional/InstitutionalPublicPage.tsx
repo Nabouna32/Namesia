@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { PublicInstitutionalContent, InstitutionalPageKey } from "@/lib/public-institutional-content";
 import { INSTITUTIONAL_PUBLIC_PAGES, isInstitutionalPageComplete } from "@/lib/public-institutional-content";
 import styles from "./InstitutionalPublicPage.module.css";
@@ -17,7 +18,7 @@ export function InstitutionalPublicPage({
       <div className={`container catalogue ${styles.content}`}>
         <nav className="breadcrumb" aria-label="Fil d’Ariane">
           <ol>
-            <li><a className="inline-link" href="/">Accueil</a></li>
+            <li><Link className="inline-link" href="/">Accueil</Link></li>
             <li aria-current="page">{definition.title}</li>
           </ol>
         </nav>
