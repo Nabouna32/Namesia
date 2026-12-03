@@ -23,6 +23,10 @@ export type PendingReport = {
 export type CommunityQueue = {
   pendingComments: PendingComment[];
   pendingReports: PendingReport[];
+  commentCount: number;
+  reportCount: number;
+  commentsOffset: number;
+  reportsOffset: number;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -41,6 +45,14 @@ function readDate(record: Record<string, unknown>, key: string): string {
   const value = readString(record, key);
   if (!Number.isFinite(Date.parse(value))) {
     throw new Error(`La date « ${key} » est invalide.`);
+  }
+  return value;
+}
+
+function readCount(record: Record<string, unknown>, key: string): number {
+  const value = record[key];
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error(`Le compteur « ${key} » est invalide.`);
   }
   return value;
 }
@@ -110,6 +122,10 @@ export function parseCommunityQueue(value: unknown): CommunityQueue {
 
   return {
     pendingComments: readPendingComments(value.pendingComments),
-    pendingReports: readPendingReports(value.pendingReports)
+    pendingReports: readPendingReports(value.pendingReports),
+    commentCount: readCount(value, "commentCount"),
+    reportCount: readCount(value, "reportCount"),
+    commentsOffset: readCount(value, "commentsOffset"),
+    reportsOffset: readCount(value, "reportsOffset")
   };
 }
