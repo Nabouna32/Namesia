@@ -208,6 +208,10 @@ test("les fiches restent consultables sans compte et les favoris ouvrent une Sna
       if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
         await page.screenshot({ path: testInfo.outputPath("fiche-alice-favori-snackbar-mobile-etroit.png") });
       }
+      const dismissAction = loginSnackbar.getByRole("button", { name: "Fermer", exact: true });
+      await expect(dismissAction).toBeVisible();
+      await dismissAction.click();
+      await expect(loginSnackbar).toBeHidden();
     }
 
     const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
