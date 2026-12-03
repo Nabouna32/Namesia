@@ -27,7 +27,7 @@ export interface McpAuditRecord {
   tool: string;
   action: string;
   method?: string;
-  target:
+  target: string;
   actor: McpAuditActor;
   status: "success" | "failure";
   durationMs: number;
