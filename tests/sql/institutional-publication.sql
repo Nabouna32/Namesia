@@ -27,6 +27,7 @@ set local role authenticated;
 do $$
 declare
   v_public jsonb;
+  v_public_key_count integer;
 begin
   if auth.uid() is null then
     raise exception 'Expected an authenticated admin JWT';
@@ -103,7 +104,11 @@ begin
     raise exception 'Publication must expose its timestamp';
   end if;
 
-  if pg_catalog.jsonb_object_length(v_public -> 'content') <> 25 then
+  select pg_catalog.count(*)
+  into v_public_key_count
+  from pg_catalog.jsonb_object_keys(v_public -> 'content');
+
+  if v_public_key_count <> 25 then
     raise exception 'The public snapshot must contain exactly the 25 whitelisted fields';
   end if;
 
