@@ -1,10 +1,9 @@
 .snackbar {
   display: flex;
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   min-height: 48px;
   align-items: center;
-  gap: 8px;
   margin: 0;
   padding: 0 8px 0 16px;
   border-radius: var(--md-sys-shape-corner-extra-small);
@@ -20,14 +19,18 @@
 .message {
   flex: 1 1 auto;
   min-width: 0;
-  padding-block: 12px;
+  padding-block: 6px;
 }
 
 .actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: 0;
+}
+
+.hasDismissAction {
+  padding-inline-end: 0;
 }
 
 .action {
