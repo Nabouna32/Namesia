@@ -330,7 +330,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
             )}
 
             {missingPublicationFields.length > 0 && (
-              <div className={styles.missingFields}>
+              <div className={styles.institutionalMissingFields}>
                 <p>Champs à compléter avant publication :</p>
                 <ul>
                   {missingPublicationFields.map((field) => <li key={field}>{field}</li>)}
