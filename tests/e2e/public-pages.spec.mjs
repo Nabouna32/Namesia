@@ -205,13 +205,13 @@ test("les fiches restent consultables sans compte et les favoris ouvrent une Sna
       const loginAction = loginSnackbar.getByRole("link", { name: "Se connecter", exact: true });
       await expect(loginAction).toHaveAttribute("href", viewport.name === "mobile-etroit" ? "/compte?redirect=%2Fprenoms%2Falice%3Fretour_vue%3Dcatalogue%26retour_q%3Dali" : "/compte?redirect=%2Fprenoms%2Falice");
       await expect(loginSnackbar).toHaveCSS("position", "fixed");
+      if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
+        await page.screenshot({ path: testInfo.outputPath("fiche-alice-favori-snackbar-mobile-etroit.png") });
+      }
       const dismissAction = loginSnackbar.getByRole("button", { name: "Fermer", exact: true });
       await expect(dismissAction).toBeVisible();
       await dismissAction.click();
       await expect(loginSnackbar).toBeHidden();
-      if (process.env.PLAYWRIGHT_DIAGNOSTICS === "true") {
-        await page.screenshot({ path: testInfo.outputPath("fiche-alice-favori-snackbar-mobile-etroit.png") });
-      }
     }
 
     const returnLink = page.getByRole("link", { name: "Retour au catalogue", exact: true });
