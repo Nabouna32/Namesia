@@ -48,6 +48,13 @@ test("la récupération inter-appareils valide un jeton à usage unique et perme
   assert.match(accountClient, /setMode\("recovery"\)/);
   assert.match(accountClient, /setMode\("forgot"\)/);
   assert.match(accountClient, /Demander un nouveau lien/);
+  assert.match(accountClient, /session && mode === "recovery" \? \(/);
+  assert.match(accountClient, /account-recovery-password/);
+  assert.match(accountClient, /account-recovery-confirm-password/);
+  assert.match(accountClient, /Réinitialiser mon mot de passe/);
+  const recoveryForm = accountClient.split('session && mode === "recovery" ? (')[1]?.split(') : session && mode !== "recovery"')[0];
+  assert.ok(recoveryForm);
+  assert.doesNotMatch(recoveryForm, /account-email|Se connecter/);
 });
 
 test("le changement d’adresse e-mail exige une réauthentification et une confirmation", async () => {
