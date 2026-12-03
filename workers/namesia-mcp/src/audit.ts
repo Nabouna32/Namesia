@@ -83,7 +83,7 @@ export function createMcpAuditRecord(input: McpAuditRecordInput): McpAuditRecord
     durationMs: Math.max(0, Math.round(input.durationMs))
   };
 
-  if (Number.isInteger(input.httpStatus) && input.httpStatus >= 100 && input.httpStatus <= 599) {
+  if (typeof input.httpStatus === "number" && Number.isInteger(input.httpStatus) && input.httpStatus >= 100 && input.httpStatus <= 599) {
     record.httpStatus = input.httpStatus;
   }
 
