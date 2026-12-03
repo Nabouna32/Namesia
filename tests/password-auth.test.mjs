@@ -30,7 +30,8 @@ test("les comptes Namesia utilisent une authentification e-mail et mot de passe"
   assert.match(applicationSource, /verifyOtp\(\{[\s\S]*token_hash: recoveryTokens\[0\],[\s\S]*type: "recovery"/);
   assert.match(applicationSource, /recoveryFragment\.getAll\("token_hash"\)/);
   assert.match(applicationSource, /history\.replaceState/);
-  assert.match(applicationSource, /recoveryFragment\.has\("token_hash"\)/);\n  assert.match(applicationSource, /recoveryUrl\.hash = ""/);\n  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
+  assert.match(applicationSource, /recoveryFragment\.has\("token_hash"\)/);
+  assert.match(applicationSource, /recoveryUrl\.hash = ""/);\n  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
   assert.match(applicationSource, /recoveryTypes\[0\] !== "recovery"/);
   assert.match(applicationSource, /invalide, expiré ou déjà utilisé/);
   assert.doesNotMatch(applicationSource, /signInWithOtp/);
