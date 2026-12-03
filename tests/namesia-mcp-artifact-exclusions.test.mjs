@@ -12,7 +12,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 const workflow = readFileSync(new URL("../.github/workflows/mcp-runner.yml", import.meta.url), "utf8");
-const tarCommand = workflow.match(/tar -czf artifacts\\/workspace\\.tar\\.gz \\\\\n([\\s\\S]*?)\\n\\s+\\./);
+const tarCommand = workflow.match(/tar -czf artifacts\/workspace\.tar\.gz \\\n([\s\S]*?)\n\s+\./);
 
 assert.ok(tarCommand, "The runner workflow must define a workspace archive command");
 
@@ -84,7 +84,7 @@ test("MCP workspace archives exclude nested credential files and directories", (
 
     const entries = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" })
       .split("\n")
-      .map((entry) => entry.replace(/^\\.\\//, ""))
+      .map((entry) => entry.replace(/^\.\//, ""))
       .filter(Boolean);
 
     for (const secretPath of secretFiles) {
