@@ -46,11 +46,3 @@ Le workflow commit automatiquement le lockfile généré sur la branche de maint
 5. Les alertes GitHub correspondantes sont effectivement closes.
 
 Ne pas retirer les correctifs sur la seule base d'une plage semver théorique ou d'une mise à jour du manifeste : contrôler le lockfile et l'état des alertes.
-
-## Lockfile du Worker MCP
-
-Le serveur MCP est un paquet autonome dans `workers/namesia-mcp/` : il possède son propre `package.json` et son propre `package-lock.json`. Ses dépendances exactes (`agents`, `@modelcontextprotocol/server`, `@cloudflare/workers-oauth-provider`, `libsodium-wrappers`, `fflate`, `zod`, Wrangler et TypeScript) ne sont pas ajoutées au runtime ni au manifeste de l'application web.
-
-Le workflow [`refresh-dependency-lock.yml`](../.github/workflows/refresh-dependency-lock.yml) régénère les deux lockfiles sur une branche de maintenance `chore/refresh-*`, puis vérifie l'installation. La CI MCP installe uniquement le paquet isolé avec `npm ci --prefix workers/namesia-mcp`. Les mises à jour du Worker ne doivent pas modifier le lockfile racine sans besoin explicite.
-
-Le paquet MCP déclare aussi une politique `allowScripts` versionnée : seuls les scripts d'installation épinglés de `esbuild@0.28.2` et `workerd@1.20261123.1`, requis par Wrangler, sont autorisés ; `core-js-pure` est explicitement refusé. Ne pas remplacer cette liste par une approbation globale de tous les scripts npm.
