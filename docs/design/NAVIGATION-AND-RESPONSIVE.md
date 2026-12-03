@@ -1,7 +1,7 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.12
-- **Mis à jour le :** 2026-12-03 08:46:19 (Europe/Paris)
+- **Version :** 1.13
+- **Mis à jour le :** 2026-12-03 09:38:00 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
@@ -9,6 +9,8 @@ Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](
 ## Barre supérieure compacte à 320–359 px
 
 Le logo complet reste affiché dans la barre supérieure ; ses dimensions sont réduites à 116 × 24 px dans cette plage, en conservant son ratio source, pour préserver simultanément la marque et l'action « Mon compte » sans débordement horizontal. Cette adaptation de l'identité de marque est documentée comme règle responsive Namesia, pas comme un token AndroidX. Le libellé de compte conserve sa cible tactile et ne passe pas à la ligne.
+
+Le viewport est déclaré avec `viewport-fit=cover`. Le `TopAppBar` consomme donc `safe-area-inset-top`, `safe-area-inset-left` et `safe-area-inset-right` : la barre remplit la zone système, tandis que son contenu conserve 64 px de hauteur utile. Le lien d'évitement est également décalé sous l'encoche. La navigation basse continue de consommer séparément `safe-area-inset-bottom`. Ce sont les insets Web qui reproduisent les côtés horizontal + haut de `TopAppBarDefaults.windowInsets` AndroidX.
 
 ## 4. Navigation adaptative
 
