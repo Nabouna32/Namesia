@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.91
-- **Mis à jour le :** 2026-12-03 08:43:37 (Europe/Paris)
+- **Version :** 5.92
+- **Mis à jour le :** 2026-12-03 08:47:58 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -10,8 +10,8 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - La migration Supabase `20261203072829_publish_institutional_content` est appliquée. Les RPC de publication et de retrait vérifient l'administrateur, l'origine de production et une confirmation explicite ; 21 champs indispensables doivent être renseignés et la paire DPO reste facultative mais cohérente.
 - L'administration expose désormais la publication et le retrait séparés du brouillon. Une modification ultérieure du brouillon ne change pas la version publique avant une nouvelle publication. Les pages À propos, Mentions légales et Confidentialité consomment exclusivement le snapshot public ; elles restent non indexables si leurs champs requis sont incomplets et ne sont ajoutées au sitemap qu'une fois complètes.
-- Le test SQL transactionnel de publication a été lancé sur le projet actif avec rollback. Les types TypeScript ont été régénérés depuis le schéma actif. Aucun contenu institutionnel réel n'a été publié ; l'issue humaine [#430](https://github.com/Nabouna32/Namesia/issues/430) reste ouverte jusqu'à vérification des informations par le propriétaire.
-- Chantier applicatif en cours sur la branche `feat/institutional-publication`, suivi dans l'issue [#497](https://github.com/Nabouna32/Namesia/issues/497). CI et Preview restent à confirmer sur le HEAD final.
+- Le test SQL transactionnel de publication a été exécuté avec succès dans une transaction annulée ; le snapshot public a été vérifié vide après rollback. Les types TypeScript ont été régénérés depuis le schéma actif. Aucun contenu institutionnel réel n'a été publié ; l'issue humaine [#430](https://github.com/Nabouna32/Namesia/issues/430) reste ouverte jusqu'à vérification des informations par le propriétaire.
+- La [PR #509](https://github.com/Nabouna32/Namesia/pull/509) porte le chantier de l'issue [#497](https://github.com/Nabouna32/Namesia/issues/497). CI et Preview doivent être validées sur le SHA final avant fusion.
 
 ## Produit
 
