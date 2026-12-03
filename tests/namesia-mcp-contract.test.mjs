@@ -75,13 +75,13 @@ test("arbitrary runners do not receive repository secrets", async () => {
   assert.match(mcpWorkflow, /vars\.NAMESIA_MCP_DEPLOY_ENABLED == 'true'/);
   assert.match(mcpWorkflow, /MCP_ENABLED = "false"/);
   assert.match(mcpWorkflow, /MCP_ENABLED = "true"/);
-  assert.match(shell, /:\\(exclude,glob\\)\\*\\*\\/\\.env\\*/);
-  assert.match(shell, /--exclude='\\*\\/\\.env\\*'/);
-  assert.match(shell, /--exclude='\\*\\/\\.ssh\\/\\*\\*'/);
-  assert.match(shell, /--exclude='\\*\\/\\.aws\\/\\*\\*'/);
+  assert.match(shell, /:\(exclude,glob\)\*\*\/\.env\*/);
+  assert.match(shell, /--exclude='\*\/\.env\*'/);
+  assert.match(shell, /--exclude='\*\/\.ssh\/\*\*'/);
+  assert.match(shell, /--exclude='\*\/\.aws\/\*\*'/);
   assert.match(audit, /namesia_mcp_audit/);
   assert.match(audit, /logMcpAuditRecord/);
-  assert.doesNotMatch(audit, /command\\?:|script\\?:|secretValue\\?:/);
+  assert.doesNotMatch(audit, /command\?:|script\?:|secretValue\?:/);
 });
 
 test("MCP-only changes do not trigger the web build or production deployment", async () => {
