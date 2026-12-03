@@ -70,7 +70,8 @@ export async function githubApiRequest(
   env: Env,
   method: GitHubMethod,
   path: string,
-  body?: unknown
+  body?: unknown,
+  toolName = "github_api_request"
 ): Promise<GitHubApiResult> {
   if (!env.NAMESIA_GITHUB_API_TOKEN) {
     throw new Error("The Namesia GitHub API token is not configured");
@@ -143,7 +144,9 @@ export async function githubApiRequest(
     logMcpAuditRecord(createMcpAuditRecord({
       timestamp: new Date().toISOString(),
       requestId: auditRequestId,
-      action: `github_api_${method.toLowerCase()}`,
+      tool: toolName,
+      action: "github_api_request",
+      method,
       target: url.pathname,
       actor,
       status: response.ok ? "success" : "failure",
@@ -164,7 +167,9 @@ export async function githubApiRequest(
     logMcpAuditRecord(createMcpAuditRecord({
       timestamp: new Date().toISOString(),
       requestId: auditRequestId,
-      action: `github_api_${method.toLowerCase()}`,
+      tool: toolName,
+      action: "github_api_request",
+      method,
       target: url.pathname,
       actor,
       status: "failure",
