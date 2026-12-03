@@ -45,8 +45,6 @@ test("la récupération inter-appareils valide un jeton à usage unique et perme
   assert.match(accountClient, /type: "recovery"/);
   assert.match(accountClient, /window\.history\.replaceState/);
   assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
-  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
-  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
   assert.match(accountClient, /setMode\("recovery"\)/);
   assert.match(accountClient, /setMode\("forgot"\)/);
   assert.match(accountClient, /Demander un nouveau lien/);
