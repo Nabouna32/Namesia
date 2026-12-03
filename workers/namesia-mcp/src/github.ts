@@ -152,7 +152,9 @@ export async function githubApiRequest(
       status: response.ok ? "success" : "failure",
       durationMs: Date.now() - startedAt,
       httpStatus,
-      previousSha: readSha(body),
+      previousSha: /\\/contents\\//.test(url.pathname) && (method === "PUT" || method === "DELETE")
+        ? readSha(body)
+        : undefined,
       resultSha: readSha(parsedBody),
       workflowRequestId: readWorkflowRequestId(body)
     }));
@@ -175,7 +177,9 @@ export async function githubApiRequest(
       status: "failure",
       durationMs: Date.now() - startedAt,
       httpStatus,
-      previousSha: readSha(body),
+      previousSha: /\\/contents\\//.test(url.pathname) && (method === "PUT" || method === "DELETE")
+        ? readSha(body)
+        : undefined,
       workflowRequestId: readWorkflowRequestId(body),
       errorType: error instanceof Error ? error.name : "UnknownError"
     }));
