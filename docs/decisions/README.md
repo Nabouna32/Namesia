@@ -1,7 +1,7 @@
 # Registre des décisions d'architecture
 
-- **Version :** 1.10
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.11
+- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
 
 Ce registre indexe les décisions d'architecture encore applicables et les décisions historiques dont le contexte conserve une valeur utile.
 
