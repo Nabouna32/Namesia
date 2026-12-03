@@ -28,9 +28,9 @@ test("les comptes Namesia utilisent une authentification e-mail et mot de passe"
   assert.match(applicationSource, /updateUser\(/);
   assert.match(applicationSource, /flowType: "pkce"/);
   assert.match(applicationSource, /verifyOtp\(\{[\s\S]*token_hash: recoveryTokens\[0\],[\s\S]*type: "recovery"/);
-  assert.match(applicationSource, /searchParams\.delete\("token_hash"\)/);
+  assert.match(applicationSource, /recoveryFragment\.getAll\("token_hash"\)/);
   assert.match(applicationSource, /history\.replaceState/);
-  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
+  assert.match(applicationSource, /recoveryFragment\.has\("token_hash"\)/);\n  assert.match(applicationSource, /recoveryUrl\.hash = ""/);\n  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
   assert.match(applicationSource, /recoveryTypes\[0\] !== "recovery"/);
   assert.match(applicationSource, /invalide, expiré ou déjà utilisé/);
   assert.doesNotMatch(applicationSource, /signInWithOtp/);
@@ -41,7 +41,7 @@ test("la récupération inter-appareils valide un jeton à usage unique et perme
   assert.match(accountClient, /supabase\.auth\.verifyOtp/);
   assert.match(accountClient, /token_hash: recoveryTokens\[0\]/);
   assert.match(accountClient, /type: "recovery"/);
-  assert.match(accountClient, /window\.history\.replaceState/);
+  assert.match(accountClient, /window\.history\.replaceState/);\n  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
   assert.match(accountClient, /setMode\("recovery"\)/);
   assert.match(accountClient, /setMode\("forgot"\)/);
   assert.match(accountClient, /Demander un nouveau lien/);
