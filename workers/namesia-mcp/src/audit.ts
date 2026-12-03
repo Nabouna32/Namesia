@@ -6,7 +6,9 @@ export interface McpAuditActor {
 export interface McpAuditRecordInput {
   timestamp: string;
   requestId: string;
+  tool: string;
   action: string;
+  method?: string;
   target: string;
   actor: McpAuditActor;
   status: "success" | "failure";
@@ -22,8 +24,10 @@ export interface McpAuditRecord {
   event: "namesia_mcp_audit";
   timestamp: string;
   requestId: string;
+  tool: string;
   action: string;
-  target: string;
+  method?: string;
+  target:
   actor: McpAuditActor;
   status: "success" | "failure";
   durationMs: number;
@@ -56,7 +60,9 @@ export function createMcpAuditRecord(input: McpAuditRecordInput): McpAuditRecord
     event: "namesia_mcp_audit",
     timestamp: input.timestamp,
     requestId: input.requestId,
+    tool: safeText(input.tool, 80),
     action: safeText(input.action, 80),
+    ...(input.method ? { method: safeText(input.method, 12).toUpperCase() } : {}),
     target: safeText(input.target.split(/[?#]/, 1)[0], 512),
     actor: {
       githubLogin: input.actor.githubLogin === null
