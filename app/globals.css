@@ -554,14 +554,38 @@ margin-inline: auto;
 
 
 .footer-inner p {
-margin: 0;
+  margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-body-large-font);
   font-size: var(--md-sys-typescale-body-medium-size);
 }
 
+.footer-inner nav {
+  margin-left: auto;
+}
+
+.footer-inner nav ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-inner nav li {
+  margin: 0;
+}
+
+.footer-inner nav a {
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
 .footer-note {
-margin-left: auto;
+  margin-left: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
 }
