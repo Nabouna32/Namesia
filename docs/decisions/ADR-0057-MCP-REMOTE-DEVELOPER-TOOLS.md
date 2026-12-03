@@ -1,8 +1,8 @@
 # ADR-0057 — Serveur MCP distant de développement
 
-- **Version :** 1.0
+- **Version :** 1.1
 - **Décision prise le :** 2026-12-02 22:26:00 (Europe/Paris)
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Mis à jour le :** 2026-12-03 08:59:59 (Europe/Paris)
 - **Statut :** active
 - **Décideur :** décision technique autonome dans le cadre de la mission déléguée par le propriétaire
 - **Périmètre :** outillage de développement et d'exploitation GitHub de Namesia
@@ -23,6 +23,7 @@ Le développement de Namesia nécessite un accès distant aux sources, aux issue
 8. Ne transmettre aucun secret du dépôt ni le token automatique GitHub à un processus shell ou Playwright arbitraire. Les opérations sur les secrets sont faites par l'API GitHub : création/remplacement avec chiffrement sealed-box, liste des noms et suppression ; les valeurs existantes ne sont pas lisibles.
 9. Garder `MCP_ENABLED=false` et un identifiant KV fictif dans la configuration versionnée. Le déploiement n'est permis que manuellement depuis `main`, après création humaine de la KV, de la GitHub OAuth App, du PAT et des secrets/variables nécessaires dans l'issue #469.
 10. Ne pas ajouter de service payant, base de données supplémentaire, Durable Object ni dépendance au Worker web principal.
+11. Émettre un événement d'audit structuré pour chaque appel GitHub et téléchargement d'archive : outil, cible, horodatage, acteur, résultat, statut HTTP, durée, identifiant de corrélation et SHA avant/après lorsque disponibles. Les corps de requête, commandes, scripts et valeurs sensibles sont exclus du journal. Le collecteur est non bloquant.
 
 ## Sécurité et limites
 
@@ -31,6 +32,7 @@ Le développement de Namesia nécessite un accès distant aux sources, aux issue
 - Les scopes sont vérifiés dans les outils ; les opérations de secrets et runners nécessitent leur scope dédié.
 - Les runners ne reçoivent aucun secret du dépôt. Les commandes et scripts fournis sont visibles dans les événements GitHub Actions ; les utilisateurs ne doivent pas y inclure de secret.
 - Les logs retournés sont filtrés pour les formats courants de jetons. Cette redaction est une défense supplémentaire, pas une garantie contre les secrets transformés ou encodés.
+- Les événements d'audit `namesia_mcp_audit` sont envoyés à Cloudflare Workers Observability sans corps, commandes, scripts ni valeurs secrètes. La journalisation est best-effort et non bloquante ; la rétention et l'échantillonnage dépendent de Cloudflare. Ce journal n'est pas immuable et ne garantit pas la restauration d'une opération.
 - Les captures Playwright peuvent révéler ce qui est visible dans la page. Les traces détaillées sont facultatives.
 - Les URL d'archive temporaires sont transmises uniquement à l'utilisateur authentifié qui demande l'artefact.
 - L'activation de production reste bloquée jusqu'à l'action humaine #469 et au health check `ready`.
