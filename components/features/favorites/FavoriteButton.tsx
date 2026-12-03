@@ -22,9 +22,8 @@ export function FavoriteButton({ slug, name }: Props) {
   const label = `${action} : ${name}`;
 
   useEffect(() => {
-    if (!feedback) return;
-    const duration = feedback === "limit" ? 4000 : 10000;
-    const timeout = window.setTimeout(() => setFeedback(null), duration);
+    if (feedback !== "limit") return;
+    const timeout = window.setTimeout(() => setFeedback(null), 4000);
     return () => window.clearTimeout(timeout);
   }, [feedback]);
 
@@ -71,6 +70,7 @@ export function FavoriteButton({ slug, name }: Props) {
           className={styles.snackbar}
           actionOnNewLine
           action={<Button variant="text" href={loginHref}>Se connecter</Button>}
+          dismissAction={<IconButton label="Fermer" onClick={() => setFeedback(null)}><Icon name="close" size={24} /></IconButton>}
         >
           Connectez-vous pour enregistrer ce prénom dans vos favoris.
         </Snackbar>
@@ -80,6 +80,7 @@ export function FavoriteButton({ slug, name }: Props) {
           severity="success"
           className={styles.snackbar}
           action={<Button variant="text" onClick={() => void annulerAjout()}>Annuler</Button>}
+          dismissAction={<IconButton label="Fermer" onClick={() => setFeedback(null)}><Icon name="close" size={24} /></IconButton>}
         >
           {name} ajouté aux favoris.
         </Snackbar>
