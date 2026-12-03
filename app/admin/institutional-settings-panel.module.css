@@ -180,12 +180,12 @@
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.institutionalMissingFields p,
-.institutionalMissingFields ul {
+.institutionalMissingFields p {
   margin: 0;
 }
 
 .institutionalMissingFields ul {
+  margin: 0;
   padding-inline-start: 20px;
 }
 
