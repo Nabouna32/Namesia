@@ -167,7 +167,7 @@
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.missingFields {
+.institutionalMissingFields {
   display: grid;
   gap: 8px;
   padding: 16px;
@@ -180,12 +180,12 @@
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.missingFields p,
-.missingFields ul {
+.institutionalMissingFields p,
+.institutionalMissingFields ul {
   margin: 0;
 }
 
-.missingFields ul {
+.institutionalMissingFields ul {
   padding-inline-start: 20px;
 }
 
