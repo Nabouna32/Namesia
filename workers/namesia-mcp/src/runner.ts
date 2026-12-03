@@ -4,7 +4,8 @@ import {
   redactSensitiveText,
   truncateText
 } from "./core";
-import { githubApiRequest, namesiaRepositoryPath } from "./github";
+import { githubApiRequest, getMcpAuditActor, namesiaRepositoryPath } from "./github";
+import { createMcpAuditRecord, logMcpAuditRecord } from "./audit";
 
 interface WorkflowRunSummary {
   id: number;
@@ -69,31 +70,92 @@ function requestHeaders(env: Env): Headers {
   });
 }
 
-async function downloadGitHubZip(env: Env, path: string): Promise<{
+async function downloadGitHubZip(env: Env, path: string, toolName: string): Promise<{
   bytes: Uint8Array | null;
   downloadUrl: string;
 }> {
-  const response = await fetch(buildGitHubApiUrl(path), {
-    headers: requestHeaders(env),
-    redirect: "follow",
-    signal: AbortSignal.timeout(60_000)
-  });
+  const url = buildGitHubApiUrl(path);
+  const auditRequestId = crypto.randomUUID();
+  const startedAt = Date.now();
+  const actor = getMcpAuditActor();
+  let httpStatus: number | undefined;
 
-  if (!response.ok) {
-    throw new Error("GitHub archive download failed with HTTP " + response.status);
+  try {
+    const response = await fetch(url, {
+      headers: requestHeaders(env),
+      redirect: "follow",
+      signal: AbortSignal.timeout(60_000)
+    });
+    httpStatus = response.status;
+
+    if (!response.ok) {
+      throw new Error("GitHub archive download failed with HTTP " + response.status);
+    }
+
+    const contentLength = Number(response.headers.get("content-length") ?? 0);
+    if (contentLength > MAX_ARCHIVE_BYTES) {
+      logMcpAuditRecord(createMcpAuditRecord({
+        timestamp: new Date().toISOString(),
+        requestId: auditRequestId,
+        tool: toolName,
+        action: "download_archive",
+        method: "GET",
+        target: url.pathname,
+        actor,
+        status: "success",
+        durationMs: Date.now() - startedAt,
+        httpStatus
+      }));
+      return { bytes: null, downloadUrl: response.url };
+    }
+
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > MAX_ARCHIVE_BYTES) {
+      logMcpAuditRecord(createMcpAuditRecord({
+        timestamp: new Date().toISOString(),
+        requestId: auditRequestId,
+        tool: toolName,
+        action: "download_archive",
+        method: "GET",
+        target: url.pathname,
+        actor,
+        status: "success",
+        durationMs: Date.now() - startedAt,
+        httpStatus
+      }));
+      return { bytes: null, downloadUrl: response.url };
+    }
+
+    logMcpAuditRecord(createMcpAuditRecord({
+      timestamp: new Date().toISOString(),
+      requestId: auditRequestId,
+      tool: toolName,
+      action: "download_archive",
+      method: "GET",
+      target: url.pathname,
+      actor,
+      status: "success",
+      durationMs: Date.now() - startedAt,
+      httpStatus
+    }));
+
+    return { bytes, downloadUrl: response.url };
+  } catch (error) {
+    logMcpAuditRecord(createMcpAuditRecord({
+      timestamp: new Date().toISOString(),
+      requestId: auditRequestId,
+      tool: toolName,
+      action: "download_archive",
+      method: "GET",
+      target: url.pathname,
+      actor,
+      status: "failure",
+      durationMs: Date.now() - startedAt,
+      httpStatus,
+      errorType: error instanceof Error ? error.name : "UnknownError"
+    }));
+    throw error;
   }
-
-  const contentLength = Number(response.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_ARCHIVE_BYTES) {
-    return { bytes: null, downloadUrl: response.url };
-  }
-
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_ARCHIVE_BYTES) {
-    return { bytes: null, downloadUrl: response.url };
-  }
-
-  return { bytes, downloadUrl: response.url };
 }
 
 function unpackArchive(bytes: Uint8Array): Record<string, Uint8Array> {
@@ -146,11 +208,13 @@ export async function dispatchWorkflow(
   const requestId = crypto.randomUUID();
   const repoPath = namesiaRepositoryPath(env);
   const dispatchRef = "main";
+  const toolName = workflowFile === "mcp-runner.yml" ? "run_shell" : "run_playwright";
   const dispatch = await githubApiRequest(
     env,
     "POST",
     repoPath + "/actions/workflows/" + encodeURIComponent(workflowFile) + "/dispatches",
-    { ref: dispatchRef, inputs: { ...inputs, ref, request_id: requestId } }
+    { ref: dispatchRef, inputs: { ...inputs, ref, request_id: requestId } },
+    toolName
   );
 
   if (!dispatch.ok) {
@@ -161,7 +225,7 @@ export async function dispatchWorkflow(
     "https://github.com/" + env.NAMESIA_GITHUB_REPOSITORY +
     "/actions/workflows/" + encodeURIComponent(workflowFile);
 
-  const run = await findWorkflowRun(env, workflowFile, dispatchRef, requestId);
+  const run = await findWorkflowRun(env, workflowFile, dispatchRef, requestId, toolName);
   return {
     requestId,
     workflow: workflowFile,
@@ -177,7 +241,8 @@ export async function findWorkflowRun(
   env: Env,
   workflowFile: string,
   ref: string,
-  requestId: string
+  requestId: string,
+  toolName = "find_workflow_run"
 ): Promise<WorkflowRunSummary | null> {
   const repoPath = namesiaRepositoryPath(env);
   const query = new URLSearchParams({
@@ -188,7 +253,9 @@ export async function findWorkflowRun(
   const result = await githubApiRequest(
     env,
     "GET",
-    repoPath + "/actions/workflows/" + encodeURIComponent(workflowFile) + "/runs?" + query.toString()
+    repoPath + "/actions/workflows/" + encodeURIComponent(workflowFile) + "/runs?" + query.toString(),
+    undefined,
+    toolName
   );
   if (!result.ok) return null;
 
@@ -202,7 +269,9 @@ export async function getWorkflowRun(env: Env, runId: number): Promise<unknown> 
   const result = await githubApiRequest(
     env,
     "GET",
-    namesiaRepositoryPath(env) + "/actions/runs/" + runId
+    namesiaRepositoryPath(env) + "/actions/runs/" + runId,
+    undefined,
+    "get_workflow_run"
   );
   if (!result.ok) throw new Error("GitHub returned HTTP " + result.status + " for workflow run");
   if (!isRecord(result.body)) return result.body;
@@ -230,7 +299,8 @@ export async function getWorkflowLogs(env: Env, runId: number): Promise<{
 }> {
   const archive = await downloadGitHubZip(
     env,
-    namesiaRepositoryPath(env) + "/actions/runs/" + runId + "/logs"
+    namesiaRepositoryPath(env) + "/actions/runs/" + runId + "/logs",
+    "get_workflow_logs"
   );
   if (!archive.bytes) {
     throw new RangeError("The workflow log archive exceeds the 25 MiB MCP limit; open the GitHub Actions run page to inspect it.");
@@ -264,7 +334,9 @@ export async function listWorkflowArtifacts(env: Env, runId: number): Promise<{
   const result = await githubApiRequest(
     env,
     "GET",
-    namesiaRepositoryPath(env) + "/actions/runs/" + runId + "/artifacts?per_page=100"
+    namesiaRepositoryPath(env) + "/actions/runs/" + runId + "/artifacts?per_page=100",
+    undefined,
+    "list_workflow_artifacts"
   );
   if (!result.ok) throw new Error("GitHub returned HTTP " + result.status + " while listing artifacts");
 
@@ -300,7 +372,8 @@ export async function downloadWorkflowArtifact(env: Env, artifactId: number): Pr
 }> {
   const archive = await downloadGitHubZip(
     env,
-    namesiaRepositoryPath(env) + "/actions/artifacts/" + artifactId + "/zip"
+    namesiaRepositoryPath(env) + "/actions/artifacts/" + artifactId + "/zip",
+    "download_workflow_artifact"
   );
   if (!archive.bytes) {
     const content: McpArtifactContentBlock[] = [{

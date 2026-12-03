@@ -15,7 +15,7 @@ on:
         default: main
         type: string
       command:
-        description: Commande bash arbitraire à exécuter sur le runner éphémère
+        description: Commande bash arbitraire visible dans l'exécution Actions ; ne pas y inclure de secret
         required: true
         type: string
       working_directory:
@@ -29,7 +29,7 @@ on:
         default: 15
         type: number
       upload_workspace:
-        description: Joindre une archive filtrée du workspace à l'artefact
+        description: Joindre une archive filtrée des fichiers courants ; ne jamais y placer de secret
         required: true
         default: false
         type: boolean
@@ -81,22 +81,101 @@ jobs:
         run: |
           mkdir -p artifacts
           git status --short > artifacts/workspace-status.txt || true
-          git diff --binary -- . ':!*.env*' ':!*.pem' ':!*.key' ':!*.p12' ':!*.pfx' > artifacts/workspace.patch || true
+          git diff --binary -- . \
+            ':(exclude,glob)**/.env*' \
+            ':(exclude,glob)**/.npmrc' \
+            ':(exclude,glob)**/.pypirc' \
+            ':(exclude,glob)**/.netrc' \
+            ':(exclude,glob)**/.git-credentials' \
+            ':(exclude,glob)**/.ssh/**' \
+            ':(exclude,glob)**/.aws/**' \
+            ':(exclude,glob)**/.kube/**' \
+            ':(exclude,glob)**/.azure/**' \
+            ':(exclude,glob)**/.docker/config.json' \
+            ':(exclude,glob)**/.config/gcloud/**' \
+            ':(exclude,glob)**/.terraform.d/**' \
+            ':(exclude,glob)**/credentials' \
+            ':(exclude,glob)**/credentials.*' \
+            ':(exclude,glob)**/id_rsa*' \
+            ':(exclude,glob)**/id_ed25519*' \
+            ':(exclude,glob)**/*.pem' \
+            ':(exclude,glob)**/*.key' \
+            ':(exclude,glob)**/*.p12' \
+            ':(exclude,glob)**/*.pfx' \
+            ':(exclude,glob)**/*.jks' \
+            ':(exclude,glob)**/*.keystore' \
+            ':(exclude,glob)**/*.tfstate*' \
+            > artifacts/workspace.patch || true
           if [[ "$UPLOAD_WORKSPACE" == "true" ]]; then
             tar -czf artifacts/workspace.tar.gz \
               --exclude='./.git' \
+              --exclude='*/.git' \
+              --exclude='*/.git/**' \
               --exclude='./artifacts' \
+              --exclude='*/artifacts' \
               --exclude='./node_modules' \
+              --exclude='*/node_modules' \
               --exclude='./.next' \
+              --exclude='*/.next' \
               --exclude='./.wrangler' \
+              --exclude='*/.wrangler' \
               --exclude='./coverage' \
+              --exclude='*/coverage' \
               --exclude='./dist' \
+              --exclude='*/dist' \
               --exclude='./build' \
+              --exclude='*/build' \
               --exclude='./.env*' \
+              --exclude='*/.env*' \
+              --exclude='./.ssh' \
+              --exclude='*/.ssh' \
+              --exclude='./.ssh/**' \
+              --exclude='*/.ssh/**' \
+              --exclude='./.aws' \
+              --exclude='*/.aws' \
+              --exclude='./.aws/**' \
+              --exclude='*/.aws/**' \
+              --exclude='./.kube' \
+              --exclude='*/.kube' \
+              --exclude='./.kube/**' \
+              --exclude='*/.kube/**' \
+              --exclude='./.azure' \
+              --exclude='*/.azure' \
+              --exclude='./.azure/**' \
+              --exclude='*/.azure/**' \
+              --exclude='./.docker/config.json' \
+              --exclude='*/.docker/config.json' \
+              --exclude='./.config/gcloud' \
+              --exclude='*/.config/gcloud' \
+              --exclude='./.config/gcloud/**' \
+              --exclude='*/.config/gcloud/**' \
+              --exclude='./.terraform.d' \
+              --exclude='*/.terraform.d' \
+              --exclude='./.terraform.d/**' \
+              --exclude='*/.terraform.d/**' \
+              --exclude='./.npmrc' \
+              --exclude='*/.npmrc' \
+              --exclude='./.pypirc' \
+              --exclude='*/.pypirc' \
+              --exclude='./.netrc' \
+              --exclude='*/.netrc' \
+              --exclude='./.git-credentials' \
+              --exclude='*/.git-credentials' \
+              --exclude='./credentials' \
+              --exclude='*/credentials' \
+              --exclude='./credentials.*' \
+              --exclude='*/credentials.*' \
+              --exclude='./id_rsa*' \
+              --exclude='*/id_rsa*' \
+              --exclude='./id_ed25519*' \
+              --exclude='*/id_ed25519*' \
               --exclude='*.pem' \
               --exclude='*.key' \
               --exclude='*.p12' \
               --exclude='*.pfx' \
+              --exclude='*.jks' \
+              --exclude='*.keystore' \
+              --exclude='*.tfstate*' \
               .
           fi
 
