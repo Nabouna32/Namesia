@@ -13,6 +13,7 @@ import { TextField } from "@/components/material3/TextField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { validatePassword } from "@/lib/auth-password";
 import { readAllPersonalDataPages } from "@/lib/personal-data-export";
+import { verifyAdminAccess } from "@/lib/admin-auth-core";
 import styles from "./account.module.css";
 
 export type AccountMode = "login" | "register" | "forgot" | "recovery" | "change";
@@ -32,6 +33,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
   const router = useRouter();
   const [mode, setMode] = useState<AccountMode>(initialMode);
   const [session, setSession] = useState<Session | null>(null);
+  const [adminAccess, setAdminAccess] = useState<"checking" | "authorized" | "denied" | "error">("checking");
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [newEmail, setNewEmail] = useState("");
@@ -116,6 +118,35 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
       subscription.unsubscribe();
     };
   }, [initialMode]);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!session) {
+      setAdminAccess("denied");
+      return () => {
+        active = false;
+      };
+    }
+
+    setAdminAccess("checking");
+    void verifyAdminAccess(() => supabase.rpc("is_namesia_admin"))
+      .then((authorized) => {
+        if (active) setAdminAccess(authorized ? "authorized" : "denied");
+      })
+      .catch(() => {
+        if (!active) return;
+        setAdminAccess("error");
+        setFeedback({
+          text: "Impossible de vérifier vos droits administrateur. Le raccourci reste masqué.",
+          type: "error"
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session?.user.id]);
 
   useEffect(() => {
     if (!checking && session && redirectTo !== "/" && mode !== "recovery" && mode !== "change") {
@@ -490,6 +521,7 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
               setCurrentPassword("");
               setFeedback(null);
             }}>Modifier le mot de passe</Button>
+            {adminAccess === "authorized" && <Button href="/admin" variant="outlined">Tableau de bord administrateur</Button>}
             <Button href="/compte/profil" variant="text">Profil communautaire</Button>
             <Button href="/favoris" variant="text">Mes favoris</Button>
             <Button href="/historique" variant="text">Historique de consultation</Button>

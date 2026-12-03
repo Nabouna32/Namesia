@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.25
-- **Mis à jour le :** 2026-12-03 09:40:00 (Europe/Paris)
+- **Version :** 3.26
+- **Mis à jour le :** 2026-12-03 22:30:00 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. Le [catalogue amont des API Material 3](MATERIAL-3-COMPONENT-CATALOG.md) inventorie aussi les composants et variantes non utilisés, sans en faire une obligation d'implémentation. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -97,7 +97,7 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `IconButton` M3 et API Web Share | Garder comme configuration métier ; l'erreur d'indisponibilité est visible et aucun repli presse-papiers n'est utilisé |
 | `InstitutionalPublicPage` | Composition éditoriale des pages À propos, Mentions légales et Confidentialité | HTML sémantique `main`, `section`, `dl`, `dt`, `dd` et typographie Material 3 | Garder le rendu en lecture seule ; afficher uniquement le snapshot public complet, jamais le brouillon, et ne pas indexer une page incomplète |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
-| `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; l'espace compte expose favoris, historique et export JSON personnel ; remplacer toute présentation maison par les primitives standards |
+| `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; l'espace compte expose favoris, historique et export JSON personnel, ainsi qu'un raccourci vers `/admin` uniquement après confirmation du rôle administrateur ; remplacer toute présentation maison par les primitives standards |
 | `AdminAccessGate` | Vérification de session et du rôle administrateur pour les pages privées | `Card`, `Button`, `Snackbar` | Garder la garde métier ; chaque API conserve sa propre vérification serveur |
 | `AdminCommunityClient` | File de validation des commentaires et de traitement des signalements | `Card`, `Button`, `Snackbar` | Garder la modération dans un parcours dédié, avec mutations désactivées en Preview |
 | `AdminAnalyticsClient` | Présentation des indicateurs agrégés du produit | `Card`, `Button`, HTML sémantique | Garder les métriques sans collecte de pages vues ni exposition de données personnelles |

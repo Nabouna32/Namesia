@@ -1,10 +1,15 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.01
-- **Mis à jour le :** 2026-12-03 22:17:00 (Europe/Paris)
+- **Version :** 6.02
+- **Mis à jour le :** 2026-12-03 22:30:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
+
+## Compte — raccourci administrateur — 3 décembre 2026
+
+- La page « Votre compte » affiche un lien vers le tableau de bord `/admin` uniquement après confirmation du rôle par la RPC `is_namesia_admin`. Les comptes ordinaires ne voient pas ce raccourci ; une erreur de vérification le masque et affiche un message explicite.
+- La protection des pages et des API administrateur reste indépendante et continue de vérifier les droits côté serveur. Le lien améliore la découvrabilité sans modifier les autorisations.
 
 
 ## Récupération du mot de passe — correction du formulaire — 3 décembre 2026
