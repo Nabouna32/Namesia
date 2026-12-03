@@ -19,8 +19,7 @@ const applicationSource = (
     readTypeScriptSources(new URL("../components/", import.meta.url)),
     readTypeScriptSources(new URL("../lib/", import.meta.url))
   ])
-).join("
-");
+).join("\n");
 
 test("les comptes Namesia utilisent une authentification e-mail et mot de passe", () => {
   assert.match(applicationSource, /signUp\(/);
