@@ -1,8 +1,8 @@
 # Vérification de la fidélité Material 3
 
 - **Statut :** contrat de vérification actif
-- **Version :** 1.27
-- **Mis à jour le :** 2026-12-03 09:38:00 (Europe/Paris)
+- **Version :** 1.28
+- **Mis à jour le :** 2026-12-03 09:40:00 (Europe/Paris)
 - **Référence d'implémentation AndroidX :** Compose Material 3 `1.5.0` stable, arbre source figé au commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c` (borne de fin de la plage de commits de la release du 18 novembre 2026).
 - **Portée :** couleurs, tokens système, anatomie des composants, liens textuels et comportements d'interaction AndroidX ; ce document ne certifie pas à lui seul la conformité visuelle de chaque écran.
 - **Registre d'audit :** [MATERIAL-3-AUDIT.md](design/MATERIAL-3-AUDIT.md) et [material3-audit.json](design/material3-audit.json) suivent chaque composant et fondation, ses sources, ses tests, son statut et les preuves visuelles attendues.
