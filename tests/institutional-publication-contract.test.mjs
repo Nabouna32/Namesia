@@ -39,7 +39,7 @@ test("la publication impose les champs requis et copie une liste blanche", () =>
     "rightsExerciseChannel", "thirdPartyProcessors", "cookiesAndTrackers"
   ];
 
-  assert.equal((settings.match(/  \"(?:siteName|siteTagline|aboutDescription|publisherType|publisherName|publisherAddress|publicationDirectorName|publicationDirectorRole|hostingProviderName|hostingProviderAddress|publicContactEmail|intellectualPropertyHolder|thirdPartyCredits|privacyController|privacyContactEmail|processingPurposes|dataCategories|retentionPeriods|rightsExerciseChannel|thirdPartyProcessors|cookiesAndTrackers)\",/g) ?? []).length, 21);
+  assert.equal((settings.match(/  \"(?:siteName|siteTagline|aboutDescription|publisherType|publisherName|publisherAddress|publicationDirectorName|publicationDirectorRole|hostingProviderName|hostingProviderAddress|publicContactEmail|intellectualPropertyHolder|thirdPartyCredits|privacyController|privacyContactEmail|processingPurposes|dataCategories|retentionPeriods|rightsExerciseChannel|thirdPartyProcessors|cookiesAndTrackers)\",?/g) ?? []).length, 21);
   for (const key of requiredKeys) {
     assert.ok(migration.includes(`'${key}'`), `missing SQL field ${key}`);
   }
