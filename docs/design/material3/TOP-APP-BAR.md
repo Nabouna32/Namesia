@@ -1,8 +1,8 @@
 # Audit Material 3 — TopAppBar
 
 - **Statut :** partiel
-- **Version :** 1.1
-- **Mis à jour le :** 2026-12-03 09:38:00 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-03 09:40:00 (Europe/Paris)
 - **Référentiel :** Compose Material 3 1.5.0, commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`
 - **Registre :** [material3-audit.json](../material3-audit.json)
 
@@ -24,7 +24,7 @@ Namesia reprend la variante small :
 | Slots | navigation icon, titre, actions ; scroll behavior optionnel |
 | Comportement | la couleur de surface peut évoluer avec un scroll behavior ; sans behavior, pas d'état scrollé |
 
-La hauteur de 64 dp ne comprend pas les insets système : AndroidX les consomme séparément. Comme le viewport Web utilise `viewport-fit=cover`, le port doit ajouter les safe areas haut, gauche et droite au shell, sans réduire la zone utile de 64 px.
+La hauteur de 64 dp ne comprend pas les insets système : AndroidX les consomme séparément. Comme le viewport Web utilise `viewport-fit=cover`, le port doit ajouter les safe areas haut, gauche et droite au shell, en conservant les 64 px de barre hors insets, séparateur inférieur compris.
 
 ## Implémentation Namesia
 
