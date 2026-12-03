@@ -61,13 +61,13 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
     });
 
     const recoveryUrl = new URL(window.location.href);
-    const recoveryTokens = recoveryUrl.searchParams.getAll("token_hash");
-    const recoveryTypes = recoveryUrl.searchParams.getAll("type");
+    const recoveryFragment = new URLSearchParams(recoveryUrl.hash.slice(1));
+    const recoveryTokens = recoveryFragment.getAll("token_hash");
+    const recoveryTypes = recoveryFragment.getAll("type");
 
-    if (recoveryTokens.length > 0) {
-      recoveryUrl.searchParams.delete("token_hash");
-      recoveryUrl.searchParams.delete("type");
-      window.history.replaceState(window.history.state, "", recoveryUrl.pathname + recoveryUrl.search + recoveryUrl.hash);
+    if (recoveryFragment.has("token_hash") || recoveryFragment.has("type")) {
+      recoveryUrl.hash = "";
+      window.history.replaceState(window.history.state, "", recoveryUrl.pathname + recoveryUrl.search);
       setMode("recovery");
 
       if (recoveryTokens.length !== 1 || recoveryTypes.length !== 1 || recoveryTypes[0] !== "recovery" || !recoveryTokens[0]) {
