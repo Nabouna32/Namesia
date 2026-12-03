@@ -1,5 +1,3 @@
-import { redactSensitiveText } from "./core";
-
 export interface McpAuditActor {
   githubLogin: string | null;
   githubUserId: number | null;
@@ -47,6 +45,13 @@ function safeText(value: string, maxLength: number): string {
     .slice(0, maxLength);
 }
 
+function redactTarget(value: string): string {
+  return value
+    .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "[REDACTED_GITHUB_TOKEN]")
+    .replace(/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, "[REDACTED_SLACK_TOKEN]")
+    .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer [REDACTED]");
+}
+
 function safeSha(value: string | undefined): string | undefined {
   return value && /^[a-f0-9]{40}$/i.test(value) ? value.toLowerCase() : undefined;
 }
@@ -65,7 +70,7 @@ export function createMcpAuditRecord(input: McpAuditRecordInput): McpAuditRecord
     tool: safeText(input.tool, 80),
     action: safeText(input.action, 80),
     ...(input.method ? { method: safeText(input.method, 12).toUpperCase() } : {}),
-    target: safeText(redactSensitiveText(input.target.split(/[?#]/, 1)[0]), 512),
+    target: safeText(redactTarget(input.target.split(/[?#]/, 1)[0]), 512),
     actor: {
       githubLogin: input.actor.githubLogin === null
         ? null
