@@ -1,8 +1,8 @@
 # Bibliothèque Material 3 — Namesia
 
 - **Statut :** référence canonique des composants d'interface
-- **Version :** 3.21
-- **Mis à jour le :** 2026-12-02 18:12:40 (Europe/Paris)
+- **Version :** 3.22
+- **Mis à jour le :** 2026-12-03 08:28:29 (Europe/Paris)
 
 Ce document est le point d'entrée unique pour composer l'interface. Les composants de marque sont isolés dans `components/brand/` ; les ports Web des contrats Material 3 sont centralisés dans `components/material3/` ; les fonctions propres au produit sont isolées dans `components/features/`. Ces trois domaines restent distincts : l'identité visuelle n'est ni une primitive Material 3 ni une composition métier. Il n'existe pas de seconde bibliothèque de primitives ni de wrappers de convenance. Les ports locaux sont nécessaires parce qu'AndroidX Compose cible Android/Kotlin et que Material Web ne couvre pas le besoin stable complet ; ils ne sont pas présentés comme des composants AndroidX exécutés dans le navigateur. Le [catalogue amont des API Material 3](MATERIAL-3-COMPONENT-CATALOG.md) inventorie aussi les composants et variantes non utilisés, sans en faire une obligation d'implémentation. La décision, les alternatives et les limites sont détaillées dans [ADR-0037](../decisions/ADR-0037-MATERIAL-3-COMPONENT-ARCHITECTURE.md).
 
@@ -95,6 +95,7 @@ Les éléments ci-dessous ne sont pas des composants Material 3 standards. Ils s
 | `NameCommunity` | Composition de notes, commentaires et signalements sur une fiche | `Card`, `Button`, `TextField`, `Snackbar` | Garder comme fonction de domaine ; les notes individuelles et les commentaires en attente restent privés, la modération est explicite |
 | `ShareLink` | Fonction de partage natif d'une URL | API Web Share native + `Button` / `IconButton` M3 | Garder la capacité métier ; afficher explicitement l'indisponibilité et les erreurs, sans copie de secours |
 | `ShareProfile` | Adaptateur de partage d'une fiche, qui fournit titre et texte à `ShareLink` | `ShareLink` composé avec `IconButton` M3 et API Web Share | Garder comme configuration métier ; l'erreur d'indisponibilité est visible et aucun repli presse-papiers n'est utilisé |
+| `InstitutionalPublicPage` | Composition éditoriale des pages À propos, Mentions légales et Confidentialité | HTML sémantique `main`, `section`, `dl`, `dt`, `dd` et typographie Material 3 | Garder le rendu en lecture seule ; afficher uniquement le snapshot public complet, jamais le brouillon, et ne pas indexer une page incomplète |
 | `ProfileActions` | Styles de composition des actions de fiche | `Button`, `IconButton`, `IconToggleButton` | Garder uniquement la disposition ; aucun dessin de composant |
 | `AccountClient` / `AdminClient` | Orchestration des parcours Compte et Administration | `Card`, `TextField`, `Switch`, `ListItem`, `Button`, `Snackbar`, HTML sémantique | Garder les contrôleurs métier ; l'espace compte expose favoris, historique et export JSON personnel ; remplacer toute présentation maison par les primitives standards |
 | `AdminAccessGate` | Vérification de session et du rôle administrateur pour les pages privées | `Card`, `Button`, `Snackbar` | Garder la garde métier ; chaque API conserve sa propre vérification serveur |
@@ -159,6 +160,7 @@ Les titres, paragraphes et libellés utilisent les éléments HTML sémantiques 
 | `RandomDiscovery` | `features/discovery/RandomDiscovery.tsx` | Découverte aléatoire avec libellé textuel `GenderLabel` et lien vers la fiche. |
 | `NameComparator` | `features/comparison/NameComparator.tsx` | `OutlinedCard` pour le sélecteur et le tableau, `ListItem` label interactifs avec `Checkbox` trailing pour les choix, `FilledCard` pour le partage ; les associations symboliques sont une liste HTML avec label Rainbow, sans mini-cartes CSS. |
 | `ShareProfile` | `features/sharing/ShareLink.tsx` | Composition du partage d'une fiche de prénom. |
+| `InstitutionalPublicPage` | `features/institutional/InstitutionalPublicPage.tsx` | Composition en lecture seule des pages institutionnelles ; ne lit que le snapshot publié et affiche un état non indexable tant que les champs requis sont incomplets. |
 | `FavoriteButton` | `features/favorites/FavoriteButton.tsx` | Ajout/retrait d'un favori depuis la fiche : `IconToggleButton` lorsque le visiteur est connecté ; `IconButton` et Snackbar d'invitation à la connexion sinon. Conserve le retour vers la fiche après authentification. |
 | `ComparisonSelection` | `features/comparison/ComparisonSelection.tsx` | Liste des prénoms retenus ; compose InputChip pour le retrait individuel. |
 | `ShareLink` | `features/sharing/ShareLink.tsx` | Partage exclusivement via l'API native Web Share, avec erreurs explicites et URL reconstruite à partir d'une liste de paramètres autorisés. |
