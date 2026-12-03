@@ -103,7 +103,7 @@ begin
     raise exception 'Publication must expose its timestamp';
   end if;
 
-  if v_public -> 'content' ? 'draft_content' then
+  if (v_public -> 'content') ? 'draft_content' then
     raise exception 'The public snapshot must not expose private storage fields';
   end if;
 
