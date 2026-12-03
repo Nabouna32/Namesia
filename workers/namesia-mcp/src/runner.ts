@@ -4,7 +4,8 @@ import {
   redactSensitiveText,
   truncateText
 } from "./core";
-import { githubApiRequest, namesiaRepositoryPath } from "./github";
+import { githubApiRequest, getMcpAuditActor, namesiaRepositoryPath } from "./github";
+import { createMcpAuditRecord, logMcpAuditRecord } from "./audit";
 
 interface WorkflowRunSummary {
   id: number;
@@ -73,27 +74,80 @@ async function downloadGitHubZip(env: Env, path: string): Promise<{
   bytes: Uint8Array | null;
   downloadUrl: string;
 }> {
-  const response = await fetch(buildGitHubApiUrl(path), {
-    headers: requestHeaders(env),
-    redirect: "follow",
-    signal: AbortSignal.timeout(60_000)
-  });
+  const url = buildGitHubApiUrl(path);
+  const auditRequestId = crypto.randomUUID();
+  const startedAt = Date.now();
+  const actor = getMcpAuditActor();
+  let httpStatus: number | undefined;
 
-  if (!response.ok) {
-    throw new Error("GitHub archive download failed with HTTP " + response.status);
+  try {
+    const response = await fetch(url, {
+      headers: requestHeaders(env),
+      redirect: "follow",
+      signal: AbortSignal.timeout(60_000)
+    });
+    httpStatus = response.status;
+
+    if (!response.ok) {
+      throw new Error("GitHub archive download failed with HTTP " + response.status);
+    }
+
+    const contentLength = Number(response.headers.get("content-length") ?? 0);
+    if (contentLength > MAX_ARCHIVE_BYTES) {
+      logMcpAuditRecord(createMcpAuditRecord({
+        timestamp: new Date().toISOString(),
+        requestId: auditRequestId,
+        action: "github_download_archive",
+        target: url.pathname,
+        actor,
+        status: "success",
+        durationMs: Date.now() - startedAt,
+        httpStatus
+      }));
+      return { bytes: null, downloadUrl: response.url };
+    }
+
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > MAX_ARCHIVE_BYTES) {
+      logMcpAuditRecord(createMcpAuditRecord({
+        timestamp: new Date().toISOString(),
+        requestId: auditRequestId,
+        action: "github_download_archive",
+        target: url.pathname,
+        actor,
+        status: "success",
+        durationMs: Date.now() - startedAt,
+        httpStatus
+      }));
+      return { bytes: null, downloadUrl: response.url };
+    }
+
+    logMcpAuditRecord(createMcpAuditRecord({
+      timestamp: new Date().toISOString(),
+      requestId: auditRequestId,
+      action: "github_download_archive",
+      target: url.pathname,
+      actor,
+      status: "success",
+      durationMs: Date.now() - startedAt,
+      httpStatus
+    }));
+
+    return { bytes, downloadUrl: response.url };
+  } catch (error) {
+    logMcpAuditRecord(createMcpAuditRecord({
+      timestamp: new Date().toISOString(),
+      requestId: auditRequestId,
+      action: "github_download_archive",
+      target: url.pathname,
+      actor,
+      status: "failure",
+      durationMs: Date.now() - startedAt,
+      httpStatus,
+      errorType: error instanceof Error ? error.name : "UnknownError"
+    }));
+    throw error;
   }
-
-  const contentLength = Number(response.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_ARCHIVE_BYTES) {
-    return { bytes: null, downloadUrl: response.url };
-  }
-
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_ARCHIVE_BYTES) {
-    return { bytes: null, downloadUrl: response.url };
-  }
-
-  return { bytes, downloadUrl: response.url };
 }
 
 function unpackArchive(bytes: Uint8Array): Record<string, Uint8Array> {
