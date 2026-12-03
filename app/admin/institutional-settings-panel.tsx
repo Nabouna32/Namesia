@@ -244,7 +244,7 @@ export function InstitutionalSettingsPanel({ readOnly }: { readOnly: boolean }) 
           <p>Centralisez les informations destinées aux pages de présentation, mentions légales et confidentialité.</p>
         </div>
         <span className={styles.status}>
-          {isPublished ? publicationIsOutdated ? "Brouillon modifié · publication en ligne" : "Publié" : "Non publié"}
+          {readOnly ? "Lecture seule" : isPublished ? publicationIsOutdated ? "Brouillon modifié · publication en ligne" : "Publié" : "Non publié"}
         </span>
       </header>
 
