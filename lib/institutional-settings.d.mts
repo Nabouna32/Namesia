@@ -46,9 +46,12 @@ export type InstitutionalSettingsGroup = {
 };
 
 export const INSTITUTIONAL_SETTINGS_GROUPS: readonly InstitutionalSettingsGroup[];
+export const INSTITUTIONAL_PUBLICATION_REQUIRED_KEYS: readonly InstitutionalSettingsKey[];
 
 export function createEmptyInstitutionalSettings(): InstitutionalSettingsDraft;
 
 export function normalizeInstitutionalSettings(
   input: unknown
 ): { ok: true; value: InstitutionalSettingsDraft } | { ok: false; error: string };
+
+export function getInstitutionalPublicationMissingFields(input: unknown): string[];
