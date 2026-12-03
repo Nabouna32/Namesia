@@ -16,7 +16,7 @@
     right: auto;
     bottom: 24px;
     left: calc(50% + 40px);
-    width: min(560px, calc(100vw - 128px));
+    width: min(600px, calc(100vw - 128px));
     transform: translateX(-50%);
   }
 }
