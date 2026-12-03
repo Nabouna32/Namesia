@@ -8,7 +8,9 @@ import {
 const baseRecord = {
   timestamp: "2026-12-03T08:00:00.000Z",
   requestId: "7d3b1a3e-80f3-4f4c-9e0a-5e1b5b4f7c20",
-  action: "github_api_put",
+  tool: "github_api_request",
+  action: "github_api_request",
+  method: "PUT",
   target: "/repos/Nabouna32/Namesia/contents/README.md?access_token=must-not-appear#section",
   actor: { githubLogin: "Nabouna32", githubUserId: 123456 },
   status: "success",
@@ -28,6 +30,8 @@ test("MCP audit records contain trace metadata without request payloads", () => 
   });
 
   assert.equal(record.event, "namesia_mcp_audit");
+  assert.equal(record.tool, "github_api_request");
+  assert.equal(record.method, "PUT");
   assert.equal(record.target, "/repos/Nabouna32/Namesia/contents/README.md");
   assert.equal(record.actor.githubLogin, "Nabouna32");
   assert.equal(record.actor.githubUserId, 123456);
