@@ -1,7 +1,7 @@
 # Supabase — Données, authentification et exploitation
 
-- **Version :** 1.34
-- **Mis à jour le :** 2026-12-03 08:43:37 (Europe/Paris)
+- **Version :** 1.35
+- **Mis à jour le :** 2026-12-03 09:42:34 (Europe/Paris)
 
 ## Périmètre et sources de vérité
 
@@ -31,6 +31,28 @@ La clé publishable est destinée au navigateur et n'est pas une clé de service
 
 Les Previews Cloudflare utilisent le même projet Supabase de production que le site principal. Un compte créé depuis une Preview existe donc en production. Une session reste attachée à l'origine du Worker Preview par ses cookies, mais l'identité et les données Auth sont celles du projet partagé. Les URL de confirmation et de récupération utilisent l'origine courante de la Preview ; celle-ci doit figurer dans les URL de redirection autorisées du projet Supabase pour que le parcours e-mail puisse revenir correctement. L'administration reste consultable depuis une Preview pour le rôle autorisé, mais toutes les mutations sont refusées par `requireAdmin` dans les Previews et par les politiques RLS pour toute origine non-production. Toute écriture administrateur doit porter explicitement l'en-tête `Origin` égal à l'origine canonique de production ; une origine absente, une Preview ou toute autre origine est refusée. Les clients serveur transmettent l'origine reçue par la route. L'interface présente un état « Lecture seule » sans avertissement technique. La sécurité reste fondée sur `auth.getUser()`, la vérification du rôle privé et le contrôle CSRF par `Origin`, pas sur le caractère privé de l'URL Preview.
 
+
+## Récupération du mot de passe
+
+Le parcours de récupération utilise un jeton Supabase Auth TokenHash à usage unique plutôt que le vérificateur local du flux PKCE. L'utilisateur peut ainsi ouvrir le message sur un appareil différent de celui qui a demandé le lien. Le flux PKCE reste inchangé pour les autres opérations Auth.
+
+Dans **Authentication → Email Templates → Reset Password**, le lien du modèle doit pointer vers la redirection Namesia demandée par l'application et transporter le jeton :
+
+```html
+<a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=recovery">Réinitialiser mon mot de passe</a>
+```
+
+Ne pas remplacer ce lien par `{{ .ConfirmationURL }}` pour le modèle Recovery. `{{ .RedirectTo }}` contient l'origine et les paramètres de retour de la demande Namesia ; les paramètres ajoutés transmettent le jeton et le type attendus par `verifyOtp`.
+
+Dans Namesia, le client Compte lit `token_hash` et `type=recovery`, retire immédiatement le fragment de l'URL avec l'historique du navigateur, puis appelle `supabase.auth.verifyOtp({ token_hash, type: "recovery" })`. Le formulaire de nouveau mot de passe n'est accessible qu'après établissement d'une session de récupération. Un jeton invalide, expiré ou déjà consommé affiche une erreur et permet de demander un nouveau lien.
+
+**Configuration du projet :** le modèle d'e-mail doit être mis à jour manuellement dans le Dashboard Supabase du projet ftiikxwjaduecvuexlkk, rubrique Authentication → Email Templates → Reset Password. Les URL de redirection Namesia doivent rester autorisées dans Authentication → URL Configuration. Tant que le modèle actif n'a pas été enregistré et qu'un test réel entre deux appareils n'a pas réussi, le parcours ne doit pas être considéré comme validé en production.
+
+Références officielles vérifiées le 3 décembre 2026 :
+- [Modèles d'e-mails Auth](https://supabase.com/docs/guides/auth/auth-email-templates)
+- [URL de redirection Auth](https://supabase.com/docs/guides/auth/redirect-urls)
+- [Vérifier un OTP](https://supabase.com/docs/reference/javascript/auth-verifyotp)
+- [Flux PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow)
 
 ## Sessions et déconnexion
 

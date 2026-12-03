@@ -60,17 +60,56 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
       }
     });
 
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (error) throw error;
-      if (!active) return;
-      setSession(data.session);
-      if (data.session && initialMode !== "recovery") setMode("login");
-      setChecking(false);
-    }).catch(() => {
-      if (!active) return;
-      setFeedback({ text: "Impossible de vérifier votre session. Réessayez dans un instant.", type: "error" });
-      setChecking(false);
-    });
+    const recoveryUrl = new URL(window.location.href);
+    const recoveryFragment = new URLSearchParams(recoveryUrl.hash.slice(1));
+    const recoveryTokens = recoveryFragment.getAll("token_hash");
+    const recoveryTypes = recoveryFragment.getAll("type");
+
+    if (recoveryFragment.has("token_hash") || recoveryFragment.has("type")) {
+      recoveryUrl.hash = "";
+      window.history.replaceState(window.history.state, "", recoveryUrl.pathname + recoveryUrl.search);
+      setMode("recovery");
+
+      if (recoveryTokens.length !== 1 || recoveryTypes.length !== 1 || recoveryTypes[0] !== "recovery" || !recoveryTokens[0]) {
+        setFeedback({ text: "Le lien de récupération est invalide. Demandez un nouveau lien pour continuer.", type: "error" });
+        setChecking(false);
+      } else {
+        void supabase.auth.verifyOtp({
+          token_hash: recoveryTokens[0],
+          type: "recovery"
+        }).then(({ data, error }) => {
+          if (!active) return;
+          if (error || !data.session) {
+            setSession(null);
+            setFeedback({ text: "Ce lien de récupération est invalide, expiré ou déjà utilisé. Demandez un nouveau lien pour continuer.", type: "error" });
+            setChecking(false);
+            return;
+          }
+
+          setSession(data.session);
+          setMode("recovery");
+          setFeedback({ text: "Lien validé. Choisissez votre nouveau mot de passe.", type: "info" });
+          setChecking(false);
+        }).catch(() => {
+          if (!active) return;
+          setSession(null);
+          setFeedback({ text: "La validation du lien de récupération a échoué. Demandez un nouveau lien pour continuer.", type: "error" });
+          setChecking(false);
+        });
+      }
+    } else {
+      void supabase.auth.getSession().then(({ data, error }) => {
+        if (error) throw error;
+        if (!active) return;
+        setSession(data.session);
+        if (data.session && initialMode !== "recovery") setMode("login");
+        setChecking(false);
+      }).catch(() => {
+        if (!active) return;
+        setFeedback({ text: "Impossible de vérifier votre session. Réessayez dans un instant.", type: "error" });
+        setChecking(false);
+      });
+    }
 
     return () => {
       active = false;
@@ -465,7 +504,12 @@ export function AccountClient({ redirectTo, initialMode, emailConfirmed, signupE
           <h2>{pageTitle}</h2>
           {feedback && <Snackbar severity={feedback.type}>{feedback.text}</Snackbar>}
           <div className={styles.actions}>
-            <Button variant="outlined" href="/compte?mode=forgot">Demander un nouveau lien</Button>
+            <Button variant="outlined" type="button" disabled={busy} onClick={() => {
+              setMode("forgot");
+              setFeedback(null);
+              setPassword("");
+              setConfirmation("");
+            }}>Demander un nouveau lien</Button>
           </div>
         </Card>
       ) : (
