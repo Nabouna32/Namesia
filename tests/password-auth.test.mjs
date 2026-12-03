@@ -10,7 +10,8 @@ async function readTypeScriptSources(directory) {
     if (/\.(ts|tsx)$/.test(entry.name)) return readFile(path, "utf8");
     return "";
   }));
-  return sources.join("\n");
+  return sources.join("
+");
 }
 
 const applicationSource = (
@@ -19,7 +20,8 @@ const applicationSource = (
     readTypeScriptSources(new URL("../components/", import.meta.url)),
     readTypeScriptSources(new URL("../lib/", import.meta.url))
   ])
-).join("\n");
+).join("
+");
 
 test("les comptes Namesia utilisent une authentification e-mail et mot de passe", () => {
   assert.match(applicationSource, /signUp\(/);
@@ -31,7 +33,8 @@ test("les comptes Namesia utilisent une authentification e-mail et mot de passe"
   assert.match(applicationSource, /recoveryFragment\.getAll\("token_hash"\)/);
   assert.match(applicationSource, /history\.replaceState/);
   assert.match(applicationSource, /recoveryFragment\.has\("token_hash"\)/);
-  assert.match(applicationSource, /recoveryUrl\.hash = ""/);\n  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
+  assert.match(applicationSource, /recoveryUrl\.hash = ""/);
+  assert.match(applicationSource, /recoveryTokens\.length !== 1/);
   assert.match(applicationSource, /recoveryTypes\[0\] !== "recovery"/);
   assert.match(applicationSource, /invalide, expiré ou déjà utilisé/);
   assert.doesNotMatch(applicationSource, /signInWithOtp/);
@@ -43,7 +46,8 @@ test("la récupération inter-appareils valide un jeton à usage unique et perme
   assert.match(accountClient, /token_hash: recoveryTokens\[0\]/);
   assert.match(accountClient, /type: "recovery"/);
   assert.match(accountClient, /window\.history\.replaceState/);
-  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));\n  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
+  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
+  assert.ok(accountClient.indexOf("window.history.replaceState") < accountClient.indexOf("supabase.auth.verifyOtp"));
   assert.match(accountClient, /setMode\("recovery"\)/);
   assert.match(accountClient, /setMode\("forgot"\)/);
   assert.match(accountClient, /Demander un nouveau lien/);
