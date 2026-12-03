@@ -42,7 +42,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Récupération de mot de passe — 3 décembre 2026
 
-- La branche de travail implémente la validation du jeton Supabase Auth TokenHash à usage unique dans l'espace Compte. Le navigateur retire token_hash et type de l'URL avant l'échange, puis n'affiche le formulaire de nouveau mot de passe qu'après validation réussie. Les erreurs de jeton invalide, expiré ou déjà utilisé sont explicites ; l'action de nouvelle demande revient au formulaire d'adresse e-mail.
+- La branche de travail implémente la validation du jeton Supabase Auth TokenHash à usage unique dans l'espace Compte. Le lien place token_hash et type=recovery dans le fragment URL, non transmis dans la requête HTTP ; le navigateur retire ce fragment avant l'échange, puis n'affiche le formulaire de nouveau mot de passe qu'après validation réussie. Les erreurs de jeton invalide, expiré ou déjà utilisé sont explicites ; l'action de nouvelle demande revient au formulaire d'adresse e-mail.
 - Le modèle Recovery Supabase n'est pas modifiable par le connecteur disponible et reste à configurer manuellement dans le Dashboard. Le parcours inter-appareils n'est pas considéré comme opérationnel tant que le modèle actif n'est pas modifié et qu'un test réel depuis un second appareil n'a pas réussi. Le suivi est lié à l'issue [#517](https://github.com/Nabouna32/Namesia/issues/517).
 
 ## Comptes et sécurité
