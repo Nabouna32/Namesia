@@ -58,10 +58,11 @@ test("GitHub API origin is fixed and sensitive operations require dedicated scop
 });
 
 test("arbitrary runners do not receive repository secrets", async () => {
-  const [shell, playwright, mcpWorkflow] = await Promise.all([
+  const [shell, playwright, mcpWorkflow, audit] = await Promise.all([
     read(".github/workflows/mcp-runner.yml"),
     read(".github/workflows/mcp-playwright.yml"),
-    read(".github/workflows/namesia-mcp.yml")
+    read(".github/workflows/namesia-mcp.yml"),
+    read("workers/namesia-mcp/src/audit.ts")
   ]);
 
   for (const workflow of [shell, playwright]) {
@@ -74,6 +75,13 @@ test("arbitrary runners do not receive repository secrets", async () => {
   assert.match(mcpWorkflow, /vars\.NAMESIA_MCP_DEPLOY_ENABLED == 'true'/);
   assert.match(mcpWorkflow, /MCP_ENABLED = "false"/);
   assert.match(mcpWorkflow, /MCP_ENABLED = "true"/);
+  assert.match(shell, /:\\(exclude,glob\\)\\*\\*\\/\\.env\\*/);
+  assert.match(shell, /--exclude='\\*\\/\\.env\\*'/);
+  assert.match(shell, /--exclude='\\*\\/\\.ssh\\/\\*\\*'/);
+  assert.match(shell, /--exclude='\\*\\/\\.aws\\/\\*\\*'/);
+  assert.match(audit, /namesia_mcp_audit/);
+  assert.match(audit, /logMcpAuditRecord/);
+  assert.doesNotMatch(audit, /command\\?:|script\\?:|secretValue\\?:/);
 });
 
 test("MCP-only changes do not trigger the web build or production deployment", async () => {
@@ -90,4 +98,7 @@ test("MCP-only changes do not trigger the web build or production deployment", a
   assert.doesNotMatch(pullRequestTrigger, /paths-ignore/);
   assert.match(packageJson, /"name": "namesia-mcp"/);
   assert.match(docs, /n'injectent aucun secret du dépôt/);
+  assert.match(docs, /Journal d'audit/);
+  assert.match(docs, /namesia_mcp_audit/);
+  assert.match(docs, /non bloquante/);
 });
