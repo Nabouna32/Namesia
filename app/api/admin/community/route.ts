@@ -5,6 +5,16 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const moderationPageSize = 100;
+
+function parseQueueOffset(value: string | null): number | null {
+  if (value === null) return 0;
+  if (!/^(0|[1-9][0-9]*)$/.test(value)) return null;
+  const offset = Number(value);
+  return Number.isSafeInteger(offset) && offset <= Number.MAX_SAFE_INTEGER - moderationPageSize
+    ? offset
+    : null;
+}
 
 export async function GET(request: Request) {
   const access = await requireAdmin(request);
@@ -12,22 +22,31 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: access.error.message }, { status: access.error.status });
   }
 
+  const requestUrl = new URL(request.url);
+  const commentsOffset = parseQueueOffset(requestUrl.searchParams.get("commentsOffset"));
+  const reportsOffset = parseQueueOffset(requestUrl.searchParams.get("reportsOffset"));
+  if (commentsOffset === null || reportsOffset === null) {
+    return NextResponse.json({ error: "Les paramètres de pagination sont invalides." }, { status: 400 });
+  }
+
   const [commentsResult, reportsResult] = await Promise.all([
     access.supabase
       .from("name_comments")
-      .select("id, name_id, body, status, created_at, updated_at")
+      .select("id, name_id, body, status, created_at, updated_at", { count: "exact" })
       .eq("status", "pending")
       .order("created_at", { ascending: true })
-      .limit(100),
+      .order("id", { ascending: true })
+      .range(commentsOffset, commentsOffset + moderationPageSize - 1),
     access.supabase
       .from("name_comment_reports")
-      .select("id, comment_id, reason, details, status, created_at")
+      .select("id, comment_id, reason, details, status, created_at", { count: "exact" })
       .eq("status", "pending")
       .order("created_at", { ascending: true })
-      .limit(100)
+      .order("id", { ascending: true })
+      .range(reportsOffset, reportsOffset + moderationPageSize - 1)
   ]);
 
-  if (commentsResult.error || reportsResult.error || !commentsResult.data || !reportsResult.data) {
+  if (commentsResult.error || reportsResult.error || !commentsResult.data || !reportsResult.data || commentsResult.count === null || reportsResult.count === null) {
     console.error("Impossible de charger la file de modération :", commentsResult.error, reportsResult.error);
     return NextResponse.json(
       { error: "La file de modération est momentanément indisponible." },
@@ -112,7 +131,14 @@ export async function GET(request: Request) {
   });
 
   return NextResponse.json(
-    { pendingComments, pendingReports },
+    {
+      pendingComments,
+      pendingReports,
+      commentCount: commentsResult.count,
+      reportCount: reportsResult.count,
+      commentsOffset,
+      reportsOffset
+    },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }
