@@ -1,10 +1,14 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 5.94
-- **Mis à jour le :** 2026-12-03 09:09:43 (Europe/Paris)
+- **Version :** 5.95
+- **Mis à jour le :** 2026-12-03 09:14:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
+
+## Administration — pagination de la modération — 3 décembre 2026
+
+- La file des commentaires en attente et des signalements est désormais paginée par lots de 100, avec compteurs exacts et chargement indépendant des deux listes. L’ancienne limite fixe de 100 lignes ne masque plus silencieusement les éléments plus anciens. Le tri est stable par date puis identifiant ; l’API conserve les contrôles administrateur, l’absence de cache et les mutations limitées à la production.
 
 ## MCP — audit et protection des artefacts — 3 décembre 2026
 
