@@ -1,7 +1,7 @@
 # Navigation, responsive et accessibilité — Namesia
 
-- **Version :** 1.11
-- **Mis à jour le :** 2026-11-30 20:39:02 (Europe/Paris)
+- **Version :** 1.12
+- **Mis à jour le :** 2026-12-03 08:46:19 (Europe/Paris)
 
 
 Ce guide complète les [fondations visuelles](FOUNDATIONS.md), les [composants](COMPONENTS.md) et le [système de design](../DESIGN-SYSTEM.md).
@@ -26,6 +26,8 @@ Sur medium et expanded, le `TopAppBar` s'étend sur toute la largeur de la fenê
 Les seuils de largeur suivent les window size classes AndroidX : compact sous 600 dp, medium de 600 à 839 dp, expanded de 840 à 1199 dp, large de 1200 à 1599 dp et extra-large à partir de 1600 dp. Sur les fenêtres medium, la fiche prénom conserve une seule colonne éditoriale et place l'encadré de prudence après le contenu, avec une largeur maximale de 460 px. La colonne latérale fixe de 270 px ne s'active qu'à partir de 840 px : le rail de 80 px ne doit pas réduire le texte principal à une largeur résiduelle sur les fenêtres de 600 à 839 px. Les associations symboliques utilisent une grille auto-adaptative avec une largeur minimale de 320 px par carte ; une carte isolée occupe toute la largeur disponible au lieu de rester artificiellement cantonnée à une demi-colonne. La composition du hero et la grille vedette basculent à l'entrée en expanded ; le rail remplace la barre dès medium. La barre reste prioritaire lorsque la hauteur disponible est compacte (moins de 480 dp), même si la largeur est medium ou supérieure. La référence et la date de vérification de ces seuils figurent dans [Vérification Material 3](../MATERIAL-3-VERIFICATION.md). Les adaptations sont pilotées par l'espace disponible, pas par la détection d'une marque d'appareil. Le rail ne possède pas de bouton d'extension artificiel : une navigation de premier niveau reste stable et prévisible.
 
 ## 7. Responsive, accessibilité et navigateur
+
+Le pied de page conserve une navigation secondaire distincte « Informations du site » avec les liens À propos, Mentions légales et Confidentialité. Les destinations restent dans une liste HTML native, les liens s'enroulent selon l'espace disponible et cette navigation ne remplace jamais les quatre destinations principales du shell.
 
 La page Compte suit une composition centrée dans la zone de contenu réellement disponible : le titre et la surface de formulaire partagent une colonne de 400 px maximum, sans s’étirer sur les fenêtres expanded ni rester collés au bord de départ après l’apparition du rail. Sur compact, la colonne utilise toute la largeur disponible avec les marges du conteneur. Les formulaires conservent leurs contrôles et actions dans le flux vertical. Le bouton principal occupe la largeur du formulaire à toutes les tailles ; cette convention est observée sur la page de connexion GitHub et ne constitue pas un token AndroidX. Le choix de 400 px est une décision de composition Web, non une dimension normative Material 3. Les textes visibles restent limités aux actions et informations utiles du compte ; les détails de fournisseur, d’environnement Preview et de configuration e-mail appartiennent à la documentation d’exploitation, jamais à l’interface utilisateur.
 
