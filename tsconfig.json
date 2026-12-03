@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "supabase/functions", "workers/namesia-mcp"]
+  "exclude": ["node_modules", "supabase/functions"]
 }
