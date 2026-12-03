@@ -4,20 +4,10 @@ on:
   pull_request:
     paths:
       - "workers/namesia-mcp/**"
-      - "README.md"
-      - "docs/DEPENDENCIES.md"
-      - "docs/TESTING-AND-VALIDATION.md"
       - "tests/namesia-mcp-*.test.mjs"
       - ".github/workflows/mcp-*.yml"
       - ".github/workflows/namesia-mcp.yml"
       - ".github/workflows/refresh-dependency-lock.yml"
-      - "docs/platform/NAMESIA-MCP.md"
-      - "docs/platform/CLOUDFLARE-WORKERS.md"
-      - "docs/platform/ENVIRONMENTS-AND-SECRETS.md"
-      - "docs/platform/GITHUB-ACTIONS.md"
-      - "docs/PROJECT-STATUS.md"
-      - "docs/decisions/ADR-0057-MCP-REMOTE-DEVELOPER-TOOLS.md"
-      - "docs/decisions/README.md"
   push:
     branches: [main]
     paths:
@@ -26,15 +16,7 @@ on:
       - ".github/workflows/mcp-*.yml"
       - ".github/workflows/namesia-mcp.yml"
       - ".github/workflows/refresh-dependency-lock.yml"
-      - "docs/platform/NAMESIA-MCP.md"
-      - "docs/platform/CLOUDFLARE-WORKERS.md"
-      - "docs/platform/ENVIRONMENTS-AND-SECRETS.md"
-      - "docs/platform/GITHUB-ACTIONS.md"
-      - "docs/PROJECT-STATUS.md"
-      - "docs/decisions/ADR-0057-MCP-REMOTE-DEVELOPER-TOOLS.md"
-      - "docs/decisions/README.md"
   workflow_dispatch:
-
 permissions:
   contents: read
 

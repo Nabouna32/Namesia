@@ -85,15 +85,21 @@ test("arbitrary runners do not receive repository secrets", async () => {
 });
 
 test("MCP-only changes do not trigger the web build or production deployment", async () => {
-  const [ci, cloudflare, packageJson, docs] = await Promise.all([
+  const [ci, cloudflare, mcpWorkflow, packageJson, docs] = await Promise.all([
     read(".github/workflows/ci.yml"),
     read(".github/workflows/cloudflare.yml"),
+    read(".github/workflows/namesia-mcp.yml"),
     read("workers/namesia-mcp/package.json"),
     read("docs/platform/NAMESIA-MCP.md")
   ]);
 
   assert.match(ci, /workers\/namesia-mcp\/\*\*/);
   assert.match(cloudflare, /workers\/namesia-mcp\/\*\*/);
+  const mcpPullRequestTrigger = mcpWorkflow.slice(mcpWorkflow.indexOf("  pull_request:"), mcpWorkflow.indexOf("  workflow_dispatch:"));
+  assert.match(mcpPullRequestTrigger, /workers\/namesia-mcp\/\*\*/);
+  assert.match(mcpPullRequestTrigger, /tests\/namesia-mcp-\*\.test\.mjs/);
+  assert.match(mcpPullRequestTrigger, /\.github\/workflows\/mcp-\*\.yml/);
+  assert.doesNotMatch(mcpPullRequestTrigger, /docs\/|README\.md|tests\/\*\*/);
   const pullRequestTrigger = cloudflare.slice(cloudflare.indexOf("  pull_request:"), cloudflare.indexOf("  push:"));
   assert.doesNotMatch(pullRequestTrigger, /paths-ignore/);
   assert.match(packageJson, /"name": "namesia-mcp"/);
