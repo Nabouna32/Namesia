@@ -47,25 +47,32 @@ test("la normalisation valide les types, les longueurs et les adresses sans perd
   assert.equal(normalizeInstitutionalSettings({ siteName: "x".repeat(121) }).ok, false);
 });
 
-test("le panneau reste un brouillon privé et respecte le mode lecture seule", () => {
+test("le panneau garde le brouillon privé et exige une confirmation de publication", () => {
   assert.match(adminClient, /<InstitutionalSettingsPanel readOnly=\{readOnly\} \/>/);
-  assert.match(panel, /Brouillon privé · non publié/);
+  assert.match(panel, /Le brouillon reste privé/);
   assert.match(panel, /Aucune information n'a été publiée/);
-  assert.match(panel, /disabled=\{readOnly \|\| saving \|\| !isDirty\}/);
+  assert.match(panel, /disabled=\{readOnly \|\| saving \|\| publishing \|\| !isDirty\}/);
   assert.match(panel, /readOnly=\{readOnly\}/);
   assert.match(panel, /if \(readOnly\)/);
   assert.match(panel, /ne charge pas le brouillon privé/);
+  assert.match(panel, /publicationConfirmed/);
+  assert.match(panel, /unpublicationConfirmed/);
+  assert.match(panel, /getInstitutionalPublicationMissingFields/);
+  assert.match(panel, /updatePublication\("publish"\)/);
+  assert.match(panel, /updatePublication\("unpublish"\)/);
   assert.doesNotMatch(panel, /\/api\/public/);
 });
 
 test("l'API exige l'administration, borne les requêtes et interdit le cache", () => {
-  assert.equal((route.match(/requireAdmin\(request\)/g) ?? []).length, 2);
+  assert.equal((route.match(/requireAdmin\(request\)/g) ?? []).length, 3);
   assert.match(route, /Cache-Control.*no-store, private/);
   assert.match(route, /application\/json/);
   assert.match(route, /64 \* 1024/);
-  assert.match(route, /Object\.keys\(body\)\.some\(\(key\) => key !== "content"\)/);
+  assert.match(route, /Object\.keys\(body\)\.length !== 1/);
   assert.match(route, /get_admin_institutional_settings/);
   assert.match(route, /save_admin_institutional_settings/);
+  assert.match(route, /publish_admin_institutional_settings/);
+  assert.match(route, /unpublish_admin_institutional_settings/);
   assert.equal((route.match(/NAMESIA_DEPLOYMENT_ENVIRONMENT === "preview"/g) ?? []).length, 1);
   assert.match(route, /accessible uniquement depuis la production/);
 });
