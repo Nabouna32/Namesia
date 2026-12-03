@@ -1,7 +1,7 @@
 # Namesia MCP — Serveur de développement distant
 
-- **Version :** 1.0
-- **Mis à jour le :** 2026-12-02 22:26:00 (Europe/Paris)
+- **Version :** 1.1
+- **Mis à jour le :** 2026-12-03 08:59:59 (Europe/Paris)
 - **ADR :** [ADR-0057](../decisions/ADR-0057-MCP-REMOTE-DEVELOPER-TOOLS.md)
 - **Suivi :** [Issue #450](https://github.com/Nabouna32/Namesia/issues/450) · [Action humaine #469](https://github.com/Nabouna32/Namesia/issues/469)
 
@@ -49,6 +49,14 @@ Le serveur n'utilise ni base de données supplémentaire, ni Durable Object, ni 
 | `get_workflow_logs` | Récupérer les logs texte avec masquage des formats de jetons connus |
 | `list_workflow_artifacts`, `download_workflow_artifact` | Lister et télécharger les artefacts ; les images et textes sont transmis directement, les fichiers binaires via URL d'archive temporaire |
 
+### Journal d'audit
+
+Chaque appel à l'API GitHub et chaque téléchargement d'archive émet un événement structuré `namesia_mcp_audit` dans les logs du Worker Cloudflare. Il contient l'identifiant de requête, l'horodatage, l'outil MCP, l'action HTTP, la cible sans paramètres de requête, l'identité GitHub, le statut, la durée, le statut HTTP et les SHA avant/après lorsqu'ils sont présents. Les dispatchs Actions conservent aussi leur identifiant de corrélation.
+
+Le journal n'inclut jamais le corps des requêtes, les valeurs de secrets, les tokens, les commandes shell ni les scripts Playwright. Les erreurs sont identifiées par leur type, pas par leur message. L'écriture du log est volontairement non bloquante : une indisponibilité du collecteur ne doit pas annuler une opération.
+
+Ces événements sont consultables dans Cloudflare Workers Observability. Ils restent soumis à la rétention, à l'échantillonnage et à la disponibilité de Cloudflare ; ce n'est ni un registre immuable ni une garantie de restauration. Les opérations GitHub restent la source de vérité pour retrouver l'état réel du dépôt.
+
 ### Frontière des secrets des runners
 
 Les workflows shell et Playwright **n'injectent aucun secret du dépôt dans une commande ou un script arbitraire**. Cette frontière évite qu'un scénario libre puisse exfiltrer les secrets de déploiement. Le runner reçoit uniquement le checkout demandé et son environnement éphémère ; le token automatique GitHub n'est pas exposé au processus utilisateur.
@@ -89,7 +97,7 @@ Le client doit prendre en charge OAuth 2.1 / PKCE et l'enregistrement dynamique.
 - `npm --prefix workers/namesia-mcp run test`
 - `npm --prefix workers/namesia-mcp run build` (dry-run Wrangler, aucun déploiement)
 - Workflows runners : `mcp-runner.yml` et `mcp-playwright.yml`, déclenchés uniquement par `workflow_dispatch`.
-- Artefacts runner : rétention d'un jour ; workspace complet facultatif, avec exclusion des répertoires et extensions de secrets usuels.
+- Artefacts runner : rétention d'un jour ; workspace complet facultatif, avec exclusions récursives des fichiers `.env*`, configurations npm/Python/Git, répertoires SSH/AWS/Kubernetes/Azure, identifiants cloud, fichiers de credentials, clés/certificats et états Terraform ; les tests vérifient aussi les chemins imbriqués.
 - Le serveur ne doit pas être activé tant que l'action #469 n'est pas terminée et que le health check n'est pas `ready`.
 
-Les validations sont exécutées dans GitHub Actions. Aucun build ni test local n'est requis pour ce chantier.
+Les tests `namesia-mcp-audit` et `namesia-mcp-artifact-exclusions` vérifient la journalisation sans charge utile sensible et l'exclusion des secrets imbriqués. Les validations sont exécutées dans GitHub Actions. Aucun build ni test local n'est requis pour ce chantier.
