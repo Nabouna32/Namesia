@@ -574,9 +574,11 @@
         "tests/ui-components.test.mjs",
         "tests/design-source-pins.test.mjs"
       ],
-      "e2eChecks": [],
-      "auditStatus": "non-audité",
-      "nextAudit": "Auditer anatomie, hauteur, scroll behavior réellement utilisé, slots, navigation, responsive et safe area Web.",
+      "e2eChecks": [
+        "tests/e2e/public-pages.spec.mjs"
+      ],
+      "auditStatus": "partiel",
+      "nextAudit": "Inspecter une capture iOS standalone avec safe areas haut et horizontales non nulles, en clair et sombre ; vérifier aussi le lien d'évitement, les viewports compact/medium/expanded et la navigation clavier.",
       "auditDocument": "docs/design/material3/TOP-APP-BAR.md"
     },
     {
@@ -662,5 +664,5 @@
       "auditDocument": "docs/design/material3/LIST-ITEM.md"
     }
   ],
-  "updatedAt": "2026-12-03 09:32:00 Europe/Paris"
+  "updatedAt": "2026-12-03 09:38:00 Europe/Paris"
 }
