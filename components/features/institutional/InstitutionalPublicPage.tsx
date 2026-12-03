@@ -26,13 +26,14 @@ export function InstitutionalPublicPage({
         <h1>{definition.title}</h1>
         {isPublished && publication ? (
           <>
-            {definition.sections.map((section) => {
+            {definition.sections.map((section, index) => {
+              const sectionId = `institutional-${page}-section-${index}`;
               const fields = section.fields.filter((field) => publication.content[field.key].length > 0);
               if (fields.length === 0) return null;
 
               return (
-                <section className={styles.section} key={section.title} aria-labelledby={`institutional-${page}-${section.title}`}>
-                  <h2 id={`institutional-${page}-${section.title}`}>{section.title}</h2>
+                <section className={styles.section} key={section.title} aria-labelledby={sectionId}>
+                  <h2 id={sectionId}>{section.title}</h2>
                   <dl className={styles.fields}>
                     {fields.map((field) => (
                       <div className={styles.field} key={field.key}>
