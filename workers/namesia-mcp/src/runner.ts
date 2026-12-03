@@ -97,7 +97,9 @@ async function downloadGitHubZip(env: Env, path: string, toolName: string): Prom
       logMcpAuditRecord(createMcpAuditRecord({
         timestamp: new Date().toISOString(),
         requestId: auditRequestId,
-        action: "github_download_archive",
+        tool: toolName,
+        action: "download_archive",
+        method: "GET",
         target: url.pathname,
         actor,
         status: "success",
@@ -112,7 +114,9 @@ async function downloadGitHubZip(env: Env, path: string, toolName: string): Prom
       logMcpAuditRecord(createMcpAuditRecord({
         timestamp: new Date().toISOString(),
         requestId: auditRequestId,
-        action: "github_download_archive",
+        tool: toolName,
+        action: "download_archive",
+        method: "GET",
         target: url.pathname,
         actor,
         status: "success",
