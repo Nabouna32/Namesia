@@ -30,19 +30,17 @@ test("la publication SQL est explicite, réversible et réservée à l'administr
 });
 
 test("la publication impose les champs requis et copie une liste blanche", () => {
-  const requiredKeys = [
-    "siteName", "siteTagline", "aboutDescription", "publisherType", "publisherName",
-    "publisherAddress", "publicationDirectorName", "publicationDirectorRole",
-    "hostingProviderName", "hostingProviderAddress", "publicContactEmail",
-    "intellectualPropertyHolder", "thirdPartyCredits", "privacyController",
-    "privacyContactEmail", "processingPurposes", "dataCategories", "retentionPeriods",
-    "rightsExerciseChannel", "thirdPartyProcessors", "cookiesAndTrackers"
-  ];
+  const helperRequiredSection = settings.match(/INSTITUTIONAL_PUBLICATION_REQUIRED_KEYS = \\[([\\s\\S]*?)\\];/);
+  const sqlRequiredSection = migration.match(/from pg_catalog\\.unnest\\(array\\[([\\s\\S]*?)\\]::text\\[\\]\\)/);
 
-  assert.equal((settings.match(/  \"(?:siteName|siteTagline|aboutDescription|publisherType|publisherName|publisherAddress|publicationDirectorName|publicationDirectorRole|hostingProviderName|hostingProviderAddress|publicContactEmail|intellectualPropertyHolder|thirdPartyCredits|privacyController|privacyContactEmail|processingPurposes|dataCategories|retentionPeriods|rightsExerciseChannel|thirdPartyProcessors|cookiesAndTrackers)\",?/g) ?? []).length, 21);
-  for (const key of requiredKeys) {
-    assert.ok(migration.includes(`'${key}'`), `missing SQL field ${key}`);
-  }
+  assert.ok(helperRequiredSection);
+  assert.ok(sqlRequiredSection);
+
+  const helperRequiredKeys = [...helperRequiredSection[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  const sqlRequiredKeys = [...sqlRequiredSection[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+
+  assert.equal(helperRequiredKeys.length, 21);
+  assert.deepEqual(helperRequiredKeys.sort(), sqlRequiredKeys.sort());
   assert.match(migration, /dpoName/);
   assert.match(migration, /dpoEmail/);
   assert.match(migration, /must both be completed or both remain empty/);
