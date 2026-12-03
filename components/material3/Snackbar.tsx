@@ -31,6 +31,7 @@ export function Snackbar({
     styles.snackbar,
     severityClass[severity],
     actionOnNewLine && action ? styles.actionOnNewLine : undefined,
+    dismissAction ? styles.hasDismissAction : undefined,
     className
   ].filter(Boolean).join(" ");
 
