@@ -1,10 +1,17 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.00
-- **Mis à jour le :** 2026-12-03 09:46:00 (Europe/Paris)
+- **Version :** 6.01
+- **Mis à jour le :** 2026-12-03 22:17:00 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
+
+
+## Récupération du mot de passe — correction du formulaire — 3 décembre 2026
+
+- Le test réel inter-appareils a confirmé que le lien Recovery TokenHash est accepté, mais que l'interface affichait ensuite le formulaire de connexion au lieu du formulaire de réinitialisation. La session de récupération existante tombait dans la branche générique de connexion : l'adresse e-mail était redemandée, la confirmation absente et le bouton libellé « Se connecter ».
+- La correction en cours ajoute une branche dédiée lorsque la session Recovery est établie : nouveau mot de passe, confirmation et action « Réinitialiser mon mot de passe », sans champ e-mail. La validation serveur reste `updateUser({ password })` sur la session Recovery déjà vérifiée.
+- La PR de correction et ses contrôles CI restent à confirmer avant mise en production. L'issue [#517](https://github.com/Nabouna32/Namesia/issues/517) reste ouverte jusqu'au test complet de changement du mot de passe sur un appareil distinct.
 
 ## TopAppBar — prise en charge des safe areas — 3 décembre 2026
 
