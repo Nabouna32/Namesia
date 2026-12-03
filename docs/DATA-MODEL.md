@@ -1,8 +1,8 @@
 # Modèle de données — Namesia
 
 - **Statut :** modèle cible retenu pour la V1
-- **Version :** 2.28
-- **Mis à jour le :** 2026-12-02 22:45:00 (Europe/Paris)
+- **Version :** 2.29
+- **Mis à jour le :** 2026-12-03 08:28:29 (Europe/Paris)
 
 ## 1. Principes
 
@@ -106,7 +106,11 @@ RLS est activé. Un utilisateur authentifié peut uniquement lire sa propre auto
 
 Table singleton des informations institutionnelles. Elle contient `id = 1`, `draft_content jsonb`, `published_content jsonb` (instantané public nullable), `published_at` (nullable) et `updated_at`. Le JSON est limité à une liste de champs explicites : identité et présentation du site, éditeur et directeur de publication, hébergeur, contacts publics, propriété intellectuelle, responsable de traitement, DPO facultatif, finalités, catégories et durées de conservation, sous-traitants, cookies et traceurs.
 
-La table réside dans le schéma privé, RLS est activé et aucun privilège direct n'est accordé aux rôles clients. Les RPC `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont des wrappers `SECURITY INVOKER` vers des implémentations privées `SECURITY DEFINER` qui vérifient l'administrateur et l'origine de production, en lecture comme en écriture. La sauvegarde valide aussi les clés, les types, les longueurs et les e-mails. Le wrapper `public.get_public_institutional_content()`, accessible à `anon` et `authenticated`, retourne uniquement une enveloppe `{ content, publishedAt }` issue de `published_content` ; il ne peut jamais retourner `draft_content` et renvoie actuellement `NULL`. Aucun RPC de publication ni écran public n'est inclus dans cette livraison. Les exemples de formulaire ne sont jamais persistés.
+La table réside dans le schéma privé, RLS est activé et aucun privilège direct n'est accordé aux rôles clients. Les RPC `public.get_admin_institutional_settings()` et `public.save_admin_institutional_settings(jsonb)` sont des wrappers `SECURITY INVOKER` vers des implémentations privées `SECURITY DEFINER` qui revérifient l'administrateur et l'origine de production. La lecture administrateur retourne aussi `published_at` afin de distinguer le brouillon de la version publique.
+
+La migration `20261203072829_publish_institutional_content` ajoute `public.publish_admin_institutional_settings(boolean)` et `public.unpublish_admin_institutional_settings(boolean)`. Les wrappers `SECURITY INVOKER` sont réservés à `authenticated` ; les implémentations privées `SECURITY DEFINER` revérifient `auth.uid()`, `private.admin_users`, l'origine de production et une confirmation explicite. La publication exige les 21 champs indispensables des trois pages ; les coordonnées du DPO restent facultatives mais doivent être renseignées ensemble. Seule une liste blanche de 25 champs est copiée vers `published_content`. Modifier le brouillon après publication ne modifie pas le snapshot ; une nouvelle publication est nécessaire. Le retrait remet `published_content` et `published_at` à `NULL`.
+
+Le wrapper public `public.get_public_institutional_content()` retourne uniquement l'enveloppe `{ content, publishedAt }` issue de `published_content`, jamais `draft_content`. Les routes À propos, Mentions légales et Confidentialité lisent exclusivement cette RPC ; elles restent non indexables tant que leur groupe de champs requis n'est pas complet. Le sitemap n'inclut que les pages complètes publiées. La complétude technique ne constitue pas une validation juridique : l'issue humaine #430 reste ouverte et aucun contenu n'est publié sans vérification du propriétaire.
 
 
 ### Vue administrateur des contributions par compte
