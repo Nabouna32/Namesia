@@ -180,9 +180,17 @@ test("l'action du TopAppBar conserve son libellé et sa cible sur les écrans é
 
 test("TopAppBar conserve la surface M3 et sépare le contenu du shell Web", () => {
   const topAppBar = globalCss.match(/\.top-app-bar\s*\{([^}]*)\}/s)?.[1] ?? "";
-  assert.match(topAppBar, /height:\s*64px/);
+  assert.match(topAppBar, /height:\s*calc\(64px \+ env\(safe-area-inset-top\)\)/);
+  assert.match(topAppBar, /padding-top:\s*env\(safe-area-inset-top\)/);
+  assert.match(topAppBar, /padding-left:\s*env\(safe-area-inset-left\)/);
+  assert.match(topAppBar, /padding-right:\s*env\(safe-area-inset-right\)/);
   assert.match(topAppBar, /background:\s*var\(--md-sys-color-surface\)/);
   assert.match(topAppBar, /border-bottom:\s*1px solid var\(--md-sys-color-outline-variant\)/);
+  const caption = globalCss.match(/\.top-app-bar-caption\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(caption, /font-size:\s*var\(--md-sys-typescale-label-medium-size\)/);
+  assert.match(caption, /line-height:\s*var\(--md-sys-typescale-label-medium-line-height\)/);
+  assert.match(globalCss, /\.skip-link\s*\{[^}]*top:\s*calc\(12px \+ env\(safe-area-inset-top\)\)/s);
+  assert.match(layoutSource, /viewportFit:\s*"cover"/);
   assert.match(globalCss, /@media \(max-width: 599px\) \{[^]*?\.top-app-bar-caption \{\s*display: none;/);
 });
 
