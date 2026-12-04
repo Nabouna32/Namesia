@@ -11,7 +11,11 @@ const BUILT_IN_MODULES = new Map([
   ["browser", "browser.mjs"],
   ["diagnostics", "diagnostics.mjs"],
 ]);
-const PROTECTED_MODULES = new Set([...CORE_MODULES, ...BUILT_IN_MODULES.values()]);
+const PROTECTED_MODULES = new Set([
+  ...CORE_MODULES,
+  ...BUILT_IN_MODULES.values(),
+  ...[...BUILT_IN_MODULES.keys()].map((name) => name + ".mjs"),
+]);
 const BUILT_IN_TOOL_NAMES = {
   "file-editing.mjs": ["read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list"],
   "tool-manager.mjs": ["tool_catalog", "tool_invoke", "tool_create", "tool_update", "tool_reload", "tool_remove"],
@@ -205,7 +209,8 @@ export async function registerTools(server, context) {
   async function listModules() {
     const entries = await readdir(toolsDirectory, { withFileTypes: true });
     const available = entries.filter((entry) => entry.isFile() && entry.name.endsWith(".mjs")).map((entry) => entry.name).sort();
-    return available.filter((filename) => !CORE_MODULES.has(filename)).map((filename) => {
+    const builtInFiles = new Set(BUILT_IN_MODULES.values());
+    return available.filter((filename) => builtInFiles.has(filename) || !PROTECTED_MODULES.has(filename)).map((filename) => {
       const builtInEntry = [...BUILT_IN_MODULES].find(([, builtInFilename]) => builtInFilename === filename);
       const moduleName = builtInEntry?.[0] ?? filename.slice(0, -4);
       const active = modules.get(moduleName);
