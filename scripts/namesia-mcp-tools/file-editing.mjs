@@ -58,7 +58,7 @@ export async function registerTools(server, context) {
   await mkdir(HISTORY_DIRECTORY, { recursive: true });
 
   server.registerTool("read_file_range", {
-    description: "Lit une plage de lignes d'un fichier texte du dépôt, sans charger tout le fichier dans la réponse.",
+    description: "Lit une plage de lignes d'un fichier texte du workspace actif, sans charger tout le fichier dans la réponse.",
     inputSchema: z.object({
       path: z.string().min(1),
       startLine: z.number().int().positive().default(1),
@@ -112,7 +112,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("apply_patch", {
-    description: "Applique un patch unifié Git au dépôt. Chaque chemin modifié est validé ; git apply --check vérifie le patch avant application.",
+    description: "Applique un patch unifié Git au workspace actif. Chaque chemin modifié est validé ; git apply --check vérifie le patch avant application.",
     inputSchema: z.object({ patch: z.string().min(1) }),
   }, async ({ patch }) => {
     const changedPaths = new Set();
@@ -149,7 +149,7 @@ export async function registerTools(server, context) {
     description: "Crée un checkpoint persistant de fichiers avant une modification. Les contenus sont stockés hors du dépôt.",
     inputSchema: z.object({
       paths: z.array(z.string().min(1)).min(1),
-      label: z.string().default("Checkpoint Namesia"),
+      label: z.string().default("Checkpoint"),
     }),
   }, async ({ paths, label }) => {
     const entries = [];
