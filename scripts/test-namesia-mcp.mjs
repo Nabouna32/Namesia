@@ -366,9 +366,9 @@ export async function registerTools(server, context) {
   await rm(movedPath, { recursive: true, force: true });
   await rm(imagePath, { force: true });
   if (browserSessionId) {
-    await client.callTool({ name: "browser_close", arguments: { sessionId: browserSessionId } });
+    await client.callTool({ name: "tool_invoke", arguments: { module: "browser", tool: "browser_close", arguments: { sessionId: browserSessionId } } });
   }
-  if (webkitSessionId) await client.callTool({ name: "browser_close", arguments: { sessionId: webkitSessionId } });
+  if (webkitSessionId) await client.callTool({ name: "tool_invoke", arguments: { module: "browser", tool: "browser_close", arguments: { sessionId: webkitSessionId } } });
   if (browserScreenshotPath) await rm(browserScreenshotPath, { force: true });
   for (const videoPath of browserVideoPaths) await rm(videoPath, { force: true });
   if (browserTracePath) await rm(browserTracePath, { force: true });
@@ -377,4 +377,5 @@ export async function registerTools(server, context) {
     await client.callTool({ name: "stop_process", arguments: { id: processId } });
   }
   await client.close();
+  await rm(path.resolve("scripts/namesia-mcp-tools", dynamicModuleName + ".mjs"), { force: true });
 }
