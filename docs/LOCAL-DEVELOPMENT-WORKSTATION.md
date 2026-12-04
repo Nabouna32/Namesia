@@ -1,7 +1,7 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.4
-- **Mis à jour le :** 2026-12-04 11:39:38 (Europe/Paris)
+- **Version :** 2.5
+- **Mis à jour le :** 2026-12-04 11:41:14 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -52,9 +52,10 @@ Mesure produite par `tests/namesia-mcp-inventory.test.mjs` dans GitHub Actions, 
 | Version | Outils exposés | Caractères JSON | Octets UTF-8 | Tokens estimés |
 |---|---:|---:|---:|---:|
 | 0.11.0, avant catalogue statique | 74 | 37 493 | 37 689 | 9 374–10 713 |
-| 0.13.0, catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
+| 0.12.0, premier catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
+| 0.13.0, catalogue statique + résolution PATH | 40 | 16 313 | 16 416 | 4 079–4 661 |
 
-La taille des définitions exposées diminue de **56,6 %**. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
+La taille des définitions exposées diminue de **56,5 %** par rapport à 0.11.0. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
 
 ### Modules avancés et catalogue stable
 
