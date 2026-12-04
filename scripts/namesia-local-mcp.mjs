@@ -14,7 +14,7 @@ import { registerTools as registerWorkspaceTools } from "./namesia-mcp-tools/wor
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const INITIAL_WORKSPACE_ROOT = await realpath(path.resolve(SCRIPT_DIRECTORY, ".."));
 let WORKSPACE_ROOT = INITIAL_WORKSPACE_ROOT;
-const SERVER_VERSION = "0.12.0";
+const SERVER_VERSION = "0.13.0";
 const registeredToolNames = new Set();
 
 const EXCLUDED_DIRECTORIES = new Set([
@@ -29,8 +29,6 @@ const EXCLUDED_DIRECTORIES = new Set([
 ]);
 
 const PROCESS_LOG_DIRECTORY = path.join(tmpdir(), "namesia-mcp-processes");
-const GITHUB_CLI_EXECUTABLE = path.join(process.env.ProgramFiles ?? "C:\\Program Files", "GitHub CLI", "gh.exe");
-const DENO_EXECUTABLE = path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "WinGet", "Links", "deno.exe");
 const NPM_CLI_PATH = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
 const processSessions = new Map();
 await mkdir(PROCESS_LOG_DIRECTORY, { recursive: true });
@@ -774,7 +772,7 @@ server.registerTool(
 server.registerTool(
   "github_command",
   {
-    description: "Exécute GitHub CLI authentifié. Donne accès aux PR, issues, branches distantes, releases, Actions, secrets/variables autorisés, paramètres du dépôt et à l'API via gh api, selon les permissions du compte.",
+    description: "Exécute GitHub CLI authentifié via gh.exe résolu dans PATH. Donne accès aux PR, issues, branches distantes, releases, Actions, secrets/variables autorisés, paramètres du dépôt et à l'API via gh api, selon les permissions du compte.",
     inputSchema: z.object({
       arguments: z.array(z.string()).min(1),
       workingDirectory: z.string().default("."),
@@ -782,7 +780,7 @@ server.registerTool(
   },
   async ({ arguments: ghArguments, workingDirectory }) => {
     const cwd = await resolveExistingPath(workingDirectory);
-    return structuredTextResult(await runExecutable(GITHUB_CLI_EXECUTABLE, ghArguments, { cwd }));
+    return structuredTextResult(await runExecutable("gh.exe", ghArguments, { cwd }));
   },
 );
 
@@ -972,7 +970,7 @@ server.registerTool(
 server.registerTool(
   "deno_command",
   {
-    description: "Exécute Deno pour vérifier, formater et tester les Edge Functions et scripts Deno du projet.",
+    description: "Exécute deno.exe résolu dans PATH pour vérifier, formater et tester les Edge Functions et scripts Deno du projet.",
     inputSchema: z.object({
       arguments: z.array(z.string()).min(1),
       workingDirectory: z.string().default("."),
@@ -981,7 +979,7 @@ server.registerTool(
   },
   async ({ arguments: denoArguments, workingDirectory, environment }) => {
     const cwd = await resolveExistingPath(workingDirectory);
-    return structuredTextResult(await runExecutable(DENO_EXECUTABLE, denoArguments, {
+    return structuredTextResult(await runExecutable("deno.exe", denoArguments, {
       cwd,
       env: environment === undefined ? process.env : { ...process.env, ...environment },
     }));

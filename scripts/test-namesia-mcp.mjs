@@ -85,7 +85,7 @@ try {
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.12.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.13.0"'));
   await call("workspace_select", { name: "namesia" });
   const temporaryWorkspace = path.resolve("scripts/.namesia-mcp-workspace-test");
   await mkdir(temporaryWorkspace, { recursive: true });
