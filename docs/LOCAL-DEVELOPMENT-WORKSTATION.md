@@ -36,7 +36,7 @@ Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.12.0 néc
 
 ### Fichiers et dépôt
 
-- `server_info` : version, racine et capacités actuellement chargées.
+- `server_info` : version, racine et inventaire MCP statique ; les capacités des modules avancés sont décrites par `tool_catalog`.
 - `list_files`, `read_file`, `search_files` : exploration et lecture.
 - `write_file`, `create_directory`, `move_path`, `delete_file`, `delete_path` : modifications du dépôt.
 - `read_image` : affiche les captures et images produites dans les dossiers d'artefacts autorisés.
