@@ -104,6 +104,7 @@ export async function registerTools(server, context) {
     description: "Retire un projet du registre MCP sans supprimer ses fichiers. Le projet actif doit d'abord être remplacé.",
     inputSchema: z.object({ name: z.string().min(2).max(40) }),
   }, async ({ name }) => {
+    if (name === "namesia") throw new Error("Le projet Namesia est conservé comme espace de travail de référence.");
     if (name === registry.active) throw new Error("Impossible de retirer le projet actif. Sélectionne d'abord un autre projet.");
     const index = registry.workspaces.findIndex((workspace) => workspace.name === name);
     if (index < 0) throw new Error("Projet inconnu.");
