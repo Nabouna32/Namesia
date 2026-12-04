@@ -43,6 +43,7 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
 
     const serverInfo = await client.callTool({ name: "server_info", arguments: {} });
     assert.ok(!serverInfo.isError);
+    assert.equal(serverInfo.structuredContent.name, "Nabouna-MCP");
     assert.equal(serverInfo.structuredContent.version, "0.14.0");
 
     const catalog = await client.callTool({ name: "tool_catalog", arguments: {} });
