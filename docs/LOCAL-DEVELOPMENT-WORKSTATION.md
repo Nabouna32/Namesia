@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.0
-- **Mis à jour le :** 2026-12-04 10:59:44 (Europe/Paris)
+- **Version :** 2.1
+- **Mis à jour le :** 2026-12-04 11:17:37 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.11.0** et expose **74 outils**. Il permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
+Le serveur MCP local `namesia-local` est en version **0.12.0** et expose **75 outils au total** : **40 outils essentiels** sont visibles dès la connexion, tandis que les **35 outils avancés** des packs `editing`, `browser` et `diagnostics` sont chargés à la demande. Les outils activés restent disponibles jusqu'au redémarrage du serveur. Il permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -36,25 +36,25 @@ Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interro
 
 ### Fichiers et dépôt
 
-- `server_info` : version, racine et capacités du serveur.
+- `server_info` : version, racine et capacités actuellement chargées.
 - `list_files`, `read_file`, `search_files` : exploration et lecture.
 - `write_file`, `create_directory`, `move_path`, `delete_file`, `delete_path` : modifications du dépôt.
-- `read_file_range` : lecture ciblée par plage de lignes.
-- `replace_in_file` : remplacement exact avec nombre de correspondances attendu.
-- `apply_patch` : application d'un patch unifié après validation `git apply --check`.
-- `checkpoint_create`, `checkpoint_seal`, `checkpoint_restore`, `checkpoint_redo`, `checkpoint_list` : checkpoints persistants et restauration vérifiée par empreintes SHA-256.
-- `run_diagnostic` : exécution normalisée, extraction de diagnostics TypeScript, ESLint, SARIF, JUnit, Playwright ou JSON, avec journaux bruts complets.
+- `read_image` : affiche les captures et images produites dans les dossiers d'artefacts autorisés.
+- `tool_pack` : découvre et charge les modules avancés lorsqu'une tâche en a besoin.
 
 Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de taille, de nombre de résultats ou de profondeur ; `list_files` parcourt toute l'arborescence par défaut. Les outils de lecture ciblée permettent toutefois d'éviter de renvoyer inutilement des fichiers volumineux. Les dossiers de dépendances, de build, `.git` et les chemins de secrets restent exclus des outils fichiers spécialisés. Cette protection n'est pas une sandbox : PowerShell et les commandes locales ont les permissions réelles du compte Windows.
 
-### Modules et auto-amélioration du MCP
+### Packs avancés et modules du MCP
 
-- Les outils complémentaires sont organisés en modules JavaScript dans `scripts/namesia-mcp-tools/`, chargés au démarrage. Les modules intégrés actuels sont `file-editing.mjs` et `tool-manager.mjs`.
-- `tool_create` crée un module, le charge dans un serveur de validation isolé puis active ses outils dans la session courante.
-- `tool_update` remplace un module après validation ; `tool_reload` recharge son fichier ; `tool_remove` retire ses outils et son fichier ; `tool_list` inventorie les modules et outils actifs.
+- Les outils avancés sont organisés en modules JavaScript dans `scripts/namesia-mcp-tools/`. Ils ne sont pas chargés au démarrage : `tool_pack` liste les packs disponibles et active celui qui correspond au travail.
+- Le pack `editing` expose `read_file_range`, `replace_in_file`, `apply_patch` et les checkpoints `checkpoint_create`, `checkpoint_seal`, `checkpoint_restore`, `checkpoint_redo`, `checkpoint_list`.
+- Le pack `browser` expose le navigateur Playwright interactif, ses captures, traces, transferts, inspections réseau et audits axe-core.
+- Le pack `diagnostics` expose `run_diagnostic` et l'extraction structurée des diagnostics TypeScript, ESLint, SARIF, JUnit, Playwright ou JSON.
+- L'agent active lui-même le pack nécessaire avec `tool_pack({ action: "enable", pack: "browser" })`, par exemple. Les outils chargés restent disponibles jusqu'au redémarrage du serveur.
+- `tool_create` crée un module personnalisé, le valide dans un serveur isolé puis active ses outils ; `tool_update`, `tool_reload`, `tool_remove` et `tool_list` gèrent les modules personnalisés.
 - Un module exporte `registerTools(server, context)`. Son code s'exécute dans le processus MCP avec les permissions du compte Windows : le serveur de validation contrôle l'enregistrement des outils, ce n'est pas une sandbox de sécurité. N'installer que du code dont la provenance et le contenu sont compris.
-- Les changements d'inventaire émettent `notifications/tools/list_changed`. Le client doit réellement prendre en charge cette notification ; sinon, actualiser les outils ou reconnecter le tunnel.
-- Les modules intégrés `browser.mjs` et `diagnostics.mjs` sont chargés au démarrage. Les modules personnalisés peuvent être créés, mis à jour, rechargés et retirés à chaud.
+- Les changements d'inventaire émettent `notifications/tools/list_changed`. Dans ChatGPT, activer « Use dynamic tools » lorsque l'option est disponible ; sinon, actualiser la liste des outils de l'application ou reconnecter le tunnel après l'activation d'un pack.
+- Les modules personnalisés sont chargés au démarrage ; seuls les modules intégrés avancés sont différés. Référence OpenAI : [connexion des serveurs MCP personnalisés](https://help.openai.com/fr-fr/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), consultée le 4 décembre 2026.
 
 ### Windows et processus
 
@@ -66,6 +66,8 @@ Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de tai
 Les journaux des processus sont conservés dans le répertoire temporaire Windows `namesia-mcp-processes`. Les checkpoints de fichiers sont conservés séparément dans `namesia-mcp-checkpoints` et survivent au redémarrage du serveur MCP. Un checkpoint suit le cycle créer → modifier → sceller → restaurer ou rétablir. Les empreintes SHA-256 empêchent de restaurer un fichier modifié entre-temps par une autre opération. Arrêter ou oublier les processus terminés avant de redémarrer le tunnel : les sessions en mémoire du serveur ne survivent pas à son arrêt.
 
 ### Navigateur interactif Playwright
+
+Activer d'abord le pack `browser` avec `tool_pack` ; l'agent le fait automatiquement lorsqu'une inspection navigateur est nécessaire.
 
 - `browser_list_devices` liste les profils d'appareils disponibles pour Chromium et WebKit. `browser_open` ouvre une session persistante dans le moteur demandé (`chromium` ou `webkit`) ; les profils `Pixel 7` et `iPhone 13` sont couverts par les tests d'intégration. `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/` et `recordTrace=true` crée une trace Playwright ZIP (captures, snapshots et sources) dans `test-results/browser-traces/`. Les deux options sont désactivées par défaut ; vidéo et trace peuvent contenir des données de page, et les artefacts restent locaux dans un dossier ignoré par Git.
 - `browser_close` ferme le contexte puis sauvegarde les vidéos et la trace terminées, et retourne leurs chemins et tailles ; les fichiers restent dans le dépôt local, sous `test-results/`.
@@ -80,6 +82,10 @@ Les journaux des processus sont conservés dans le répertoire temporaire Window
 - `browser_reload`, `browser_back`, `browser_forward` et `browser_close` gèrent la navigation et le cycle de vie.
 - Les sessions navigateur vivent dans le processus MCP et disparaissent à son redémarrage. Les délais des actions sont désactivés par défaut ; le comportement reste celui de Playwright/Chromium.
 - Chaque appel d'outil MCP est journalisé sur stderr avec un événement ASCII `START`, `DONE` ou `ERROR`, le nom de l'outil et la durée ; les arguments et les messages d'erreur ne sont pas consignés afin d'éviter l'exposition de données sensibles.
+
+### Édition avancée et diagnostics
+
+Activer le pack `editing` pour accéder à l'édition par patch/remplacement, à la lecture par plages et aux checkpoints persistants. Activer le pack `diagnostics` pour normaliser et extraire les erreurs de compilateurs, linters et rapports de tests.
 
 ### Git et GitHub
 
@@ -125,7 +131,7 @@ Le script demande les événements JSON du tunnel puis les reformate en lignes s
 7. Pousser uniquement la branche de travail, ouvrir une PR et laisser GitHub Actions valider le SHA exact.
 8. Fusionner seulement lorsque les contrôles bloquants sont réussis. Seule la branche `main` déclenche le déploiement de production.
 
-La suite d'intégration MCP couvre désormais les outils existants ainsi que l'enregistrement et la sélection multi-projets. Le nombre exact de scénarios et le résultat de la CI restent à confirmer sur cette évolution. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
+Le test `tests/namesia-mcp-inventory.test.mjs` démarre le serveur via stdio dans la CI, vérifie les 40 outils essentiels, active les trois packs et mesure séparément l'inventaire initial et l'inventaire complet. La suite locale `scripts/test-namesia-mcp.mjs` active les packs avant de tester les 75 outils. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
 
 ## Sécurité et limites réelles
 
