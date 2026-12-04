@@ -49,8 +49,8 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     assert.ok(moduleNames.has("browser"));
     assert.ok(moduleNames.has("diagnostics"));
 
-    const moduleNames = ["editing", "browser", "diagnostics"];
-    for (const moduleName of moduleNames) {
+    const builtInModuleNames = ["editing", "browser", "diagnostics"];
+    for (const moduleName of builtInModuleNames) {
       const actualCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: moduleName } });
       const declaredNames = catalog.structuredContent.modules.find((module) => module.module === moduleName).tools;
       const actualNames = actualCatalog.structuredContent.tools.map((tool) => tool.name);
