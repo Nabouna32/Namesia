@@ -30,7 +30,7 @@ Quatre outils gèrent ce registre :
 
 Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
 
-Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interrompt la connexion ChatGPT ; l'inventaire publié reste identique puisque les modules avancés passent par le catalogue et l'exécuteur.
+Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.12.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
 
 ## Inventaire des outils MCP
 
