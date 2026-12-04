@@ -19,6 +19,7 @@ const imagePath = "test-results/.namesia-mcp-image-test.png";
 const largePath = `${testPath}/large.txt`;
 let processId;
 let browserSessionId;
+let webkitSessionId;
 let browserScreenshotPath;
 let browserVideoPaths = [];
 let browserTracePath;
@@ -51,18 +52,18 @@ try {
     "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal",
     "checkpoint_restore", "checkpoint_redo", "checkpoint_list",
     "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list",
-    "run_diagnostic", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs",
+    "run_diagnostic", "browser_list_devices", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs",
     "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press",
     "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot",
     "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward",
-    "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_close",
+    "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_performance", "browser_close",
   ];
   const availableTools = new Set(listedTools.tools.map((tool) => tool.name));
   for (const name of expectedTools) assert(availableTools.has(name), `Missing tool: ${name}`);
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.9.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.10.0"'));
   record("server_info");
 
   await call("list_files", { path: "scripts", maxDepth: 1 });
@@ -172,9 +173,32 @@ export async function registerTools(server, context) {
   assert.equal(playwrightDiagnostic.structuredContent.diagnostics[0].message, "assertion failed");
   record("run_diagnostic avec extraction Playwright");
 
-  const browserHtml = "<!doctype html><html lang='fr'><head><title>Namesia Browser Test</title></head><body><main><label for='name'>Nom</label><input id='name'><button id='submit'>Valider</button><output id='result' aria-live='polite'></output><label for='file'>Fichier</label><input id='file' type='file'><a id='download' href='data:text/plain,Namesia' download='namesia.txt'>Télécharger</a></main><script>document.querySelector('#submit').addEventListener('click',()=>{document.querySelector('#result').textContent=document.querySelector('#name').value;console.log('browser-clicked')})</script></body></html>";
-  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml), recordVideo: true, recordTrace: true });
+  const browserHtml = "<!doctype html><html lang='fr'><head><meta name='viewport' content='width=device-width, initial-scale=1'><title>Namesia Browser Test</title></head><body><main><label for='name'>Nom</label><input id='name'><button id='submit'>Valider</button><output id='result' aria-live='polite'></output><label for='file'>Fichier</label><input id='file' type='file'><a id='download' href='data:text/plain,Namesia' download='namesia.txt'>Télécharger</a></main><script>document.querySelector('#submit').addEventListener('click',()=>{document.querySelector('#result').textContent=document.querySelector('#name').value;console.log('browser-clicked')})</script></body></html>";
+  const availableDevices = await call("browser_list_devices");
+  assert.ok(availableDevices.structuredContent.devices.some((device) => device.name === "Pixel 7" && device.engine === "chromium"));
+  assert.ok(availableDevices.structuredContent.devices.some((device) => device.name === "iPhone 13" && device.engine === "webkit"));
+  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml), recordVideo: true, recordTrace: true, device: "Pixel 7", collectWebVitals: true });
   browserSessionId = browser.structuredContent.sessionId;
+  const deviceState = await call("browser_evaluate", { sessionId: browserSessionId, script: "({ width: window.innerWidth, maxTouchPoints: navigator.maxTouchPoints })" });
+  assert.equal(deviceState.structuredContent.value.width, 412);
+  assert.ok(deviceState.structuredContent.value.maxTouchPoints > 0);
+  const performance = await call("browser_performance", { sessionId: browserSessionId });
+  assert.ok(performance.structuredContent.navigation);
+  assert.ok(performance.structuredContent.observedMetrics);
+  assert.ok(Object.hasOwn(performance.structuredContent.observedMetrics, "cumulativeLayoutShiftScore"));
+  record("émulation mobile Pixel 7 et mesures de performance navigateur");
+
+  const webkitUrl = "data:text/html;charset=utf-8," + encodeURIComponent("<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Namesia WebKit Test</title></head><body>Namesia</body></html>");
+  const webkitBrowser = await call("browser_open", { url: webkitUrl, device: "iPhone 13" });
+  webkitSessionId = webkitBrowser.structuredContent.sessionId;
+  assert.equal(webkitBrowser.structuredContent.engine, "webkit");
+  const webkitState = await call("browser_evaluate", { sessionId: webkitSessionId, script: "({ width: window.innerWidth, height: window.innerHeight, maxTouchPoints: navigator.maxTouchPoints })" });
+  assert.equal(webkitState.structuredContent.value.width, 390);
+  assert.equal(webkitState.structuredContent.value.height, 664);
+  assert.equal(webkitBrowser.structuredContent.device, "iPhone 13");
+  await call("browser_close", { sessionId: webkitSessionId });
+  webkitSessionId = undefined;
+  record("émulation iPhone 13 avec WebKit");
   const snapshot = await call("browser_snapshot", { sessionId: browserSessionId });
   assert.match(snapshot.structuredContent.text, /Valider/);
   const accessibility = await call("browser_accessibility_audit", { sessionId: browserSessionId });
@@ -308,6 +332,7 @@ export async function registerTools(server, context) {
   if (browserSessionId) {
     await client.callTool({ name: "browser_close", arguments: { sessionId: browserSessionId } });
   }
+  if (webkitSessionId) await client.callTool({ name: "browser_close", arguments: { sessionId: webkitSessionId } });
   if (browserScreenshotPath) await rm(browserScreenshotPath, { force: true });
   for (const videoPath of browserVideoPaths) await rm(videoPath, { force: true });
   if (browserTracePath) await rm(browserTracePath, { force: true });

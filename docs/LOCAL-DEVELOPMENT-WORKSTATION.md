@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 1.8
-- **Mis à jour le :** 2026-12-04 03:02:22 (Europe/Paris)
+- **Version :** 1.9
+- **Mis à jour le :** 2026-12-04 03:34:52 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.9.0** et expose **68 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
+Le serveur MCP local `namesia-local` est en version **0.10.0** et expose **70 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -54,18 +54,19 @@ Les journaux des processus sont conservés dans le répertoire temporaire Window
 
 ### Navigateur interactif Playwright
 
-- `browser_open` ouvre une session Chromium persistante ; `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/` et `recordTrace=true` crée une trace Playwright ZIP (captures, snapshots et sources) dans `test-results/browser-traces/`. Les deux options sont désactivées par défaut ; vidéo et trace peuvent contenir des données de page, et les artefacts restent locaux dans un dossier ignoré par Git.
+- `browser_list_devices` liste les profils d'appareils disponibles pour Chromium et WebKit. `browser_open` ouvre une session persistante dans le moteur demandé (`chromium` ou `webkit`) ; les profils `Pixel 7` et `iPhone 13` sont couverts par les tests d'intégration. `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/` et `recordTrace=true` crée une trace Playwright ZIP (captures, snapshots et sources) dans `test-results/browser-traces/`. Les deux options sont désactivées par défaut ; vidéo et trace peuvent contenir des données de page, et les artefacts restent locaux dans un dossier ignoré par Git.
 - `browser_close` ferme le contexte puis sauvegarde les vidéos et la trace terminées, et retourne leurs chemins et tailles ; les fichiers restent dans le dépôt local, sous `test-results/`.
 - `browser_upload` charge un fichier ordinaire depuis le dépôt dans un champ fichier ; le chemin est résolu dans l'espace du projet et les chemins sensibles restent exclus.
 - `browser_downloads` attend les téléchargements déclenchés dans la session et les sauvegarde sous `test-results/browser-downloads/`, avec nom, URL assainie, taille et chemin.
 - `browser_accessibility_audit` exécute axe-core avec les critères WCAG 2.0/2.1/2.2 sélectionnés et retourne les violations et éléments concernés. C'est un diagnostic, pas une certification de conformité.
+- `browser_performance` relève Navigation Timing, Paint Timing, les transferts de ressources et des indicateurs bruts (candidat LCP, score cumulatif de layout shift, durée maximale d'événement et tâches longues). Ces mesures ne sont pas un calcul certifié des Core Web Vitals ; elles servent au diagnostic et à la comparaison.
 
 - `browser_click`, `browser_fill`, `browser_select`, `browser_press`, `browser_hover`, `browser_wait`, `browser_evaluate` et `browser_set_viewport` permettent d'interagir avec les pages.
 - `browser_snapshot` retourne le texte et l'arbre d'accessibilité ; le HTML complet n'est inclus qu'avec `includeHtml=true`. `browser_screenshot` enregistre une capture inspectable avec `read_image`.
 - `browser_console` et `browser_network` exposent les événements de la session ; les paramètres d'URL identifiés comme secrets sont masqués dans les événements réseau.
 - `browser_reload`, `browser_back`, `browser_forward` et `browser_close` gèrent la navigation et le cycle de vie.
 - Les sessions navigateur vivent dans le processus MCP et disparaissent à son redémarrage. Les délais des actions sont désactivés par défaut ; le comportement reste celui de Playwright/Chromium.
-- Chaque appel d'outil MCP est journalisé sur stderr avec heure locale à la milliseconde, nom, début/fin et durée ; les arguments et les messages d'erreur ne sont pas consignés afin d'éviter l'exposition de données sensibles.
+- Chaque appel d'outil MCP est journalisé sur stderr avec un événement ASCII `START`, `DONE` ou `ERROR`, le nom de l'outil et la durée ; les arguments et les messages d'erreur ne sont pas consignés afin d'éviter l'exposition de données sensibles.
 
 ### Git et GitHub
 
@@ -86,7 +87,7 @@ Exemples d'opérations accessibles via Git/GitHub CLI, selon les permissions : s
 - `playwright_run` : Playwright local épinglé (**1.65.1**) et ses tests Chromium.
 - `read_image` : affiche dans ChatGPT les captures PNG, JPEG, WebP ou GIF situées dans `test-results/`, `playwright-report/`, `artifacts/` ou `screenshots/`.
 
-Les navigateurs Chromium correspondant à Playwright 1.65.1 sont présents sur le poste. La configuration E2E existante exige `PLAYWRIGHT_BASE_URL` : elle peut cibler une Preview Cloudflare ou le serveur local, par exemple `http://127.0.0.1:3000`. Pour lancer Next.js localement, `NEXT_PUBLIC_SITE_URL` reste également obligatoire ; transmettre l'origine canonique documentée dans `.env.example` à l'environnement du processus, sans modifier ni afficher les secrets de `.env.local`. `PLAYWRIGHT_BASE_URL` désigne l'adresse du serveur testé et peut donc être différente de l'origine canonique. Les diagnostics de capture restent activés uniquement avec `PLAYWRIGHT_DIAGNOSTICS=true`.
+Les navigateurs Chromium et WebKit correspondant à Playwright 1.65.1 sont présents sur le poste. La configuration E2E existante exige `PLAYWRIGHT_BASE_URL` : elle peut cibler une Preview Cloudflare ou le serveur local, par exemple `http://127.0.0.1:3000`. Pour lancer Next.js localement, `NEXT_PUBLIC_SITE_URL` reste également obligatoire ; transmettre l'origine canonique documentée dans `.env.example` à l'environnement du processus, sans modifier ni afficher les secrets de `.env.local`. `PLAYWRIGHT_BASE_URL` désigne l'adresse du serveur testé et peut donc être différente de l'origine canonique. Les diagnostics de capture restent activés uniquement avec `PLAYWRIGHT_DIAGNOSTICS=true`.
 
 Docker Desktop n'est pas installé. Le démarrage de la stack Supabase entièrement locale (`supabase start`) nécessitera Docker Desktop et son environnement de virtualisation. Le connecteur Supabase et les opérations distantes restent disponibles sans Docker ; aucune installation Docker n'est présumée.
 
@@ -98,7 +99,7 @@ Le profil `namesia-local` utilise le tunnel-client en format de journal structur
 pwsh -NoLogo -NoProfile -File .\scripts\start-namesia-tunnel.ps1
 ```
 
-Le script demande les événements JSON du tunnel puis les reformate en lignes compactes horodatées à la milliseconde, avec niveaux colorés et contexte opérationnel utile. Les champs non sélectionnés ne sont pas affichés ; les journaux HTTP bruts restent désactivés. Les appels d'outils MCP apparaissent séparément avec leur heure de début, leur nom et leur durée. Le script ne modifie pas le profil utilisateur. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'actualisation des outils ChatGPT reste nécessaire après redémarrage.
+Le script demande les événements JSON du tunnel puis les reformate en lignes structurées et colorées : heure `HH:mm:ss` en cyan, niveau coloré selon la gravité, composant en magenta, message en gris et contexte en gris atténué. Une seule heure est affichée par ligne, sans date ni millisecondes ; les horodatages déjà présents dans le message sont retirés. L'encodage de la console est forcé en UTF-8. Les champs non sélectionnés ne sont pas affichés ; les journaux HTTP bruts restent désactivés. Les appels d'outils MCP apparaissent séparément avec leur heure de début, leur nom et leur durée. Le script ne modifie pas le profil utilisateur. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'actualisation des outils ChatGPT reste nécessaire après redémarrage.
 
 ## Workflow recommandé
 
@@ -111,7 +112,7 @@ Le script demande les événements JSON du tunnel puis les reformate en lignes c
 7. Pousser uniquement la branche de travail, ouvrir une PR et laisser GitHub Actions valider le SHA exact.
 8. Fusionner seulement lorsque les contrôles bloquants sont réussis. Seule la branche `main` déclenche le déploiement de production.
 
-La suite d'intégration MCP valide désormais les **65 outils** et **35 scénarios** sur le poste local. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
+La suite d'intégration MCP valide désormais les **70 outils** et **37 scénarios** sur le poste local. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
 
 ## Sécurité et limites réelles
 
