@@ -162,7 +162,7 @@ function parseJsonDiagnostics(value, parser) {
 }
 
 export async function registerTools(server, context) {
-  const { structuredTextResult, runExecutable, resolveExistingPath, workspaceRoot } = context;
+  const { structuredTextResult, runExecutable, resolveExistingPath, getWorkspaceRoot } = context;
 
   server.registerTool("run_diagnostic", {
     description: "Exécute un programme et retourne un résultat normalisé avec diagnostics structurés et journaux bruts complets.",
@@ -211,7 +211,7 @@ export async function registerTools(server, context) {
       }
     }
 
-    const relativeDirectory = path.relative(workspaceRoot, cwd);
+    const relativeDirectory = path.relative(getWorkspaceRoot(), cwd);
     return structuredTextResult({
       executable,
       arguments: commandArguments,
