@@ -4,7 +4,21 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import path from "node:path";
 
-test("l'inventaire MCP expose une mesure reproductible des définitions d'outils", async () => {
+function measureTools(tools) {
+  const serializedDefinitions = JSON.stringify(tools);
+  const characters = serializedDefinitions.length;
+  return {
+    toolCount: tools.length,
+    serializedCharacters: characters,
+    serializedUtf8Bytes: Buffer.byteLength(serializedDefinitions, "utf8"),
+    estimatedTokens: {
+      charactersDiv4: Math.ceil(characters / 4),
+      charactersDiv3_5: Math.ceil(characters / 3.5),
+    },
+  };
+}
+
+test("le MCP charge ses outils avancés à la demande et mesure leur coût", async () => {
   const client = new Client({ name: "namesia-mcp-inventory-test", version: "1.0.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -14,26 +28,37 @@ test("l'inventaire MCP expose une mesure reproductible des définitions d'outils
 
   try {
     await client.connect(transport);
-    const { tools } = await client.listTools();
+    const initial = await client.listTools();
 
-    assert.equal(tools.length, 74, "Le nombre d'outils doit être mis à jour avec toute évolution volontaire de l'inventaire.");
-    assert.equal(new Set(tools.map((tool) => tool.name)).size, tools.length, "Chaque outil doit avoir un nom unique.");
+    assert.equal(initial.tools.length, 40, "L'inventaire initial ne doit charger que les outils essentiels.");
+    assert.equal(new Set(initial.tools.map((tool) => tool.name)).size, initial.tools.length);
+    assert.ok(initial.tools.some((tool) => tool.name === "tool_pack"));
+    assert.ok(!initial.tools.some((tool) => tool.name === "browser_open"));
+    assert.ok(!initial.tools.some((tool) => tool.name === "read_file_range"));
+    assert.ok(!initial.tools.some((tool) => tool.name === "run_diagnostic"));
 
-    const serializedDefinitions = JSON.stringify(tools);
-    const characters = serializedDefinitions.length;
-    const utf8Bytes = Buffer.byteLength(serializedDefinitions, "utf8");
+    const packsResult = await client.callTool({ name: "tool_pack", arguments: { action: "list" } });
+    assert.ok(!packsResult.isError);
+    assert.deepEqual(
+      packsResult.structuredContent.packs.map((pack) => pack.name),
+      ["editing", "browser", "diagnostics"],
+    );
 
-    const metrics = {
-      toolCount: tools.length,
-      serializedCharacters: characters,
-      serializedUtf8Bytes: utf8Bytes,
-      estimatedTokens: {
-        charactersDiv4: Math.ceil(characters / 4),
-        charactersDiv3_5: Math.ceil(characters / 3.5),
-      },
-    };
+    for (const pack of ["editing", "browser", "diagnostics"]) {
+      const enabled = await client.callTool({ name: "tool_pack", arguments: { action: "enable", pack } });
+      assert.ok(!enabled.isError, `Le pack ${pack} doit pouvoir être chargé.`);
+    }
 
-    console.log(`MCP_TOOL_METRICS ${JSON.stringify(metrics)}`);
+    const complete = await client.listTools();
+    const completeNames = new Set(complete.tools.map((tool) => tool.name));
+    assert.equal(complete.tools.length, 75, "Les trois packs doivent restaurer toutes les capacités.");
+    assert.equal(completeNames.size, complete.tools.length);
+    assert.ok(completeNames.has("browser_open"));
+    assert.ok(completeNames.has("read_file_range"));
+    assert.ok(completeNames.has("run_diagnostic"));
+
+    console.log(`MCP_TOOL_METRICS ${JSON.stringify(measureTools(initial.tools))}`);
+    console.log(`MCP_TOOL_FULL_METRICS ${JSON.stringify(measureTools(complete.tools))}`);
   } finally {
     await client.close();
   }
