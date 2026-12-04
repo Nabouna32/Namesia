@@ -1,7 +1,7 @@
 # Poste de développement local — Nabouna-MCP
 
-- **Version :** 2.9
-- **Mis à jour le :** 2026-12-04 11:52:29 (Europe/Paris)
+- **Version :** 3.0
+- **Mis à jour le :** 2026-12-04 11:53:43 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -54,8 +54,9 @@ Mesure produite par `tests/namesia-mcp-inventory.test.mjs` dans GitHub Actions, 
 | 0.11.0, avant catalogue statique | 74 | 37 493 | 37 689 | 9 374–10 713 |
 | 0.12.0, premier catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
 | 0.13.0, catalogue statique + résolution PATH | 40 | 16 313 | 16 416 | 4 079–4 661 |
+| 0.14.0, identité Nabouna-MCP + descriptions multi-workspaces | 40 | 16 358 | 16 434 | 4 090–4 674 |
 
-La taille des définitions exposées diminue de **56,5 %** par rapport à 0.11.0. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
+La taille des définitions exposées en 0.14.0 diminue de **56,4 %** par rapport à 0.11.0. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
 
 ### Modules avancés et catalogue stable
 
