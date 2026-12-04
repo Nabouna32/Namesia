@@ -120,7 +120,7 @@ function attachPage(session, page) {
 }
 
 export async function registerTools(server, context) {
-  const { structuredTextResult, workspaceRoot, resolveExistingPath } = context;
+  const { structuredTextResult, getWorkspaceRoot, resolveExistingPath } = context;
 
   server.registerTool("browser_list_devices", {
     description: "Liste les profils d'appareils Playwright compatibles avec les moteurs Chromium et WebKit installés.",
@@ -154,6 +154,7 @@ export async function registerTools(server, context) {
       engine: z.enum(["chromium", "webkit"]).optional(),
     }),
   }, async ({ url, headless, recordVideo, recordTrace, device, collectWebVitals, engine }) => {
+    const workspaceRoot = getWorkspaceRoot();
     const deviceDescriptor = device ? devices[device] : undefined;
     if (device && !deviceDescriptor) throw new Error(`Appareil Playwright inconnu : ${device}`);
     let selectedEngine = engine;
@@ -446,7 +447,7 @@ export async function registerTools(server, context) {
   }, async ({ sessionId, pageId, fullPage }) => {
     const session = getSession(sessionId);
     const selected = getPage(session, pageId);
-    const directory = path.join(workspaceRoot, "test-results");
+    const directory = path.join(session.workspaceRoot, "test-results");
     await mkdir(directory, { recursive: true });
     const filename = `browser-${sessionId}-${Date.now()}.png`;
     const target = path.join(directory, filename);
