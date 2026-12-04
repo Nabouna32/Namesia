@@ -8,7 +8,7 @@ Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats 
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.12.0** et expose **75 outils au total** : **40 outils essentiels** sont visibles dès la connexion, tandis que les **35 outils avancés** des packs `editing`, `browser` et `diagnostics` sont chargés à la demande. Les outils activés restent disponibles jusqu'au redémarrage du serveur. Il permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
+Le serveur MCP local `namesia-local` est en version **0.12.0** et expose **75 outils intégrés au total** : **40 outils essentiels** sont visibles dès la connexion, tandis que les **35 outils avancés** des packs `editing`, `browser` et `diagnostics` sont chargés à la demande. Les outils activés restent disponibles jusqu'au redémarrage du serveur. Il permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
