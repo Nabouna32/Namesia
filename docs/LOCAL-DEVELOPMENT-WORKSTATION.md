@@ -1,14 +1,14 @@
-# Poste de développement local — MCP Namesia
+# Poste de développement local — Nabouna-MCP
 
-- **Version :** 2.5
-- **Mis à jour le :** 2026-12-04 11:41:14 (Europe/Paris)
+- **Version :** 3.0
+- **Mis à jour le :** 2026-12-04 11:53:43 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.13.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
+Le serveur MCP global **Nabouna-MCP** (profil de tunnel technique `namesia-local`) est en version **0.14.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -19,7 +19,7 @@ Le serveur MCP local `namesia-local` est en version **0.13.0** et expose **40 ou
 
 ### Gestion multi-projets
 
-Le registre multi-projets est conservé hors du dépôt, dans `%LOCALAPPDATA%\\Namesia\\mcp-workspaces.json` sous Windows (ou `~/.config/Namesia/mcp-workspaces.json` sous Linux). Le premier démarrage enregistre automatiquement le dépôt Namesia comme espace de référence. Les chemins doivent être ajoutés explicitement avant utilisation ; l'ajout ne copie, ne déplace et ne supprime aucun fichier.
+Le registre multi-projets est conservé hors du dépôt, dans `%LOCALAPPDATA%\\Namesia\\mcp-workspaces.json` sous Windows (ou `~/.config/Namesia/mcp-workspaces.json` sous Linux). Le premier démarrage enregistre automatiquement le dépôt Namesia comme espace de référence. Les chemins doivent être ajoutés explicitement avant utilisation ; l'ajout ne copie, ne déplace et ne supprime aucun fichier. Les descriptions et erreurs des outils parlent du `workspace actif` plutôt que de supposer que le projet sélectionné est toujours Namesia.
 
 Quatre outils gèrent ce registre :
 
@@ -28,9 +28,9 @@ Quatre outils gèrent ce registre :
 - `workspace_select` : bascule les outils fichiers, Git, commandes et diagnostics vers le projet choisi.
 - `workspace_remove` : retire une entrée sans toucher aux fichiers ; le projet Namesia de référence ne peut pas être retiré.
 
-Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
+Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur restent liées au workspace où elles ont été ouvertes ; les uploads et captures sont enregistrés dans ce workspace. Après un changement de workspace, resélectionner celui de la session avant d'utiliser `read_image` sur une capture. Les checkpoints enregistrent leur workspace d'origine et refusent une restauration depuis un autre projet.
 
-Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.13.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
+Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.14.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
 
 ## Inventaire des outils MCP
 
@@ -54,8 +54,9 @@ Mesure produite par `tests/namesia-mcp-inventory.test.mjs` dans GitHub Actions, 
 | 0.11.0, avant catalogue statique | 74 | 37 493 | 37 689 | 9 374–10 713 |
 | 0.12.0, premier catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
 | 0.13.0, catalogue statique + résolution PATH | 40 | 16 313 | 16 416 | 4 079–4 661 |
+| 0.14.0, identité Nabouna-MCP + descriptions multi-workspaces | 40 | 16 358 | 16 434 | 4 090–4 674 |
 
-La taille des définitions exposées diminue de **56,5 %** par rapport à 0.11.0. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
+La taille des définitions exposées en 0.14.0 diminue de **56,4 %** par rapport à 0.11.0. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
 
 ### Modules avancés et catalogue stable
 

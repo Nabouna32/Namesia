@@ -14,7 +14,7 @@ import { registerTools as registerWorkspaceTools } from "./namesia-mcp-tools/wor
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const INITIAL_WORKSPACE_ROOT = await realpath(path.resolve(SCRIPT_DIRECTORY, ".."));
 let WORKSPACE_ROOT = INITIAL_WORKSPACE_ROOT;
-const SERVER_VERSION = "0.13.0";
+const SERVER_VERSION = "0.14.0";
 const registeredToolNames = new Set();
 
 const EXCLUDED_DIRECTORIES = new Set([
@@ -79,7 +79,7 @@ function resolveWorkspacePath(relativePath) {
     path.isAbsolute(relativePath) ||
     /^[a-zA-Z]:/.test(relativePath)
   ) {
-    throw new Error("Chemin relatif au dépôt invalide.");
+    throw new Error("Chemin relatif au workspace actif invalide.");
   }
 
   const segments = relativePath.split(/[\\/]/);
@@ -91,7 +91,7 @@ function resolveWorkspacePath(relativePath) {
   const candidate = path.resolve(WORKSPACE_ROOT, relativePath);
 
   if (!isInsideWorkspace(candidate)) {
-    throw new Error("Le chemin sort du dépôt Namesia.");
+    throw new Error("Le chemin sort du workspace actif.");
   }
 
   if (isSensitivePath(path.relative(WORKSPACE_ROOT, candidate))) {
@@ -106,7 +106,7 @@ async function resolveExistingPath(relativePath) {
   const canonicalPath = await realpath(candidate);
 
   if (!isInsideWorkspace(canonicalPath)) {
-    throw new Error("Le chemin réel sort du dépôt Namesia.");
+    throw new Error("Le chemin réel sort du workspace actif.");
   }
 
   if (isSensitivePath(path.relative(WORKSPACE_ROOT, canonicalPath))) {
@@ -181,7 +181,7 @@ async function runExecutable(executable, args, { timeoutMs = 0, cwd = WORKSPACE_
 }
 
 const server = new McpServer({
-  name: "namesia-local",
+  name: "Nabouna-MCP",
   version: SERVER_VERSION,
 });
 
@@ -205,11 +205,11 @@ server.registerTool = (name, config, handler) => {
 server.registerTool(
   "server_info",
   {
-    description: "Informations sur le serveur MCP local et son dépôt Namesia.",
+    description: "Informations sur le serveur MCP local et le workspace actif.",
     inputSchema: z.object({}),
   },
   async () => structuredTextResult({
-    name: "namesia-local",
+    name: "Nabouna-MCP",
     version: SERVER_VERSION,
     workspace: WORKSPACE_ROOT,
     capabilities: [...registeredToolNames].sort(),
@@ -220,7 +220,7 @@ server.registerTool(
 server.registerTool(
   "list_files",
   {
-    description: "Liste récursivement les fichiers du dépôt par défaut, sans parcourir les dossiers protégés.",
+    description: "Liste récursivement les fichiers du workspace actif, sans parcourir les dossiers protégés.",
     inputSchema: z.object({
       path: z.string().default("."),
       maxDepth: z.number().int().min(0).default(Number.MAX_SAFE_INTEGER),
@@ -273,7 +273,7 @@ server.registerTool(
 server.registerTool(
   "read_file",
   {
-    description: "Lit un fichier texte non sensible du dépôt Namesia.",
+    description: "Lit un fichier texte non sensible du workspace actif.",
     inputSchema: z.object({
       path: z.string().min(1),
     }),
@@ -308,7 +308,7 @@ server.registerTool(
 server.registerTool(
   "write_file",
   {
-    description: "Crée ou modifie un fichier texte non sensible du dépôt Namesia.",
+    description: "Crée ou modifie un fichier texte non sensible dans le workspace actif.",
     inputSchema: z.object({
       path: z.string().min(1),
       content: z.string(),
@@ -364,7 +364,7 @@ server.registerTool(
 server.registerTool(
   "delete_file",
   {
-    description: "Supprime un fichier ordinaire non sensible du dépôt Namesia.",
+    description: "Supprime un fichier ordinaire non sensible du workspace actif.",
     inputSchema: z.object({
       path: z.string().min(1),
     }),
@@ -408,7 +408,7 @@ server.registerTool(
 server.registerTool(
   "delete_path",
   {
-    description: "Supprime un fichier ou un dossier ordinaire du dépôt Namesia, avec son contenu.",
+    description: "Supprime un fichier ou un dossier ordinaire du workspace actif, avec son contenu.",
     inputSchema: z.object({
       path: z.string().min(1),
     }),
@@ -423,7 +423,7 @@ server.registerTool(
     const relative = path.relative(WORKSPACE_ROOT, targetPath);
 
     if (relative === "") {
-      throw new Error("La racine du dépôt ne peut pas être supprimée.");
+      throw new Error("La racine du workspace actif ne peut pas être supprimée.");
     }
 
     async function validateTree(candidate) {
@@ -474,7 +474,7 @@ server.registerTool(
 server.registerTool(
   "move_path",
   {
-    description: "Déplace ou renomme un fichier ou un dossier dans le dépôt Namesia.",
+    description: "Déplace ou renomme un fichier ou un dossier dans le workspace actif.",
     inputSchema: z.object({
       source: z.string().min(1),
       destination: z.string().min(1),
@@ -493,7 +493,7 @@ server.registerTool(
     const destinationName = path.relative(WORKSPACE_ROOT, destinationPath);
 
     if (sourceName === "" || destinationName === "") {
-      throw new Error("La racine du dépôt ne peut pas être déplacée ni remplacée.");
+      throw new Error("La racine du workspace actif ne peut pas être déplacée ni remplacée.");
     }
 
     async function validateParents(candidate) {
@@ -580,7 +580,7 @@ server.registerTool(
 server.registerTool(
   "create_directory",
   {
-    description: "Crée un dossier et ses parents manquants dans le dépôt Namesia.",
+    description: "Crée un dossier et ses parents manquants dans le workspace actif.",
     inputSchema: z.object({
       path: z.string().min(1),
     }),
@@ -594,7 +594,7 @@ server.registerTool(
     const relative = path.relative(WORKSPACE_ROOT, targetPath);
 
     if (relative === "") {
-      throw new Error("La racine du dépôt existe déjà.");
+      throw new Error("La racine du workspace actif existe déjà.");
     }
 
     let current = WORKSPACE_ROOT;
@@ -626,7 +626,7 @@ server.registerTool(
 server.registerTool(
   "run_powershell",
   {
-    description: "Exécute librement une commande PowerShell 7 sur cette machine, depuis la racine du dépôt Namesia. Aucun délai ni plafond de sortie par défaut. Les commandes peuvent accéder à l'ensemble de la machine.",
+    description: "Exécute librement une commande PowerShell 7 sur cette machine, depuis la racine du workspace actif. Aucun délai ni plafond de sortie par défaut. Les commandes peuvent accéder à l'ensemble de la machine.",
     inputSchema: z.object({
       command: z.string().min(1),
       timeoutMs: z.number().int().positive().optional(),
@@ -643,7 +643,7 @@ server.registerTool(
 server.registerTool(
   "git_status",
   {
-    description: "Affiche l'état complet du dépôt Git Namesia.",
+    description: "Affiche l'état Git complet du workspace actif.",
     inputSchema: z.object({}),
   },
   async () => structuredTextResult(await runExecutable(
@@ -757,7 +757,7 @@ server.registerTool(
 server.registerTool(
   "git_command",
   {
-    description: "Exécute toute commande Git dans le dépôt Namesia. Couvre branches, tags, refs, commits, stash, rebase, cherry-pick, push, pull, fetch et opérations avancées.",
+    description: "Exécute toute commande Git dans le workspace actif. Couvre branches, tags, refs, commits, stash, rebase, cherry-pick, push, pull, fetch et opérations avancées.",
     inputSchema: z.object({
       arguments: z.array(z.string()).min(1),
       workingDirectory: z.string().default("."),
@@ -931,7 +931,7 @@ server.registerTool(
 server.registerTool(
   "npm_command",
   {
-    description: "Exécute npm dans le dépôt : scripts, dépendances, audit, mises à jour et commandes npm avancées.",
+    description: "Exécute npm dans le workspace actif : scripts, dépendances, audit, mises à jour et commandes npm avancées.",
     inputSchema: z.object({
       arguments: z.array(z.string()).min(1),
       workingDirectory: z.string().default("."),
@@ -950,7 +950,7 @@ server.registerTool(
 server.registerTool(
   "wrangler_command",
   {
-    description: "Exécute la version locale épinglée de Wrangler du projet Namesia pour le développement et les diagnostics Cloudflare.",
+    description: "Exécute la version locale épinglée de Wrangler du workspace actif pour le développement et les diagnostics Cloudflare.",
     inputSchema: z.object({
       arguments: z.array(z.string()).min(1),
       workingDirectory: z.string().default("."),
@@ -1010,7 +1010,7 @@ server.registerTool(
 server.registerTool(
   "playwright_run",
   {
-    description: "Exécute le Playwright installé dans le projet Namesia, avec les arguments et variables d'environnement fournis.",
+    description: "Exécute le Playwright installé dans le workspace actif, avec les arguments et variables d'environnement fournis.",
     inputSchema: z.object({
       arguments: z.array(z.string()).default(["--version"]),
       environment: z.record(z.string(), z.string()).optional(),
@@ -1034,7 +1034,7 @@ server.registerTool(
   },
   async ({ path: relativePath }) => {
     const targetPath = path.resolve(WORKSPACE_ROOT, relativePath);
-    if (!isInsideWorkspace(targetPath)) throw new Error("L'image doit se trouver dans le dépôt Namesia.");
+    if (!isInsideWorkspace(targetPath)) throw new Error("L'image doit se trouver dans le workspace actif.");
     const relative = path.relative(WORKSPACE_ROOT, targetPath);
     const artifactDirectory = relative.split(path.sep)[0]?.toLowerCase();
     if (!["test-results", "playwright-report", "artifacts", "screenshots"].includes(artifactDirectory)) {
@@ -1043,7 +1043,7 @@ server.registerTool(
     const targetInfo = await lstat(targetPath);
     if (targetInfo.isSymbolicLink() || !targetInfo.isFile()) throw new Error("La cible doit être un fichier image ordinaire, sans lien symbolique.");
     const canonicalPath = await realpath(targetPath);
-    if (!isInsideWorkspace(canonicalPath)) throw new Error("Le chemin réel de l'image sort du dépôt.");
+    if (!isInsideWorkspace(canonicalPath)) throw new Error("Le chemin réel de l'image sort du workspace actif.");
     const extension = path.extname(canonicalPath).toLowerCase();
     const mimeType = ({ ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif" })[extension];
     if (!mimeType) throw new Error("Format d'image non pris en charge.");
@@ -1055,7 +1055,7 @@ server.registerTool(
 server.registerTool(
   "search_files",
   {
-    description: "Recherche un texte littéral dans les fichiers du dépôt.",
+    description: "Recherche un texte littéral dans les fichiers du workspace actif.",
     inputSchema: z.object({
       query: z.string().min(1),
       path: z.string().default("."),

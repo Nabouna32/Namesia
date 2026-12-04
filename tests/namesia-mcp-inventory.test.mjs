@@ -34,13 +34,17 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     assert.equal(new Set(initial.tools.map((tool) => tool.name)).size, initial.tools.length);
     assert.ok(initial.tools.some((tool) => tool.name === "tool_catalog"));
     assert.ok(initial.tools.some((tool) => tool.name === "tool_invoke"));
+    const listFilesTool = initial.tools.find((tool) => tool.name === "list_files");
+    assert.ok(listFilesTool.description.includes("workspace actif"));
+    assert.ok(!listFilesTool.description.includes("Namesia"));
     assert.ok(!initial.tools.some((tool) => tool.name === "browser_open"));
     assert.ok(!initial.tools.some((tool) => tool.name === "read_file_range"));
     assert.ok(!initial.tools.some((tool) => tool.name === "run_diagnostic"));
 
     const serverInfo = await client.callTool({ name: "server_info", arguments: {} });
     assert.ok(!serverInfo.isError);
-    assert.equal(serverInfo.structuredContent.version, "0.13.0");
+    assert.equal(serverInfo.structuredContent.name, "Nabouna-MCP");
+    assert.equal(serverInfo.structuredContent.version, "0.14.0");
 
     const catalog = await client.callTool({ name: "tool_catalog", arguments: {} });
     assert.ok(!catalog.isError);
@@ -58,7 +62,8 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     }
 
     const editingCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "editing" } });
-    assert.ok(editingCatalog.structuredContent.tools.some((tool) => tool.name === "read_file_range"));
+    const readRangeTool = editingCatalog.structuredContent.tools.find((tool) => tool.name === "read_file_range");
+    assert.ok(readRangeTool.description.includes("workspace actif"));
     const editingSchema = await client.callTool({
       name: "tool_catalog",
       arguments: { module: "editing", tool: "read_file_range" },
@@ -77,6 +82,10 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     assert.ok(range.structuredContent.content.includes('import assert from "node:assert/strict"'));
 
     const browserCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "browser" } });
+    const browserUploadTool = browserCatalog.structuredContent.tools.find((tool) => tool.name === "browser_upload");
+    assert.ok(browserUploadTool.description.includes("workspace associé à la session"));
+    const browserScreenshotTool = browserCatalog.structuredContent.tools.find((tool) => tool.name === "browser_screenshot");
+    assert.ok(browserScreenshotTool.description.includes("workspace associé à la session"));
     assert.ok(browserCatalog.structuredContent.tools.some((tool) => tool.name === "browser_open"));
     const browserSchema = await client.callTool({
       name: "tool_catalog",
