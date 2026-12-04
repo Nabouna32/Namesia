@@ -1,21 +1,21 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 1.7
-- **Mis à jour le :** 2026-12-04 02:42:06 (Europe/Paris)
+- **Version :** 1.8
+- **Mis à jour le :** 2026-12-04 03:02:22 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.8.0** et expose **65 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
+Le serveur MCP local `namesia-local` est en version **0.9.0** et expose **68 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
 - **Connecteur GitHub :** consultation et opérations GitHub déjà prises en charge ; il reste utile pour les PR, issues, revues et CI.
 - **Connecteur Supabase :** accès au projet distant, requêtes, schéma, migrations appliquées et conseillers.
-- **Supabase CLI et Deno :** commandes locales de migration, génération, fonctions Edge, vérification et tests.
-- **Wrangler :** développement et diagnostic local/Preview Cloudflare. La production reste déployée par GitHub Actions depuis `main`. Les seuls changements du poste MCP local (`scripts/namesia-local-mcp.mjs`, `scripts/namesia-mcp-tools/**`, son test et son lanceur PowerShell) sont ignorés par le déclencheur push Cloudflare pour éviter de publier une nouvelle version Worker sans changement du site.
+- **Supabase CLI et Deno :** commandes locales de migration, génération, fonctions Edge, vérification et tests. Le CLI 3.5.0 est installé mais non authentifié et le dépôt n'est pas lié au projet ; le connecteur Supabase reste la voie distante.
+- **Wrangler :** développement et diagnostic local/Preview Cloudflare. Wrangler 4.168.0 est installé mais `wrangler whoami` indique qu'il n'est pas authentifié ; le connecteur Cloudflare fournit l'accès distant. La production reste déployée par GitHub Actions depuis `main`. Les seuls changements du poste MCP local (`scripts/namesia-local-mcp.mjs`, `scripts/namesia-mcp-tools/**`, son test et son lanceur PowerShell) sont ignorés par le déclencheur push Cloudflare pour éviter de publier une nouvelle version Worker sans changement du site.
 
 Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interrompt la connexion ChatGPT et nécessite une actualisation des outils.
 
@@ -54,8 +54,12 @@ Les journaux des processus sont conservés dans le répertoire temporaire Window
 
 ### Navigateur interactif Playwright
 
-- `browser_open` ouvre une session Chromium persistante ; `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/`. L'enregistrement est désactivé par défaut.
-- `browser_close` ferme le contexte puis sauvegarde les vidéos terminées et retourne leurs chemins ; sans enregistrement, aucun fichier vidéo n'est créé. Les outils `browser_navigate`, `browser_new_tab`, `browser_list_tabs` et `browser_select_tab` pilotent les onglets.
+- `browser_open` ouvre une session Chromium persistante ; `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/` et `recordTrace=true` crée une trace Playwright ZIP (captures, snapshots et sources) dans `test-results/browser-traces/`. Les deux options sont désactivées par défaut ; vidéo et trace peuvent contenir des données de page, et les artefacts restent locaux dans un dossier ignoré par Git.
+- `browser_close` ferme le contexte puis sauvegarde les vidéos et la trace terminées, et retourne leurs chemins et tailles ; les fichiers restent dans le dépôt local, sous `test-results/`.
+- `browser_upload` charge un fichier ordinaire depuis le dépôt dans un champ fichier ; le chemin est résolu dans l'espace du projet et les chemins sensibles restent exclus.
+- `browser_downloads` attend les téléchargements déclenchés dans la session et les sauvegarde sous `test-results/browser-downloads/`, avec nom, URL assainie, taille et chemin.
+- `browser_accessibility_audit` exécute axe-core avec les critères WCAG 2.0/2.1/2.2 sélectionnés et retourne les violations et éléments concernés. C'est un diagnostic, pas une certification de conformité.
+
 - `browser_click`, `browser_fill`, `browser_select`, `browser_press`, `browser_hover`, `browser_wait`, `browser_evaluate` et `browser_set_viewport` permettent d'interagir avec les pages.
 - `browser_snapshot` retourne le texte et l'arbre d'accessibilité ; le HTML complet n'est inclus qu'avec `includeHtml=true`. `browser_screenshot` enregistre une capture inspectable avec `read_image`.
 - `browser_console` et `browser_network` exposent les événements de la session ; les paramètres d'URL identifiés comme secrets sont masqués dans les événements réseau.
