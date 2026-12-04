@@ -164,7 +164,7 @@ export async function registerTools(server, context) {
   }
 
   server.registerTool("tool_pack", {
-    description: "Charge à la demande les outils avancés d'édition, de navigateur ou de diagnostic. Les outils ajoutés restent disponibles jusqu'au redémarrage du serveur ; le client reçoit une notification de mise à jour.",
+    description: "Liste ou active les packs `editing`, `browser` et `diagnostics`. Active le pack nécessaire avant d'appeler ses outils ; ils restent chargés jusqu'au redémarrage du serveur et le client reçoit une notification.",
     inputSchema: z.discriminatedUnion("action", [
       z.object({ action: z.literal("list") }),
       z.object({ action: z.literal("enable"), pack: z.enum(["editing", "browser", "diagnostics"]) }),
