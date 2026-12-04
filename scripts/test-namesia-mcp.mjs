@@ -13,6 +13,7 @@ const transport = new StdioClientTransport({
 });
 
 const results = [];
+const dynamicModuleName = "integration-dynamic-" + process.pid;
 const testPath = "scripts/.namesia-mcp-integration-test";
 const movedPath = "docs/.namesia-mcp-integration-test-moved";
 const imagePath = "test-results/.namesia-mcp-image-test.png";
@@ -157,23 +158,23 @@ export async function registerTools(server, context) {
     inputSchema: z.object({ value: z.string() }),
   }, async ({ value }) => context.structuredTextResult({ value, revision: "v1" }));
 }`;
-  const createdModule = await call("tool_create", { module: "integration-dynamic", source: dynamicModuleSource });
+  const createdModule = await call("tool_create", { module: dynamicModuleName, source: dynamicModuleSource });
   assert.ok(createdModule.structuredContent.tools.includes("dynamic_echo"));
   const toolsAfterCreate = await call("tool_catalog");
-  const createdModuleInfo = toolsAfterCreate.structuredContent.modules.find((module) => module.module === "integration-dynamic");
+  const createdModuleInfo = toolsAfterCreate.structuredContent.modules.find((module) => module.module === dynamicModuleName);
   assert.ok(createdModuleInfo.tools.includes("dynamic_echo"));
-  const dynamicResult = await callModule("integration-dynamic", "dynamic_echo", { value: "Namesia" });
+  const dynamicResult = await callModule(dynamicModuleName, "dynamic_echo", { value: "Namesia" });
   assert.equal(dynamicResult.structuredContent.revision, "v1");
   const updatedModuleSource = dynamicModuleSource.replace('"v1"', '"v2"');
-  await call("tool_update", { module: "integration-dynamic", source: updatedModuleSource });
-  cataloguedModuleTools.delete("integration-dynamic:dynamic_echo");
-  const updatedDynamicResult = await callModule("integration-dynamic", "dynamic_echo", { value: "Namesia" });
+  await call("tool_update", { module: dynamicModuleName, source: updatedModuleSource });
+  cataloguedModuleTools.delete(dynamicModuleName + ":dynamic_echo");
+  const updatedDynamicResult = await callModule(dynamicModuleName, "dynamic_echo", { value: "Namesia" });
   assert.equal(updatedDynamicResult.structuredContent.revision, "v2");
-  await call("tool_reload", { module: "integration-dynamic" });
+  await call("tool_reload", { module: dynamicModuleName });
   await call("tool_catalog");
-  await call("tool_remove", { module: "integration-dynamic" });
+  await call("tool_remove", { module: dynamicModuleName });
   const toolsAfterRemove = await call("tool_catalog");
-  assert.ok(!toolsAfterRemove.structuredContent.modules.some((module) => module.module === "integration-dynamic"));
+  assert.ok(!toolsAfterRemove.structuredContent.modules.some((module) => module.module === dynamicModuleName));
   record("tool_create/update/reload/remove via le catalogue statique");
 
   const diagnostic = await call("run_diagnostic", {
