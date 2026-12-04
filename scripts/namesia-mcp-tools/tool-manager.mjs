@@ -5,11 +5,16 @@ import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 
-const CORE_MODULES = new Set(["file-editing.mjs", "tool-manager.mjs", "workspaces.mjs"]);
-const STATIC_MODULES = new Set([...CORE_MODULES, "browser.mjs", "diagnostics.mjs"]);
+const CORE_MODULES = new Set(["tool-manager.mjs", "workspaces.mjs"]);
+const BUILT_IN_MODULES = new Map([
+  ["editing", "file-editing.mjs"],
+  ["browser", "browser.mjs"],
+  ["diagnostics", "diagnostics.mjs"],
+]);
+const PROTECTED_MODULES = new Set([...CORE_MODULES, ...BUILT_IN_MODULES.values()]);
 const BUILT_IN_TOOL_NAMES = {
   "file-editing.mjs": ["read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list"],
-  "tool-manager.mjs": ["tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"],
+  "tool-manager.mjs": ["tool_pack", "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"],
   "workspaces.mjs": ["workspace_list", "workspace_add", "workspace_select", "workspace_remove"],
   "browser.mjs": ["browser_list_devices", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs", "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press", "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot", "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward", "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_performance", "browser_close"],
   "diagnostics.mjs": ["run_diagnostic"],
@@ -18,7 +23,7 @@ const BUILT_IN_TOOL_NAMES = {
 export async function registerTools(server, context) {
   const { structuredTextResult, toolsDirectory, reservedToolNames } = context;
   const modules = new Map();
-  const knownToolNames = new Set(reservedToolNames);
+  const knownToolNames = new Set([...reservedToolNames, "tool_pack", "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"]);
 
   async function importModule(filePath) {
     return await import(`${pathToFileURL(filePath).href}?revision=${randomUUID()}`);
@@ -96,7 +101,7 @@ export async function registerTools(server, context) {
   async function replaceModule(moduleName, source, createOnly) {
     const filePath = modulePath(moduleName);
     await ensureOrdinaryModuleFile(filePath, createOnly);
-    if (CORE_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être remplacé par cet outil.");
+    if (PROTECTED_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être remplacé par cet outil.");
     const existing = await readFile(filePath, "utf8").catch((error) => {
       if (error.code === "ENOENT" && createOnly) return null;
       throw error;
@@ -134,7 +139,7 @@ export async function registerTools(server, context) {
 
   async function reloadModule(moduleName) {
     const filePath = modulePath(moduleName);
-    if (CORE_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être rechargé par cet outil.");
+    if (PROTECTED_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être rechargé par cet outil.");
     await ensureOrdinaryModuleFile(filePath, false);
     const { names } = await validateModule(filePath);
     for (const name of names) {
@@ -152,6 +157,27 @@ export async function registerTools(server, context) {
       throw error;
     }
   }
+
+  server.registerTool("tool_pack", {
+    description: "Charge à la demande les outils avancés d'édition, de navigateur ou de diagnostic. Les outils ajoutés restent disponibles jusqu'au redémarrage du serveur ; le client reçoit une notification de mise à jour.",
+    inputSchema: z.discriminatedUnion("action", [
+      z.object({ action: z.literal("list") }),
+      z.object({ action: z.literal("enable"), pack: z.enum(["editing", "browser", "diagnostics"]) }),
+    ]),
+  }, async ({ action, pack }) => {
+    const packs = [...BUILT_IN_MODULES].map(([name, filename]) => ({
+      name,
+      active: modules.has(name),
+      tools: BUILT_IN_TOOL_NAMES[filename],
+    }));
+    if (action === "list") return structuredTextResult({ packs });
+    const filename = BUILT_IN_MODULES.get(pack);
+    if (modules.has(pack)) {
+      return structuredTextResult({ pack, active: true, loaded: false, tools: modules.get(pack).toolNames });
+    }
+    const active = await activateModule(pack, path.join(toolsDirectory, filename));
+    return structuredTextResult({ pack, active: true, loaded: true, tools: active.toolNames });
+  });
 
   server.registerTool("tool_create", {
     description: "Crée un module MCP JavaScript local, le valide dans un serveur de test puis active ses outils dans la session courante.",
@@ -173,7 +199,7 @@ export async function registerTools(server, context) {
     inputSchema: z.object({ module: z.string().min(1) }),
   }, async ({ module }) => {
     const filePath = modulePath(module);
-    if (CORE_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être supprimé.");
+    if (PROTECTED_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être supprimé.");
     await ensureOrdinaryModuleFile(filePath, false);
     await removeActiveModule(module);
     await rm(filePath, { force: false });
@@ -197,7 +223,7 @@ export async function registerTools(server, context) {
         if (toolNames === undefined) toolNames = [];
         return {
           module: moduleName,
-          builtIn: STATIC_MODULES.has(filename),
+          builtIn: PROTECTED_MODULES.has(filename),
           active: active !== undefined || CORE_MODULES.has(filename),
           tools: toolNames,
         };
@@ -206,15 +232,9 @@ export async function registerTools(server, context) {
   });
 
   const entries = await readdir(toolsDirectory, { withFileTypes: true });
-  const priority = { "browser.mjs": 0, "diagnostics.mjs": 1 };
-  entries.sort((left, right) => {
-    const leftPriority = priority[left.name] !== undefined ? priority[left.name] : 2;
-    const rightPriority = priority[right.name] !== undefined ? priority[right.name] : 2;
-    if (leftPriority !== rightPriority) return leftPriority - rightPriority;
-    return left.name.localeCompare(right.name);
-  });
+  entries.sort((left, right) => left.name.localeCompare(right.name));
   for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith(".mjs") || CORE_MODULES.has(entry.name)) continue;
+    if (!entry.isFile() || !entry.name.endsWith(".mjs") || PROTECTED_MODULES.has(entry.name)) continue;
     const moduleName = entry.name.slice(0, -4);
     await activateModule(moduleName, path.join(toolsDirectory, entry.name), false);
   }
