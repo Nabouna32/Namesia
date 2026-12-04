@@ -14,7 +14,7 @@ import { registerTools as registerWorkspaceTools } from "./namesia-mcp-tools/wor
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const INITIAL_WORKSPACE_ROOT = await realpath(path.resolve(SCRIPT_DIRECTORY, ".."));
 let WORKSPACE_ROOT = INITIAL_WORKSPACE_ROOT;
-const SERVER_VERSION = "0.11.0";
+const SERVER_VERSION = "0.12.0";
 const registeredToolNames = new Set();
 
 const EXCLUDED_DIRECTORIES = new Set([
