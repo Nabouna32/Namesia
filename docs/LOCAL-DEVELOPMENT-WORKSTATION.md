@@ -1,7 +1,7 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.2
-- **Mis à jour le :** 2026-12-04 11:26:56 (Europe/Paris)
+- **Version :** 2.3
+- **Mis à jour le :** 2026-12-04 11:32:40 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -44,6 +44,17 @@ Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.12.0 néc
 - `tool_invoke` : exécute l'opération choisie après validation de ses arguments par le schéma Zod du module.
 
 Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de taille, de nombre de résultats ou de profondeur ; `list_files` parcourt toute l'arborescence par défaut. Les outils de lecture ciblée permettent toutefois d'éviter de renvoyer inutilement des fichiers volumineux. Les dossiers de dépendances, de build, `.git` et les chemins de secrets restent exclus des outils fichiers spécialisés. Cette protection n'est pas une sandbox : PowerShell et les commandes locales ont les permissions réelles du compte Windows.
+
+### Mesure des définitions MCP
+
+Mesure produite par `tests/namesia-mcp-inventory.test.mjs` dans GitHub Actions, à partir de la sérialisation JSON des outils `tools/list` :
+
+| Version | Outils exposés | Caractères JSON | Octets UTF-8 | Tokens estimés |
+|---|---:|---:|---:|---:|
+| 0.11.0, avant catalogue statique | 74 | 37 493 | 37 689 | 9 374–10 713 |
+| 0.12.0, catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
+
+La taille des définitions exposées diminue de **56,6 %**. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
 
 ### Modules avancés et catalogue stable
 
