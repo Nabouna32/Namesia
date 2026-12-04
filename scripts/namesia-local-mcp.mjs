@@ -211,7 +211,7 @@ server.registerTool(
     description: "Informations sur le serveur MCP local et son dépôt Namesia.",
     inputSchema: z.object({}),
   },
-  async () => textResult({
+  async () => structuredTextResult({
     name: "namesia-local",
     version: SERVER_VERSION,
     workspace: WORKSPACE_ROOT,
