@@ -222,7 +222,8 @@ export async function registerTools(server, context) {
       directory: toolsDirectory,
       modules: available.map((filename) => {
         const moduleName = filename.slice(0, -4);
-        const active = modules.get(moduleName);
+        const packName = [...BUILT_IN_MODULES].find(([, builtInFilename]) => builtInFilename === filename)?.[0] ?? moduleName;
+        const active = modules.get(packName);
         let toolNames = BUILT_IN_TOOL_NAMES[filename];
         if (active !== undefined) toolNames = active.toolNames;
         if (toolNames === undefined) toolNames = [];
