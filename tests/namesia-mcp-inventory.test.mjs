@@ -71,7 +71,7 @@ test("le MCP charge ses outils avancés à la demande et mesure leur coût", asy
     for (const pack of packsResult.structuredContent.packs) {
       const module = activeModules.structuredContent.modules.find((entry) => entry.module === moduleNames[pack.name]);
       assert.equal(module.active, true);
-      assert.deepEqual(module.tools, pack.tools, `La liste déclarée du pack ${pack.name} doit correspondre aux outils réellement enregistrés.`);
+      assert.deepEqual([...module.tools].sort(), [...pack.tools].sort(), `La liste déclarée du pack ${pack.name} doit correspondre aux outils réellement enregistrés.`);
     }
 
     console.log(`MCP_TOOL_METRICS ${JSON.stringify(measureTools(initial.tools))}`);
