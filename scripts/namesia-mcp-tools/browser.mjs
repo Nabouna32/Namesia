@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import * as z from "zod/v4";
@@ -97,14 +97,19 @@ export async function registerTools(server, context) {
   const { structuredTextResult, workspaceRoot } = context;
 
   server.registerTool("browser_open", {
-    description: "Ouvre une session Chromium persistante et navigue vers une URL quelconque.",
+    description: "Ouvre une session Chromium persistante et navigue vers une URL quelconque ; l'enregistrement vidéo est facultatif.",
     inputSchema: z.object({
       url: z.string().url(),
       headless: z.boolean().default(true),
+      recordVideo: z.boolean().default(false),
     }),
-  }, async ({ url, headless }) => {
+  }, async ({ url, headless, recordVideo }) => {
     const browser = await chromium.launch({ headless });
-    const browserContext = await browser.newContext();
+    const videoDirectory = path.join(workspaceRoot, "test-results", "browser-videos");
+    if (recordVideo) await mkdir(videoDirectory, { recursive: true });
+    const browserContext = await browser.newContext({
+      recordVideo: recordVideo ? { dir: videoDirectory, size: { width: 1280, height: 720 } } : undefined,
+    });
     const sessionId = randomUUID();
     const session = {
       id: sessionId,
@@ -114,6 +119,8 @@ export async function registerTools(server, context) {
       activePageId: null,
       consoleEvents: [],
       networkEvents: [],
+      recordVideo,
+      videoDirectory,
       startedAt: new Date().toISOString(),
     };
     sessions.set(sessionId, session);
@@ -132,6 +139,7 @@ export async function registerTools(server, context) {
       url: page.url(),
       title: await page.title(),
       headless,
+      recordVideo,
     });
   });
 
@@ -394,12 +402,25 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_close", {
-    description: "Ferme une session navigateur et tous ses onglets.",
+    description: "Ferme une session navigateur et sauvegarde les vidéos enregistrées, le cas échéant.",
     inputSchema: z.object({ sessionId: z.string().uuid() }),
   }, async ({ sessionId }) => {
     const session = getSession(sessionId);
+    const pages = [...session.pages.entries()];
+    await session.context.close();
+    const videos = [];
+    for (const [pageId, page] of pages) {
+      const video = page.video();
+      if (video === null) continue;
+      const filename = `browser-${sessionId}-${pageId}.webm`;
+      const target = path.join(session.videoDirectory, filename);
+      const source = await video.path();
+      await video.saveAs(target);
+      if (source !== target) await unlink(source);
+      videos.push({ pageId, path: path.relative(workspaceRoot, target).replaceAll(path.sep, "/") });
+    }
     await session.browser.close();
     sessions.delete(sessionId);
-    return structuredTextResult({ sessionId, closed: true });
+    return structuredTextResult({ sessionId, closed: true, recordVideo: session.recordVideo, videos });
   });
 }

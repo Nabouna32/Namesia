@@ -184,7 +184,26 @@ async function runExecutable(executable, args, { timeoutMs = 0, cwd = WORKSPACE_
 
 const server = new McpServer({
   name: "namesia-local",
-  version: "0.7.0",
+  version: "0.8.0",
+});
+
+const registerTool = server.registerTool.bind(server);
+server.registerTool = (name, config, handler) => registerTool(name, config, async (args, extra) => {
+  const startedAt = Date.now();
+  const timestamp = () => {
+    const now = new Date();
+    const clock = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    return `${clock}.${String(now.getMilliseconds()).padStart(3, "0")}`;
+  };
+  process.stderr.write(`[${timestamp()}] MCP  → ${name}\n`);
+  try {
+    const result = await handler(args, extra);
+    process.stderr.write(`[${timestamp()}] MCP  ✓ ${name} (${Date.now() - startedAt} ms)\n`);
+    return result;
+  } catch (error) {
+    process.stderr.write(`[${timestamp()}] MCP  ✗ ${name} (${Date.now() - startedAt} ms)\n`);
+    throw error;
+  }
 });
 
 server.registerTool(
@@ -195,7 +214,7 @@ server.registerTool(
   },
   async () => textResult({
     name: "namesia-local",
-    version: "0.7.0",
+    version: "0.8.0",
     workspace: WORKSPACE_ROOT,
     capabilities: [...BUILTIN_TOOL_NAMES, ...EXTENSION_TOOL_NAMES],
     access: "full-local-command-execution",

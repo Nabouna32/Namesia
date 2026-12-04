@@ -20,6 +20,7 @@ const largePath = `${testPath}/large.txt`;
 let processId;
 let browserSessionId;
 let browserScreenshotPath;
+let browserVideoPaths = [];
 
 function record(name, detail = "OK") {
   results.push({ name, detail });
@@ -59,7 +60,7 @@ try {
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.7.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.8.0"'));
   record("server_info");
 
   await call("list_files", { path: "scripts", maxDepth: 1 });
@@ -170,7 +171,7 @@ export async function registerTools(server, context) {
   record("run_diagnostic avec extraction Playwright");
 
   const browserHtml = "<!doctype html><title>Namesia Browser Test</title><body><input id='name'><button id='submit'>Valider</button><output id='result'></output><script>document.querySelector('#submit').addEventListener('click',()=>{document.querySelector('#result').textContent=document.querySelector('#name').value;console.log('browser-clicked')})</script></body>";
-  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml) });
+  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml), recordVideo: true });
   browserSessionId = browser.structuredContent.sessionId;
   const snapshot = await call("browser_snapshot", { sessionId: browserSessionId });
   assert.match(snapshot.structuredContent.text, /Valider/);
@@ -188,9 +189,11 @@ export async function registerTools(server, context) {
   await call("browser_list_tabs", { sessionId: browserSessionId });
   await call("browser_select_tab", { sessionId: browserSessionId, pageId: tab.structuredContent.pageId });
   await call("browser_set_viewport", { sessionId: browserSessionId, width: 390, height: 844 });
-  await call("browser_close", { sessionId: browserSessionId });
+  const browserClosed = await call("browser_close", { sessionId: browserSessionId });
+  browserVideoPaths = browserClosed.structuredContent.videos.map((video) => video.path);
+  assert.ok(browserVideoPaths.length >= 1);
   browserSessionId = undefined;
-  record("navigateur Playwright interactif, multi-onglets, console et capture");
+  record("navigateur Playwright interactif, multi-onglets, console, capture et vidéo");
 
   await call("search_files", { query: "Namesia MCP large-file validation", path: testPath });
   record("search_files");
@@ -289,6 +292,7 @@ export async function registerTools(server, context) {
     await client.callTool({ name: "browser_close", arguments: { sessionId: browserSessionId } });
   }
   if (browserScreenshotPath) await rm(browserScreenshotPath, { force: true });
+  for (const videoPath of browserVideoPaths) await rm(videoPath, { force: true });
   if (processId) {
     await client.callTool({ name: "stop_process", arguments: { id: processId } });
   }

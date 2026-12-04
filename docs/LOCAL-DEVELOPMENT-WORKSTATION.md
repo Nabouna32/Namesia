@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 1.6
-- **Mis à jour le :** 2026-12-04 02:21:43 (Europe/Paris)
+- **Version :** 1.7
+- **Mis à jour le :** 2026-12-04 02:42:06 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.7.0** et expose **65 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
+Le serveur MCP local `namesia-local` est en version **0.8.0** et expose **65 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -54,12 +54,14 @@ Les journaux des processus sont conservés dans le répertoire temporaire Window
 
 ### Navigateur interactif Playwright
 
-- `browser_open` ouvre une session Chromium persistante ; les outils `browser_navigate`, `browser_new_tab`, `browser_list_tabs` et `browser_select_tab` pilotent ses onglets.
+- `browser_open` ouvre une session Chromium persistante ; `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/`. L'enregistrement est désactivé par défaut.
+- `browser_close` ferme le contexte puis sauvegarde les vidéos terminées et retourne leurs chemins ; sans enregistrement, aucun fichier vidéo n'est créé. Les outils `browser_navigate`, `browser_new_tab`, `browser_list_tabs` et `browser_select_tab` pilotent les onglets.
 - `browser_click`, `browser_fill`, `browser_select`, `browser_press`, `browser_hover`, `browser_wait`, `browser_evaluate` et `browser_set_viewport` permettent d'interagir avec les pages.
 - `browser_snapshot` retourne le texte et l'arbre d'accessibilité ; le HTML complet n'est inclus qu'avec `includeHtml=true`. `browser_screenshot` enregistre une capture inspectable avec `read_image`.
 - `browser_console` et `browser_network` exposent les événements de la session ; les paramètres d'URL identifiés comme secrets sont masqués dans les événements réseau.
 - `browser_reload`, `browser_back`, `browser_forward` et `browser_close` gèrent la navigation et le cycle de vie.
 - Les sessions navigateur vivent dans le processus MCP et disparaissent à son redémarrage. Les délais des actions sont désactivés par défaut ; le comportement reste celui de Playwright/Chromium.
+- Chaque appel d'outil MCP est journalisé sur stderr avec heure locale à la milliseconde, nom, début/fin et durée ; les arguments et les messages d'erreur ne sont pas consignés afin d'éviter l'exposition de données sensibles.
 
 ### Git et GitHub
 
@@ -92,7 +94,7 @@ Le profil `namesia-local` utilise le tunnel-client en format de journal structur
 pwsh -NoLogo -NoProfile -File .\scripts\start-namesia-tunnel.ps1
 ```
 
-Le script force le format texte structuré et colore les lignes `INFO`, `WARN`, `ERROR` et `DEBUG`, tout en conservant la sortie complète et le code de sortie du processus. Il ne modifie pas le profil utilisateur et n'active pas les journaux HTTP bruts. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'actualisation des outils ChatGPT reste nécessaire après redémarrage.
+Le script demande les événements JSON du tunnel puis les reformate en lignes compactes horodatées à la milliseconde, avec niveaux colorés et contexte opérationnel utile. Les champs non sélectionnés ne sont pas affichés ; les journaux HTTP bruts restent désactivés. Les appels d'outils MCP apparaissent séparément avec leur heure de début, leur nom et leur durée. Le script ne modifie pas le profil utilisateur. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'actualisation des outils ChatGPT reste nécessaire après redémarrage.
 
 ## Workflow recommandé
 
