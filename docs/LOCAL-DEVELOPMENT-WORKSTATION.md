@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.5
-- **Mis à jour le :** 2026-12-04 11:41:14 (Europe/Paris)
+- **Version :** 2.6
+- **Mis à jour le :** 2026-12-04 11:48:23 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.13.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
+Le serveur MCP local `namesia-local` est en version **0.14.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -19,7 +19,7 @@ Le serveur MCP local `namesia-local` est en version **0.13.0** et expose **40 ou
 
 ### Gestion multi-projets
 
-Le registre multi-projets est conservé hors du dépôt, dans `%LOCALAPPDATA%\\Namesia\\mcp-workspaces.json` sous Windows (ou `~/.config/Namesia/mcp-workspaces.json` sous Linux). Le premier démarrage enregistre automatiquement le dépôt Namesia comme espace de référence. Les chemins doivent être ajoutés explicitement avant utilisation ; l'ajout ne copie, ne déplace et ne supprime aucun fichier.
+Le registre multi-projets est conservé hors du dépôt, dans `%LOCALAPPDATA%\\Namesia\\mcp-workspaces.json` sous Windows (ou `~/.config/Namesia/mcp-workspaces.json` sous Linux). Le premier démarrage enregistre automatiquement le dépôt Namesia comme espace de référence. Les chemins doivent être ajoutés explicitement avant utilisation ; l'ajout ne copie, ne déplace et ne supprime aucun fichier. Les descriptions et erreurs des outils parlent du `workspace actif` plutôt que de supposer que le projet sélectionné est toujours Namesia.
 
 Quatre outils gèrent ce registre :
 
@@ -30,7 +30,7 @@ Quatre outils gèrent ce registre :
 
 Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
 
-Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.13.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
+Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.14.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
 
 ## Inventaire des outils MCP
 
