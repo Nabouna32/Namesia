@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.27
-- **Mis à jour le :** 2026-12-04 11:51:41 (Europe/Paris)
+- **Version :** 6.28
+- **Mis à jour le :** 2026-12-04 11:52:29 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -30,7 +30,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - La file des commentaires en attente et des signalements est désormais paginée par lots de 100, avec compteurs exacts et chargement indépendant des deux listes. L’ancienne limite fixe de 100 lignes ne masque plus silencieusement les éléments plus anciens. Le tri est stable par date puis identifiant ; l’API conserve les contrôles administrateur, l’absence de cache et les mutations limitées à la production.
 
-## Poste de développement local — MCP Namesia — 4 décembre 2026
+## Poste de développement local — Nabouna-MCP — 4 décembre 2026
 
 - Le serveur MCP local `scripts/namesia-local-mcp.mjs` pilote plusieurs projets Windows depuis ChatGPT Web via OpenAI Secure MCP Tunnel. Le registre persistant permet d'ajouter, sélectionner et retirer des espaces de travail ; Namesia reste le projet de référence. Le serveur global **Nabouna-MCP** est en version **0.14.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` sont découvertes via `tool_catalog` et exécutées via `tool_invoke` ; elles ne modifient pas `tools/list`. Le passage initial à 0.14.0 nécessite une actualisation/republication de l'application ChatGPT ; les changements ultérieurs de modules n'en nécessitent plus.
 - PowerShell est volontairement libre : aucune limite applicative de durée ou de sortie par défaut. Les outils de fichiers n'imposent plus de plafonds arbitraires de taille, profondeur ou nombre de résultats. Les outils fichiers spécialisés continuent d'exclure les secrets, `.git` et les dossiers générés ; PowerShell dispose des permissions réelles du compte Windows et n'est pas une sandbox.
