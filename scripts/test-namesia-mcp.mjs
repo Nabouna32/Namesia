@@ -43,7 +43,7 @@ try {
 
   const listedTools = await client.listTools();
   const expectedTools = [
-    "server_info", "list_files", "read_file", "write_file", "delete_file",
+    "server_info", "workspace_list", "workspace_add", "workspace_select", "workspace_remove", "list_files", "read_file", "write_file", "delete_file",
     "delete_path", "move_path", "create_directory", "search_files", "run_powershell",
     "git_status", "git_diff", "git_log", "git_branch", "git_remote", "git_show",
     "git_command", "github_command", "run_command", "start_process", "list_processes",
@@ -63,7 +63,18 @@ try {
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.10.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.11.0"'));
+  await call("workspace_select", { name: "namesia" });
+  const temporaryWorkspace = path.resolve("scripts/.namesia-mcp-workspace-test");
+  await mkdir(temporaryWorkspace, { recursive: true });
+  await call("workspace_add", { name: "mcp-test", path: temporaryWorkspace });
+  await call("workspace_select", { name: "mcp-test" });
+  const selectedWorkspace = await call("server_info");
+  assert.equal(selectedWorkspace.structuredContent.workspace, temporaryWorkspace);
+  await call("workspace_select", { name: "namesia" });
+  await call("workspace_remove", { name: "mcp-test" });
+  await rm(temporaryWorkspace, { recursive: true, force: true });
+  record("registre persistant et sélection multi-projets");
   record("server_info");
 
   await call("list_files", { path: "scripts", maxDepth: 1 });
@@ -327,6 +338,7 @@ export async function registerTools(server, context) {
   console.log(`\n${results.length} vérifications réussies.`);
 } finally {
   await rm(testPath, { recursive: true, force: true });
+  await rm(path.resolve("scripts/.namesia-mcp-workspace-test"), { recursive: true, force: true });
   await rm(movedPath, { recursive: true, force: true });
   await rm(imagePath, { force: true });
   if (browserSessionId) {

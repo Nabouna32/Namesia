@@ -10,8 +10,8 @@ function hashContent(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-async function validateOrdinaryPath(target, workspaceRoot, allowMissing = true) {
-  const relative = path.relative(workspaceRoot, target);
+async function validateOrdinaryPath(target, getWorkspaceRoot(), allowMissing = true) {
+  const relative = path.relative(getWorkspaceRoot(), target);
   const segments = path.dirname(relative).split(path.sep).filter(Boolean);
   let current = workspaceRoot;
   for (const segment of segments) {
@@ -54,7 +54,7 @@ async function saveCheckpoint(filePath, checkpoint) {
 }
 
 export async function registerTools(server, context) {
-  const { resolveWorkspacePath, resolveExistingPath, structuredTextResult, runExecutable, workspaceRoot } = context;
+  const { resolveWorkspacePath, resolveExistingPath, structuredTextResult, runExecutable, getWorkspaceRoot } = context;
   await mkdir(HISTORY_DIRECTORY, { recursive: true });
 
   server.registerTool("read_file_range", {
@@ -66,7 +66,7 @@ export async function registerTools(server, context) {
     }),
   }, async ({ path: relativePath, startLine, endLine }) => {
     const target = resolveWorkspacePath(relativePath);
-    await validateOrdinaryPath(target, workspaceRoot, false);
+    await validateOrdinaryPath(target, getWorkspaceRoot(), false);
     const filePath = await realpath(target);
     const content = await readFile(filePath, "utf8");
     if (content.includes("\0")) throw new Error("Le fichier semble être binaire.");
@@ -74,7 +74,7 @@ export async function registerTools(server, context) {
     const finalLine = endLine === undefined ? lines.length : endLine;
     if (finalLine < startLine) throw new Error("endLine doit être supérieur ou égal à startLine.");
     return structuredTextResult({
-      path: normalizeRelativePath(path.relative(workspaceRoot, filePath)),
+      path: normalizeRelativePath(path.relative(getWorkspaceRoot(), filePath)),
       startLine,
       endLine: Math.min(finalLine, lines.length),
       totalLines: lines.length,
@@ -92,7 +92,7 @@ export async function registerTools(server, context) {
     }),
   }, async ({ path: relativePath, search, replacement, expectedMatches }) => {
     const target = resolveWorkspacePath(relativePath);
-    await validateOrdinaryPath(target, workspaceRoot, false);
+    await validateOrdinaryPath(target, getWorkspaceRoot(), false);
     const filePath = await realpath(target);
     const original = await readFile(filePath, "utf8");
     if (original.includes("\0")) throw new Error("Le fichier semble être binaire.");
@@ -103,7 +103,7 @@ export async function registerTools(server, context) {
     const updated = original.split(search).join(replacement);
     await writeFile(filePath, updated, "utf8");
     return structuredTextResult({
-      path: normalizeRelativePath(path.relative(workspaceRoot, filePath)),
+      path: normalizeRelativePath(path.relative(getWorkspaceRoot(), filePath)),
       replacements: matches,
       previousHash: hashContent(original),
       currentHash: hashContent(updated),
@@ -122,19 +122,19 @@ export async function registerTools(server, context) {
       if (value === "/dev/null") continue;
       const relative = value.replace(/^[ab]\//, "");
       const target = resolveWorkspacePath(relative);
-      await validateOrdinaryPath(target, workspaceRoot, true);
+      await validateOrdinaryPath(target, getWorkspaceRoot(), true);
       changedPaths.add(relative);
     }
     if (changedPaths.size === 0) throw new Error("Le patch ne contient aucun chemin de fichier reconnu.");
     const temporaryPath = path.join(tmpdir(), `namesia-mcp-patch-${randomUUID()}.patch`);
     await writeFile(temporaryPath, patch, "utf8");
     try {
-      const validation = await runExecutable("git.exe", ["apply", "--check", "--", temporaryPath], { cwd: workspaceRoot });
+      const validation = await runExecutable("git.exe", ["apply", "--check", "--", temporaryPath], { cwd: getWorkspaceRoot() });
       if (validation.exitCode !== 0) {
         const details = validation.stderr.length > 0 ? validation.stderr : validation.stdout;
         throw new Error(`Le patch ne s'applique pas proprement : ${details}`);
       }
-      const result = await runExecutable("git.exe", ["apply", "--", temporaryPath], { cwd: workspaceRoot });
+      const result = await runExecutable("git.exe", ["apply", "--", temporaryPath], { cwd: getWorkspaceRoot() });
       if (result.exitCode !== 0) {
         const details = result.stderr.length > 0 ? result.stderr : result.stdout;
         throw new Error(`Échec d'application du patch : ${details}`);
@@ -155,14 +155,14 @@ export async function registerTools(server, context) {
     const entries = [];
     for (const relativePath of paths) {
       const target = resolveWorkspacePath(relativePath);
-      await validateOrdinaryPath(target, workspaceRoot, true);
-      const parentRelative = path.relative(workspaceRoot, path.dirname(target));
+      await validateOrdinaryPath(target, getWorkspaceRoot(), true);
+      const parentRelative = path.relative(getWorkspaceRoot(), path.dirname(target));
       const parent = await resolveExistingPath(parentRelative.length === 0 ? "." : parentRelative);
       const parentInfo = await stat(parent);
       if (!parentInfo.isDirectory()) throw new Error(`Le dossier parent est invalide pour ${relativePath}.`);
       const current = await readSnapshotFile(target);
       entries.push({
-        path: normalizeRelativePath(path.relative(workspaceRoot, target)),
+        path: normalizeRelativePath(path.relative(getWorkspaceRoot(), target)),
         existed: current !== null,
         before: current,
         beforeHash: current === null ? null : hashContent(current),
@@ -171,7 +171,7 @@ export async function registerTools(server, context) {
       });
     }
     const id = randomUUID();
-    const checkpoint = { id, label, createdAt: new Date().toISOString(), sealedAt: null, entries };
+    const checkpoint = { id, label, workspaceRoot: getWorkspaceRoot(), createdAt: new Date().toISOString(), sealedAt: null, entries };
     const filePath = path.join(HISTORY_DIRECTORY, `${id}.json`);
     await saveCheckpoint(filePath, checkpoint);
     return structuredTextResult({ id, label, files: entries.map((entry) => entry.path), status: "open", storage: HISTORY_DIRECTORY });
@@ -185,7 +185,7 @@ export async function registerTools(server, context) {
     if (checkpoint.sealedAt !== null) throw new Error("Ce checkpoint est déjà scellé.");
     for (const entry of checkpoint.entries) {
       const target = resolveWorkspacePath(entry.path);
-      await validateOrdinaryPath(target, workspaceRoot, true);
+      await validateOrdinaryPath(target, getWorkspaceRoot(), true);
       const current = await readSnapshotFile(target);
       entry.after = current;
       entry.afterHash = current === null ? null : hashContent(current);
@@ -201,6 +201,7 @@ export async function registerTools(server, context) {
 
   async function restoreCheckpoint(id, direction) {
     const { checkpoint } = await loadCheckpoint(id);
+    if (checkpoint.workspaceRoot !== getWorkspaceRoot()) throw new Error("Ce checkpoint appartient à un autre projet ; sélectionne son projet d’origine avant restauration.");
     if (checkpoint.sealedAt === null) throw new Error("Le checkpoint doit être scellé avant restauration.");
     const sourceKey = direction === "undo" ? "after" : "before";
     const sourceHashKey = direction === "undo" ? "afterHash" : "beforeHash";
