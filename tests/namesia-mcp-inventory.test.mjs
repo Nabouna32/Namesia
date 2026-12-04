@@ -78,8 +78,21 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
 
     const browserCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "browser" } });
     assert.ok(browserCatalog.structuredContent.tools.some((tool) => tool.name === "browser_open"));
+    const browserSchema = await client.callTool({
+      name: "tool_catalog",
+      arguments: { module: "browser", tool: "browser_open" },
+    });
+    assert.equal(browserSchema.structuredContent.inputSchema.type, "object");
+    assert.ok(Object.keys(browserSchema.structuredContent.inputSchema.properties).length > 0);
+
     const diagnosticsCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "diagnostics" } });
     assert.ok(diagnosticsCatalog.structuredContent.tools.some((tool) => tool.name === "run_diagnostic"));
+    const diagnosticsSchema = await client.callTool({
+      name: "tool_catalog",
+      arguments: { module: "diagnostics", tool: "run_diagnostic" },
+    });
+    assert.equal(diagnosticsSchema.structuredContent.inputSchema.type, "object");
+    assert.ok(Object.keys(diagnosticsSchema.structuredContent.inputSchema.properties).length > 0);
 
     const afterCatalog = await client.listTools();
     assert.equal(afterCatalog.tools.length, 40, "La découverte et l'invocation ne doivent pas modifier tools/list.");
