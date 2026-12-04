@@ -12,7 +12,9 @@ function validateName(value) {
 
 export async function registerTools(server, context) {
   const { initialWorkspaceRoot, getWorkspaceRoot, setWorkspaceRoot } = context;
-  const configDirectory = path.join(process.env.LOCALAPPDATA, "Namesia");
+  const configDirectory = process.platform === "win32"
+    ? path.join(process.env.LOCALAPPDATA, "Namesia")
+    : path.join(process.env.HOME, ".config", "Namesia");
   const configPath = path.join(configDirectory, "mcp-workspaces.json");
   await mkdir(configDirectory, { recursive: true });
 
