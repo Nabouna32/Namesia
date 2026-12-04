@@ -148,7 +148,7 @@ export async function registerTools(server, context) {
     await ensureOrdinaryModuleFile(filePath, false);
     const { names } = await validateModule(filePath);
     for (const name of names) {
-      if (knownToolNames.has(name) && !modules.get(moduleName)?.toolNames.includes(name)) {
+      if ((knownToolNames.has(name) || reservedToolNamesSet.has(name)) && !modules.get(moduleName)?.toolNames.includes(name)) {
         throw new Error(`Le nom d'outil ${name} est déjà utilisé.`);
       }
     }
