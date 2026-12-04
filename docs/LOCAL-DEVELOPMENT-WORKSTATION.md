@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 1.9
-- **Mis à jour le :** 2026-12-04 03:34:52 (Europe/Paris)
+- **Version :** 2.0
+- **Mis à jour le :** 2026-12-04 10:59:44 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.10.0** et expose **70 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
+Le serveur MCP local `namesia-local` est en version **0.11.0** et expose **74 outils**. Il permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -16,6 +16,19 @@ Le serveur MCP local `namesia-local` est en version **0.10.0** et expose **70 ou
 - **Connecteur Supabase :** accès au projet distant, requêtes, schéma, migrations appliquées et conseillers.
 - **Supabase CLI et Deno :** commandes locales de migration, génération, fonctions Edge, vérification et tests. Le CLI 3.5.0 est installé mais non authentifié et le dépôt n'est pas lié au projet ; le connecteur Supabase reste la voie distante.
 - **Wrangler :** développement et diagnostic local/Preview Cloudflare. Wrangler 4.168.0 est installé mais `wrangler whoami` indique qu'il n'est pas authentifié ; le connecteur Cloudflare fournit l'accès distant. La production reste déployée par GitHub Actions depuis `main`. Les seuls changements du poste MCP local (`scripts/namesia-local-mcp.mjs`, `scripts/namesia-mcp-tools/**`, son test et son lanceur PowerShell) sont ignorés par le déclencheur push Cloudflare pour éviter de publier une nouvelle version Worker sans changement du site.
+
+### Gestion multi-projets
+
+Le registre multi-projets est conservé hors du dépôt, dans `%LOCALAPPDATA%\\Namesia\\mcp-workspaces.json` sous Windows (ou `~/.config/Namesia/mcp-workspaces.json` sous Linux). Le premier démarrage enregistre automatiquement le dépôt Namesia comme espace de référence. Les chemins doivent être ajoutés explicitement avant utilisation ; l'ajout ne copie, ne déplace et ne supprime aucun fichier.
+
+Quatre outils gèrent ce registre :
+
+- `workspace_list` : affiche les projets enregistrés et le projet actif.
+- `workspace_add` : ajoute un dossier existant avec un nom court en kebab-case et son chemin absolu.
+- `workspace_select` : bascule les outils fichiers, Git, commandes et diagnostics vers le projet choisi.
+- `workspace_remove` : retire une entrée sans toucher aux fichiers ; le projet Namesia de référence ne peut pas être retiré.
+
+Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
 
 Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interrompt la connexion ChatGPT et nécessite une actualisation des outils.
 
@@ -112,7 +125,7 @@ Le script demande les événements JSON du tunnel puis les reformate en lignes s
 7. Pousser uniquement la branche de travail, ouvrir une PR et laisser GitHub Actions valider le SHA exact.
 8. Fusionner seulement lorsque les contrôles bloquants sont réussis. Seule la branche `main` déclenche le déploiement de production.
 
-La suite d'intégration MCP valide désormais les **70 outils** et **37 scénarios** sur le poste local. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
+La suite d'intégration MCP couvre désormais les outils existants ainsi que l'enregistrement et la sélection multi-projets. Le nombre exact de scénarios et le résultat de la CI restent à confirmer sur cette évolution. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
 
 ## Sécurité et limites réelles
 
