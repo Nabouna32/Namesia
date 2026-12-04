@@ -8,6 +8,8 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod/v4";
+import { registerTools as registerFileEditingTools } from "./namesia-mcp-tools/file-editing.mjs";
+import { registerTools as registerToolManagerTools } from "./namesia-mcp-tools/tool-manager.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = await realpath(path.resolve(SCRIPT_DIRECTORY, ".."));
@@ -28,6 +30,7 @@ const GITHUB_CLI_EXECUTABLE = path.join(process.env.ProgramFiles ?? "C:\\Program
 const DENO_EXECUTABLE = path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "WinGet", "Links", "deno.exe");
 const NPM_CLI_PATH = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
 const processSessions = new Map();
+const BUILTIN_TOOL_NAMES = ["server_info", "list_files", "read_file", "write_file", "delete_file", "delete_path", "move_path", "create_directory", "search_files", "run_powershell", "git_status", "git_diff", "git_log", "git_branch", "git_remote", "git_show", "git_command", "github_command", "run_command", "start_process", "list_processes", "read_process_output", "stop_process", "forget_process", "npm_command", "wrangler_command", "deno_command", "supabase_command", "playwright_run", "read_image", "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list", "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"];
 
 await mkdir(PROCESS_LOG_DIRECTORY, { recursive: true });
 
@@ -179,7 +182,7 @@ async function runExecutable(executable, args, { timeoutMs = 0, cwd = WORKSPACE_
 
 const server = new McpServer({
   name: "namesia-local",
-  version: "0.4.0",
+  version: "0.6.0",
 });
 
 server.registerTool(
@@ -190,9 +193,9 @@ server.registerTool(
   },
   async () => textResult({
     name: "namesia-local",
-    version: "0.4.0",
+    version: "0.6.0",
     workspace: WORKSPACE_ROOT,
-    capabilities: ["server_info", "list_files", "read_file", "write_file", "delete_file", "delete_path", "move_path", "create_directory", "search_files", "run_powershell", "git_status", "git_diff", "git_log", "git_branch", "git_remote", "git_show", "git_command", "github_command", "run_command", "start_process", "list_processes", "read_process_output", "stop_process", "forget_process", "npm_command", "wrangler_command", "deno_command", "supabase_command", "playwright_run", "read_image"],
+    capabilities: BUILTIN_TOOL_NAMES,
     access: "full-local-command-execution",
   }),
 );
@@ -200,10 +203,10 @@ server.registerTool(
 server.registerTool(
   "list_files",
   {
-    description: "Liste les fichiers du dépôt, sans parcourir les dossiers protégés.",
+    description: "Liste récursivement les fichiers du dépôt par défaut, sans parcourir les dossiers protégés.",
     inputSchema: z.object({
       path: z.string().default("."),
-      maxDepth: z.number().int().min(0).default(2),
+      maxDepth: z.number().int().min(0).default(Number.MAX_SAFE_INTEGER),
     }),
   },
   async ({ path: relativePath, maxDepth }) => {
@@ -1101,6 +1104,19 @@ server.registerTool(
     });
   },
 );
+
+await registerFileEditingTools(server, {
+  resolveWorkspacePath,
+  resolveExistingPath,
+  structuredTextResult,
+  runExecutable,
+  workspaceRoot: WORKSPACE_ROOT,
+});
+await registerToolManagerTools(server, {
+  structuredTextResult,
+  toolsDirectory: path.join(SCRIPT_DIRECTORY, "namesia-mcp-tools"),
+  reservedToolNames: BUILTIN_TOOL_NAMES,
+});
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
