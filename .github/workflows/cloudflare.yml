@@ -9,6 +9,9 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - ".gitignore"
+      - "tests/**"
+      - ".github/workflows/cloudflare.yml"
       - ".github/workflows/refresh-dependency-lock.yml"
       - "scripts/namesia-local-mcp.mjs"
       - "scripts/namesia-mcp-tools/**"

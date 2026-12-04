@@ -9,6 +9,9 @@ const pushTrigger = workflow.slice(workflow.indexOf("  push:"), workflow.indexOf
 test("les modifications documentaires seules ne republient pas le Worker de production", () => {
   assert.match(pushTrigger, /branches:\s*\n\s*- main/);
   assert.match(pushTrigger, /paths-ignore:[\s\S]*?"docs\/\*\*"[\s\S]*?"\*\*\/\*\.md"/);
+  assert.ok(pushTrigger.includes('".gitignore"'));
+  assert.ok(pushTrigger.includes('"tests/**"'));
+  assert.ok(pushTrigger.includes('".github/workflows/cloudflare.yml"'));
   assert.doesNotMatch(pullRequestTrigger, /paths-ignore/);
 });
 
