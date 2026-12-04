@@ -1,0 +1,97 @@
+# Poste de développement local — MCP Namesia
+
+- **Version :** 1.0
+- **Mis à jour le :** 2026-12-04 01:13:25 (Europe/Paris)
+- **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
+
+Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
+
+## Objectif et architecture
+
+Le serveur MCP local permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
+
+- **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
+- **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
+- **Connecteur GitHub :** consultation et opérations GitHub déjà prises en charge ; il reste utile pour les PR, issues, revues et CI.
+- **Connecteur Supabase :** accès au projet distant, requêtes, schéma, migrations appliquées et conseillers.
+- **Supabase CLI et Deno :** commandes locales de migration, génération, fonctions Edge, vérification et tests.
+- **Wrangler :** développement et diagnostic local/Preview Cloudflare. La production reste déployée par GitHub Actions depuis `main`.
+
+Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interrompt la connexion ChatGPT et nécessite une actualisation des outils.
+
+## Inventaire des outils MCP
+
+### Fichiers et dépôt
+
+- `server_info` : version, racine et capacités du serveur.
+- `list_files`, `read_file`, `search_files` : exploration et lecture.
+- `write_file`, `create_directory`, `move_path`, `delete_file`, `delete_path` : modifications du dépôt.
+
+Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de taille, de nombre de résultats ou de profondeur. Les dossiers de dépendances, de build, `.git` et les chemins de secrets restent exclus des outils fichiers spécialisés. Cette protection n'est pas une sandbox : PowerShell et les commandes locales ont les permissions réelles du compte Windows.
+
+### Windows et processus
+
+- `run_powershell` : exécute PowerShell 7 sur la machine. Sans `timeoutMs`, aucune durée maximale applicative n'est imposée ; la sortie n'est pas tronquée par le serveur.
+- `run_command` : exécute un programme et ses arguments sans shell intermédiaire.
+- `start_process` : démarre un processus persistant, par exemple Next.js, Wrangler ou un watcher.
+- `list_processes`, `read_process_output`, `stop_process`, `forget_process` : suit, consulte, arrête et nettoie les sessions démarrées par le MCP.
+
+Les journaux des processus sont conservés dans le répertoire temporaire Windows `namesia-mcp-processes`. Arrêter ou oublier les processus terminés avant de redémarrer le tunnel : les sessions en mémoire du serveur ne survivent pas à son arrêt.
+
+### Git et GitHub
+
+- `git_status`, `git_diff`, `git_log`, `git_branch`, `git_remote`, `git_show` : inspections structurées.
+- `git_command` : commandes Git natives complètes, notamment branches locales/distantes, références, tags, commits, stash, rebase, cherry-pick, merge, fetch, pull et push.
+- `github_command` : GitHub CLI authentifié, y compris `gh api`, selon les droits accordés au compte.
+
+GitHub CLI est installé en version **2.106.0** et authentifié dans le coffre d'identifiants Windows. Le jeton n'est jamais affiché par les procédures de diagnostic. La connexion actuelle annonce les scopes `repo`, `gist`, `read:org` et `admin:public_key` ; ces scopes ne garantissent pas à eux seuls chaque permission fine-grained du dépôt ou de l'organisation. Une opération refusée par GitHub reste refusée.
+
+Exemples d'opérations accessibles via Git/GitHub CLI, selon les permissions : supprimer une branche distante avec `git push origin --delete <branche>`, gérer les tags, consulter ou supprimer une release, relancer des workflows, lire les artefacts et appeler des endpoints REST via `gh api`. Les opérations destructrices doivent viser la ressource exacte et être vérifiées après exécution.
+
+### Outils du projet et plateformes
+
+- `npm_command` : commandes npm et scripts du projet.
+- `wrangler_command` : version locale épinglée de Wrangler (**4.168.0**).
+- `deno_command` : Deno (**2.9.8**) pour les Edge Functions.
+- `supabase_command` : Supabase CLI fourni par la dépendance de développement épinglée `supabase@3.5.0`.
+- `playwright_run` : Playwright local épinglé (**1.65.1**) et ses tests Chromium.
+- `read_image` : affiche dans ChatGPT les captures PNG, JPEG, WebP ou GIF situées dans `test-results/`, `playwright-report/`, `artifacts/` ou `screenshots/`.
+
+Les navigateurs Chromium correspondant à Playwright 1.65.1 sont présents sur le poste. La configuration E2E existante exige `PLAYWRIGHT_BASE_URL` : elle peut cibler une Preview Cloudflare ou le serveur local, par exemple `http://127.0.0.1:3000`. Pour lancer Next.js localement, `NEXT_PUBLIC_SITE_URL` reste également obligatoire ; transmettre l'origine canonique documentée dans `.env.example` à l'environnement du processus, sans modifier ni afficher les secrets de `.env.local`. `PLAYWRIGHT_BASE_URL` désigne l'adresse du serveur testé et peut donc être différente de l'origine canonique. Les diagnostics de capture restent activés uniquement avec `PLAYWRIGHT_DIAGNOSTICS=true`.
+
+Docker Desktop n'est pas installé. Le démarrage de la stack Supabase entièrement locale (`supabase start`) nécessitera Docker Desktop et son environnement de virtualisation. Le connecteur Supabase et les opérations distantes restent disponibles sans Docker ; aucune installation Docker n'est présumée.
+
+## Workflow recommandé
+
+1. Vérifier `git_status`, les PR ouvertes et les derniers runs CI ; consulter les arbitrages humains actifs.
+2. Partir de `main` à jour et créer une branche dédiée. Ne jamais travailler ni pousser directement sur `main`.
+3. Lire les documents du domaine touché, puis modifier les fichiers avec le MCP local.
+4. Lancer les serveurs et watchers avec `start_process`. Lire les journaux avec `read_process_output` et arrêter les processus avec `stop_process`.
+5. Exécuter les contrôles ciblés avec `npm_command`, `deno_command`, `supabase_command`, `wrangler_command` et `playwright_run`. Inspecter les captures utiles avec `read_image`.
+6. Examiner intégralement `git_diff` et `git_status`, corriger les écarts, puis créer un commit.
+7. Pousser uniquement la branche de travail, ouvrir une PR et laisser GitHub Actions valider le SHA exact.
+8. Fusionner seulement lorsque les contrôles bloquants sont réussis. Seule la branche `main` déclenche le déploiement de production.
+
+Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
+
+## Sécurité et limites réelles
+
+PowerShell est volontairement un accès complet à la session Windows : il peut lire, modifier ou supprimer des données hors du dépôt, installer des logiciels, lancer des processus et utiliser les identifiants accessibles au compte. Le MCP ne constitue pas un bac à sable et n'ajoute pas de confirmation systématique aux commandes. Cette puissance est réservée à l'environnement local du propriétaire.
+
+- Ne jamais afficher, copier dans les logs, commiter ou transmettre les secrets, fichiers `.env*`, clés privées, jetons ou clés de service.
+- Ne pas utiliser `Get-ChildItem Env:`, `printenv` ou des commandes équivalentes pour déverser les variables sensibles.
+- Préférer les connecteurs spécialisés pour les opérations de plateforme quand ils couvrent déjà le besoin ; utiliser le CLI local pour compléter leurs lacunes.
+- Ne pas contourner les permissions GitHub, les contrôles RLS, les protections de production ou les règles de fusion.
+- Ne jamais déployer manuellement la production Cloudflare ou Supabase depuis le poste.
+- Un processus de développement peut rester actif pendant la session ; l'arrêter avant le redémarrage du tunnel.
+
+## État de l'installation
+
+- Windows PowerShell 7.7.0 ; Node.js 26.13.1 ; npm 11.20.0 ; Git 2.56.1.
+- GitHub CLI 2.106.0, authentifié.
+- Deno 2.9.8.
+- Wrangler 4.168.0 ; Supabase CLI package 3.5.0.
+- Playwright 1.65.1 et Chromium installé.
+- Docker Desktop absent ; stack Supabase locale non disponible à ce stade.
+
+Les scripts `npm run mcp` et `npm run test:mcp` démarrent respectivement le serveur MCP en stdio et sa suite d'intégration locale. Les versions sont un relevé du poste au 4 décembre 2026, pas une promesse de mise à jour automatique. Les versions de projet restent épinglées dans `package.json` et `package-lock.json`.

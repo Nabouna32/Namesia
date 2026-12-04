@@ -1,7 +1,7 @@
 # Namesia
 
-- **Version :** 3.5
-- **Mis à jour le :** 2026-12-03 22:44:24 (Europe/Paris)
+- **Version :** 3.6
+- **Mis à jour le :** 2026-12-04 01:13:25 (Europe/Paris)
 
 Namesia est un catalogue de fiches de prénoms. Le dépôt contient l'application web, les contrats de données, les règles éditoriales, les décisions d'architecture et les procédures d'exploitation.
 
@@ -69,6 +69,7 @@ Ce README est le portail de navigation du dépôt. Les documents détaillés son
 | [Dependabot](docs/platform/DEPENDABOT.md) | Écosystèmes, planification, cooldown et revue des PR |
 | [Dépendances et overrides](docs/DEPENDENCIES.md) | Versions transitives épinglées, correctifs de sécurité et mise à jour du lockfile |
 | [GitHub Actions](docs/platform/GITHUB-ACTIONS.md) | CI, workflows, contrôles, previews et diagnostic |
+| [Poste de développement local](docs/LOCAL-DEVELOPMENT-WORKSTATION.md) | MCP local, PowerShell, Git, GitHub CLI, processus, Playwright et outils de plateforme |
 | [Supabase](docs/platform/SUPABASE.md) | Auth, base, RLS, migrations, types et exploitation |
 | [Cloudflare Workers](docs/platform/CLOUDFLARE-WORKERS.md) | Runtime, Previews, production et incidents |
 | [Environnements et secrets](docs/platform/ENVIRONMENTS-AND-SECRETS.md) | Variables publiques, secrets et séparation des environnements |

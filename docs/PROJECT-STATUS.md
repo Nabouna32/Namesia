@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.04
-- **Mis à jour le :** 2026-12-03 22:58:00 (Europe/Paris)
+- **Version :** 6.05
+- **Mis à jour le :** 2026-12-04 01:13:25 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -30,14 +30,17 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - La file des commentaires en attente et des signalements est désormais paginée par lots de 100, avec compteurs exacts et chargement indépendant des deux listes. L’ancienne limite fixe de 100 lignes ne masque plus silencieusement les éléments plus anciens. Le tri est stable par date puis identifiant ; l’API conserve les contrôles administrateur, l’absence de cache et les mutations limitées à la production.
 
-## Outillage de développement — MCP local depuis ChatGPT Web — 3 décembre 2026
+## Poste de développement local — MCP Namesia — 4 décembre 2026
 
-- L'infrastructure MCP distante Cloudflare et ses runners GitHub Actions ne correspondent pas au besoin confirmé par le propriétaire : utiliser ChatGPT dans son navigateur Edge et piloter directement le dépôt Namesia présent sur son PC Windows.
-- La cible est un serveur MCP exécuté localement sur Windows, relié à ChatGPT Web depuis **Plugins → Ajouter un serveur MCP personnalisé** au moyen d'OpenAI Secure MCP Tunnel. Le tunnel et les autorisations réellement disponibles sur le compte doivent être vérifiés de bout en bout ; aucune capacité d'écriture n'est présumée avant ce test.
-- Les opérations de développement, le terminal, Git, le serveur local et Playwright/Edge doivent s'exécuter sur le PC. GitHub Actions reste la validation finale du SHA destiné à être fusionné et déployé.
-- Le Worker MCP Cloudflare, son OAuth dédié et ses runners GitHub Actions ont été retirés de `main` par la PR #526, fusionnée le 3 décembre 2026.
-- Les scripts d'installation et le serveur MCP générique seront versionnés dans le dépôt ; les secrets, chemins personnels et configuration du poste resteront locaux. Le connecteur GitHub existant reste indépendant.
-
+- Le serveur MCP local `scripts/namesia-local-mcp.mjs` est la boîte à outils du clone Windows piloté depuis ChatGPT Web via OpenAI Secure MCP Tunnel. Le serveur passe en version **0.4.0** et expose **30 outils** couvrant fichiers, PowerShell, commandes, processus persistants, Git, GitHub CLI, npm, Wrangler, Deno, Supabase CLI et Playwright.
+- PowerShell est volontairement libre : aucune limite applicative de durée ou de sortie par défaut. Les outils de fichiers n'imposent plus de plafonds arbitraires de taille, profondeur ou nombre de résultats. Les outils fichiers spécialisés continuent d'exclure les secrets, `.git` et les dossiers générés ; PowerShell dispose des permissions réelles du compte Windows et n'est pas une sandbox.
+- GitHub CLI **2.106.0** est installé et authentifié dans le coffre d'identifiants Windows. Le jeton n'est jamais affiché ; les opérations via `gh` et `gh api` restent soumises aux permissions du compte et aux protections GitHub.
+- Deno **2.9.8**, Wrangler **4.168.0**, Playwright **1.65.1** et le package Supabase CLI **3.5.0** sont disponibles. Le package Supabase CLI est épinglé dans les dépendances de développement. Chromium Playwright est installé.
+- Docker Desktop n'est pas installé : la stack Supabase entièrement locale et `supabase start` restent indisponibles tant que Docker et la virtualisation ne sont pas configurés. Le connecteur Supabase reste utilisable pour le projet distant.
+- Les processus longs (Next.js, Wrangler, watchers, tests) peuvent être démarrés, suivis, journalisés et arrêtés par le MCP. Leurs sessions en mémoire sont perdues au redémarrage du serveur ; arrêter les processus avant de redémarrer le tunnel.
+- Le test d'intégration `scripts/test-namesia-mcp.mjs` a validé les **30 outils découverts** et 26 scénarios couvrant les fichiers, l'absence de plafonds applicatifs, Git, GitHub authentifié, les CLIs, Playwright, les captures et le cycle de vie des processus. `node --check` a également réussi sur le serveur et son client de test. Le serveur Next.js local a ensuite répondu HTTP 200 et la suite E2E publique a validé **4 tests, 2 diagnostics ignorés**, via le gestionnaire de processus et Playwright local. Le premier essai a révélé l'absence de `NEXT_PUBLIC_SITE_URL` dans l'environnement du processus ; le second a utilisé la valeur publique canonique de `.env.example` sans lire ni modifier `.env.local`.
+- Une branche distante temporaire a été créée puis supprimée avec `git push` pour valider l'accès d'écriture et la suppression de branche ; aucun objet de validation n'a été conservé. `npm run typecheck` réussit localement. `npm test` échoue toutefois sur plusieurs contrats sous Windows (workflows, CSS, nommage de documents et SQL) ; les causes restent à qualifier et ne sont pas attribuées au MCP. La CI Linux sur le SHA de PR reste la validation officielle. Le développement local accélère les boucles de diagnostic, mais ne remplace pas la CI GitHub Actions sur le SHA exact. Les branches et PR restent obligatoires ; seule `main` déploie la production Cloudflare via la CI.
+- Guide canonique : [Poste de développement local](LOCAL-DEVELOPMENT-WORKSTATION.md). Les détails d'installation, d'usage et de sécurité ne sont pas dupliqués ici.
 ## Optimisation CI des Previews web — 3 décembre 2026
 
 - La PR #511 est fusionnée dans `main`. Un job léger lit les fichiers modifiés d'une PR via l'API GitHub avec `pull-requests: read`. Les PR uniquement documentaires ou composées de tests hors site ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Les pushes sur `main` et les lancements manuels gardent leur comportement. Le parcours Playwright reste opt-in.
