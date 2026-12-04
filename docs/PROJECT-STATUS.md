@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.18
-- **Mis à jour le :** 2026-12-04 11:19:34 (Europe/Paris)
+- **Version :** 6.19
+- **Mis à jour le :** 2026-12-04 11:26:56 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -32,13 +32,13 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 ## Poste de développement local — MCP Namesia — 4 décembre 2026
 
-- Le serveur MCP local `scripts/namesia-local-mcp.mjs` pilote plusieurs projets Windows depuis ChatGPT Web via OpenAI Secure MCP Tunnel. Le registre persistant permet d'ajouter, sélectionner et retirer des espaces de travail ; Namesia reste le projet de référence. La version locale est **0.12.0** et rend disponibles **75 outils intégrés** : **40 outils essentiels** dès la connexion et **35 outils avancés** chargés à la demande par les packs `editing`, `browser` et `diagnostics`. Les outils activés restent disponibles jusqu'au redémarrage du serveur ; les changements d'inventaire notifient le client MCP.
+- Le serveur MCP local `scripts/namesia-local-mcp.mjs` pilote plusieurs projets Windows depuis ChatGPT Web via OpenAI Secure MCP Tunnel. Le registre persistant permet d'ajouter, sélectionner et retirer des espaces de travail ; Namesia reste le projet de référence. La version locale est **0.12.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` sont découvertes via `tool_catalog` et exécutées via `tool_invoke` ; elles ne modifient pas `tools/list` et ne nécessitent donc aucune actualisation de l'application ChatGPT.
 - PowerShell est volontairement libre : aucune limite applicative de durée ou de sortie par défaut. Les outils de fichiers n'imposent plus de plafonds arbitraires de taille, profondeur ou nombre de résultats. Les outils fichiers spécialisés continuent d'exclure les secrets, `.git` et les dossiers générés ; PowerShell dispose des permissions réelles du compte Windows et n'est pas une sandbox.
 - GitHub CLI **2.106.0** est installé et authentifié dans le coffre d'identifiants Windows. Le jeton n'est jamais affiché ; les opérations via `gh` et `gh api` restent soumises aux permissions du compte et aux protections GitHub.
 - Deno **2.9.8**, Wrangler **4.168.0** (installé mais non authentifié localement), Playwright **1.65.1** et le package Supabase CLI **3.5.0** sont disponibles. Le package Supabase CLI est épinglé dans les dépendances de développement. Chromium et WebKit Playwright sont installés.
 - Docker Desktop n'est pas installé : la stack Supabase entièrement locale et `supabase start` restent indisponibles tant que Docker et la virtualisation ne sont pas configurés. Le connecteur Supabase reste utilisable pour le projet distant. Le CLI local 3.5.0 est installé mais non authentifié (`AccessTokenRequiredError`) et le dépôt n'est pas lié au projet (`ProjectRefNotLinkedError`) ; ne pas inventer d'accès distant via le CLI.
 - Les processus longs (Next.js, Wrangler, watchers, tests) peuvent être démarrés, suivis, journalisés et arrêtés par le MCP. Leurs sessions en mémoire sont perdues au redémarrage du serveur ; arrêter les processus avant de redémarrer le tunnel.
-- Le test CI `tests/namesia-mcp-inventory.test.mjs` démarre le serveur via stdio, vérifie les **40 outils essentiels**, active les trois packs et mesure l'inventaire initial et complet. La suite locale `scripts/test-namesia-mcp.mjs` a été adaptée pour activer les packs avant de tester les **75 outils** et ses scénarios Windows ; son exécution sur le poste reste à confirmer. La CI de la PR #535 a validé **385 tests**, les types et le build. Le serveur local n'étant pas joignable depuis cette session (« Session terminated »), aucun nouveau test Windows n'est annoncé.
+- Le test CI `tests/namesia-mcp-inventory.test.mjs` démarre le serveur via stdio, vérifie les **40 outils stables**, découvre les modules et invoque une opération d'édition via `tool_catalog`/`tool_invoke`. La suite locale `scripts/test-namesia-mcp.mjs` a été adaptée pour tester les mêmes outils statiques et les opérations avancées via l'exécuteur ; son exécution sur le poste reste à confirmer. La CI de la PR #535 a validé **385 tests**, les types et le build. Le serveur local n'étant pas joignable depuis cette session (« Session terminated »), aucun nouveau test Windows n'est annoncé.
 - Une branche distante temporaire a été créée puis supprimée avec `git push` pour valider l'accès d'écriture et la suppression de branche ; aucun objet de validation n'a été conservé. `npm run typecheck` réussit localement. `npm test` échoue toutefois sur plusieurs contrats sous Windows (workflows, CSS, nommage de documents et SQL) ; les causes restent à qualifier et ne sont pas attribuées au MCP. La CI Linux sur le SHA de PR reste la validation officielle. Le développement local accélère les boucles de diagnostic, mais ne remplace pas la CI GitHub Actions sur le SHA exact. Les branches et PR restent obligatoires ; seule `main` déploie la production Cloudflare via la CI.
 - Guide canonique : [Poste de développement local](LOCAL-DEVELOPMENT-WORKSTATION.md). Les détails d'installation, d'usage et de sécurité ne sont pas dupliqués ici.
 
