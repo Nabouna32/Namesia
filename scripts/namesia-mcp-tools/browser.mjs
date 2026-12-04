@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, stat, unlink } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, devices, webkit } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import * as z from "zod/v4";
 
@@ -122,27 +122,99 @@ function attachPage(session, page) {
 export async function registerTools(server, context) {
   const { structuredTextResult, workspaceRoot, resolveExistingPath } = context;
 
+  server.registerTool("browser_list_devices", {
+    description: "Liste les profils d'appareils Playwright compatibles avec les moteurs Chromium et WebKit installés.",
+    inputSchema: z.object({}),
+  }, async () => {
+    const availableDevices = Object.entries(devices)
+      .filter(([, descriptor]) => descriptor.defaultBrowserType === "chromium" || descriptor.defaultBrowserType === "webkit")
+      .map(([name, descriptor]) => {
+        const deviceInfo = {
+          name,
+          engine: descriptor.defaultBrowserType,
+          viewport: descriptor.viewport,
+          deviceScaleFactor: descriptor.deviceScaleFactor,
+        };
+        if (descriptor.isMobile !== undefined) deviceInfo.isMobile = descriptor.isMobile;
+        if (descriptor.hasTouch !== undefined) deviceInfo.hasTouch = descriptor.hasTouch;
+        return deviceInfo;
+      });
+    return structuredTextResult({ engines: ["chromium", "webkit"], count: availableDevices.length, devices: availableDevices });
+  });
+
   server.registerTool("browser_open", {
-    description: "Ouvre une session Chromium persistante et navigue vers une URL quelconque ; l'enregistrement vidéo est facultatif.",
+    description: "Ouvre une session Chromium ou WebKit persistante, avec émulation d'appareil et collecte vidéo, trace ou Web Vitals facultative.",
     inputSchema: z.object({
       url: z.string().url(),
       headless: z.boolean().default(true),
       recordVideo: z.boolean().default(false),
       recordTrace: z.boolean().default(false),
+      device: z.string().optional(),
+      collectWebVitals: z.boolean().default(false),
+      engine: z.enum(["chromium", "webkit"]).optional(),
     }),
-  }, async ({ url, headless, recordVideo, recordTrace }) => {
-    const browser = await chromium.launch({ headless });
+  }, async ({ url, headless, recordVideo, recordTrace, device, collectWebVitals, engine }) => {
+    const deviceDescriptor = device ? devices[device] : undefined;
+    if (device && !deviceDescriptor) throw new Error(`Appareil Playwright inconnu : ${device}`);
+    let selectedEngine = engine;
+    if (deviceDescriptor) {
+      if (selectedEngine && selectedEngine !== deviceDescriptor.defaultBrowserType) {
+        throw new Error(`L'appareil ${device} exige le moteur ${deviceDescriptor.defaultBrowserType}.`);
+      }
+      selectedEngine = deviceDescriptor.defaultBrowserType;
+    }
+    if (!selectedEngine) selectedEngine = "chromium";
+    const deviceOptions = deviceDescriptor
+      ? Object.fromEntries(Object.entries(deviceDescriptor).filter(([key]) => key !== "defaultBrowserType"))
+      : {};
+    const browserType = selectedEngine === "chromium" ? chromium : webkit;
+    const browser = await browserType.launch({ headless });
     const videoDirectory = path.join(workspaceRoot, "test-results", "browser-videos");
     const traceDirectory = path.join(workspaceRoot, "test-results", "browser-traces");
     const downloadDirectory = path.join(workspaceRoot, "test-results", "browser-downloads");
     if (recordVideo) await mkdir(videoDirectory, { recursive: true });
     if (recordTrace) await mkdir(traceDirectory, { recursive: true });
     const browserContext = await browser.newContext({
+      ...deviceOptions,
       recordVideo: recordVideo ? { dir: videoDirectory, size: { width: 1280, height: 720 } } : undefined,
       acceptDownloads: true,
     });
     if (recordTrace) {
       await browserContext.tracing.start({ screenshots: true, snapshots: true, sources: true });
+    }
+    if (collectWebVitals) {
+      await browserContext.addInitScript(() => {
+        const metrics = { lcpCandidateMs: null, cumulativeLayoutShiftScore: 0, maxEventDurationMs: null, longTaskCount: 0, longTaskDurationMs: 0 };
+        Object.defineProperty(window, "__namesiaPerformanceMetrics", { value: metrics, configurable: false });
+        const supported = PerformanceObserver.supportedEntryTypes;
+        if (supported.includes("largest-contentful-paint")) {
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) metrics.lcpCandidateMs = entry.startTime;
+          }).observe({ type: "largest-contentful-paint", buffered: true });
+        }
+        if (supported.includes("layout-shift")) {
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              if (!entry.hadRecentInput) metrics.cumulativeLayoutShiftScore += entry.value;
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+        }
+        if (supported.includes("event")) {
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              if (entry.interactionId && (!metrics.maxEventDurationMs || entry.duration > metrics.maxEventDurationMs)) metrics.maxEventDurationMs = entry.duration;
+            }
+          }).observe({ type: "event", buffered: true, durationThreshold: 16 });
+        }
+        if (supported.includes("longtask")) {
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              metrics.longTaskCount += 1;
+              metrics.longTaskDurationMs += entry.duration;
+            }
+          }).observe({ type: "longtask", buffered: true });
+        }
+      });
     }
     const sessionId = randomUUID();
     const session = {
@@ -158,6 +230,9 @@ export async function registerTools(server, context) {
       videoDirectory,
       recordTrace,
       traceDirectory,
+      device,
+      engine: selectedEngine,
+      collectWebVitals,
       downloadDirectory,
       downloads: [],
       startedAt: new Date().toISOString(),
@@ -178,6 +253,9 @@ export async function registerTools(server, context) {
       url: page.url(),
       title: await page.title(),
       headless,
+      device,
+      engine: selectedEngine,
+      collectWebVitals,
       recordTrace,
       recordVideo,
     });
@@ -466,6 +544,69 @@ export async function registerTools(server, context) {
     await Promise.all(session.downloads.map((download) => download.savePromise));
     const downloads = session.downloads.map(({ savePromise, ...download }) => download);
     return structuredTextResult({ sessionId, count: downloads.length, downloads });
+  });
+
+  server.registerTool("browser_performance", {
+    description: "Mesure Navigation Timing, Paint Timing, les transferts de ressources et des indicateurs de performance observés. Ces indicateurs bruts ne constituent pas un calcul certifié des Core Web Vitals.",
+    inputSchema: z.object({
+      sessionId: z.string().uuid(),
+      pageId: z.string().uuid().optional(),
+    }),
+  }, async ({ sessionId, pageId }) => {
+    const session = getSession(sessionId);
+    const selected = getPage(session, pageId);
+    const metrics = await selected.page.evaluate(() => {
+      const navigationEntry = performance.getEntriesByType("navigation")[0];
+      const resources = performance.getEntriesByType("resource");
+      const byInitiatorType = {};
+      for (const resource of resources) {
+        const type = resource.initiatorType;
+        if (Object.hasOwn(byInitiatorType, type)) byInitiatorType[type] += 1;
+        else byInitiatorType[type] = 1;
+      }
+      return {
+        navigation: navigationEntry ? {
+          dns: navigationEntry.domainLookupEnd - navigationEntry.domainLookupStart,
+          connection: navigationEntry.connectEnd - navigationEntry.connectStart,
+          tls: navigationEntry.secureConnectionStart > 0
+            ? navigationEntry.connectEnd - navigationEntry.secureConnectionStart
+            : null,
+          requestToFirstByte: navigationEntry.responseStart - navigationEntry.requestStart,
+          response: navigationEntry.responseEnd - navigationEntry.responseStart,
+          domInteractive: navigationEntry.domInteractive,
+          domContentLoaded: navigationEntry.domContentLoadedEventEnd,
+          load: navigationEntry.loadEventEnd,
+          transferSize: navigationEntry.transferSize,
+          encodedBodySize: navigationEntry.encodedBodySize,
+          decodedBodySize: navigationEntry.decodedBodySize,
+        } : null,
+        paints: performance.getEntriesByType("paint").map((entry) => ({
+          name: entry.name,
+          startTime: entry.startTime,
+        })),
+        resources: {
+          count: resources.length,
+          totalTransferSize: resources.reduce((total, entry) => total + entry.transferSize, 0),
+          byInitiatorType,
+          largest: resources
+            .filter((entry) => entry.transferSize > 0)
+            .sort((left, right) => right.transferSize - left.transferSize)
+            .slice(0, 10)
+            .map((entry) => ({
+              url: entry.name,
+              initiatorType: entry.initiatorType,
+              duration: entry.duration,
+              transferSize: entry.transferSize,
+            })),
+        },
+        observedMetrics: window.__namesiaPerformanceMetrics ? { ...window.__namesiaPerformanceMetrics } : null,
+      };
+    });
+    metrics.resources.largest = metrics.resources.largest.map((resource) => ({
+      ...resource,
+      url: redactUrl(resource.url),
+    }));
+    return structuredTextResult({ sessionId, pageId: selected.id, url: selected.page.url(), ...metrics });
   });
 
   server.registerTool("browser_accessibility_audit", {
