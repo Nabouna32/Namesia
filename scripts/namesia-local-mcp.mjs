@@ -8,7 +8,6 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod/v4";
-import { registerTools as registerFileEditingTools } from "./namesia-mcp-tools/file-editing.mjs";
 import { registerTools as registerToolManagerTools } from "./namesia-mcp-tools/tool-manager.mjs";
 import { registerTools as registerWorkspaceTools } from "./namesia-mcp-tools/workspaces.mjs";
 
@@ -1132,13 +1131,6 @@ await registerWorkspaceTools(server, {
   structuredTextResult,
 });
 
-await registerFileEditingTools(server, {
-  resolveWorkspacePath,
-  resolveExistingPath,
-  structuredTextResult,
-  runExecutable,
-  getWorkspaceRoot: () => WORKSPACE_ROOT,
-});
 await registerToolManagerTools(server, {
   resolveWorkspacePath,
   resolveExistingPath,
