@@ -1144,7 +1144,7 @@ await registerToolManagerTools(server, {
   resolveExistingPath,
   structuredTextResult,
   runExecutable,
-  workspaceRoot: WORKSPACE_ROOT,
+  getWorkspaceRoot: () => WORKSPACE_ROOT,
   toolsDirectory: path.join(SCRIPT_DIRECTORY, "namesia-mcp-tools"),
   reservedToolNames: [...registeredToolNames],
 });
