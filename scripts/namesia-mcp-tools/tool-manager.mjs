@@ -5,11 +5,12 @@ import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 
-const CORE_MODULES = new Set(["file-editing.mjs", "tool-manager.mjs"]);
+const CORE_MODULES = new Set(["file-editing.mjs", "tool-manager.mjs", "workspaces.mjs"]);
 const STATIC_MODULES = new Set([...CORE_MODULES, "browser.mjs", "diagnostics.mjs"]);
 const BUILT_IN_TOOL_NAMES = {
   "file-editing.mjs": ["read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list"],
   "tool-manager.mjs": ["tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"],
+  "workspaces.mjs": ["workspace_list", "workspace_add", "workspace_select", "workspace_remove"],
   "browser.mjs": ["browser_list_devices", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs", "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press", "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot", "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward", "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_performance", "browser_close"],
   "diagnostics.mjs": ["run_diagnostic"],
 };
