@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.3
-- **Mis à jour le :** 2026-12-04 11:32:40 (Europe/Paris)
+- **Version :** 2.4
+- **Mis à jour le :** 2026-12-04 11:39:38 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.12.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
+Le serveur MCP local `namesia-local` est en version **0.13.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -30,7 +30,7 @@ Quatre outils gèrent ce registre :
 
 Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
 
-Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.12.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
+Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.13.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
 
 ## Inventaire des outils MCP
 
@@ -52,7 +52,7 @@ Mesure produite par `tests/namesia-mcp-inventory.test.mjs` dans GitHub Actions, 
 | Version | Outils exposés | Caractères JSON | Octets UTF-8 | Tokens estimés |
 |---|---:|---:|---:|---:|
 | 0.11.0, avant catalogue statique | 74 | 37 493 | 37 689 | 9 374–10 713 |
-| 0.12.0, catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
+| 0.13.0, catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
 
 La taille des définitions exposées diminue de **56,6 %**. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
 
@@ -111,9 +111,11 @@ Exemples d'opérations accessibles via Git/GitHub CLI, selon les permissions : s
 ### Outils du projet et plateformes
 
 - `npm_command` : commandes npm et scripts du projet.
+- `github_command` : GitHub CLI authentifié ; `gh.exe` est résolu via `PATH`, sans chemin d'installation Windows codé en dur.
 - `wrangler_command` : version locale épinglée de Wrangler (**4.168.0**).
-- `deno_command` : Deno (**2.9.8**) pour les Edge Functions.
+- `deno_command` : Deno (**2.9.8**) ; `deno.exe` est résolu via `PATH` pour les Edge Functions.
 - `supabase_command` : Supabase CLI fourni par la dépendance de développement épinglée `supabase@3.5.0`.
+- `gh.exe` et `deno.exe` doivent être accessibles depuis `PATH`. Le MCP ne suppose plus les emplacements par défaut de Program Files ou WinGet et ne masque pas une installation absente.
 - `playwright_run` : Playwright local épinglé (**1.65.1**) et ses tests Chromium.
 - `read_image` : affiche dans ChatGPT les captures PNG, JPEG, WebP ou GIF situées dans `test-results/`, `playwright-report/`, `artifacts/` ou `screenshots/`.
 
