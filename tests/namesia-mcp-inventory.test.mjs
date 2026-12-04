@@ -18,7 +18,7 @@ function measureTools(tools) {
   };
 }
 
-test("le MCP charge ses outils avancés à la demande et mesure leur coût", async () => {
+test("le MCP conserve un catalogue statique et invoque les modules à la demande", async () => {
   const client = new Client({ name: "namesia-mcp-inventory-test", version: "1.0.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -30,9 +30,10 @@ test("le MCP charge ses outils avancés à la demande et mesure leur coût", asy
     await client.connect(transport);
     const initial = await client.listTools();
 
-    assert.equal(initial.tools.length, 40, "L'inventaire initial ne doit charger que les outils essentiels.");
+    assert.equal(initial.tools.length, 40, "Le catalogue MCP publié doit rester stable à 40 outils.");
     assert.equal(new Set(initial.tools.map((tool) => tool.name)).size, initial.tools.length);
-    assert.ok(initial.tools.some((tool) => tool.name === "tool_pack"));
+    assert.ok(initial.tools.some((tool) => tool.name === "tool_catalog"));
+    assert.ok(initial.tools.some((tool) => tool.name === "tool_invoke"));
     assert.ok(!initial.tools.some((tool) => tool.name === "browser_open"));
     assert.ok(!initial.tools.some((tool) => tool.name === "read_file_range"));
     assert.ok(!initial.tools.some((tool) => tool.name === "run_diagnostic"));
@@ -41,41 +42,42 @@ test("le MCP charge ses outils avancés à la demande et mesure leur coût", asy
     assert.ok(!serverInfo.isError);
     assert.equal(serverInfo.structuredContent.version, "0.12.0");
 
-    const initialModules = await client.callTool({ name: "tool_list", arguments: {} });
-    const initialBrowserModule = initialModules.structuredContent.modules.find((module) => module.module === "browser");
-    assert.equal(initialBrowserModule.builtIn, true);
-    assert.equal(initialBrowserModule.active, false);
+    const catalog = await client.callTool({ name: "tool_catalog", arguments: {} });
+    assert.ok(!catalog.isError);
+    const moduleNames = new Set(catalog.structuredContent.modules.map((module) => module.module));
+    assert.ok(moduleNames.has("editing"));
+    assert.ok(moduleNames.has("browser"));
+    assert.ok(moduleNames.has("diagnostics"));
 
-    const packsResult = await client.callTool({ name: "tool_pack", arguments: { action: "list" } });
-    assert.ok(!packsResult.isError);
-    assert.deepEqual(
-      packsResult.structuredContent.packs.map((pack) => pack.name),
-      ["editing", "browser", "diagnostics"],
-    );
+    const editingCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "editing" } });
+    assert.ok(editingCatalog.structuredContent.tools.some((tool) => tool.name === "read_file_range"));
+    const editingSchema = await client.callTool({
+      name: "tool_catalog",
+      arguments: { module: "editing", tool: "read_file_range" },
+    });
+    assert.ok(editingSchema.structuredContent.inputSchema.properties.path);
 
-    for (const pack of ["editing", "browser", "diagnostics"]) {
-      const enabled = await client.callTool({ name: "tool_pack", arguments: { action: "enable", pack } });
-      assert.ok(!enabled.isError, `Le pack ${pack} doit pouvoir être chargé.`);
-    }
+    const range = await client.callTool({
+      name: "tool_invoke",
+      arguments: {
+        module: "editing",
+        tool: "read_file_range",
+        arguments: { path: "tests/namesia-mcp-inventory.test.mjs", startLine: 1, endLine: 2 },
+      },
+    });
+    assert.ok(!range.isError);
+    assert.ok(range.structuredContent.content.includes('import assert from "node:assert/strict"'));
 
-    const complete = await client.listTools();
-    const completeNames = new Set(complete.tools.map((tool) => tool.name));
-    assert.equal(complete.tools.length, 75, "Les trois packs doivent restaurer toutes les capacités.");
-    assert.equal(completeNames.size, complete.tools.length);
-    assert.ok(completeNames.has("browser_open"));
-    assert.ok(completeNames.has("read_file_range"));
-    assert.ok(completeNames.has("run_diagnostic"));
+    const browserCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "browser" } });
+    assert.ok(browserCatalog.structuredContent.tools.some((tool) => tool.name === "browser_open"));
+    const diagnosticsCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "diagnostics" } });
+    assert.ok(diagnosticsCatalog.structuredContent.tools.some((tool) => tool.name === "run_diagnostic"));
 
-    const activeModules = await client.callTool({ name: "tool_list", arguments: {} });
-    const moduleNames = { editing: "file-editing", browser: "browser", diagnostics: "diagnostics" };
-    for (const pack of packsResult.structuredContent.packs) {
-      const module = activeModules.structuredContent.modules.find((entry) => entry.module === moduleNames[pack.name]);
-      assert.equal(module.active, true);
-      assert.deepEqual([...module.tools].sort(), [...pack.tools].sort(), `La liste déclarée du pack ${pack.name} doit correspondre aux outils réellement enregistrés.`);
-    }
+    const afterCatalog = await client.listTools();
+    assert.equal(afterCatalog.tools.length, 40, "La découverte et l'invocation ne doivent pas modifier tools/list.");
+    assert.ok(!afterCatalog.tools.some((tool) => tool.name === "browser_open"));
 
     console.log(`MCP_TOOL_METRICS ${JSON.stringify(measureTools(initial.tools))}`);
-    console.log(`MCP_TOOL_FULL_METRICS ${JSON.stringify(measureTools(complete.tools))}`);
   } finally {
     await client.close();
   }
