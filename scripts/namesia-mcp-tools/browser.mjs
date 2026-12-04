@@ -143,7 +143,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_open", {
-    description: "Ouvre une session Chromium ou WebKit persistante, avec émulation d'appareil et collecte vidéo, trace ou Web Vitals facultative.",
+    description: "Ouvre une session Chromium ou WebKit persistante dans le workspace actif au moment de l'ouverture, avec émulation d'appareil et collecte vidéo, trace ou Web Vitals facultative.",
     inputSchema: z.object({
       url: z.string().url(),
       headless: z.boolean().default(true),
@@ -438,7 +438,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_screenshot", {
-    description: "Capture l'onglet actif ou désigné et enregistre le PNG dans test-results pour inspection avec read_image.",
+    description: "Capture l'onglet actif ou désigné et enregistre le PNG dans le workspace associé à la session, sous test-results, pour inspection avec read_image après sélection de ce workspace.",
     inputSchema: z.object({
       sessionId: z.string().uuid(),
       pageId: z.string().uuid().optional(),
@@ -521,7 +521,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_upload", {
-    description: "Charge un fichier local dans un champ input[type=file] depuis un chemin du workspace actif.",
+    description: "Charge un fichier local dans un champ input[type=file] depuis un chemin du workspace associé à la session navigateur.",
     inputSchema: z.object({
       sessionId: z.string().uuid(),
       selector: z.string().min(1),
@@ -538,7 +538,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_downloads", {
-    description: "Liste les téléchargements déclenchés dans la session et attend leur sauvegarde locale.",
+    description: "Liste les téléchargements déclenchés dans la session et attend leur sauvegarde locale dans le workspace associé à la session.",
     inputSchema: z.object({ sessionId: z.string().uuid() }),
   }, async ({ sessionId }) => {
     const session = getSession(sessionId);
@@ -638,7 +638,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_close", {
-    description: "Ferme une session navigateur et sauvegarde les téléchargements, vidéos et traces enregistrés.",
+    description: "Ferme une session navigateur et sauvegarde les téléchargements, vidéos et traces dans le workspace associé à la session.",
     inputSchema: z.object({ sessionId: z.string().uuid() }),
   }, async ({ sessionId }) => {
     const session = getSession(sessionId);
