@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.06
-- **Mis à jour le :** 2026-12-04 01:55:33 (Europe/Paris)
+- **Version :** 6.11
+- **Mis à jour le :** 2026-12-04 02:21:43 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -42,8 +42,10 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Une branche distante temporaire a été créée puis supprimée avec `git push` pour valider l'accès d'écriture et la suppression de branche ; aucun objet de validation n'a été conservé. `npm run typecheck` réussit localement. `npm test` échoue toutefois sur plusieurs contrats sous Windows (workflows, CSS, nommage de documents et SQL) ; les causes restent à qualifier et ne sont pas attribuées au MCP. La CI Linux sur le SHA de PR reste la validation officielle. Le développement local accélère les boucles de diagnostic, mais ne remplace pas la CI GitHub Actions sur le SHA exact. Les branches et PR restent obligatoires ; seule `main` déploie la production Cloudflare via la CI.
 - Guide canonique : [Poste de développement local](LOCAL-DEVELOPMENT-WORKSTATION.md). Les détails d'installation, d'usage et de sécurité ne sont pas dupliqués ici.
 
-- Une évolution du MCP est en cours sur la branche locale `feat/mcp-editing-foundations`, non fusionnée et non déployée : version **0.6.0**, **43 outils**, modules dynamiques, édition par patch/remplacement, lecture par plages, checkpoints avec restauration/rétablissement et détection des modifications externes. Le mécanisme `tool_create` / `tool_update` / `tool_reload` / `tool_remove` permet d'étendre l'inventaire MCP depuis le serveur lui-même. Les modules créés s'exécutent avec les permissions du compte Windows ; le contrôle de validation MCP n'est pas une sandbox.
-- La suite `npm run test:mcp` valide localement les **43 outils** et **31 scénarios** ; `npm run typecheck` et les vérifications syntaxiques Node passent. Le lanceur `scripts/start-namesia-tunnel.ps1` propose un affichage texte structuré coloré. Le tunnel actuellement ouvert a été démarré avec l'ancienne version : les nouveaux outils ne seront chargés qu'après son redémarrage et l'actualisation des outils ChatGPT.
+- La PR #529 « Édition avancée et modules dynamiques » est fusionnée dans `main` au commit `52d04c0e8d03422aabaea178c47790ce4631600f`. La version de référence sur `main` est désormais **0.6.0**, avec **43 outils** : édition par patch/remplacement, lecture par plages, checkpoints vérifiés et architecture de modules dynamiques. La CI main sur ce SHA est réussie (run `47241617776`) et le workflow Cloudflare main est réussi (run `47241617709`) ; le Worker `namesia` est à la version **164**, avec 100 % du trafic sur cette version.
+- Une seconde évolution est en cours sur la branche locale `feat/mcp-diagnostics-browser`, non fusionnée : version **0.7.0**, **65 outils**, exécution de diagnostics structurés et navigateur Chromium interactif persistant. `npm run test:mcp` valide **35 scénarios** localement ; les vérifications syntaxiques Node et `npm run typecheck` passent.
+- Le workflow Cloudflare ignore désormais les seuls chemins MCP locaux au déclenchement push, pour ne pas générer une nouvelle version Worker lorsque le site ne change pas. Les changements applicatifs continuent de déclencher le déploiement depuis `main`. Le lanceur `scripts/start-namesia-tunnel.ps1` fournit un affichage texte structuré coloré. Le tunnel actuellement connecté sert encore le processus **0.4.0** démarré avant ces changements : il doit être arrêté puis relancé avec ce script, suivi d'une actualisation des outils ChatGPT, pour charger les versions récentes.
+- Les modules créés s'exécutent avec les permissions du compte Windows ; la validation de leur enregistrement MCP n'est pas une sandbox.
 ## Optimisation CI des Previews web — 3 décembre 2026
 
 - La PR #511 est fusionnée dans `main`. Un job léger lit les fichiers modifiés d'une PR via l'API GitHub avec `pull-requests: read`. Les PR uniquement documentaires ou composées de tests hors site ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Les pushes sur `main` et les lancements manuels gardent leur comportement. Le parcours Playwright reste opt-in.

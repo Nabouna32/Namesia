@@ -18,6 +18,8 @@ const movedPath = "docs/.namesia-mcp-integration-test-moved";
 const imagePath = "test-results/.namesia-mcp-image-test.png";
 const largePath = `${testPath}/large.txt`;
 let processId;
+let browserSessionId;
+let browserScreenshotPath;
 
 function record(name, detail = "OK") {
   results.push({ name, detail });
@@ -46,13 +48,18 @@ try {
     "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal",
     "checkpoint_restore", "checkpoint_redo", "checkpoint_list",
     "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list",
+    "run_diagnostic", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs",
+    "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press",
+    "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot",
+    "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward",
+    "browser_set_viewport", "browser_close",
   ];
   const availableTools = new Set(listedTools.tools.map((tool) => tool.name));
   for (const name of expectedTools) assert(availableTools.has(name), `Missing tool: ${name}`);
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.6.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.7.0"'));
   record("server_info");
 
   await call("list_files", { path: "scripts", maxDepth: 1 });
@@ -130,6 +137,60 @@ export async function registerTools(server, context) {
   const toolsAfterRemove = await client.listTools();
   assert.ok(!toolsAfterRemove.tools.some((tool) => tool.name === "dynamic_echo"));
   record("tool_create/update/reload/remove/list et notification d'inventaire");
+
+  const diagnostic = await call("run_diagnostic", {
+    executable: "pwsh.exe",
+    arguments: ["-NoLogo", "-NoProfile", "-Command", "Write-Output 'src/example.ts(3,4): error TS1234: diagnostic test'"],
+    parser: "tsc",
+  });
+  assert.equal(diagnostic.structuredContent.exitCode, 0);
+  assert.equal(diagnostic.structuredContent.diagnostics[0].code, "TS1234");
+  record("run_diagnostic avec extraction TypeScript");
+
+  const jsonDiagnostic = await call("run_diagnostic", {
+    executable: "node.exe",
+    arguments: ["-e", "process.stdout.write(JSON.stringify([{file:'src/app.ts',line:7,column:2,severity:'error',code:'E_TEST',message:'test JSON'}]))"],
+    parser: "json",
+  });
+  assert.equal(jsonDiagnostic.structuredContent.diagnostics[0].code, "E_TEST");
+  const junitDiagnostic = await call("run_diagnostic", {
+    executable: "pwsh.exe",
+    arguments: ["-NoLogo", "-NoProfile", "-Command", "Write-Output '<testsuite><testcase classname=\"suite\" name=\"cas\"><failure message=\"echec\">trace</failure></testcase></testsuite>'"],
+    parser: "junit",
+  });
+  assert.equal(junitDiagnostic.structuredContent.diagnostics[0].message, "echec");
+  record("run_diagnostic JSON et JUnit");
+  const playwrightDiagnostic = await call("run_diagnostic", {
+    executable: "node.exe",
+    arguments: ["-e", "process.stdout.write(JSON.stringify({suites:[{file:'tests/sample.spec.js',specs:[{title:'test cassé',line:9,tests:[{status:'unexpected',results:[{error:{message:'assertion failed'}}]}]}]}]}))"],
+    parser: "auto",
+  });
+  assert.equal(playwrightDiagnostic.structuredContent.parser, "playwright");
+  assert.equal(playwrightDiagnostic.structuredContent.diagnostics[0].message, "assertion failed");
+  record("run_diagnostic avec extraction Playwright");
+
+  const browserHtml = "<!doctype html><title>Namesia Browser Test</title><body><input id='name'><button id='submit'>Valider</button><output id='result'></output><script>document.querySelector('#submit').addEventListener('click',()=>{document.querySelector('#result').textContent=document.querySelector('#name').value;console.log('browser-clicked')})</script></body>";
+  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml) });
+  browserSessionId = browser.structuredContent.sessionId;
+  const snapshot = await call("browser_snapshot", { sessionId: browserSessionId });
+  assert.match(snapshot.structuredContent.text, /Valider/);
+  await call("browser_fill", { sessionId: browserSessionId, selector: "#name", value: "Namesia" });
+  await call("browser_click", { sessionId: browserSessionId, selector: "#submit" });
+  const evaluated = await call("browser_evaluate", { sessionId: browserSessionId, script: "document.querySelector('#result').textContent" });
+  assert.equal(evaluated.structuredContent.value, "Namesia");
+  const consoleEvents = await call("browser_console", { sessionId: browserSessionId });
+  assert.ok(consoleEvents.structuredContent.events.some((event) => event.text.includes("browser-clicked")));
+  const screenshot = await call("browser_screenshot", { sessionId: browserSessionId });
+  browserScreenshotPath = screenshot.structuredContent.path;
+  const browserImage = await call("read_image", { path: browserScreenshotPath });
+  assert.equal(browserImage.content[0].type, "image");
+  const tab = await call("browser_new_tab", { sessionId: browserSessionId, url: "data:text/html,<title>Second Tab</title>" });
+  await call("browser_list_tabs", { sessionId: browserSessionId });
+  await call("browser_select_tab", { sessionId: browserSessionId, pageId: tab.structuredContent.pageId });
+  await call("browser_set_viewport", { sessionId: browserSessionId, width: 390, height: 844 });
+  await call("browser_close", { sessionId: browserSessionId });
+  browserSessionId = undefined;
+  record("navigateur Playwright interactif, multi-onglets, console et capture");
 
   await call("search_files", { query: "Namesia MCP large-file validation", path: testPath });
   record("search_files");
@@ -224,6 +285,10 @@ export async function registerTools(server, context) {
   await rm(testPath, { recursive: true, force: true });
   await rm(movedPath, { recursive: true, force: true });
   await rm(imagePath, { force: true });
+  if (browserSessionId) {
+    await client.callTool({ name: "browser_close", arguments: { sessionId: browserSessionId } });
+  }
+  if (browserScreenshotPath) await rm(browserScreenshotPath, { force: true });
   if (processId) {
     await client.callTool({ name: "stop_process", arguments: { id: processId } });
   }

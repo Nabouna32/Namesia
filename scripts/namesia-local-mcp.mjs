@@ -31,6 +31,7 @@ const DENO_EXECUTABLE = path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "
 const NPM_CLI_PATH = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
 const processSessions = new Map();
 const BUILTIN_TOOL_NAMES = ["server_info", "list_files", "read_file", "write_file", "delete_file", "delete_path", "move_path", "create_directory", "search_files", "run_powershell", "git_status", "git_diff", "git_log", "git_branch", "git_remote", "git_show", "git_command", "github_command", "run_command", "start_process", "list_processes", "read_process_output", "stop_process", "forget_process", "npm_command", "wrangler_command", "deno_command", "supabase_command", "playwright_run", "read_image", "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list", "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"];
+const EXTENSION_TOOL_NAMES = ["run_diagnostic", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs", "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press", "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot", "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward", "browser_set_viewport", "browser_close"];
 
 await mkdir(PROCESS_LOG_DIRECTORY, { recursive: true });
 
@@ -45,7 +46,8 @@ function isInsideWorkspace(candidate) {
 
 function isSensitivePath(relativePath) {
   const segments = relativePath.split(/[\\/]/);
-  const filename = segments.at(-1)?.toLowerCase() ?? "";
+  const lastSegment = segments.at(-1);
+  const filename = lastSegment === undefined ? "" : lastSegment.toLowerCase();
 
   if (segments.some((segment) => EXCLUDED_DIRECTORIES.has(segment.toLowerCase()))) {
     return true;
@@ -182,7 +184,7 @@ async function runExecutable(executable, args, { timeoutMs = 0, cwd = WORKSPACE_
 
 const server = new McpServer({
   name: "namesia-local",
-  version: "0.6.0",
+  version: "0.7.0",
 });
 
 server.registerTool(
@@ -193,9 +195,9 @@ server.registerTool(
   },
   async () => textResult({
     name: "namesia-local",
-    version: "0.6.0",
+    version: "0.7.0",
     workspace: WORKSPACE_ROOT,
-    capabilities: BUILTIN_TOOL_NAMES,
+    capabilities: [...BUILTIN_TOOL_NAMES, ...EXTENSION_TOOL_NAMES],
     access: "full-local-command-execution",
   }),
 );
@@ -1113,9 +1115,13 @@ await registerFileEditingTools(server, {
   workspaceRoot: WORKSPACE_ROOT,
 });
 await registerToolManagerTools(server, {
+  resolveWorkspacePath,
+  resolveExistingPath,
   structuredTextResult,
+  runExecutable,
+  workspaceRoot: WORKSPACE_ROOT,
   toolsDirectory: path.join(SCRIPT_DIRECTORY, "namesia-mcp-tools"),
-  reservedToolNames: BUILTIN_TOOL_NAMES,
+  reservedToolNames: [...BUILTIN_TOOL_NAMES],
 });
 
 const transport = new StdioServerTransport();
