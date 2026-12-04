@@ -1,7 +1,7 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.7
-- **Mis à jour le :** 2026-12-04 11:49:32 (Europe/Paris)
+- **Version :** 2.8
+- **Mis à jour le :** 2026-12-04 11:51:41 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
@@ -28,7 +28,7 @@ Quatre outils gèrent ce registre :
 - `workspace_select` : bascule les outils fichiers, Git, commandes et diagnostics vers le projet choisi.
 - `workspace_remove` : retire une entrée sans toucher aux fichiers ; le projet Namesia de référence ne peut pas être retiré.
 
-Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
+Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur restent liées au workspace où elles ont été ouvertes ; les uploads et captures sont enregistrés dans ce workspace. Après un changement de workspace, resélectionner celui de la session avant d'utiliser `read_image` sur une capture. Les checkpoints enregistrent leur workspace d'origine et refusent une restauration depuis un autre projet.
 
 Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.14.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
 
