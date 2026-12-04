@@ -10,8 +10,8 @@ function hashContent(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-async function validateOrdinaryPath(target, getWorkspaceRoot(), allowMissing = true) {
-  const relative = path.relative(getWorkspaceRoot(), target);
+async function validateOrdinaryPath(target, workspaceRoot, allowMissing = true) {
+  const relative = path.relative(workspaceRoot, target);
   const segments = path.dirname(relative).split(path.sep).filter(Boolean);
   let current = workspaceRoot;
   for (const segment of segments) {
