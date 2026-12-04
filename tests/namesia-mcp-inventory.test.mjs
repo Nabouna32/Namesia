@@ -37,6 +37,15 @@ test("le MCP charge ses outils avancés à la demande et mesure leur coût", asy
     assert.ok(!initial.tools.some((tool) => tool.name === "read_file_range"));
     assert.ok(!initial.tools.some((tool) => tool.name === "run_diagnostic"));
 
+    const serverInfo = await client.callTool({ name: "server_info", arguments: {} });
+    assert.ok(!serverInfo.isError);
+    assert.equal(serverInfo.structuredContent.version, "0.12.0");
+
+    const initialModules = await client.callTool({ name: "tool_list", arguments: {} });
+    const initialBrowserModule = initialModules.structuredContent.modules.find((module) => module.module === "browser");
+    assert.equal(initialBrowserModule.builtIn, true);
+    assert.equal(initialBrowserModule.active, false);
+
     const packsResult = await client.callTool({ name: "tool_pack", arguments: { action: "list" } });
     assert.ok(!packsResult.isError);
     assert.deepEqual(
@@ -56,6 +65,10 @@ test("le MCP charge ses outils avancés à la demande et mesure leur coût", asy
     assert.ok(completeNames.has("browser_open"));
     assert.ok(completeNames.has("read_file_range"));
     assert.ok(completeNames.has("run_diagnostic"));
+
+    const activeModules = await client.callTool({ name: "tool_list", arguments: {} });
+    const activeBrowserModule = activeModules.structuredContent.modules.find((module) => module.module === "browser");
+    assert.equal(activeBrowserModule.active, true);
 
     console.log(`MCP_TOOL_METRICS ${JSON.stringify(measureTools(initial.tools))}`);
     console.log(`MCP_TOOL_FULL_METRICS ${JSON.stringify(measureTools(complete.tools))}`);
