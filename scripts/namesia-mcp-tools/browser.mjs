@@ -521,7 +521,7 @@ export async function registerTools(server, context) {
   });
 
   server.registerTool("browser_upload", {
-    description: "Charge un fichier local dans un champ input[type=file] depuis un chemin du dépôt Namesia.",
+    description: "Charge un fichier local dans un champ input[type=file] depuis un chemin du workspace actif.",
     inputSchema: z.object({
       sessionId: z.string().uuid(),
       selector: z.string().min(1),
