@@ -83,7 +83,9 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
 
     const browserCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "browser" } });
     const browserUploadTool = browserCatalog.structuredContent.tools.find((tool) => tool.name === "browser_upload");
-    assert.ok(browserUploadTool.description.includes("workspace actif"));
+    assert.ok(browserUploadTool.description.includes("workspace associé à la session"));
+    const browserScreenshotTool = browserCatalog.structuredContent.tools.find((tool) => tool.name === "browser_screenshot");
+    assert.ok(browserScreenshotTool.description.includes("workspace associé à la session"));
     assert.ok(browserCatalog.structuredContent.tools.some((tool) => tool.name === "browser_open"));
     const browserSchema = await client.callTool({
       name: "tool_catalog",
