@@ -41,6 +41,10 @@ async function call(name, args = {}) {
 try {
   await client.connect(transport);
 
+  for (const pack of ["editing", "browser", "diagnostics"]) {
+    await call("tool_pack", { action: "enable", pack });
+  }
+
   const listedTools = await client.listTools();
   const expectedTools = [
     "server_info", "workspace_list", "workspace_add", "workspace_select", "workspace_remove", "list_files", "read_file", "write_file", "delete_file",
@@ -51,7 +55,7 @@ try {
     "wrangler_command", "deno_command", "supabase_command", "playwright_run", "read_image",
     "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal",
     "checkpoint_restore", "checkpoint_redo", "checkpoint_list",
-    "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list",
+    "tool_pack", "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list",
     "run_diagnostic", "browser_list_devices", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs",
     "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press",
     "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot",
