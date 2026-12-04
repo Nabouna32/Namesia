@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 1.0
-- **Mis à jour le :** 2026-12-04 01:13:25 (Europe/Paris)
+- **Version :** 1.2
+- **Mis à jour le :** 2026-12-04 01:55:33 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
+Le serveur MCP local `namesia-local` est en version **0.6.0** et expose **43 outils**. Il permet de piloter le clone Windows de Namesia depuis ChatGPT Web. Il complète les connecteurs GitHub, Supabase et Cloudflare ; il ne les remplace pas.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -26,8 +26,20 @@ Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interro
 - `server_info` : version, racine et capacités du serveur.
 - `list_files`, `read_file`, `search_files` : exploration et lecture.
 - `write_file`, `create_directory`, `move_path`, `delete_file`, `delete_path` : modifications du dépôt.
+- `read_file_range` : lecture ciblée par plage de lignes.
+- `replace_in_file` : remplacement exact avec nombre de correspondances attendu.
+- `apply_patch` : application d'un patch unifié après validation `git apply --check`.
+- `checkpoint_create`, `checkpoint_seal`, `checkpoint_restore`, `checkpoint_redo`, `checkpoint_list` : checkpoints persistants et restauration vérifiée par empreintes SHA-256.
 
-Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de taille, de nombre de résultats ou de profondeur. Les dossiers de dépendances, de build, `.git` et les chemins de secrets restent exclus des outils fichiers spécialisés. Cette protection n'est pas une sandbox : PowerShell et les commandes locales ont les permissions réelles du compte Windows.
+Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de taille, de nombre de résultats ou de profondeur ; `list_files` parcourt toute l'arborescence par défaut. Les outils de lecture ciblée permettent toutefois d'éviter de renvoyer inutilement des fichiers volumineux. Les dossiers de dépendances, de build, `.git` et les chemins de secrets restent exclus des outils fichiers spécialisés. Cette protection n'est pas une sandbox : PowerShell et les commandes locales ont les permissions réelles du compte Windows.
+
+### Modules et auto-amélioration du MCP
+
+- Les outils complémentaires sont organisés en modules JavaScript dans `scripts/namesia-mcp-tools/`, chargés au démarrage. Les modules intégrés actuels sont `file-editing.mjs` et `tool-manager.mjs`.
+- `tool_create` crée un module, le charge dans un serveur de validation isolé puis active ses outils dans la session courante.
+- `tool_update` remplace un module après validation ; `tool_reload` recharge son fichier ; `tool_remove` retire ses outils et son fichier ; `tool_list` inventorie les modules et outils actifs.
+- Un module exporte `registerTools(server, context)`. Son code s'exécute dans le processus MCP avec les permissions du compte Windows : le serveur de validation contrôle l'enregistrement des outils, ce n'est pas une sandbox de sécurité. N'installer que du code dont la provenance et le contenu sont compris.
+- Les changements d'inventaire émettent `notifications/tools/list_changed`. Le client doit réellement prendre en charge cette notification ; sinon, actualiser les outils ou reconnecter le tunnel.
 
 ### Windows et processus
 
@@ -36,7 +48,7 @@ Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de tai
 - `start_process` : démarre un processus persistant, par exemple Next.js, Wrangler ou un watcher.
 - `list_processes`, `read_process_output`, `stop_process`, `forget_process` : suit, consulte, arrête et nettoie les sessions démarrées par le MCP.
 
-Les journaux des processus sont conservés dans le répertoire temporaire Windows `namesia-mcp-processes`. Arrêter ou oublier les processus terminés avant de redémarrer le tunnel : les sessions en mémoire du serveur ne survivent pas à son arrêt.
+Les journaux des processus sont conservés dans le répertoire temporaire Windows `namesia-mcp-processes`. Les checkpoints de fichiers sont conservés séparément dans `namesia-mcp-checkpoints` et survivent au redémarrage du serveur MCP. Un checkpoint suit le cycle créer → modifier → sceller → restaurer ou rétablir. Les empreintes SHA-256 empêchent de restaurer un fichier modifié entre-temps par une autre opération. Arrêter ou oublier les processus terminés avant de redémarrer le tunnel : les sessions en mémoire du serveur ne survivent pas à son arrêt.
 
 ### Git et GitHub
 
@@ -61,6 +73,16 @@ Les navigateurs Chromium correspondant à Playwright 1.65.1 sont présents sur l
 
 Docker Desktop n'est pas installé. Le démarrage de la stack Supabase entièrement locale (`supabase start`) nécessitera Docker Desktop et son environnement de virtualisation. Le connecteur Supabase et les opérations distantes restent disponibles sans Docker ; aucune installation Docker n'est présumée.
 
+## Lisibilité du tunnel PowerShell
+
+Le profil `namesia-local` utilise le tunnel-client en format de journal structuré. Pour une console plus lisible, le dépôt fournit `scripts/start-namesia-tunnel.ps1` :
+
+```powershell
+pwsh -NoLogo -NoProfile -File .\scripts\start-namesia-tunnel.ps1
+```
+
+Le script force le format texte structuré et colore les lignes `INFO`, `WARN`, `ERROR` et `DEBUG`, tout en conservant la sortie complète et le code de sortie du processus. Il ne modifie pas le profil utilisateur et n'active pas les journaux HTTP bruts. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'actualisation des outils ChatGPT reste nécessaire après redémarrage.
+
 ## Workflow recommandé
 
 1. Vérifier `git_status`, les PR ouvertes et les derniers runs CI ; consulter les arbitrages humains actifs.
@@ -72,7 +94,7 @@ Docker Desktop n'est pas installé. Le démarrage de la stack Supabase entièrem
 7. Pousser uniquement la branche de travail, ouvrir une PR et laisser GitHub Actions valider le SHA exact.
 8. Fusionner seulement lorsque les contrôles bloquants sont réussis. Seule la branche `main` déclenche le déploiement de production.
 
-Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
+La suite d'intégration MCP valide désormais les **43 outils** et **31 scénarios** sur le poste local. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
 
 ## Sécurité et limites réelles
 

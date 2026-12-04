@@ -1,8 +1,8 @@
 # État du projet — Namesia
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
-- **Version :** 6.05
-- **Mis à jour le :** 2026-12-04 01:13:25 (Europe/Paris)
+- **Version :** 6.06
+- **Mis à jour le :** 2026-12-04 01:55:33 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -41,6 +41,9 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 - Le test d'intégration `scripts/test-namesia-mcp.mjs` a validé les **30 outils découverts** et 26 scénarios couvrant les fichiers, l'absence de plafonds applicatifs, Git, GitHub authentifié, les CLIs, Playwright, les captures et le cycle de vie des processus. `node --check` a également réussi sur le serveur et son client de test. Le serveur Next.js local a ensuite répondu HTTP 200 et la suite E2E publique a validé **4 tests, 2 diagnostics ignorés**, via le gestionnaire de processus et Playwright local. Le premier essai a révélé l'absence de `NEXT_PUBLIC_SITE_URL` dans l'environnement du processus ; le second a utilisé la valeur publique canonique de `.env.example` sans lire ni modifier `.env.local`.
 - Une branche distante temporaire a été créée puis supprimée avec `git push` pour valider l'accès d'écriture et la suppression de branche ; aucun objet de validation n'a été conservé. `npm run typecheck` réussit localement. `npm test` échoue toutefois sur plusieurs contrats sous Windows (workflows, CSS, nommage de documents et SQL) ; les causes restent à qualifier et ne sont pas attribuées au MCP. La CI Linux sur le SHA de PR reste la validation officielle. Le développement local accélère les boucles de diagnostic, mais ne remplace pas la CI GitHub Actions sur le SHA exact. Les branches et PR restent obligatoires ; seule `main` déploie la production Cloudflare via la CI.
 - Guide canonique : [Poste de développement local](LOCAL-DEVELOPMENT-WORKSTATION.md). Les détails d'installation, d'usage et de sécurité ne sont pas dupliqués ici.
+
+- Une évolution du MCP est en cours sur la branche locale `feat/mcp-editing-foundations`, non fusionnée et non déployée : version **0.6.0**, **43 outils**, modules dynamiques, édition par patch/remplacement, lecture par plages, checkpoints avec restauration/rétablissement et détection des modifications externes. Le mécanisme `tool_create` / `tool_update` / `tool_reload` / `tool_remove` permet d'étendre l'inventaire MCP depuis le serveur lui-même. Les modules créés s'exécutent avec les permissions du compte Windows ; le contrôle de validation MCP n'est pas une sandbox.
+- La suite `npm run test:mcp` valide localement les **43 outils** et **31 scénarios** ; `npm run typecheck` et les vérifications syntaxiques Node passent. Le lanceur `scripts/start-namesia-tunnel.ps1` propose un affichage texte structuré coloré. Le tunnel actuellement ouvert a été démarré avec l'ancienne version : les nouveaux outils ne seront chargés qu'après son redémarrage et l'actualisation des outils ChatGPT.
 ## Optimisation CI des Previews web — 3 décembre 2026
 
 - La PR #511 est fusionnée dans `main`. Un job léger lit les fichiers modifiés d'une PR via l'API GitHub avec `pull-requests: read`. Les PR uniquement documentaires ou composées de tests hors site ignorent le build web et la Preview Cloudflare ; les PR qui touchent aussi le site conservent les contrôles HTTP et la Preview. Les pushes sur `main` et les lancements manuels gardent leur comportement. Le parcours Playwright reste opt-in.

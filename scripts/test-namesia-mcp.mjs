@@ -27,7 +27,7 @@ function record(name, detail = "OK") {
 async function call(name, args = {}) {
   const result = await client.callTool({ name, arguments: args });
   if (result.isError) {
-    throw new Error(`${name}: ${result.content?.map((item) => item.text ?? "").join("\\n")}`);
+    throw new Error(`${name}: ${result.content?.map((item) => item.text ?? "").join("\n")}`);
   }
   return result;
 }
@@ -43,13 +43,16 @@ try {
     "git_command", "github_command", "run_command", "start_process", "list_processes",
     "read_process_output", "stop_process", "forget_process", "npm_command",
     "wrangler_command", "deno_command", "supabase_command", "playwright_run", "read_image",
+    "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal",
+    "checkpoint_restore", "checkpoint_redo", "checkpoint_list",
+    "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list",
   ];
   const availableTools = new Set(listedTools.tools.map((tool) => tool.name));
   for (const name of expectedTools) assert(availableTools.has(name), `Missing tool: ${name}`);
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.4.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.6.0"'));
   record("server_info");
 
   await call("list_files", { path: "scripts", maxDepth: 1 });
@@ -62,6 +65,71 @@ try {
   assert.equal(largeRead.structuredContent.content, largeContent);
   assert.ok(largeRead.structuredContent.size > 262144);
   record("create_directory, write_file et read_file sans plafond de taille");
+
+  const range = await call("read_file_range", { path: largePath, startLine: 1, endLine: 1 });
+  assert.equal(range.structuredContent.totalLines, 1);
+  assert.equal(range.structuredContent.content, largeContent);
+  record("read_file_range");
+
+  const editPath = `${testPath}/editing.txt`;
+  await call("write_file", { path: editPath, content: "avant\n" });
+  const checkpoint = await call("checkpoint_create", { paths: [editPath], label: "Test undo/redo" });
+  const checkpointId = checkpoint.structuredContent.id;
+  await call("replace_in_file", { path: editPath, search: "avant", replacement: "après", expectedMatches: 1 });
+  await call("checkpoint_seal", { id: checkpointId });
+  const undone = await call("checkpoint_restore", { id: checkpointId });
+  assert.equal(undone.structuredContent.direction, "undo");
+  assert.equal((await call("read_file", { path: editPath })).structuredContent.content, "avant\n");
+  const redone = await call("checkpoint_redo", { id: checkpointId });
+  assert.equal(redone.structuredContent.direction, "redo");
+  assert.equal((await call("read_file", { path: editPath })).structuredContent.content, "après\n");
+  await call("checkpoint_list");
+  record("replace_in_file, checkpoint_create/seal/restore/redo/list");
+  await call("write_file", { path: editPath, content: "modification externe\n" });
+  await assert.rejects(call("checkpoint_restore", { id: checkpointId }), /Restauration refusée/);
+  assert.equal((await call("read_file", { path: editPath })).structuredContent.content, "modification externe\n");
+  record("checkpoint refuse d'écraser une modification externe");
+
+  const patchPath = `${testPath}/patch.txt`;
+  await call("write_file", { path: patchPath, content: "alpha\nbeta\n" });
+  const patch = [
+    "diff --git a/" + patchPath + " b/" + patchPath,
+    "--- a/" + patchPath,
+    "+++ b/" + patchPath,
+    "@@ -1,2 +1,2 @@",
+    " alpha",
+    "-beta",
+    "+gamma",
+    "",
+  ].join("\n");
+  const applied = await call("apply_patch", { patch });
+  assert.equal(applied.structuredContent.applied, true);
+  assert.equal((await call("read_file", { path: patchPath })).structuredContent.content.replaceAll("\r\n", "\n"), "alpha\ngamma\n");
+  record("apply_patch avec validation préalable");
+
+  const dynamicModuleSource = `import * as z from "zod/v4";
+export async function registerTools(server, context) {
+  server.registerTool("dynamic_echo", {
+    description: "Outil temporaire de test du système de modules.",
+    inputSchema: z.object({ value: z.string() }),
+  }, async ({ value }) => context.structuredTextResult({ value, revision: "v1" }));
+}`;
+  const createdModule = await call("tool_create", { module: "integration-dynamic", source: dynamicModuleSource });
+  assert.ok(createdModule.structuredContent.tools.includes("dynamic_echo"));
+  const toolsAfterCreate = await client.listTools();
+  assert.ok(toolsAfterCreate.tools.some((tool) => tool.name === "dynamic_echo"));
+  const dynamicResult = await call("dynamic_echo", { value: "Namesia" });
+  assert.equal(dynamicResult.structuredContent.revision, "v1");
+  const updatedModuleSource = dynamicModuleSource.replace('"v1"', '"v2"');
+  await call("tool_update", { module: "integration-dynamic", source: updatedModuleSource });
+  const updatedDynamicResult = await call("dynamic_echo", { value: "Namesia" });
+  assert.equal(updatedDynamicResult.structuredContent.revision, "v2");
+  await call("tool_reload", { module: "integration-dynamic" });
+  await call("tool_list");
+  await call("tool_remove", { module: "integration-dynamic" });
+  const toolsAfterRemove = await client.listTools();
+  assert.ok(!toolsAfterRemove.tools.some((tool) => tool.name === "dynamic_echo"));
+  record("tool_create/update/reload/remove/list et notification d'inventaire");
 
   await call("search_files", { query: "Namesia MCP large-file validation", path: testPath });
   record("search_files");
@@ -108,7 +176,7 @@ try {
   }
 
   const github = await call("github_command", { arguments: ["auth", "status"] });
-  assert.match(github.content.map((item) => item.text ?? "").join("\\n"), /Logged in to github.com account Nabouna32/);
+  assert.match(github.content.map((item) => item.text ?? "").join("\n"), /Logged in to github.com account Nabouna32/);
   record("github_command authentifié sans exposer le jeton");
 
   const githubApi = await call("github_command", {
