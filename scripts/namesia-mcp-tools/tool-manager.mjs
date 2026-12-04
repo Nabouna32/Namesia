@@ -5,10 +5,13 @@ import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 
-const BUILT_IN_MODULES = new Set(["file-editing.mjs", "tool-manager.mjs"]);
+const CORE_MODULES = new Set(["file-editing.mjs", "tool-manager.mjs"]);
+const STATIC_MODULES = new Set([...CORE_MODULES, "browser.mjs", "diagnostics.mjs"]);
 const BUILT_IN_TOOL_NAMES = {
   "file-editing.mjs": ["read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list"],
   "tool-manager.mjs": ["tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"],
+  "browser.mjs": ["browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs", "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press", "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot", "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward", "browser_set_viewport", "browser_close"],
+  "diagnostics.mjs": ["run_diagnostic"],
 };
 
 export async function registerTools(server, context) {
@@ -92,7 +95,7 @@ export async function registerTools(server, context) {
   async function replaceModule(moduleName, source, createOnly) {
     const filePath = modulePath(moduleName);
     await ensureOrdinaryModuleFile(filePath, createOnly);
-    if (BUILT_IN_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être remplacé par cet outil.");
+    if (CORE_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être remplacé par cet outil.");
     const existing = await readFile(filePath, "utf8").catch((error) => {
       if (error.code === "ENOENT" && createOnly) return null;
       throw error;
@@ -130,7 +133,7 @@ export async function registerTools(server, context) {
 
   async function reloadModule(moduleName) {
     const filePath = modulePath(moduleName);
-    if (BUILT_IN_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être rechargé par cet outil.");
+    if (CORE_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être rechargé par cet outil.");
     await ensureOrdinaryModuleFile(filePath, false);
     const { names } = await validateModule(filePath);
     for (const name of names) {
@@ -169,7 +172,7 @@ export async function registerTools(server, context) {
     inputSchema: z.object({ module: z.string().min(1) }),
   }, async ({ module }) => {
     const filePath = modulePath(module);
-    if (BUILT_IN_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être supprimé.");
+    if (CORE_MODULES.has(path.basename(filePath))) throw new Error("Un module intégré ne peut pas être supprimé.");
     await ensureOrdinaryModuleFile(filePath, false);
     await removeActiveModule(module);
     await rm(filePath, { force: false });
@@ -188,19 +191,29 @@ export async function registerTools(server, context) {
       modules: available.map((filename) => {
         const moduleName = filename.slice(0, -4);
         const active = modules.get(moduleName);
+        let toolNames = BUILT_IN_TOOL_NAMES[filename];
+        if (active !== undefined) toolNames = active.toolNames;
+        if (toolNames === undefined) toolNames = [];
         return {
           module: moduleName,
-          builtIn: BUILT_IN_MODULES.has(filename),
-          active: active !== undefined || BUILT_IN_MODULES.has(filename),
-          tools: active?.toolNames ?? BUILT_IN_TOOL_NAMES[filename] ?? [],
+          builtIn: STATIC_MODULES.has(filename),
+          active: active !== undefined || CORE_MODULES.has(filename),
+          tools: toolNames,
         };
       }),
     });
   });
 
   const entries = await readdir(toolsDirectory, { withFileTypes: true });
+  const priority = { "browser.mjs": 0, "diagnostics.mjs": 1 };
+  entries.sort((left, right) => {
+    const leftPriority = priority[left.name] !== undefined ? priority[left.name] : 2;
+    const rightPriority = priority[right.name] !== undefined ? priority[right.name] : 2;
+    if (leftPriority !== rightPriority) return leftPriority - rightPriority;
+    return left.name.localeCompare(right.name);
+  });
   for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith(".mjs") || BUILT_IN_MODULES.has(entry.name)) continue;
+    if (!entry.isFile() || !entry.name.endsWith(".mjs") || CORE_MODULES.has(entry.name)) continue;
     const moduleName = entry.name.slice(0, -4);
     await activateModule(moduleName, path.join(toolsDirectory, entry.name), false);
   }

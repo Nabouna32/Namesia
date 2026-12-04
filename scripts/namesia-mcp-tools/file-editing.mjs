@@ -71,7 +71,7 @@ export async function registerTools(server, context) {
     const content = await readFile(filePath, "utf8");
     if (content.includes("\0")) throw new Error("Le fichier semble être binaire.");
     const lines = content.split(/\r?\n/);
-    const finalLine = endLine ?? lines.length;
+    const finalLine = endLine === undefined ? lines.length : endLine;
     if (finalLine < startLine) throw new Error("endLine doit être supérieur ou égal à startLine.");
     return structuredTextResult({
       path: normalizeRelativePath(path.relative(workspaceRoot, filePath)),
@@ -131,10 +131,14 @@ export async function registerTools(server, context) {
     try {
       const validation = await runExecutable("git.exe", ["apply", "--check", "--", temporaryPath], { cwd: workspaceRoot });
       if (validation.exitCode !== 0) {
-        throw new Error(`Le patch ne s'applique pas proprement : ${validation.stderr || validation.stdout}`);
+        const details = validation.stderr.length > 0 ? validation.stderr : validation.stdout;
+        throw new Error(`Le patch ne s'applique pas proprement : ${details}`);
       }
       const result = await runExecutable("git.exe", ["apply", "--", temporaryPath], { cwd: workspaceRoot });
-      if (result.exitCode !== 0) throw new Error(`Échec d'application du patch : ${result.stderr || result.stdout}`);
+      if (result.exitCode !== 0) {
+        const details = result.stderr.length > 0 ? result.stderr : result.stdout;
+        throw new Error(`Échec d'application du patch : ${details}`);
+      }
       return structuredTextResult({ applied: true, files: [...changedPaths], output: result.stdout });
     } finally {
       await rm(temporaryPath, { force: true });
@@ -152,7 +156,8 @@ export async function registerTools(server, context) {
     for (const relativePath of paths) {
       const target = resolveWorkspacePath(relativePath);
       await validateOrdinaryPath(target, workspaceRoot, true);
-      const parent = await resolveExistingPath(path.relative(workspaceRoot, path.dirname(target)) || ".");
+      const parentRelative = path.relative(workspaceRoot, path.dirname(target));
+      const parent = await resolveExistingPath(parentRelative.length === 0 ? "." : parentRelative);
       const parentInfo = await stat(parent);
       if (!parentInfo.isDirectory()) throw new Error(`Le dossier parent est invalide pour ${relativePath}.`);
       const current = await readSnapshotFile(target);
