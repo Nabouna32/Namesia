@@ -1,7 +1,7 @@
-# Poste de développement local — MCP Namesia
+# Poste de développement local — Nabouna-MCP
 
-- **Version :** 2.8
-- **Mis à jour le :** 2026-12-04 11:51:41 (Europe/Paris)
+- **Version :** 2.9
+- **Mis à jour le :** 2026-12-04 11:52:29 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
