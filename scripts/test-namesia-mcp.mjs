@@ -21,6 +21,8 @@ let processId;
 let browserSessionId;
 let browserScreenshotPath;
 let browserVideoPaths = [];
+let browserTracePath;
+let browserDownloadPaths = [];
 
 function record(name, detail = "OK") {
   results.push({ name, detail });
@@ -53,14 +55,14 @@ try {
     "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press",
     "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot",
     "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward",
-    "browser_set_viewport", "browser_close",
+    "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_close",
   ];
   const availableTools = new Set(listedTools.tools.map((tool) => tool.name));
   for (const name of expectedTools) assert(availableTools.has(name), `Missing tool: ${name}`);
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.8.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.9.0"'));
   record("server_info");
 
   await call("list_files", { path: "scripts", maxDepth: 1 });
@@ -170,17 +172,27 @@ export async function registerTools(server, context) {
   assert.equal(playwrightDiagnostic.structuredContent.diagnostics[0].message, "assertion failed");
   record("run_diagnostic avec extraction Playwright");
 
-  const browserHtml = "<!doctype html><title>Namesia Browser Test</title><body><input id='name'><button id='submit'>Valider</button><output id='result'></output><script>document.querySelector('#submit').addEventListener('click',()=>{document.querySelector('#result').textContent=document.querySelector('#name').value;console.log('browser-clicked')})</script></body>";
-  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml), recordVideo: true });
+  const browserHtml = "<!doctype html><html lang='fr'><head><title>Namesia Browser Test</title></head><body><main><label for='name'>Nom</label><input id='name'><button id='submit'>Valider</button><output id='result' aria-live='polite'></output><label for='file'>Fichier</label><input id='file' type='file'><a id='download' href='data:text/plain,Namesia' download='namesia.txt'>Télécharger</a></main><script>document.querySelector('#submit').addEventListener('click',()=>{document.querySelector('#result').textContent=document.querySelector('#name').value;console.log('browser-clicked')})</script></body></html>";
+  const browser = await call("browser_open", { url: "data:text/html;charset=utf-8," + encodeURIComponent(browserHtml), recordVideo: true, recordTrace: true });
   browserSessionId = browser.structuredContent.sessionId;
   const snapshot = await call("browser_snapshot", { sessionId: browserSessionId });
   assert.match(snapshot.structuredContent.text, /Valider/);
+  const accessibility = await call("browser_accessibility_audit", { sessionId: browserSessionId });
+  assert.equal(accessibility.structuredContent.violations.length, 0);
   await call("browser_fill", { sessionId: browserSessionId, selector: "#name", value: "Namesia" });
+  await call("browser_upload", { sessionId: browserSessionId, selector: "#file", path: largePath });
+  const uploaded = await call("browser_evaluate", { sessionId: browserSessionId, script: "document.querySelector('#file').files[0].name" });
+  assert.equal(uploaded.structuredContent.value, "large.txt");
   await call("browser_click", { sessionId: browserSessionId, selector: "#submit" });
   const evaluated = await call("browser_evaluate", { sessionId: browserSessionId, script: "document.querySelector('#result').textContent" });
   assert.equal(evaluated.structuredContent.value, "Namesia");
   const consoleEvents = await call("browser_console", { sessionId: browserSessionId });
   assert.ok(consoleEvents.structuredContent.events.some((event) => event.text.includes("browser-clicked")));
+  await call("browser_click", { sessionId: browserSessionId, selector: "#download" });
+  const downloads = await call("browser_downloads", { sessionId: browserSessionId });
+  assert.equal(downloads.structuredContent.count, 1);
+  assert.equal(downloads.structuredContent.downloads[0].saved, true);
+  assert.ok(downloads.structuredContent.downloads[0].size > 0);
   const screenshot = await call("browser_screenshot", { sessionId: browserSessionId });
   browserScreenshotPath = screenshot.structuredContent.path;
   const browserImage = await call("read_image", { path: browserScreenshotPath });
@@ -191,9 +203,14 @@ export async function registerTools(server, context) {
   await call("browser_set_viewport", { sessionId: browserSessionId, width: 390, height: 844 });
   const browserClosed = await call("browser_close", { sessionId: browserSessionId });
   browserVideoPaths = browserClosed.structuredContent.videos.map((video) => video.path);
+  browserTracePath = browserClosed.structuredContent.trace.path;
+  browserDownloadPaths = browserClosed.structuredContent.downloads.map((download) => download.path);
   assert.ok(browserVideoPaths.length >= 1);
+  assert.ok(browserTracePath);
+  assert.ok(browserClosed.structuredContent.trace.size > 0);
+  assert.equal(browserClosed.structuredContent.downloads[0].saved, true);
   browserSessionId = undefined;
-  record("navigateur Playwright interactif, multi-onglets, console, capture et vidéo");
+  record("navigateur Playwright : interaction, upload, download, axe-core, vidéo et trace");
 
   await call("search_files", { query: "Namesia MCP large-file validation", path: testPath });
   record("search_files");
@@ -293,6 +310,8 @@ export async function registerTools(server, context) {
   }
   if (browserScreenshotPath) await rm(browserScreenshotPath, { force: true });
   for (const videoPath of browserVideoPaths) await rm(videoPath, { force: true });
+  if (browserTracePath) await rm(browserTracePath, { force: true });
+  for (const downloadPath of browserDownloadPaths) await rm(downloadPath, { force: true });
   if (processId) {
     await client.callTool({ name: "stop_process", arguments: { id: processId } });
   }

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, unlink } from "node:fs/promises";
+import { mkdir, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import * as z from "zod/v4";
 
 const sessions = new Map();
@@ -90,11 +91,36 @@ function attachPage(session, page) {
     });
   });
 
+  page.on("download", (download) => {
+    const id = randomUUID();
+    const filename = path.basename(download.suggestedFilename()).replace(/[^a-zA-Z0-9._-]/g, "_") || "download.bin";
+    const target = path.join(session.downloadDirectory, `${Date.now()}-${id}-${filename}`);
+    const entry = {
+      id,
+      pageId,
+      suggestedFilename: download.suggestedFilename(),
+      url: redactUrl(download.url()),
+      path: path.relative(session.workspaceRoot, target).replaceAll(path.sep, "/"),
+      timestamp: new Date().toISOString(),
+      saved: false,
+    };
+    entry.savePromise = mkdir(session.downloadDirectory, { recursive: true })
+      .then(() => download.saveAs(target))
+      .then(async () => {
+        entry.saved = true;
+        entry.size = (await stat(target)).size;
+      })
+      .catch((error) => {
+        entry.error = error instanceof Error ? error.message : String(error);
+      });
+    session.downloads.push(entry);
+  });
+
   return pageId;
 }
 
 export async function registerTools(server, context) {
-  const { structuredTextResult, workspaceRoot } = context;
+  const { structuredTextResult, workspaceRoot, resolveExistingPath } = context;
 
   server.registerTool("browser_open", {
     description: "Ouvre une session Chromium persistante et navigue vers une URL quelconque ; l'enregistrement vidéo est facultatif.",
@@ -102,17 +128,26 @@ export async function registerTools(server, context) {
       url: z.string().url(),
       headless: z.boolean().default(true),
       recordVideo: z.boolean().default(false),
+      recordTrace: z.boolean().default(false),
     }),
-  }, async ({ url, headless, recordVideo }) => {
+  }, async ({ url, headless, recordVideo, recordTrace }) => {
     const browser = await chromium.launch({ headless });
     const videoDirectory = path.join(workspaceRoot, "test-results", "browser-videos");
+    const traceDirectory = path.join(workspaceRoot, "test-results", "browser-traces");
+    const downloadDirectory = path.join(workspaceRoot, "test-results", "browser-downloads");
     if (recordVideo) await mkdir(videoDirectory, { recursive: true });
+    if (recordTrace) await mkdir(traceDirectory, { recursive: true });
     const browserContext = await browser.newContext({
       recordVideo: recordVideo ? { dir: videoDirectory, size: { width: 1280, height: 720 } } : undefined,
+      acceptDownloads: true,
     });
+    if (recordTrace) {
+      await browserContext.tracing.start({ screenshots: true, snapshots: true, sources: true });
+    }
     const sessionId = randomUUID();
     const session = {
       id: sessionId,
+      workspaceRoot,
       browser,
       context: browserContext,
       pages: new Map(),
@@ -121,6 +156,10 @@ export async function registerTools(server, context) {
       networkEvents: [],
       recordVideo,
       videoDirectory,
+      recordTrace,
+      traceDirectory,
+      downloadDirectory,
+      downloads: [],
       startedAt: new Date().toISOString(),
     };
     sessions.set(sessionId, session);
@@ -139,6 +178,7 @@ export async function registerTools(server, context) {
       url: page.url(),
       title: await page.title(),
       headless,
+      recordTrace,
       recordVideo,
     });
   });
@@ -401,12 +441,76 @@ export async function registerTools(server, context) {
     return structuredTextResult({ sessionId, pageId: selected.id, width, height });
   });
 
+  server.registerTool("browser_upload", {
+    description: "Charge un fichier local dans un champ input[type=file] depuis un chemin du dépôt Namesia.",
+    inputSchema: z.object({
+      sessionId: z.string().uuid(),
+      selector: z.string().min(1),
+      path: z.string().min(1),
+      pageId: z.string().uuid().optional(),
+    }),
+  }, async ({ sessionId, selector, path: relativePath, pageId }) => {
+    const session = getSession(sessionId);
+    const selected = getPage(session, pageId);
+    const target = await resolveExistingPath(relativePath);
+    if (!(await stat(target)).isFile()) throw new Error("Le téléversement exige un fichier ordinaire.");
+    await selected.page.locator(selector).setInputFiles(target, { timeout: 0 });
+    return structuredTextResult({ sessionId, pageId: selected.id, selector, path: relativePath, uploaded: true });
+  });
+
+  server.registerTool("browser_downloads", {
+    description: "Liste les téléchargements déclenchés dans la session et attend leur sauvegarde locale.",
+    inputSchema: z.object({ sessionId: z.string().uuid() }),
+  }, async ({ sessionId }) => {
+    const session = getSession(sessionId);
+    await Promise.all(session.downloads.map((download) => download.savePromise));
+    const downloads = session.downloads.map(({ savePromise, ...download }) => download);
+    return structuredTextResult({ sessionId, count: downloads.length, downloads });
+  });
+
+  server.registerTool("browser_accessibility_audit", {
+    description: "Exécute axe-core sur l'onglet et retourne les violations d'accessibilité structurées.",
+    inputSchema: z.object({
+      sessionId: z.string().uuid(),
+      pageId: z.string().uuid().optional(),
+      tags: z.array(z.string()).default(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]),
+    }),
+  }, async ({ sessionId, pageId, tags }) => {
+    const session = getSession(sessionId);
+    const selected = getPage(session, pageId);
+    const audit = await new AxeBuilder({ page: selected.page }).withTags(tags).analyze();
+    return structuredTextResult({
+      sessionId,
+      pageId: selected.id,
+      violations: audit.violations.map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        description: violation.description,
+        help: violation.help,
+        helpUrl: violation.helpUrl,
+        nodes: violation.nodes.map((node) => ({ target: node.target, summary: node.failureSummary })),
+      })),
+      passes: audit.passes.length,
+      incomplete: audit.incomplete.map(({ id, impact, help }) => ({ id, impact, help })),
+    });
+  });
+
   server.registerTool("browser_close", {
-    description: "Ferme une session navigateur et sauvegarde les vidéos enregistrées, le cas échéant.",
+    description: "Ferme une session navigateur et sauvegarde les téléchargements, vidéos et traces enregistrés.",
     inputSchema: z.object({ sessionId: z.string().uuid() }),
   }, async ({ sessionId }) => {
     const session = getSession(sessionId);
     const pages = [...session.pages.entries()];
+    await Promise.all(session.downloads.map((download) => download.savePromise));
+    let trace = null;
+    if (session.recordTrace) {
+      const target = path.join(session.traceDirectory, `browser-${sessionId}.zip`);
+      await session.context.tracing.stop({ path: target });
+      trace = {
+        path: path.relative(session.workspaceRoot, target).replaceAll(path.sep, "/"),
+        size: (await stat(target)).size,
+      };
+    }
     await session.context.close();
     const videos = [];
     for (const [pageId, page] of pages) {
@@ -417,10 +521,11 @@ export async function registerTools(server, context) {
       const source = await video.path();
       await video.saveAs(target);
       if (source !== target) await unlink(source);
-      videos.push({ pageId, path: path.relative(workspaceRoot, target).replaceAll(path.sep, "/") });
+      videos.push({ pageId, path: path.relative(session.workspaceRoot, target).replaceAll(path.sep, "/"), size: (await stat(target)).size });
     }
     await session.browser.close();
     sessions.delete(sessionId);
-    return structuredTextResult({ sessionId, closed: true, recordVideo: session.recordVideo, videos });
+    const downloads = session.downloads.map(({ savePromise, ...download }) => download);
+    return structuredTextResult({ sessionId, closed: true, recordVideo: session.recordVideo, videos, trace, downloads });
   });
 }
