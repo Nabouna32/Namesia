@@ -67,8 +67,12 @@ test("le MCP charge ses outils avancés à la demande et mesure leur coût", asy
     assert.ok(completeNames.has("run_diagnostic"));
 
     const activeModules = await client.callTool({ name: "tool_list", arguments: {} });
-    const activeBrowserModule = activeModules.structuredContent.modules.find((module) => module.module === "browser");
-    assert.equal(activeBrowserModule.active, true);
+    const moduleNames = { editing: "file-editing", browser: "browser", diagnostics: "diagnostics" };
+    for (const pack of packsResult.structuredContent.packs) {
+      const module = activeModules.structuredContent.modules.find((entry) => entry.module === moduleNames[pack.name]);
+      assert.equal(module.active, true);
+      assert.deepEqual(module.tools, pack.tools, `La liste déclarée du pack ${pack.name} doit correspondre aux outils réellement enregistrés.`);
+    }
 
     console.log(`MCP_TOOL_METRICS ${JSON.stringify(measureTools(initial.tools))}`);
     console.log(`MCP_TOOL_FULL_METRICS ${JSON.stringify(measureTools(complete.tools))}`);
