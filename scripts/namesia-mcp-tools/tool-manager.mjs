@@ -23,7 +23,9 @@ const BUILT_IN_TOOL_NAMES = {
 export async function registerTools(server, context) {
   const { structuredTextResult, toolsDirectory, reservedToolNames } = context;
   const modules = new Map();
-  const knownToolNames = new Set([...reservedToolNames, ...Object.values(BUILT_IN_TOOL_NAMES).flat()]);
+  const builtInToolNames = new Set(Object.values(BUILT_IN_TOOL_NAMES).flat());
+  const knownToolNames = new Set([...reservedToolNames, ...BUILT_IN_TOOL_NAMES["tool-manager.mjs"]]);
+  const reservedToolNamesSet = new Set([...knownToolNames, ...builtInToolNames]);
 
   async function importModule(filePath) {
     return await import(`${pathToFileURL(filePath).href}?revision=${randomUUID()}`);
@@ -63,8 +65,11 @@ export async function registerTools(server, context) {
 
   async function activateModule(moduleName, filePath, notify = true) {
     const { module, names } = await validateModule(filePath);
+    const allowedBuiltInNames = new Set(BUILT_IN_TOOL_NAMES[path.basename(filePath)] ?? []);
     for (const name of names) {
-      if (knownToolNames.has(name)) throw new Error(`Le nom d'outil ${name} est déjà utilisé.`);
+      if (knownToolNames.has(name) || (reservedToolNamesSet.has(name) && !allowedBuiltInNames.has(name))) {
+        throw new Error('Le nom d’outil ' + name + ' est déjà utilisé.');
+      }
     }
     const liveHandles = await captureRegistration(server, () => module.registerTools(server, context));
     const toolNames = liveHandles.map((item) => item.name);
@@ -113,7 +118,7 @@ export async function registerTools(server, context) {
     try {
       const staged = await validateModule(stagingPath);
       for (const name of staged.names) {
-        if (knownToolNames.has(name) && !modules.get(moduleName)?.toolNames.includes(name)) {
+        if ((knownToolNames.has(name) || reservedToolNamesSet.has(name)) && !modules.get(moduleName)?.toolNames.includes(name)) {
           throw new Error(`Le nom d'outil ${name} est déjà utilisé.`);
         }
       }
