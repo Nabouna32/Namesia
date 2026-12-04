@@ -2,7 +2,7 @@
 
 - **Statut :** PRÉ-LANCEMENT / DÉVELOPPEMENT
 - **Version :** 6.13
-- **Mis à jour le :** 2026-12-04 03:02:22 (Europe/Paris)
+- **Mis à jour le :** 2026-12-04 03:03:39 (Europe/Paris)
 
 Ce document résume l'état opérationnel et les arbitrages actifs. Les détails d'architecture, de sécurité et de données restent dans les ADR et documents spécialisés.
 
@@ -44,7 +44,7 @@ Ce document résume l'état opérationnel et les arbitrages actifs. Les détails
 
 - La PR #529 « Édition avancée et modules dynamiques » est fusionnée dans `main` au commit `52d04c0e8d03422aabaea178c47790ce4631600f`. La version de référence sur `main` est désormais **0.6.0**, avec **43 outils** : édition par patch/remplacement, lecture par plages, checkpoints vérifiés et architecture de modules dynamiques. La CI main sur ce SHA est réussie (run `47241617776`) et le workflow Cloudflare main est réussi (run `47241617709`) ; le Worker `namesia` est à la version **164**, avec 100 % du trafic sur cette version.
 - La PR #530 est fusionnée dans `main` au commit `b8a2e11dd5cdf2ad28ff0037676742ecff87583d` ; la CI complète sur ce SHA est réussie (runs `47246481063` et `47246481079`). Le workflow Cloudflare a terminé avec succès mais a ignoré le build/déploiement car aucun fichier du site n'avait changé (run `47246481402`). La production n'a pas été redéployée. Le MCP 0.8.0 fournit les diagnostics structurés, le navigateur interactif, l'enregistrement vidéo facultatif et la journalisation horodatée des appels.
-- La branche `feat/mcp-browser-artifacts` prépare la version **0.9.0** : outils `browser_upload`, `browser_downloads` et `browser_accessibility_audit`, enregistrement facultatif des traces Playwright en ZIP, en plus de la vidéo WebM. Le test d'intégration couvre les transferts, l'audit axe-core, la trace et la vidéo. Cette branche n'est pas encore publiée en PR.
+- La branche `feat/mcp-browser-artifacts` prépare la version **0.9.0** : outils `browser_upload`, `browser_downloads` et `browser_accessibility_audit`, enregistrement facultatif des traces Playwright en ZIP, en plus de la vidéo WebM. Le test d'intégration couvre les transferts, l'audit axe-core, la trace et la vidéo. La PR #531 est ouverte ; la CI sur le SHA `0a23c279128771e658e987a61b10ea4c20a3cb9a` est en cours.
 - Le workflow Cloudflare ignore désormais les seuls chemins MCP locaux au déclenchement push, pour ne pas générer une nouvelle version Worker lorsque le site ne change pas. Les changements applicatifs continuent de déclencher le déploiement depuis `main`. Le tunnel a été redémarré avec `scripts/start-namesia-tunnel.ps1` : le processus utilise `--log.format json`, le contrôle `/readyz` répond `ready` et le MCP annonce la version **0.8.0**. Le lanceur affiche les événements du tunnel en lignes compactes ; le serveur journalise chaque appel MCP sur stderr avec heure locale à la milliseconde, nom, résultat et durée, sans arguments ni messages d'erreur.
 - Les modules créés s'exécutent avec les permissions du compte Windows ; la validation de leur enregistrement MCP n'est pas une sandbox.
 ## Optimisation CI des Previews web — 3 décembre 2026
