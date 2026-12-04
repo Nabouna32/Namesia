@@ -13,6 +13,7 @@ const transport = new StdioClientTransport({
 });
 
 const results = [];
+const dynamicModuleName = "integration-dynamic-" + process.pid;
 const testPath = "scripts/.namesia-mcp-integration-test";
 const movedPath = "docs/.namesia-mcp-integration-test-moved";
 const imagePath = "test-results/.namesia-mcp-image-test.png";
@@ -30,7 +31,35 @@ function record(name, detail = "OK") {
   console.log(`OK ${name}`);
 }
 
+const ADVANCED_TOOL_MODULES = new Map([
+  ...["read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal", "checkpoint_restore", "checkpoint_redo", "checkpoint_list"].map((name) => [name, "editing"]),
+  ...["browser_list_devices", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs", "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press", "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot", "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward", "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_performance", "browser_close"].map((name) => [name, "browser"]),
+  ["run_diagnostic", "diagnostics"],
+]);
+const cataloguedModuleTools = new Set();
+
+async function callModule(module, tool, args = {}) {
+  const key = module + ":" + tool;
+  if (!cataloguedModuleTools.has(key)) {
+    const schema = await client.callTool({ name: "tool_catalog", arguments: { module, tool } });
+    if (schema.isError) {
+      throw new Error("tool_catalog(" + module + ", " + tool + "): " + schema.content?.map((item) => item.text ?? "").join("\n"));
+    }
+    cataloguedModuleTools.add(key);
+  }
+  const result = await client.callTool({
+    name: "tool_invoke",
+    arguments: { module, tool, arguments: args },
+  });
+  if (result.isError) {
+    throw new Error("tool_invoke(" + module + ", " + tool + "): " + result.content?.map((item) => item.text ?? "").join("\n"));
+  }
+  return result;
+}
+
 async function call(name, args = {}) {
+  const module = ADVANCED_TOOL_MODULES.get(name);
+  if (module !== undefined) return callModule(module, name, args);
   const result = await client.callTool({ name, arguments: args });
   if (result.isError) {
     throw new Error(`${name}: ${result.content?.map((item) => item.text ?? "").join("\n")}`);
@@ -41,29 +70,22 @@ async function call(name, args = {}) {
 try {
   await client.connect(transport);
 
+
   const listedTools = await client.listTools();
   const expectedTools = [
-    "server_info", "workspace_list", "workspace_add", "workspace_select", "workspace_remove", "list_files", "read_file", "write_file", "delete_file",
-    "delete_path", "move_path", "create_directory", "search_files", "run_powershell",
-    "git_status", "git_diff", "git_log", "git_branch", "git_remote", "git_show",
-    "git_command", "github_command", "run_command", "start_process", "list_processes",
-    "read_process_output", "stop_process", "forget_process", "npm_command",
-    "wrangler_command", "deno_command", "supabase_command", "playwright_run", "read_image",
-    "read_file_range", "replace_in_file", "apply_patch", "checkpoint_create", "checkpoint_seal",
-    "checkpoint_restore", "checkpoint_redo", "checkpoint_list",
-    "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list",
-    "run_diagnostic", "browser_list_devices", "browser_open", "browser_navigate", "browser_new_tab", "browser_list_tabs",
-    "browser_select_tab", "browser_click", "browser_fill", "browser_select", "browser_press",
-    "browser_hover", "browser_wait", "browser_evaluate", "browser_snapshot", "browser_screenshot",
-    "browser_console", "browser_network", "browser_reload", "browser_back", "browser_forward",
-    "browser_set_viewport", "browser_upload", "browser_downloads", "browser_accessibility_audit", "browser_performance", "browser_close",
+    "server_info", "workspace_list", "workspace_add", "workspace_select", "workspace_remove",
+    "list_files", "read_file", "write_file", "delete_file", "delete_path", "move_path", "create_directory", "search_files", "run_powershell",
+    "git_status", "git_diff", "git_log", "git_branch", "git_remote", "git_show", "git_command", "github_command", "run_command",
+    "start_process", "list_processes", "read_process_output", "stop_process", "forget_process", "npm_command", "wrangler_command",
+    "deno_command", "supabase_command", "playwright_run", "read_image",
+    "tool_catalog", "tool_invoke", "tool_create", "tool_update", "tool_reload", "tool_remove",
   ];
   const availableTools = new Set(listedTools.tools.map((tool) => tool.name));
   for (const name of expectedTools) assert(availableTools.has(name), `Missing tool: ${name}`);
   record(`Découverte des ${expectedTools.length} outils MCP`);
 
   const serverInfo = await call("server_info");
-  assert.ok(serverInfo.content[0].text.includes('"version": "0.11.0"'));
+  assert.ok(serverInfo.content[0].text.includes('"version": "0.12.0"'));
   await call("workspace_select", { name: "namesia" });
   const temporaryWorkspace = path.resolve("scripts/.namesia-mcp-workspace-test");
   await mkdir(temporaryWorkspace, { recursive: true });
@@ -136,22 +158,24 @@ export async function registerTools(server, context) {
     inputSchema: z.object({ value: z.string() }),
   }, async ({ value }) => context.structuredTextResult({ value, revision: "v1" }));
 }`;
-  const createdModule = await call("tool_create", { module: "integration-dynamic", source: dynamicModuleSource });
+  const createdModule = await call("tool_create", { module: dynamicModuleName, source: dynamicModuleSource });
   assert.ok(createdModule.structuredContent.tools.includes("dynamic_echo"));
-  const toolsAfterCreate = await client.listTools();
-  assert.ok(toolsAfterCreate.tools.some((tool) => tool.name === "dynamic_echo"));
-  const dynamicResult = await call("dynamic_echo", { value: "Namesia" });
+  const toolsAfterCreate = await call("tool_catalog");
+  const createdModuleInfo = toolsAfterCreate.structuredContent.modules.find((module) => module.module === dynamicModuleName);
+  assert.ok(createdModuleInfo.tools.includes("dynamic_echo"));
+  const dynamicResult = await callModule(dynamicModuleName, "dynamic_echo", { value: "Namesia" });
   assert.equal(dynamicResult.structuredContent.revision, "v1");
   const updatedModuleSource = dynamicModuleSource.replace('"v1"', '"v2"');
-  await call("tool_update", { module: "integration-dynamic", source: updatedModuleSource });
-  const updatedDynamicResult = await call("dynamic_echo", { value: "Namesia" });
+  await call("tool_update", { module: dynamicModuleName, source: updatedModuleSource });
+  cataloguedModuleTools.delete(dynamicModuleName + ":dynamic_echo");
+  const updatedDynamicResult = await callModule(dynamicModuleName, "dynamic_echo", { value: "Namesia" });
   assert.equal(updatedDynamicResult.structuredContent.revision, "v2");
-  await call("tool_reload", { module: "integration-dynamic" });
-  await call("tool_list");
-  await call("tool_remove", { module: "integration-dynamic" });
-  const toolsAfterRemove = await client.listTools();
-  assert.ok(!toolsAfterRemove.tools.some((tool) => tool.name === "dynamic_echo"));
-  record("tool_create/update/reload/remove/list et notification d'inventaire");
+  await call("tool_reload", { module: dynamicModuleName });
+  await call("tool_catalog");
+  await call("tool_remove", { module: dynamicModuleName });
+  const toolsAfterRemove = await call("tool_catalog");
+  assert.ok(!toolsAfterRemove.structuredContent.modules.some((module) => module.module === dynamicModuleName));
+  record("tool_create/update/reload/remove via le catalogue statique");
 
   const diagnostic = await call("run_diagnostic", {
     executable: "pwsh.exe",
@@ -342,9 +366,9 @@ export async function registerTools(server, context) {
   await rm(movedPath, { recursive: true, force: true });
   await rm(imagePath, { force: true });
   if (browserSessionId) {
-    await client.callTool({ name: "browser_close", arguments: { sessionId: browserSessionId } });
+    await client.callTool({ name: "tool_invoke", arguments: { module: "browser", tool: "browser_close", arguments: { sessionId: browserSessionId } } });
   }
-  if (webkitSessionId) await client.callTool({ name: "browser_close", arguments: { sessionId: webkitSessionId } });
+  if (webkitSessionId) await client.callTool({ name: "tool_invoke", arguments: { module: "browser", tool: "browser_close", arguments: { sessionId: webkitSessionId } } });
   if (browserScreenshotPath) await rm(browserScreenshotPath, { force: true });
   for (const videoPath of browserVideoPaths) await rm(videoPath, { force: true });
   if (browserTracePath) await rm(browserTracePath, { force: true });
@@ -353,4 +377,5 @@ export async function registerTools(server, context) {
     await client.callTool({ name: "stop_process", arguments: { id: processId } });
   }
   await client.close();
+  await rm(path.resolve("scripts/namesia-mcp-tools", dynamicModuleName + ".mjs"), { force: true });
 }

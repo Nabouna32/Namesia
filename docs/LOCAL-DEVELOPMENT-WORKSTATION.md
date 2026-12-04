@@ -1,14 +1,14 @@
 # Poste de développement local — MCP Namesia
 
-- **Version :** 2.0
-- **Mis à jour le :** 2026-12-04 10:59:44 (Europe/Paris)
+- **Version :** 2.3
+- **Mis à jour le :** 2026-12-04 11:32:40 (Europe/Paris)
 - **Portée :** environnement local Windows, exécution, Git, GitHub, tests navigateur et outils de plateforme
 
 Ce document décrit l'outillage local utilisé depuis ChatGPT Web. Les contrats du dépôt restent prioritaires : [AGENTS.md](../AGENTS.md), le [contrat coopératif](COOP-CONTRACT.md), les guides [GitHub Actions](platform/GITHUB-ACTIONS.md), [Supabase](platform/SUPABASE.md) et [Cloudflare Workers](platform/CLOUDFLARE-WORKERS.md).
 
 ## Objectif et architecture
 
-Le serveur MCP local `namesia-local` est en version **0.11.0** et expose **74 outils**. Il permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
+Le serveur MCP local `namesia-local` est en version **0.12.0** et expose **40 outils MCP stables**. Les 35 opérations avancées des modules `editing`, `browser` et `diagnostics` ne sont pas enregistrées comme outils distincts : `tool_catalog` fournit leurs noms, descriptions et schémas à la demande, puis `tool_invoke` exécute l'opération choisie après validation de ses arguments. L'inventaire MCP reste ainsi fixe, sans actualisation de l'application ChatGPT lors de l'ajout ou de la modification d'un module. Le serveur permet de piloter plusieurs projets Windows depuis ChatGPT Web. Il complète actuellement les connecteurs GitHub, Supabase et Cloudflare ; leur remplacement reste conditionné à une parité fonctionnelle vérifiée et à une authentification locale disponible.
 
 - **MCP local :** fichiers, commandes Windows, processus persistants, Git, outils de développement et inspection des captures.
 - **GitHub CLI :** opérations GitHub authentifiées qui ne sont pas proposées par le connecteur, dans la limite des permissions du compte.
@@ -30,31 +30,42 @@ Quatre outils gèrent ce registre :
 
 Exemple de parcours : ajouter une fois `Kodi` avec son chemin Windows, sélectionner `kodi`, travailler normalement, puis sélectionner `namesia` pour revenir au dépôt principal. Les commandes et chemins relatifs sont résolus depuis le projet actif. Les sessions navigateur conservent le projet dans lequel elles ont été ouvertes ; les checkpoints enregistrent leur projet d'origine et refusent une restauration depuis un autre projet.
 
-Le serveur MCP est lancé par le tunnel local. Le redémarrage du tunnel interrompt la connexion ChatGPT et nécessite une actualisation des outils.
+Le serveur MCP est lancé par le tunnel local. Le premier passage en 0.12.0 nécessite une actualisation et republication de l'application ChatGPT pour remplacer l'ancien instantané par les 40 outils stables. Ensuite, les redémarrages du tunnel et les changements de modules ne nécessitent plus d'actualisation : `tool_catalog` et `tool_invoke` restent les mêmes outils MCP.
 
 ## Inventaire des outils MCP
 
 ### Fichiers et dépôt
 
-- `server_info` : version, racine et capacités du serveur.
+- `server_info` : version, racine et inventaire MCP statique ; les capacités des modules avancés sont décrites par `tool_catalog`.
 - `list_files`, `read_file`, `search_files` : exploration et lecture.
 - `write_file`, `create_directory`, `move_path`, `delete_file`, `delete_path` : modifications du dépôt.
-- `read_file_range` : lecture ciblée par plage de lignes.
-- `replace_in_file` : remplacement exact avec nombre de correspondances attendu.
-- `apply_patch` : application d'un patch unifié après validation `git apply --check`.
-- `checkpoint_create`, `checkpoint_seal`, `checkpoint_restore`, `checkpoint_redo`, `checkpoint_list` : checkpoints persistants et restauration vérifiée par empreintes SHA-256.
-- `run_diagnostic` : exécution normalisée, extraction de diagnostics TypeScript, ESLint, SARIF, JUnit, Playwright ou JSON, avec journaux bruts complets.
+- `read_image` : affiche les captures et images produites dans les dossiers d'artefacts autorisés.
+- `tool_catalog` : liste les modules, retourne les outils disponibles et fournit le schéma JSON d'une opération précise.
+- `tool_invoke` : exécute l'opération choisie après validation de ses arguments par le schéma Zod du module.
 
 Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de taille, de nombre de résultats ou de profondeur ; `list_files` parcourt toute l'arborescence par défaut. Les outils de lecture ciblée permettent toutefois d'éviter de renvoyer inutilement des fichiers volumineux. Les dossiers de dépendances, de build, `.git` et les chemins de secrets restent exclus des outils fichiers spécialisés. Cette protection n'est pas une sandbox : PowerShell et les commandes locales ont les permissions réelles du compte Windows.
 
-### Modules et auto-amélioration du MCP
+### Mesure des définitions MCP
 
-- Les outils complémentaires sont organisés en modules JavaScript dans `scripts/namesia-mcp-tools/`, chargés au démarrage. Les modules intégrés actuels sont `file-editing.mjs` et `tool-manager.mjs`.
-- `tool_create` crée un module, le charge dans un serveur de validation isolé puis active ses outils dans la session courante.
-- `tool_update` remplace un module après validation ; `tool_reload` recharge son fichier ; `tool_remove` retire ses outils et son fichier ; `tool_list` inventorie les modules et outils actifs.
+Mesure produite par `tests/namesia-mcp-inventory.test.mjs` dans GitHub Actions, à partir de la sérialisation JSON des outils `tools/list` :
+
+| Version | Outils exposés | Caractères JSON | Octets UTF-8 | Tokens estimés |
+|---|---:|---:|---:|---:|
+| 0.11.0, avant catalogue statique | 74 | 37 493 | 37 689 | 9 374–10 713 |
+| 0.12.0, catalogue statique | 40 | 16 264 | 16 365 | 4 066–4 647 |
+
+La taille des définitions exposées diminue de **56,6 %**. Les tokens sont estimés par caractères divisés par 4 et par 3,5 ; ce ne sont pas des mesures de facturation ChatGPT. Cette mesure concerne le MCP Namesia uniquement, pas les contrats des connecteurs GitHub, Supabase ou Cloudflare.
+
+### Modules avancés et catalogue stable
+
+- Les capacités avancées sont organisées en modules JavaScript dans `scripts/namesia-mcp-tools/`. Elles ne sont pas enregistrées individuellement dans `tools/list` : l'application ChatGPT ne voit que les outils stables `tool_catalog` et `tool_invoke`.
+- `tool_catalog` sans argument liste les modules. Avec `module: "editing"`, `module: "browser"` ou `module: "diagnostics"`, il retourne les noms et descriptions des opérations. Avec `module` et `tool`, il retourne le schéma JSON exact d'une opération.
+- `tool_invoke` reçoit le module, le nom exact de l'opération et ses arguments. Le serveur valide les arguments avec le schéma Zod réel avant d'appeler le gestionnaire du module ; les erreurs restent explicites.
+- Le module `editing` expose `read_file_range`, `replace_in_file`, `apply_patch` et les checkpoints `checkpoint_create`, `checkpoint_seal`, `checkpoint_restore`, `checkpoint_redo`, `checkpoint_list`.
+- Le module `browser` expose les opérations Playwright interactives, captures, traces, transferts, inspections réseau et audits axe-core. Le module `diagnostics` expose `run_diagnostic` et l'extraction structurée des rapports TypeScript, ESLint, SARIF, JUnit, Playwright ou JSON.
+- `tool_create` crée un module personnalisé et le valide dans un serveur isolé ; `tool_update`, `tool_reload` et `tool_remove` gèrent son code. Les opérations personnalisées sont elles aussi découvertes et exécutées via `tool_catalog` et `tool_invoke`.
 - Un module exporte `registerTools(server, context)`. Son code s'exécute dans le processus MCP avec les permissions du compte Windows : le serveur de validation contrôle l'enregistrement des outils, ce n'est pas une sandbox de sécurité. N'installer que du code dont la provenance et le contenu sont compris.
-- Les changements d'inventaire émettent `notifications/tools/list_changed`. Le client doit réellement prendre en charge cette notification ; sinon, actualiser les outils ou reconnecter le tunnel.
-- Les modules intégrés `browser.mjs` et `diagnostics.mjs` sont chargés au démarrage. Les modules personnalisés peuvent être créés, mis à jour, rechargés et retirés à chaud.
+- Cette architecture conserve un inventaire MCP fixe. La documentation OpenAI précise que les outils d'une application MCP publiée sont un instantané à actualiser et republier manuellement ; le catalogue/exécuteur évite cette opération pour les modules avancés. Référence : [connexion des serveurs MCP personnalisés](https://help.openai.com/fr-fr/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), consultée le 4 décembre 2026.
 
 ### Windows et processus
 
@@ -66,6 +77,8 @@ Les opérations fichiers n'imposent plus de plafond applicatif arbitraire de tai
 Les journaux des processus sont conservés dans le répertoire temporaire Windows `namesia-mcp-processes`. Les checkpoints de fichiers sont conservés séparément dans `namesia-mcp-checkpoints` et survivent au redémarrage du serveur MCP. Un checkpoint suit le cycle créer → modifier → sceller → restaurer ou rétablir. Les empreintes SHA-256 empêchent de restaurer un fichier modifié entre-temps par une autre opération. Arrêter ou oublier les processus terminés avant de redémarrer le tunnel : les sessions en mémoire du serveur ne survivent pas à son arrêt.
 
 ### Navigateur interactif Playwright
+
+Avant une action navigateur, l'agent appelle `tool_catalog({ module: "browser" })`, récupère le schéma de l'opération ciblée, puis l'exécute avec `tool_invoke`. Les noms ci-dessous sont des opérations du module, pas des entrées séparées de `tools/list`.
 
 - `browser_list_devices` liste les profils d'appareils disponibles pour Chromium et WebKit. `browser_open` ouvre une session persistante dans le moteur demandé (`chromium` ou `webkit`) ; les profils `Pixel 7` et `iPhone 13` sont couverts par les tests d'intégration. `recordVideo=true` active l'enregistrement WebM (1280 × 720) dans `test-results/browser-videos/` et `recordTrace=true` crée une trace Playwright ZIP (captures, snapshots et sources) dans `test-results/browser-traces/`. Les deux options sont désactivées par défaut ; vidéo et trace peuvent contenir des données de page, et les artefacts restent locaux dans un dossier ignoré par Git.
 - `browser_close` ferme le contexte puis sauvegarde les vidéos et la trace terminées, et retourne leurs chemins et tailles ; les fichiers restent dans le dépôt local, sous `test-results/`.
@@ -79,7 +92,11 @@ Les journaux des processus sont conservés dans le répertoire temporaire Window
 - `browser_console` et `browser_network` exposent les événements de la session ; les paramètres d'URL identifiés comme secrets sont masqués dans les événements réseau.
 - `browser_reload`, `browser_back`, `browser_forward` et `browser_close` gèrent la navigation et le cycle de vie.
 - Les sessions navigateur vivent dans le processus MCP et disparaissent à son redémarrage. Les délais des actions sont désactivés par défaut ; le comportement reste celui de Playwright/Chromium.
-- Chaque appel d'outil MCP est journalisé sur stderr avec un événement ASCII `START`, `DONE` ou `ERROR`, le nom de l'outil et la durée ; les arguments et les messages d'erreur ne sont pas consignés afin d'éviter l'exposition de données sensibles.
+- Chaque appel MCP est journalisé sur stderr avec un événement ASCII `START`, `DONE` ou `ERROR`, le nom de l'outil d'entrée (`tool_invoke` pour une opération avancée) et la durée ; les arguments et les messages d'erreur ne sont pas consignés afin d'éviter l'exposition de données sensibles.
+
+### Édition avancée et diagnostics
+
+Les opérations d'édition et de diagnostic sont découvertes via `tool_catalog` avec `module: "editing"` ou `module: "diagnostics"`, puis exécutées via `tool_invoke`. Les schémas ne sont renvoyés que pour l'opération demandée.
 
 ### Git et GitHub
 
@@ -112,7 +129,7 @@ Le profil `namesia-local` utilise le tunnel-client en format de journal structur
 pwsh -NoLogo -NoProfile -File .\scripts\start-namesia-tunnel.ps1
 ```
 
-Le script demande les événements JSON du tunnel puis les reformate en lignes structurées et colorées : heure `HH:mm:ss` en cyan, niveau coloré selon la gravité, composant en magenta, message en gris et contexte en gris atténué. Une seule heure est affichée par ligne, sans date ni millisecondes ; les horodatages déjà présents dans le message sont retirés. L'encodage de la console est forcé en UTF-8. Les champs non sélectionnés ne sont pas affichés ; les journaux HTTP bruts restent désactivés. Les appels d'outils MCP apparaissent séparément avec leur heure de début, leur nom et leur durée. Le script ne modifie pas le profil utilisateur. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'actualisation des outils ChatGPT reste nécessaire après redémarrage.
+Le script demande les événements JSON du tunnel puis les reformate en lignes structurées et colorées : heure `HH:mm:ss` en cyan, niveau coloré selon la gravité, composant en magenta, message en gris et contexte en gris atténué. Une seule heure est affichée par ligne, sans date ni millisecondes ; les horodatages déjà présents dans le message sont retirés. L'encodage de la console est forcé en UTF-8. Les champs non sélectionnés ne sont pas affichés ; les journaux HTTP bruts restent désactivés. Les appels d'outils MCP apparaissent séparément avec leur heure de début, leur nom et leur durée. Le script ne modifie pas le profil utilisateur. Arrêter le tunnel courant avec `Ctrl+C`, puis lancer ce script ; l'inventaire reste fixe et ne nécessite pas de republication après redémarrage du tunnel.
 
 ## Workflow recommandé
 
@@ -125,7 +142,7 @@ Le script demande les événements JSON du tunnel puis les reformate en lignes s
 7. Pousser uniquement la branche de travail, ouvrir une PR et laisser GitHub Actions valider le SHA exact.
 8. Fusionner seulement lorsque les contrôles bloquants sont réussis. Seule la branche `main` déclenche le déploiement de production.
 
-La suite d'intégration MCP couvre désormais les outils existants ainsi que l'enregistrement et la sélection multi-projets. Le nombre exact de scénarios et le résultat de la CI restent à confirmer sur cette évolution. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
+Le test `tests/namesia-mcp-inventory.test.mjs` démarre le serveur via stdio dans la CI, vérifie l'inventaire statique de 40 outils, découvre les modules et invoque une opération d'édition via le catalogue/exécuteur. La suite locale `scripts/test-namesia-mcp.mjs` vérifie les 40 outils MCP stables et couvre les opérations avancées via `tool_invoke`. Le travail local accélère le développement et le diagnostic ; il ne remplace jamais la CI officielle ni les contrôles Preview requis. Au 4 décembre 2026, `npm run typecheck` réussit localement, mais `npm test` échoue sur plusieurs contrats (workflows, CSS, noms de documents et SQL) dans cet environnement Windows. Les causes ne sont pas encore qualifiées ; ne pas assimiler ce résultat à une régression confirmée ni annoncer la suite complète comme verte. La CI Linux sur le SHA de PR reste l'arbitre.
 
 ## Sécurité et limites réelles
 
