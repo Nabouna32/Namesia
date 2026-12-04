@@ -23,7 +23,7 @@ const BUILT_IN_TOOL_NAMES = {
 export async function registerTools(server, context) {
   const { structuredTextResult, toolsDirectory, reservedToolNames } = context;
   const modules = new Map();
-  const knownToolNames = new Set([...reservedToolNames, "tool_pack", "tool_create", "tool_update", "tool_reload", "tool_remove", "tool_list"]);
+  const knownToolNames = new Set([...reservedToolNames, ...Object.values(BUILT_IN_TOOL_NAMES).flat()]);
 
   async function importModule(filePath) {
     return await import(`${pathToFileURL(filePath).href}?revision=${randomUUID()}`);
