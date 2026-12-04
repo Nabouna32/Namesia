@@ -181,7 +181,7 @@ async function runExecutable(executable, args, { timeoutMs = 0, cwd = WORKSPACE_
 }
 
 const server = new McpServer({
-  name: "namesia-local",
+  name: "Nabouna-MCP",
   version: SERVER_VERSION,
 });
 
@@ -209,7 +209,7 @@ server.registerTool(
     inputSchema: z.object({}),
   },
   async () => structuredTextResult({
-    name: "namesia-local",
+    name: "Nabouna-MCP",
     version: SERVER_VERSION,
     workspace: WORKSPACE_ROOT,
     capabilities: [...registeredToolNames].sort(),
