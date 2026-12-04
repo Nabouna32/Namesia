@@ -34,6 +34,9 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     assert.equal(new Set(initial.tools.map((tool) => tool.name)).size, initial.tools.length);
     assert.ok(initial.tools.some((tool) => tool.name === "tool_catalog"));
     assert.ok(initial.tools.some((tool) => tool.name === "tool_invoke"));
+    const listFilesTool = initial.tools.find((tool) => tool.name === "list_files");
+    assert.ok(listFilesTool.description.includes("workspace actif"));
+    assert.ok(!listFilesTool.description.includes("Namesia"));
     assert.ok(!initial.tools.some((tool) => tool.name === "browser_open"));
     assert.ok(!initial.tools.some((tool) => tool.name === "read_file_range"));
     assert.ok(!initial.tools.some((tool) => tool.name === "run_diagnostic"));
@@ -58,7 +61,8 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     }
 
     const editingCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "editing" } });
-    assert.ok(editingCatalog.structuredContent.tools.some((tool) => tool.name === "read_file_range"));
+    const readRangeTool = editingCatalog.structuredContent.tools.find((tool) => tool.name === "read_file_range");
+    assert.ok(readRangeTool.description.includes("workspace actif"));
     const editingSchema = await client.callTool({
       name: "tool_catalog",
       arguments: { module: "editing", tool: "read_file_range" },
@@ -77,6 +81,8 @@ test("le MCP conserve un catalogue statique et invoque les modules à la demande
     assert.ok(range.structuredContent.content.includes('import assert from "node:assert/strict"'));
 
     const browserCatalog = await client.callTool({ name: "tool_catalog", arguments: { module: "browser" } });
+    const browserUploadTool = browserCatalog.structuredContent.tools.find((tool) => tool.name === "browser_upload");
+    assert.ok(browserUploadTool.description.includes("workspace actif"));
     assert.ok(browserCatalog.structuredContent.tools.some((tool) => tool.name === "browser_open"));
     const browserSchema = await client.callTool({
       name: "tool_catalog",
