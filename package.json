@@ -33,7 +33,7 @@
     "@types/react-dom": "19.3.0",
     "supabase": "3.5.0",
     "typescript": "7.0.2",
-    "wrangler": "4.168.0",
+    "wrangler": "4.169.0",
     "zod": "4.6.7"
   },
   "type": "module",
